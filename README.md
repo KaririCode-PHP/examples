@@ -1,5 +1,7 @@
 # KaririCode Examples
 
+[![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+
 Runnable examples for the KaririCode transformer, sanitizer, dotenv and class-discovery libraries.
 
 ## Contents
@@ -309,4 +311,4 @@ requests must pass the CI gates.
 
 ## License
 
-MIT. The repository has no LICENSE file yet.
+[MIT](LICENSE) © KaririCode Framework
