@@ -9,7 +9,7 @@
     "repositories": [
         {
             "type": "path",
-            "url": "../../kariricode-sanitizer",
+            "url": "../../sanitizer",
             "options": {
                 "symlink": true
             }

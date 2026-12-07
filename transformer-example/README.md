@@ -13,7 +13,7 @@ Real-world examples for [`kariricode/transformer`](https://github.com/KaririCode
 composer install
 ```
 
-> Uses a local path repository (symlink to `../../kariricode-transformer`). Run against v2.0.0.
+> Uses a local path repository (symlink to `../../transformer`). Run against v2.0.0.
 
 ## Running
 

@@ -29,7 +29,7 @@ This monorepo contains runnable example projects for each KaririCode Framework l
 - **ARFA 1.3 compliant** — follows KaririCode architectural standards
 
 ```
-kariricode-examples/
+examples/
 ├── transformer-example/       # 6 examples · 32 rules
 ├── sanitizer-example/         # 6 examples · 33 rules
 ├── dotenv-example/            # 8 examples · full v4 feature set

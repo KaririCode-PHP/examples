@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "abec8e648efc9c8ac69589f910a51c9b",
+    "content-hash": "bcbbe4db1a19e4e855c25b265073ebbb",
     "packages": [
         {
             "name": "kariricode/contract",
@@ -187,7 +187,7 @@
             "version": "dev-develop",
             "dist": {
                 "type": "path",
-                "url": "../../kariricode-sanitizer",
+                "url": "../../sanitizer",
                 "reference": "31f3b6211ecaf62228acdec53ac4e00d54aa2205"
             },
             "require": {

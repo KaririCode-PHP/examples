@@ -4,14 +4,14 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "6f9fd6b10bb3d33d95707742e15076cb",
+    "content-hash": "9e2db691d8eeb59bf95d00f5d8d61026",
     "packages": [
         {
             "name": "kariricode/dotenv",
             "version": "dev-develop",
             "dist": {
                 "type": "path",
-                "url": "../../kariricode-dotenv",
+                "url": "../../dotenv",
                 "reference": "577eabc544d7091931ce9ec3ac6b5f2c1c197330"
             },
             "require": {

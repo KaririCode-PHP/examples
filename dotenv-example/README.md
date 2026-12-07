@@ -62,12 +62,12 @@ One library. **Zero manual casting. Zero undefined key warnings. Zero plaintext 
 ## Installation
 
 ```bash
-git clone https://github.com/KaririCode-Framework/kariricode-examples.git
-cd kariricode-examples/dotenv-example
+git clone https://github.com/KaririCode-PHP/examples.git
+cd examples/dotenv-example
 composer install
 ```
 
-> Uses a local path repository pointing to `../../kariricode-dotenv` (v4.x).  
+> Uses a local path repository pointing to `../../dotenv` (v4.x).  
 > To use the released package: `composer require kariricode/dotenv`.
 
 ---

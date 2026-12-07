@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "121c6cffdc99ee1568d46ceb5ebc429a",
+    "content-hash": "4cedf6f6a04f2ee823250180a823a60b",
     "packages": [
         {
             "name": "kariricode/contract",
@@ -187,7 +187,7 @@
             "version": "dev-develop",
             "dist": {
                 "type": "path",
-                "url": "../../kariricode-transformer",
+                "url": "../../transformer",
                 "reference": "d11eff5bb9aa7756483411cbce9a48aa1729564d"
             },
             "require": {

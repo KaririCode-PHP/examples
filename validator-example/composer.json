@@ -9,7 +9,7 @@
     "repositories": [
         {
             "type": "path",
-            "url": "../../kariricode-validator",
+            "url": "../../validator",
             "options": {
                 "symlink": true
             }

@@ -4,14 +4,14 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "9443323a4098179007ea5ca33429e91b",
+    "content-hash": "988a84d54212ce1c9c3e7d49db390fe2",
     "packages": [
         {
             "name": "kariricode/class-discovery",
             "version": "dev-develop",
             "dist": {
                 "type": "path",
-                "url": "../../kariricode-classdiscovery",
+                "url": "../../class-discovery",
                 "reference": "08f37a7db162510f14769bc9eae45d48bf20a347"
             },
             "require": {
