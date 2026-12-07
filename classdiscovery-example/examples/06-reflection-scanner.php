@@ -9,16 +9,22 @@ declare(strict_types=1);
  * giving direct access to constructor argument values (path, event, priority, etc.)
  * through the AttributeMetadata::$instance property.
  *
- * Contrast with FileScanner: token-based, no class-loading, no attribute instances.
+ * Contrast with FileScanner: token-based, no class-loading — it finds the same
+ * attributes and members, but no attribute instances, arguments or declared types.
  *
  * !! PARAMETER REFERENCE (confirmed from implementations):
  *
- *  ReflectionScanner(resolver: NamespaceResolver):
- *    - Uses PHP's Reflection API — LOADS classes (triggers autoloader)
- *    - AttributeMetadata.instance: hydrated PHP attribute object (via newInstance())
- *    - ClassMetadata.methods[]    : full method metadata including parameters
- *    - ClassMetadata.properties[] : full property metadata with types
- *    ⚠️  Slower than FileScanner; only use when you need attribute constructor values
+ *  ReflectionScanner():
+ *    - No constructor arguments (the NamespaceResolver parameter is gone since 2.0.0)
+ *    - Uses PHP's Reflection API — LOADS classes (triggers autoloader): trusted code only
+ *    - AttributeMetadata.instance  : hydrated PHP attribute object (via newInstance()),
+ *                                    null when it cannot be built (wrong target,
+ *                                    throwing constructor)
+ *    - AttributeMetadata.arguments : constructor arguments (positional + named)
+ *    - ClassMetadata.methods[]     : full method metadata including parameter types
+ *    - ClassMetadata.properties[]  : full property metadata with types
+ *    - A class that fails to load is reported in getErrors(); the scan goes on
+ *    ⚠️  Slower than FileScanner; only use when you need attribute values or types
  */
 
 require_once __DIR__ . '/../vendor/autoload.php';
@@ -26,7 +32,6 @@ require_once __DIR__ . '/../vendor/autoload.php';
 use KaririCode\ClassDiscovery\Example\Attribute\EventListener;
 use KaririCode\ClassDiscovery\Example\Attribute\Route;
 use KaririCode\ClassDiscovery\Example\Attribute\Service;
-use KaririCode\ClassDiscovery\Scanner\ComposerNamespaceResolver;
 use KaririCode\ClassDiscovery\Scanner\ReflectionScanner;
 
 echo "\n";
@@ -34,11 +39,7 @@ echo "╔═══════════════════════�
 echo "║  Example 06: ReflectionScanner — Instantiated Attributes ║\n";
 echo "╚══════════════════════════════════════════════════════════╝\n\n";
 
-$resolver = new ComposerNamespaceResolver(
-    composerJsonPath: __DIR__ . '/../composer.json',
-);
-
-$scanner = new ReflectionScanner($resolver);
+$scanner = new ReflectionScanner();
 
 $result = $scanner->scan([__DIR__ . '/../src']);
 
@@ -83,7 +84,7 @@ foreach ($result as $fqcn => $metadata) {
         }
     }
 
-    // ── Structural metadata (exclusively from ReflectionScanner) ─
+    // ── Structural metadata (FileScanner reports the same counts) ─
     echo "     ✏  Methods: " . count($metadata->methods)
         . " | Properties: " . count($metadata->properties)
         . " | Traits: " . count($metadata->traits) . "\n";

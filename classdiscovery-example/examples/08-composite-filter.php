@@ -13,25 +13,31 @@ declare(strict_types=1);
  *
  * !! PARAMETER REFERENCE (confirmed from implementations):
  *
- *  NamespaceFilter(prefix: string):
- *    - Matches classes whose FQCN starts with prefix
+ *  NamespaceFilter(namespacePrefix: string):
+ *    - Matches classes whose namespace starts with the prefix (sub-namespaces included)
  *
- *  InterfaceFilter(interface: string):
+ *  InterfaceFilter(interfaceName: string):
  *    - Matches classes implementing the given interface (FQCN)
+ *    - Token mode sees the interfaces a class declares; ReflectionScanner also
+ *      reports the ones it inherits
  *
  *  StructuralFilter(isFinal: ?bool, isAbstract: ?bool, isReadonly: ?bool,
  *                   isInterface: ?bool, isEnum: ?bool, isTrait: ?bool):
  *    - Only criteria that are non-null are applied (null = don't care)
  *
- *  CompositeFilter::and(...filters): CompositeFilter
- *    - All filters must match (AND conjunction)
+ *  CompositeFilter(requireAll: bool = false, ClassFilter ...$filters):
+ *    - requireAll = true  : all filters must match (AND conjunction)
+ *    - requireAll = false : at least one filter must match (OR disjunction)
+ *    ⚠️ Pass requireAll positionally: PHP forbids positional arguments after a
+ *       named one. The 1.x factories CompositeFilter::all() / ::any() are gone.
  *
- *  CompositeFilter::or(...filters): CompositeFilter
- *    - At least one filter must match (OR disjunction)
+ *  $result->filter(filter: ClassFilter): DiscoveryResult
+ *    - Returns a new result; the original is left untouched
  */
 
 require_once __DIR__ . '/../vendor/autoload.php';
 
+use KaririCode\ClassDiscovery\Example\Attribute\Service;
 use KaririCode\ClassDiscovery\Example\Contract\Cacheable;
 use KaririCode\ClassDiscovery\Example\Contract\Loggable;
 use KaririCode\ClassDiscovery\Filter\AttributeFilter;
@@ -39,7 +45,6 @@ use KaririCode\ClassDiscovery\Filter\CompositeFilter;
 use KaririCode\ClassDiscovery\Filter\InterfaceFilter;
 use KaririCode\ClassDiscovery\Filter\NamespaceFilter;
 use KaririCode\ClassDiscovery\Filter\StructuralFilter;
-use KaririCode\ClassDiscovery\Scanner\ComposerNamespaceResolver;
 use KaririCode\ClassDiscovery\Scanner\ReflectionScanner;
 
 echo "\n";
@@ -47,12 +52,8 @@ echo "╔═══════════════════════�
 echo "║  Example 08: Composite, Interface & Structural Filters   ║\n";
 echo "╚══════════════════════════════════════════════════════════╝\n\n";
 
-$resolver = new ComposerNamespaceResolver(
-    composerJsonPath: __DIR__ . '/../composer.json',
-);
-
-// Use ReflectionScanner so interfaces/traits data is available
-$scanner = new ReflectionScanner($resolver);
+// ReflectionScanner also reports inherited interfaces (token mode: declared ones only)
+$scanner = new ReflectionScanner();
 $baseResult = $scanner->scan([__DIR__ . '/../src']);
 
 echo "Total classes discovered: " . count($baseResult) . "\n\n";
@@ -101,8 +102,9 @@ foreach ($readonlies as $fqcn => $meta) {
 }
 
 // ── CompositeFilter: AND ─────────────────────────────────────────
-echo "\n── CompositeFilter::all(Loggable AND Cacheable) ───────────\n";
-$andFilter = CompositeFilter::all(
+echo "\n── CompositeFilter(true, …): Loggable AND Cacheable ───────\n";
+$andFilter = new CompositeFilter(
+    true, // requireAll: AND
     new InterfaceFilter(Loggable::class),
     new InterfaceFilter(Cacheable::class),
 );
@@ -113,8 +115,9 @@ foreach ($andResult as $fqcn => $meta) {
 }
 
 // ── CompositeFilter: OR ──────────────────────────────────────────
-echo "\n── CompositeFilter::any(Loggable OR Cacheable) ────────────\n";
-$orFilter = CompositeFilter::any(
+echo "\n── CompositeFilter(false, …): Loggable OR Cacheable ───────\n";
+$orFilter = new CompositeFilter(
+    false, // requireAll: OR
     new InterfaceFilter(Loggable::class),
     new InterfaceFilter(Cacheable::class),
 );
@@ -125,9 +128,9 @@ foreach ($orResult as $fqcn => $meta) {
 }
 
 // ── CompositeFilter: chained with AttributeFilter ────────────────
-use KaririCode\ClassDiscovery\Example\Attribute\Service;
-echo "\n── CompositeFilter::all(has #[Service] AND is final) ──────\n";
-$chainedFilter = CompositeFilter::all(
+echo "\n── CompositeFilter(true, …): #[Service] AND final ─────────\n";
+$chainedFilter = new CompositeFilter(
+    true, // requireAll: AND
     new AttributeFilter(Service::class),
     new StructuralFilter(isFinal: true),
 );

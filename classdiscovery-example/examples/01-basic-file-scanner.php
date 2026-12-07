@@ -5,24 +5,34 @@ declare(strict_types=1);
 /**
  * Example 01: Basic FileScanner — scan a directory and list all discovered classes.
  *
- * Demonstrates: FileScanner, ComposerNamespaceResolver, DiscoveryResult
+ * Demonstrates: FileScanner, DiscoveryResult, ComposerNamespaceResolver
  *
  * !! PARAMETER REFERENCE (confirmed from implementations):
  *
- *  ComposerNamespaceResolver(composerJsonPath: string, includeDevAutoload: bool):
- *    - composerJsonPath    : path to composer.json
- *    - includeDevAutoload  : include autoload-dev namespaces (default false)
- *
- *  FileScanner(resolver: NamespaceResolver):
+ *  FileScanner(maxFileSize: int = 10485760, maxFiles: int = 10000):
+ *    - maxFileSize : files larger than this many bytes are skipped (default 10 MB)
+ *    - maxFiles    : a scan over more files throws ScanLimitExceededException (8711)
  *    - Token-based parser — does NOT load classes (fast, no side-effects)
- *    - ⚠️ methods[] and properties[] are NEVER populated (use ReflectionScanner)
+ *    - Takes no NamespaceResolver (2.0.0): each FQCN comes from the file's own
+ *      `namespace` and `use` imports, resolved the way PHP resolves them
+ *    - methods[] and properties[] ARE populated (names, visibility, modifiers,
+ *      attributes), but carry no declared types, and attributes carry no
+ *      arguments (use ReflectionScanner, example 06)
  *
- *  $scanner->scan(directories: string[]): DiscoveryResult
+ *  $scanner->scan(paths: string[]): DiscoveryResult
  *    - Returns iterable DiscoveryResult; keys = FQCN, values = ClassMetadata
- *    - ClassMetadata: filePath, namespace, attributes[], isAbstract, isFinal,
- *      isReadonly, isInterface, isEnum, isTrait, parent, implements[]
+ *    - ClassMetadata: name, filePath, namespace, shortName, attributes[] (keyed
+ *      by FQCN), isAbstract, isFinal, isReadonly, isInterface, isEnum, isTrait,
+ *      parent, interfaces[], traits[], methods[], properties[]
+ *    - A path that does not exist throws PathNotFoundException (8701)
  *
  *  $result->getScanDuration(): float (seconds)
+ *
+ *  ComposerNamespaceResolver(composerJsonPath: ?string, includeDevAutoload: bool):
+ *    - Standalone PSR-4 utility; scanners no longer take it
+ *    - composerJsonPath    : path to composer.json (null = search upwards from the CWD)
+ *    - includeDevAutoload  : include autoload-dev namespaces (default false)
+ *    - resolve(filePath): ?string — the FQCN that composer.json maps the file to
  */
 
 require_once __DIR__ . '/../vendor/autoload.php';
@@ -32,15 +42,10 @@ use KaririCode\ClassDiscovery\Scanner\FileScanner;
 
 echo "\n";
 echo "╔══════════════════════════════════════════════════════════╗\n";
-echo "║  Example 01: Basic FileScanner                          ║\n";
+echo "║  Example 01: Basic FileScanner                           ║\n";
 echo "╚══════════════════════════════════════════════════════════╝\n\n";
 
-$resolver = new ComposerNamespaceResolver(
-    composerJsonPath: __DIR__ . '/../composer.json',
-    includeDevAutoload: false,
-);
-
-$scanner = new FileScanner($resolver);
+$scanner = new FileScanner();
 
 $result = $scanner->scan([__DIR__ . '/../src']);
 
@@ -57,9 +62,33 @@ foreach ($result as $fqcn => $metadata) {
         . ($metadata->isInterface ? 'interface' : ($metadata->isEnum ? 'enum' : ($metadata->isTrait ? 'trait' : 'class')))
         . ($metadata->parent !== null ? " extends {$metadata->parent}" : '')
         . "\n";
-    // NOTE: methods/properties are NEVER populated by FileScanner (token-based parsing).
-    // Use ReflectionScanner (example 06) to get full method + property metadata.
+    echo "    Members:    " . implode(', ', [
+        ...array_map(static fn (string $method): string => "{$method}()", array_keys($metadata->methods)),
+        ...array_map(static fn (string $property): string => "\${$property}", array_keys($metadata->properties)),
+    ]) . "\n";
+    // NOTE: FileScanner reads member names, modifiers and attributes from the tokens,
+    // but no declared types and no attribute arguments (token-based parsing).
+    // Use ReflectionScanner (example 06) for types and attribute values.
 }
 
 echo "\n  ⏱  Scan duration: " . round($result->getScanDuration() * 1000, 2) . "ms\n";
+
+// ── PSR-4 cross-check ───────────────────────────────────────────
+// FileScanner read each FQCN from the file itself; ComposerNamespaceResolver
+// tells which FQCN composer.json maps that file to. A mismatch is a misplaced class.
+$resolver = new ComposerNamespaceResolver(
+    composerJsonPath: __DIR__ . '/../composer.json',
+    includeDevAutoload: false,
+);
+
+$mapped = 0;
+foreach ($result as $fqcn => $metadata) {
+    if ($resolver->resolve($metadata->filePath) === $fqcn) {
+        ++$mapped;
+    } else {
+        echo "  ⚠  {$fqcn} is not where composer.json maps it\n";
+    }
+}
+
+echo "  🧭 PSR-4 cross-check: {$mapped}/" . count($result) . " class(es) where composer.json maps them\n";
 echo "\n  ✅ FileScanner: OK\n\n";

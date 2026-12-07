@@ -8,18 +8,23 @@ declare(strict_types=1);
  * Demonstrates post-scan processing of DiscoveryResult:
  *   - result->filter() — creates a new DiscoveryResult with a filter applied
  *   - result->merge()  — combines two results into one (e.g., multi-module scan)
- *   - result->hasErrors() / getErrors() — inspect parse failures
+ *   - result->hasErrors() / getErrors() — inspect files the scan could not process
  *   - result->hasClass() / getClass()   — FQCN lookup
  *
  * !! PARAMETER REFERENCE (confirmed from implementations):
  *
- *  DiscoveryResult methods:
- *    filter(callable $fn): DiscoveryResult  — $fn(fqcn, ClassMetadata): bool
- *    merge(DiscoveryResult $other): DiscoveryResult  — combines results (later wins)
- *    hasErrors(): bool    — true if any file failed to parse
- *    getErrors(): array   — list of [file, message] parse error entries
- *    hasClass(fqcn: string): bool
- *    getClass(fqcn: string): ?ClassMetadata
+ *  DiscoveryResult methods (immutable: filter() and merge() return new instances):
+ *    filter(filter: ClassFilter): DiscoveryResult — keeps the classes the filter accepts
+ *    merge(other: DiscoveryResult): DiscoveryResult — combines results (later wins on
+ *                                                     an FQCN collision); errors are
+ *                                                     merged and durations summed
+ *    hasErrors(): bool    — true if any file could not be read or processed
+ *                           (or, with ReflectionScanner, a class failed to load)
+ *    getErrors(): array<string, string> — error message keyed by file path
+ *                                         (by FQCN with ReflectionScanner)
+ *    hasClass(className: string): bool    — className = FQCN
+ *    getClass(className: string): ?ClassMetadata
+ *    getClasses(): array<string, ClassMetadata> — keyed by FQCN
  *    count(): int         — total number of discovered classes
  *    getScanDuration(): float  — total scan time in seconds
  */
@@ -29,23 +34,18 @@ require_once __DIR__ . '/../vendor/autoload.php';
 use KaririCode\ClassDiscovery\Example\Attribute\Service;
 use KaririCode\ClassDiscovery\Filter\AttributeFilter;
 use KaririCode\ClassDiscovery\Filter\NamespaceFilter;
-use KaririCode\ClassDiscovery\Scanner\ComposerNamespaceResolver;
 use KaririCode\ClassDiscovery\Scanner\FileScanner;
 
 echo "\n";
 echo "╔══════════════════════════════════════════════════════════╗\n";
-echo "║  Example 12: DiscoveryResult — Post-Scan Processing     ║\n";
+echo "║  Example 12: DiscoveryResult — Post-Scan Processing      ║\n";
 echo "╚══════════════════════════════════════════════════════════╝\n\n";
 
-$resolver = new ComposerNamespaceResolver(
-    composerJsonPath: __DIR__ . '/../composer.json',
-);
-
 // Scan two subtrees independently
-$scannerA = new FileScanner($resolver);
+$scannerA = new FileScanner();
 $resultA  = $scannerA->scan([__DIR__ . '/../src/Controller']);
 
-$scannerB = new FileScanner($resolver);
+$scannerB = new FileScanner();
 $resultB  = $scannerB->scan([__DIR__ . '/../src/Service']);
 
 echo "📂 Scan A (Controller): " . count($resultA) . " class(es)\n";
@@ -67,7 +67,7 @@ foreach ($servicesOnly as $fqcn => $meta) {
 }
 
 // ── filter() with NamespaceFilter ────────────────────────────────
-$allSrc = (new FileScanner($resolver))->scan([__DIR__ . '/../src']);
+$allSrc = (new FileScanner())->scan([__DIR__ . '/../src']);
 echo "\n── allSrc->filter(NamespaceFilter('...Listener')) ─────────\n";
 $nsFilter  = new NamespaceFilter('KaririCode\ClassDiscovery\Example\Listener');
 $listeners = $allSrc->filter($nsFilter);
