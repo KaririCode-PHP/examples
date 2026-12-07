@@ -10,25 +10,36 @@ declare(strict_types=1);
  * !! IMPORTANT PARAMETER NOTES (confirmed from implementations):
  *
  *  currency_format params:
- *    - 'prefix'     string: prepended to the number (e.g. 'R$ ', '$')
+ *    - 'prefix'     string: prepended to the number (e.g. 'R$ ', '$'; default '')
+ *    - 'suffix'     string: appended to the number (e.g. ' €'; default '')
  *    - 'dec_point'  string: decimal separator (default '.', use ',' for pt-BR)
  *    - 'thousands'  string: thousand separator (default ',', use '.' for pt-BR)
- *    - 'decimals'   int:    decimal places (default 2)
+ *    - 'decimals'   int:    decimal places (default 2; a negative value throws)
  *    NO 'locale' or 'currency' params — those do not exist.
+ *    A negative amount puts the sign before the prefix: "-R$ 1.234,50".
+ *
+ *  percentage params:
+ *    - 'decimals' int (default 2), 'dec_point' ('.'), 'thousands' (','), 'suffix' ('%')
+ *    The number is multiplied by 100: 0.15 → "15.00%".
  *
  *  hash params:
  *    - 'algo'  string: hash algorithm (default 'sha256') — NOT 'algorithm'
+ *      An algorithm hash_algos() does not list throws InvalidRuleException.
  *
- *  csv_to_array params:
+ *  csv_to_array params (RFC 4180: quoted separators and line breaks stay in their field):
  *    - 'separator'  string: CSV separator (default ',')
  *    - 'enclosure'  string: CSV enclosure (default '"')
+ *      Both must be different single-byte characters other than a line break.
  *    - 'header'     bool:   if true (default), first CSV row is used as keys
  *                           if false, returns indexed rows
+ *    With a header, repeated names or a record of another width return the
+ *    string unchanged — check the type you get back.
  *
  *  array_to_key_value params:
  *    - 'key'    string: name of the field to use as map key (default 'id')
  *    - 'value'  string: name of the field to use as map value (default 'name')
- *    Input MUST be a list of associative arrays (e.g. [['id'=>1,'name'=>'Alice'],…])
+ *    Input MUST be a list of associative arrays (e.g. [['id'=>1,'name'=>'Alice'],…]);
+ *    a record without the fields comes back unchanged (nothing is dropped).
  *
  * Run: php examples/03-product-import.php
  */
@@ -36,10 +47,9 @@ declare(strict_types=1);
 require_once __DIR__ . '/../vendor/autoload.php';
 
 use KaririCode\Transformer\Configuration\TransformerConfiguration;
-use KaririCode\Transformer\Provider\TransformerServiceProvider;
+use KaririCode\Transformer\Core\TransformerEngine;
 
-$provider = new TransformerServiceProvider();
-$engine = $provider->createEngine();
+$engine = new TransformerEngine();
 
 // ── Numeric rules ─────────────────────────────────────────────────────────────
 
@@ -56,7 +66,7 @@ $numericResult = $engine->transform(
         'price_brl' => [['currency_format', ['prefix' => 'R$ ', 'dec_point' => ',', 'thousands' => '.']]],
         // USD: prefix '$', US formatting (defaults)
         'price_usd' => [['currency_format', ['prefix' => '$']]],
-        // percentage: 0.15 → "15%"  (decimals defaults to 1)
+        // percentage: 0.15 → "15%"  (decimals defaults to 2)
         'discount'  => [['percentage', ['decimals' => 0]]],
         'rank'      => ['ordinal'],           // 3 → "3rd"
         'stock'     => ['number_to_words'],   // 42 → "forty-two"
@@ -123,9 +133,9 @@ printf("  json_decode round-trip       : sku=%s qty=%s\n", $decoded['sku'] ?? '?
 $encResult = $engine->transform(
     [
         'key'    => 'sk_live_kariricode_api_token',
-        'sha256' => 'kariricode-transformer-v2.0.0',
-        'md5'    => 'kariricode-transformer-v2.0.0',
-        'sha1'   => 'kariricode-transformer-v2.0.0',
+        'sha256' => 'kariricode-transformer-v3.0.0',
+        'md5'    => 'kariricode-transformer-v3.0.0',
+        'sha1'   => 'kariricode-transformer-v3.0.0',
     ],
     [
         'key'    => ['base64_encode'],
@@ -150,7 +160,7 @@ printf("  hash sha1      : %s  (40 chars)\n", $encResult->get('sha1'));
 
 // ── TransformerConfiguration: disable tracking for high-throughput paths ──────
 
-$fastEngine = $provider->createEngine(new TransformerConfiguration(trackTransformations: false));
+$fastEngine = new TransformerEngine(configuration: new TransformerConfiguration(trackTransformations: false));
 $bulkResult = $fastEngine->transform(
     ['v1' => 1500.0, 'v2' => 299.9, 'v3' => 0.085],
     [
@@ -162,6 +172,6 @@ $bulkResult = $fastEngine->transform(
 echo "\n═══ TransformerConfiguration(trackTransformations: false) — no log cost\n";
 printf("  v1=%s  v2=%s  v3=%s  log_count=%d\n",
     $bulkResult->get('v1'), $bulkResult->get('v2'), $bulkResult->get('v3'),
-    $bulkResult->transformationCount(), // 0 — tracking disabled
+    $bulkResult->transformationCount(), // 0 — tracking disabled, values still transformed
 );
 echo "═════════════════════════════════════════════════════════════════\n\n";
