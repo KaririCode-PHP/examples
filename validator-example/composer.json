@@ -1,9 +1,10 @@
 {
     "name": "kariricode/validator-example",
-    "description": "Real-world examples for the kariricode/validator library — 52 rules, all usage patterns",
+    "description": "Real-world examples for the kariricode/validator library — 57 rules (52 aliases + 5 built in code), all usage patterns",
     "type": "project",
     "require": {
         "php": "^8.4",
+        "kariricode/property-inspector": "^3.0",
         "kariricode/validator": "@dev"
     },
     "repositories": [

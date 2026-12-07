@@ -9,23 +9,33 @@ declare(strict_types=1);
  * cross-field consistency (password ≠ confirmation, dependent fields)
  * and financial instrument identifiers (Luhn, IBAN, BIC).
  *
- * !! PARAMETER REFERENCE (confirmed from implementations):
+ * !! PARAMETER REFERENCE (confirmed from implementations — kariricode/validator 3.0):
  *
- *  same_as          : 'other'(string field name) — value must equal the other field's value
- *  different_from   : 'other'(string field name) — value must differ from the other field
- *  required_with    : 'other'(string field name) — required only when other field is not empty
- *  required_without : 'other'(string field name) — required only when other field is empty
- *  luhn             : no params — Luhn algorithm (credit/debit card numbers)
- *  iban             : no params — ISO 13616 IBAN (international bank account number)
- *  bic              : no params — ISO 9362 BIC/SWIFT code
+ *  same_as          : 'other'(string field path) — the other field exists and the values are identical (===)
+ *  different_from   : 'other'(string field path) — the other field is absent or the values differ (!==)
+ *  required_with    : 'other'(string field path) — required only when the other field is filled in
+ *  required_without : 'other'(string field path) — required only when the other field is not filled in
+ *                     ("filled in" means what 'required' accepts: not null, blank or [])
+ *  luhn             : no params — Luhn algorithm (credit/debit card numbers): a string or int,
+ *                     spaces and hyphens removed, at least 8 digits
+ *  iban             : no params — ISO 13616 IBAN (international bank account number):
+ *                     whitespace and case ignored, ISO 7064 MOD 97-10 check digits
+ *  bic              : no params — ISO 9362 BIC/SWIFT code: 8 or 11 characters
+ *                     (4 + 2 letters, 2 alphanumerics, optional 3-character branch)
+ *
+ *  Cross-field rules read the other field from the data being validated; with
+ *  #[Validate], that data holds the properties that carry the attribute.
  *
  * Run: php examples/04-crossfield-financial.php
  */
 
 require_once __DIR__ . '/../vendor/autoload.php';
 
+use KaririCode\PropertyInspector\Core\ReflectionPropertyInspector;
 use KaririCode\Validator\Attribute\Validate;
-use KaririCode\Validator\Provider\ValidatorServiceProvider;
+use KaririCode\Validator\Core\AttributeValidator;
+use KaririCode\Validator\Core\ValidatorEngine;
+use KaririCode\Validator\Result\ValidationResult;
 
 // ── DTO ───────────────────────────────────────────────────────────────────────
 
@@ -63,7 +73,7 @@ final class PasswordChangeInput
 
 /**
  * Bank transfer form with conditional fields:
- * - promoCode is only required when discounted is true (required_with)
+ * - promoCode is only required when discountType is filled in (required_with)
  * - fallbackBank is only required when primaryBank is empty (required_without)
  */
 final class TransferInput
@@ -90,7 +100,9 @@ final class TransferInput
     #[Validate(['required_with', ['other' => 'discountType']])]
     public string $promoCode = '';
 
-    #[Validate()] // no validation — just drives the conditional
+    // No rules: #[Validate()] only puts the property in the data the
+    // cross-field rules read — it drives the conditional.
+    #[Validate()]
     public string $discountType = '';
 
     /**
@@ -131,13 +143,13 @@ final class PaymentCardInput
      * length → 13 .. 19 digits
      * pattern → digits only
      */
-    #[Validate('required', 'luhn', ['length', ['min' => 13, 'max' => 19]], ['pattern', ['pattern' => '/^\d+$/']])]
+    #[Validate('required', 'luhn', ['length', ['min' => 13, 'max' => 19]], ['pattern', ['pattern' => '/\A\d+\z/']])]
     public string $cardNumber = '';
 
-    #[Validate('required', ['pattern', ['pattern' => '/^(0[1-9]|1[0-2])\/\d{2}$/']])]
+    #[Validate('required', ['pattern', ['pattern' => '/\A(0[1-9]|1[0-2])\/\d{2}\z/']])]
     public string $expiry = '';   // MM/YY
 
-    #[Validate('required', ['length', ['min' => 3, 'max' => 4]], ['pattern', ['pattern' => '/^\d+$/']])]
+    #[Validate('required', ['length', ['min' => 3, 'max' => 4]], ['pattern', ['pattern' => '/\A\d+\z/']])]
     public string $cvv = '';
 
     public function __construct(string $cardNumber, string $expiry, string $cvv)
@@ -150,17 +162,17 @@ final class PaymentCardInput
 
 // ── Setup ─────────────────────────────────────────────────────────────────────
 
-$provider  = new ValidatorServiceProvider();
-$validator = $provider->createAttributeValidator();
+$engine    = new ValidatorEngine();
+$validator = new AttributeValidator($engine, new ReflectionPropertyInspector());
 
-function printResult04(string $label, object $result): void
+function printResult04(string $label, ValidationResult $result): void
 {
     $valid = $result->isValid();
     echo "\n─── {$label} " . str_repeat('─', max(1, 55 - strlen($label))) . "\n";
     echo '  valid  : ' . ($valid ? '✅ true' : '❌ false') . PHP_EOL;
     if (! $valid) {
-        foreach ($result->getErrors() as $err) {
-            printf("  ✗ %-20s %s\n", $err->field . ':', $err->message);
+        foreach ($result->errors as $err) {
+            printf("  ✗ %-20s %s [%s]\n", $err->field . ':', $err->message, $err->errorCode);
         }
     }
     echo PHP_EOL;
@@ -182,7 +194,7 @@ $badPwd = new PasswordChangeInput('SamePass1', 'SamePass1', 'DifferentPass!');
 $result  = $validator->validate($badPwd);
 printResult04('Password B — same password + mismatch', $result);
 assert(! $result->isValid(), 'B: should fail (different_from + same_as)');
-$errorFields = array_column($result->getErrors(), 'field');
+$errorFields = $result->failedFields();
 assert(in_array('newPassword',     $errorFields, true), 'B: newPassword same as current');
 assert(in_array('confirmPassword', $errorFields, true), 'B: confirmPassword mismatch');
 
@@ -219,6 +231,7 @@ $badTransfer = new TransferInput(
 $result = $validator->validate($badTransfer);
 printResult04('Transfer B — missing promo + no bank', $result);
 assert(! $result->isValid(), 'Transfer B: should fail (required_with + required_without)');
+assert($result->failedFields() === ['promoCode', 'fallbackBank'], 'Transfer B: only the conditional fields fail');
 
 // ┌──────────────────────────────────────────────────────────────────────────┐
 // │  Financial: Luhn (Credit Card)                                            │
@@ -242,18 +255,17 @@ assert(! $result->isValid(), 'Card B: should fail');
 
 echo "─── Engine API: IBAN + BIC spot checks ───────────────────────────────────\n\n";
 
-$engine = $provider->createEngine();
-
 $cases = [
     ['iban' => 'GB82WEST12345698765432', 'bic' => 'DEUTDEDB',    'expect' => true],
-    ['iban' => 'INVALIDIBAN000000000',   'bic' => 'TOOSHORT',    'expect' => false],
-    ['iban' => 'DE89370400440532013000','bic' => 'COBADEFFXXX', 'expect' => true],
+    ['iban' => 'INVALIDIBAN000000000',   'bic' => 'DEUTDE',      'expect' => false], // bad IBAN; BIC too short (6)
+    ['iban' => 'DE89370400440532013000', 'bic' => 'COBADEFFXXX', 'expect' => true],
 ];
 
 foreach ($cases as $c) {
     $r    = $engine->validate($c, ['iban' => ['iban'], 'bic' => ['bic']]);
     $icon = ($r->isValid() === $c['expect']) ? '✅' : '❌ UNEXPECTED';
     printf("  IBAN %-25s BIC %-14s %s\n", $c['iban'], $c['bic'], $icon);
+    assert($r->isValid() === $c['expect'], "IBAN/BIC: unexpected result for {$c['iban']} / {$c['bic']}");
 }
 
 echo PHP_EOL;

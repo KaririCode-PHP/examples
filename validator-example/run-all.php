@@ -8,7 +8,10 @@ declare(strict_types=1);
  * Usage:
  *   php run-all.php
  *
- * Each example is run as a child process so that failures are isolated.
+ * Each example is run as a child process so that failures are isolated,
+ * with assertions enabled (zend.assertions=1, assert.exception=1): a php.ini
+ * with zend.assertions=-1, the production default, would compile every
+ * assert() in the examples out and let a broken check pass.
  * A green summary is printed at the end.
  */
 
@@ -41,7 +44,7 @@ foreach ($examples as $script) {
     // Run the example and capture output + exit code
     $output   = [];
     $exitCode = 0;
-    exec("{$php} " . escapeshellarg($path) . ' 2>&1', $output, $exitCode);
+    exec("{$php} -d zend.assertions=1 -d assert.exception=1 " . escapeshellarg($path) . ' 2>&1', $output, $exitCode);
 
     foreach ($output as $line) {
         echo "│  {$line}\n";
@@ -59,7 +62,7 @@ foreach ($examples as $script) {
 
 echo "╔══════════════════════════════════════════════════════════╗\n";
 printf("║  Results: %d/%d passed", $ok, count($examples));
-echo str_repeat(' ', 46 - strlen("  Results: {$ok}/" . count($examples) . " passed")) . "║\n";
+echo str_repeat(' ', 58 - strlen("  Results: {$ok}/" . count($examples) . " passed")) . "║\n";
 echo "╚══════════════════════════════════════════════════════════╝\n\n";
 
 if ($fail > 0) {
