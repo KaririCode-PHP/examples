@@ -1,30 +1,30 @@
-<div align="center">
-
 # KaririCode Examples
 
-[![PHP 8.4+](https://img.shields.io/badge/PHP-8.4%2B-777BB4?logo=php&logoColor=white)](https://www.php.net/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-22c55e.svg)](../LICENSE)
-[![ARFA 1.3](https://img.shields.io/badge/ARFA-1.3-blue)](https://kariricode.org)
-[![KaririCode Framework](https://img.shields.io/badge/KaririCode-Framework-orange)](https://kariricode.org)
+Runnable examples for the KaririCode transformer, sanitizer, dotenv and class-discovery libraries.
 
-**Real-world PHP 8.4 examples for every library in the KaririCode Framework ecosystem.**
+## Contents
 
-33 example files · 4 libraries · 100% rule and feature coverage · all runnable with a single command.
-
-[Transformer](#-transformer-example) · [Sanitizer](#-sanitizer-example) · [Dotenv](#-dotenv-example) · [ClassDiscovery](#-classdiscovery-example) · [Running All](#running-everything)
-
-</div>
-
----
+- [Overview](#overview)
+- [Requirements](#requirements)
+- [Installation](#installation)
+- [Usage](#usage)
+- [Transformer example](#transformer-example)
+- [Sanitizer example](#sanitizer-example)
+- [Dotenv example](#dotenv-example)
+- [ClassDiscovery example](#classdiscovery-example)
+- [Library versions](#library-versions)
+- [Security](#security)
+- [Contributing](#contributing)
+- [License](#license)
 
 ## Overview
 
 This monorepo contains runnable example projects for each KaririCode Framework library. Every example is:
 
-- ✅ **Self-contained** — has its own `composer.json` and `vendor/`
-- ✅ **Commented** — every parameter documented with `!! PARAMETER REFERENCE` blocks
-- ✅ **Verified** — all assertions pass, all rules demonstrated
-- ✅ **ARFA 1.3 compliant** — follows KaririCode architectural standards
+- **Self-contained** — has its own `composer.json` and `vendor/`
+- **Commented** — every parameter documented with `!! PARAMETER REFERENCE` blocks
+- **Verified** — all assertions pass, all rules demonstrated
+- **ARFA 1.3 compliant** — follows KaririCode architectural standards
 
 ```
 kariricode-examples/
@@ -34,9 +34,52 @@ kariricode-examples/
 └── classdiscovery-example/    # 13 examples · all scanners & filters
 ```
 
----
+## Requirements
 
-## 🔄 Transformer Example
+- PHP 8.4 or newer
+- Composer
+
+## Installation
+
+Each example is a Composer project of its own:
+
+```bash
+git clone https://github.com/KaririCode-PHP/examples.git
+cd examples/transformer-example
+composer install
+```
+
+## Usage
+
+### Individual projects
+
+```bash
+# Transformer
+cd transformer-example && composer install
+php examples/06-all-rules.php           # all 32 rules
+
+# Sanitizer
+cd sanitizer-example && composer install
+php examples/06-all-rules-coverage.php  # all 33 rules
+
+# Dotenv
+cd dotenv-example && composer install
+php run-all.php                          # all 8 examples
+
+# ClassDiscovery
+cd classdiscovery-example && composer install
+php run-all.php                          # all 13 examples
+```
+
+### All at once
+
+```bash
+for dir in transformer-example sanitizer-example dotenv-example classdiscovery-example; do
+    echo "=== $dir ===" && cd "$dir" && composer install -q && php run-all.php && cd ..
+done
+```
+
+## Transformer example
 
 > **Turning raw data into clean, structured values** — 32 built-in transformation rules.
 
@@ -87,9 +130,7 @@ $result->transformationCount();        // 2
 cd transformer-example && composer install && php examples/06-all-rules.php
 ```
 
----
-
-## 🧹 Sanitizer Example
+## Sanitizer example
 
 > **Cleaning and normalizing untrusted input** — 33 built-in sanitization rules.
 
@@ -141,9 +182,7 @@ $result->getSanitizedData(); // ['name' => 'Walmir Silva', 'price' => 0.01]
 cd sanitizer-example && composer install && php examples/06-all-rules-coverage.php
 ```
 
----
-
-## 🌱 Dotenv Example
+## Dotenv example
 
 > **Type-safe environment configuration** — loading, casting, validation, encryption, and cascading.
 
@@ -185,13 +224,11 @@ env('MISSING', 'default'); // 'default' — never throws
 cd dotenv-example && composer install && php run-all.php
 ```
 
----
-
-## 🔍 ClassDiscovery Example
+## ClassDiscovery example
 
 > **Automatic class discovery** — token-based and reflection scanners, multi-tier caching, attribute filters.
 
-[`classdiscovery-example/`](classdiscovery-example/) · [README](classdiscovery-example/README.md)
+[`classdiscovery-example/`](classdiscovery-example/)
 
 ### What it covers
 
@@ -237,48 +274,14 @@ echo $result->count() . " controllers in "
 cd classdiscovery-example && composer install && php run-all.php
 ```
 
----
+## Library versions
 
-## Running Everything
-
-### Individual projects
-
-```bash
-# Transformer
-cd transformer-example && composer install
-php examples/06-all-rules.php           # all 32 rules
-
-# Sanitizer
-cd sanitizer-example && composer install
-php examples/06-all-rules-coverage.php  # all 33 rules
-
-# Dotenv
-cd dotenv-example && composer install
-php run-all.php                          # all 8 examples
-
-# ClassDiscovery
-cd classdiscovery-example && composer install
-php run-all.php                          # all 13 examples
-```
-
-### All at once
-
-```bash
-for dir in transformer-example sanitizer-example dotenv-example classdiscovery-example; do
-    echo "=== $dir ===" && cd "$dir" && composer install -q && php run-all.php && cd ..
-done
-```
-
----
-
-## Library Versions
-
-| Library | Version | Examples | Rules / Features |
+| Library | Constraint in the example | Examples | Rules / Features |
 |---------|---------|----------|-----------------|
-| [`kariricode/transformer`](https://github.com/KaririCode-Framework/kariricode-transformer) | v2.0.0 | 6 | 32 rules |
-| [`kariricode/sanitizer`](https://github.com/KaririCode-Framework/kariricode-sanitizer) | v2.x | 6 | 33 rules |
-| [`kariricode/dotenv`](https://github.com/KaririCode-Framework/kariricode-dotenv) | v4.x | 8 | Full feature set |
-| [`kariricode/class-discovery`](https://github.com/KaririCode-Framework/kariricode-classdiscovery) | v2.x | 13 | All scanners & filters |
+| [`kariricode/transformer`](https://github.com/KaririCode-PHP/transformer) | `@dev` | 6 | 32 rules |
+| [`kariricode/sanitizer`](https://github.com/KaririCode-PHP/sanitizer) | `@dev` | 6 | 33 rules |
+| [`kariricode/dotenv`](https://github.com/KaririCode-PHP/dotenv) | `@dev` | 8 | Full feature set |
+| [`kariricode/class-discovery`](https://github.com/KaririCode-PHP/class-discovery) | `*` | 13 | All scanners & filters |
 
 ---
 
@@ -291,3 +294,19 @@ Part of the [KaririCode Framework](https://kariricode.org) ecosystem.
 *Built with ❤️ by [Walmir Silva](https://github.com/walmirsilva) · KaririCode Framework*
 
 </div>
+
+## Security
+
+Report a vulnerability privately through
+[GitHub security advisories](https://github.com/KaririCode-PHP/examples/security/advisories/new);
+please do not open a public issue.
+
+## Contributing
+
+Questions and bug reports go to
+[GitHub issues](https://github.com/KaririCode-PHP/examples/issues); pull
+requests must pass the CI gates.
+
+## License
+
+MIT. The repository has no LICENSE file yet.
