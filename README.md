@@ -2,7 +2,7 @@
 
 [![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
-Runnable examples for the KaririCode transformer, sanitizer, dotenv and class-discovery libraries.
+Runnable examples for the KaririCode transformer, sanitizer, validator, dotenv and class-discovery libraries.
 
 ## Contents
 
@@ -12,6 +12,7 @@ Runnable examples for the KaririCode transformer, sanitizer, dotenv and class-di
 - [Usage](#usage)
 - [Transformer example](#transformer-example)
 - [Sanitizer example](#sanitizer-example)
+- [Validator example](#validator-example)
 - [Dotenv example](#dotenv-example)
 - [ClassDiscovery example](#classdiscovery-example)
 - [Library versions](#library-versions)
@@ -24,14 +25,15 @@ Runnable examples for the KaririCode transformer, sanitizer, dotenv and class-di
 This monorepo contains runnable example projects for each KaririCode Framework library. Every example is:
 
 - **Self-contained** — has its own `composer.json` and `vendor/`
-- **Commented** — every parameter documented with `!! PARAMETER REFERENCE` blocks
-- **Verified** — all assertions pass, all rules demonstrated
+- **Commented** — most scripts document the parameters they use in a `!! PARAMETER REFERENCE` block
+- **Run against `main`** — installs its library from a sibling clone, so it runs the library's current `main`
 - **ARFA 1.3 compliant** — follows KaririCode architectural standards
 
 ```
-kariricode-examples/
+examples/
 ├── transformer-example/       # 6 examples · 32 rules
 ├── sanitizer-example/         # 6 examples · 33 rules
+├── validator-example/         # 6 examples · 57 rules
 ├── dotenv-example/            # 8 examples · full v4 feature set
 └── classdiscovery-example/    # 13 examples · all scanners & filters
 ```
@@ -40,29 +42,44 @@ kariricode-examples/
 
 - PHP 8.4 or newer
 - Composer
+- Git, to clone the libraries next to this repository
 
 ## Installation
 
-Each example is a Composer project of its own:
+Each example is a Composer project of its own. It installs its library from a
+path repository, `../../<library>`, so clone the libraries next to this
+repository, in folders named like their GitHub repositories:
 
 ```bash
-git clone https://github.com/KaririCode-PHP/examples.git
+mkdir kariricode && cd kariricode
+for repo in examples transformer sanitizer validator dotenv class-discovery; do
+    git clone "https://github.com/KaririCode-PHP/$repo.git"
+done
 cd examples/transformer-example
 composer install
 ```
+
+The other dependencies, such as `kariricode/contract` and
+`kariricode/property-inspector`, come from Packagist.
 
 ## Usage
 
 ### Individual projects
 
+Each block starts at the repository root.
+
 ```bash
 # Transformer
 cd transformer-example && composer install
-php examples/06-all-rules.php           # all 32 rules
+php examples/06-all-rules.php            # all 32 rules, exit 1 on a failure
 
 # Sanitizer
 cd sanitizer-example && composer install
-php examples/06-all-rules-coverage.php  # all 33 rules
+php examples/06-all-rules-coverage.php   # all 33 rules
+
+# Validator
+cd validator-example && composer install
+php run-all.php                          # all 6 examples, assertions enabled
 
 # Dotenv
 cd dotenv-example && composer install
@@ -73,11 +90,24 @@ cd classdiscovery-example && composer install
 php run-all.php                          # all 13 examples
 ```
 
+The validator scripts check their results with `assert()`. A php.ini with
+`zend.assertions=-1`, the production default, compiles those checks out, so
+`validator-example/run-all.php` runs each script with
+`-d zend.assertions=1 -d assert.exception=1`. Pass the same flags to run one of
+them directly. The sanitizer scripts use a check that always runs.
+
 ### All at once
 
+From the repository root, this runs every script of every example and stops at
+the first failure:
+
 ```bash
-for dir in transformer-example sanitizer-example dotenv-example classdiscovery-example; do
-    echo "=== $dir ===" && cd "$dir" && composer install -q && php run-all.php && cd ..
+for dir in transformer-example sanitizer-example validator-example dotenv-example classdiscovery-example; do
+    (cd "$dir" && composer install -q &&
+        for f in examples/*.php; do
+            php -d zend.assertions=1 -d assert.exception=1 "$f" > /dev/null || { echo "FAIL $dir/$f"; exit 1; }
+            echo "ok   $dir/$f"
+        done) || break
 done
 ```
 
@@ -91,12 +121,12 @@ done
 
 | # | Example | Highlights |
 |---|---------|-----------|
-| 01 | [user-profile.php](transformer-example/examples/01-user-profile.php) | `#[Transform]` attributes, String + Date + Brazilian rules, `TransformationResult` inspection |
-| 02 | [brazilian-documents.php](transformer-example/examples/02-brazilian-documents.php) | CPF, CNPJ, CEP, phone — `AttributeTransformer` vs `TransformerEngine` |
+| 01 | [user-profile.php](transformer-example/examples/01-user-profile.php) | `#[Transform]` on a readonly DTO, `TransformedObject`, String + Brazilian + Date rules, `TransformationResult` inspection |
+| 02 | [brazilian-documents.php](transformer-example/examples/02-brazilian-documents.php) | CPF, CNPJ (alphanumeric too), CEP, phone — `AttributeTransformer` vs `TransformerEngine`, `isFieldTransformed()` |
 | 03 | [product-import.php](transformer-example/examples/03-product-import.php) | Numeric, Data (5), Encoding (3) rules, `TransformerConfiguration` |
-| 04 | [data-pipeline.php](transformer-example/examples/04-data-pipeline.php) | Structure (5) rules, dot notation, inline rules, `merge()` |
-| 05 | [content-management.php](transformer-example/examples/05-content-management.php) | Date (4) + Encoding (3), base64 round-trip, hash comparison |
-| 06 | [all-rules.php](transformer-example/examples/06-all-rules.php) | **All 32 rules** — smoke test with parameter reference |
+| 04 | [data-pipeline.php](transformer-example/examples/04-data-pipeline.php) | Structure (5) rules, dot notation, inline rules, two passes combined |
+| 05 | [content-management.php](transformer-example/examples/05-content-management.php) | Date (4) + Encoding (3), `timezone`, base64 round-trip, hash comparison |
+| 06 | [all-rules.php](transformer-example/examples/06-all-rules.php) | **All 32 rules** — parameter reference, expected outputs, registry coverage |
 
 ### All 32 rules at a glance
 
@@ -113,20 +143,26 @@ Structure (5): flatten  unflatten  pluck  group_by  rename_keys
 ### Quick API
 
 ```php
-use KaririCode\Transformer\Provider\TransformerServiceProvider;
+use KaririCode\Transformer\Core\TransformerEngine;
 
-$engine = (new TransformerServiceProvider())->createEngine();
+$engine = new TransformerEngine();       // the 32 built-in rules
 $result = $engine->transform(
     ['name' => 'hello world', 'cpf' => '123.456.789-09'],
-    ['name' => ['camel_case'], 'cpf' => ['cpf_to_digits']]
+    ['name' => ['camel_case'], 'cpf' => ['cpf_to_digits']],
 );
 
-$result->get('name');                  // "helloWorld"
+$result->get('name');                  // 'helloWorld'
+$result->transformed;                  // ['name' => 'helloWorld', 'cpf' => '12345678909']
 $result->wasTransformed();             // true
 $result->transformedFields();          // ['name', 'cpf']
 $result->isFieldTransformed('name');   // true
 $result->transformationCount();        // 2
 ```
+
+`#[Transform]` on objects goes through `AttributeTransformer`, which takes a
+`PropertyInspector` and a `PropertyChangeApplier`; the example passes the
+`ReflectionPropertyInspector` and `ReflectionChangeApplier` of
+`kariricode/property-inspector`.
 
 ```bash
 cd transformer-example && composer install && php examples/06-all-rules.php
@@ -136,52 +172,121 @@ cd transformer-example && composer install && php examples/06-all-rules.php
 
 > **Cleaning and normalizing untrusted input** — 33 built-in sanitization rules.
 
-[`sanitizer-example/`](sanitizer-example/) · [README](sanitizer-example/README.md)
+[`sanitizer-example/`](sanitizer-example/) · [README](sanitizer-example/README.md) (in Portuguese)
 
 ### What it covers
 
 | # | Example | Highlights |
 |---|---------|-----------|
-| 01 | [user-registration.php](sanitizer-example/examples/01-user-registration.php) | `#[Sanitize]` DTO, trim/capitalize/email_filter/digits_only, normalized bio |
+| 01 | [user-registration.php](sanitizer-example/examples/01-user-registration.php) | `#[Sanitize]` DTO sanitized into a copy, trim/capitalize/email_filter/digits_only, normalized bio, `truncate` |
 | 02 | [blog-post.php](sanitizer-example/examples/02-blog-post.php) | `strip_tags` vs `html_purify`, slug generation, truncate |
-| 03 | [brazilian-documents.php](sanitizer-example/examples/03-brazilian-documents.php) | CPF, CNPJ, CEP — `digits_only → format_*` pipeline ordering |
-| 04 | [product-import.php](sanitizer-example/examples/04-product-import.php) | `to_float → round → clamp`, negative/overflow clamping |
-| 05 | [engine-api.php](sanitizer-example/examples/05-engine-api.php) | Raw array Engine API, dot-notation nested fields, `normalize_date` |
-| 06 | [all-rules-coverage.php](sanitizer-example/examples/06-all-rules-coverage.php) | **All 33 rules** — smoke test with full parameter reference |
+| 03 | [brazilian-documents.php](sanitizer-example/examples/03-brazilian-documents.php) | `format_cpf`, `format_cnpj` (alphanumeric CNPJ too), `format_cep`; why `digits_only` must not run before `format_cnpj` |
+| 04 | [product-import.php](sanitizer-example/examples/04-product-import.php) | `to_float → round → clamp`, `to_int`, `html_purify`, slug |
+| 05 | [engine-api.php](sanitizer-example/examples/05-engine-api.php) | `SanitizerEngine` on raw arrays, `SanitizationResult`, dot-notation nested fields, `normalize_date` |
+| 06 | [all-rules-coverage.php](sanitizer-example/examples/06-all-rules-coverage.php) | **All 33 rules** — the 14 that 01–05 skip, in depth, plus a smoke test of the other 19; fails if a registered rule goes unused |
 
 ### All 33 rules at a glance
 
 ```
-String  (8): trim  normalize_whitespace  normalize_line_endings  truncate
-             replace  regex_replace  strip_non_printable  slug
-Case    (3): capitalize  lower_case  upper_case
-Html    (5): strip_tags  html_purify  html_encode  html_decode  url_encode
-Type    (4): to_float  to_int  to_bool  to_string  to_array
-Numeric (3): round  clamp  to_string
-Date    (2): normalize_date  timestamp_to_date
-Filter  (3): digits_only  alpha_only  alphanumeric_only  email_filter
-Format  (3): format_cpf  format_cnpj  format_cep
+String    (12): trim  lower_case  upper_case  capitalize  slug  truncate
+                normalize_whitespace  normalize_line_endings  pad  replace
+                regex_replace  strip_non_printable
+Html       (5): strip_tags  html_encode  html_decode  html_purify  url_encode
+Numeric    (4): to_int  to_float  clamp  round
+Type       (3): to_bool  to_string  to_array
+Date       (2): normalize_date  timestamp_to_date
+Filter     (4): digits_only  alpha_only  alphanumeric_only  email_filter
+Brazilian  (3): format_cpf  format_cnpj  format_cep
 ```
 
 ### Quick API
 
 ```php
-use KaririCode\Sanitizer\Provider\SanitizerServiceProvider;
+use KaririCode\Sanitizer\Core\SanitizerEngine;
 
 // Array API — no DTO needed
-$engine = (new SanitizerServiceProvider())->createEngine();
+$engine = new SanitizerEngine();         // the 33 built-in rules
 $result = $engine->sanitize(
     ['name' => '  walmir silva  ', 'price' => '-5'],
     [
         'name'  => ['trim', 'capitalize'],
         'price' => ['to_float', ['clamp', ['min' => 0.01, 'max' => 9999.99]]],
-    ]
+    ],
 );
-$result->getSanitizedData(); // ['name' => 'Walmir Silva', 'price' => 0.01]
+
+$result->sanitized;          // ['name' => 'Walmir Silva', 'price' => 0.01]
+$result->modifiedFields();   // ['name', 'price']
 ```
+
+`AttributeSanitizer` reads `#[Sanitize]` with the same two
+`kariricode/property-inspector` classes and returns a sanitized copy; the object
+it receives is never changed.
 
 ```bash
 cd sanitizer-example && composer install && php examples/06-all-rules-coverage.php
+```
+
+## Validator example
+
+> **Checking input against declarative rules** — 57 rules: 52 registered by alias, 5 built in code.
+
+[`validator-example/`](validator-example/) · [README](validator-example/README.md)
+
+### What it covers
+
+| # | Example | Highlights |
+|---|---------|-----------|
+| 01 | [user-registration.php](validator-example/examples/01-user-registration.php) | `#[Validate]`, `AttributeValidator`, every error of every field, `failedFields()`, `errorsFor()` |
+| 02 | [ecommerce-product.php](validator-example/examples/02-ecommerce-product.php) | Numeric, date and collection rules; `range` (inclusive) vs `between` (exclusive); one engine for DTOs and arrays |
+| 03 | [brazilian-documents.php](validator-example/examples/03-brazilian-documents.php) | `cpf`, `cnpj` (numeric and alphanumeric), `cep`, `pis`; batch checks with the engine |
+| 04 | [crossfield-financial.php](validator-example/examples/04-crossfield-financial.php) | `same_as`, `different_from`, `required_with`, `required_without`, `luhn`, `iban`, `bic` |
+| 05 | [logic-advanced.php](validator-example/examples/05-logic-advanced.php) | `#[ValidationGroup]`, `CallbackRule`, `CompositeRule`, `ConditionalRule`, `AtLeastOneOfRule`, `EachRule`, a custom alias |
+| 06 | [all-rules-coverage.php](validator-example/examples/06-all-rules-coverage.php) | **All 57 rules** — a valid and an invalid value per rule; fails unless every registered alias is exercised |
+
+### All 57 rules at a glance
+
+```
+Logic       (8): required  not_null  nullable  choice
+                 + AtLeastOneOfRule  CallbackRule  CompositeRule  ConditionalRule
+String     (15): email  url  length  pattern  not_empty  alpha  alphanumeric  uuid
+                 ulid  ip  json  hostname  slug  starts_with  ends_with
+Numeric     (6): integer  decimal  positive  negative  negative_or_zero  range
+Comparison  (7): equal_to  not_equal_to  greater_than  greater_than_or_equal
+                 less_than  less_than_or_equal  between
+Date        (4): date_format  date_before  date_after  date_between
+Type        (2): type  instance_of
+Collection  (4): count  unique  key_exists  + EachRule
+Cross-field (4): same_as  different_from  required_with  required_without
+Financial   (3): luhn  iban  bic
+Brazilian   (4): cpf  cnpj  cep  pis
+```
+
+The lower-case names are the 52 aliases `new ValidatorEngine()` registers. The
+five `*Rule` classes wrap closures or other rules, so they are built in code.
+
+### Quick API
+
+```php
+use KaririCode\Validator\Core\ValidatorEngine;
+
+$engine = new ValidatorEngine();         // the 52 aliases
+$result = $engine->validate(
+    ['email' => 'ana@example', 'age' => 17],
+    ['email' => ['required', 'email'], 'age' => ['integer', ['range', ['min' => 18]]]],
+);
+
+$result->isValid();                           // false
+$result->failedFields();                      // ['email', 'age']
+$result->messages();                          // ['email' => ['The email must be a valid email address.'],
+                                              //  'age' => ['The age must be at least 18.']]
+$result->firstErrorFor('email')?->errorCode;  // 'string.email'
+```
+
+`AttributeValidator` validates `#[Validate]` DTOs with the same engine and the
+`ReflectionPropertyInspector` of `kariricode/property-inspector`.
+
+```bash
+cd validator-example && composer install && php run-all.php
 ```
 
 ## Dotenv example
@@ -194,14 +299,14 @@ cd sanitizer-example && composer install && php examples/06-all-rules-coverage.p
 
 | # | Example | Highlights |
 |---|---------|-----------|
-| 01 | [basic-loading.php](dotenv-example/examples/01-basic-loading.php) | `Dotenv::load()`, `get()`, variable interpolation, `isLoaded()` |
+| 01 | [basic-loading.php](dotenv-example/examples/01-basic-loading.php) | `$dotenv->load()`, `get()`, variable interpolation, `isLoaded()` |
 | 02 | [type-casting.php](dotenv-example/examples/02-type-casting.php) | Auto type detection: int, float, bool, null, JSON array |
 | 03 | [validation-dsl.php](dotenv-example/examples/03-validation-dsl.php) | Fluent DSL: `required`, `between`, `allowedValues`, `custom`, collect-all errors |
 | 04 | [schema-validation.php](dotenv-example/examples/04-schema-validation.php) | Declarative `.env.schema` — no PHP validation code needed |
 | 05 | [encryption.php](dotenv-example/examples/05-encryption.php) | AES-256-GCM: `KeyPair::generate()`, `Encryptor`, transparent decrypt on load |
 | 06 | [processors.php](dotenv-example/examples/06-processors.php) | `addProcessor()`: Trim, Base64, CSV, UrlNormalizer, custom by glob |
 | 07 | [boot-env.php](dotenv-example/examples/07-boot-env.php) | Cascade `.env → .env.local → .env.{env} → .env.{env}.local`, `debug()` |
-| 08 | [env-helper.php](dotenv-example/examples/08-env-helper.php) | `env()` global helper — typed, default-safe, Laravel-compatible |
+| 08 | [env-helper.php](dotenv-example/examples/08-env-helper.php) | `env()` helper (`use function KaririCode\Dotenv\env`) — typed, default-safe, Laravel-style |
 
 ### Quick API
 
@@ -236,40 +341,38 @@ cd dotenv-example && composer install && php run-all.php
 
 | # | Example | Highlights |
 |---|---------|-----------|
-| 01 | [basic-file-scanner.php](classdiscovery-example/examples/01-basic-file-scanner.php) | `FileScanner`, `ComposerNamespaceResolver`, `DiscoveryResult`, scan timing |
-| 02 | [attribute-filter-route.php](classdiscovery-example/examples/02-attribute-filter-route.php) | `AttributeFilter` — find only `#[Route]`-annotated classes |
+| 01 | [basic-file-scanner.php](classdiscovery-example/examples/01-basic-file-scanner.php) | `FileScanner`, `DiscoveryResult`, scan timing; `ComposerNamespaceResolver` as a PSR-4 cross-check |
+| 02 | [attribute-filter-route.php](classdiscovery-example/examples/02-attribute-filter-route.php) | `AttributeFilter(Route::class)` — classes with `#[Route]` on the class, a method or a property |
 | 03 | [service-auto-registration.php](classdiscovery-example/examples/03-service-auto-registration.php) | DI container auto-registration via `#[Service]` |
 | 04 | [event-listener-discovery.php](classdiscovery-example/examples/04-event-listener-discovery.php) | Event dispatcher map from `#[EventListener]` |
 | 05 | [file-cache-strategy.php](classdiscovery-example/examples/05-file-cache-strategy.php) | `FileCacheStrategy` — cold vs warm performance comparison |
 | 06 | [reflection-scanner.php](classdiscovery-example/examples/06-reflection-scanner.php) | `ReflectionScanner` — full attribute instances, methods, properties |
-| 07 | [attribute-scanner.php](classdiscovery-example/examples/07-attribute-scanner.php) | `AttributeScanner::scanForAttribute()` — 10× faster, no class loading |
-| 08 | [composite-filter.php](classdiscovery-example/examples/08-composite-filter.php) | `CompositeFilter::and()` / `::or()`, `NamespaceFilter`, `StructuralFilter` |
+| 07 | [attribute-scanner.php](classdiscovery-example/examples/07-attribute-scanner.php) | `AttributeScanner` — `scanForAttribute()`, `scanForAttributes()`, `discover()`; never loads the scanned classes |
+| 08 | [composite-filter.php](classdiscovery-example/examples/08-composite-filter.php) | `new CompositeFilter(true\|false, …)` (all or any), `NamespaceFilter`, `InterfaceFilter`, `StructuralFilter` |
 | 09 | [chain-cache-strategy.php](classdiscovery-example/examples/09-chain-cache-strategy.php) | `ChainCacheStrategy` — Memory (L1) + File (L2) tiered cache |
-| 10 | [directory-scanner.php](classdiscovery-example/examples/10-directory-scanner.php) | `DirectoryScanner` — depth limit, glob pattern, symlink policy |
-| 11 | [dependency-analyzer.php](classdiscovery-example/examples/11-dependency-analyzer.php) | `DependencyAnalyzer`, Tarjan circular dependency detection |
+| 10 | [directory-scanner.php](classdiscovery-example/examples/10-directory-scanner.php) | `DirectoryScanner` — depth limit (a deeper tree is refused with error 8710), glob pattern, symlink policy |
+| 11 | [dependency-analyzer.php](classdiscovery-example/examples/11-dependency-analyzer.php) | `DependencyAnalyzer` — `DependencyGraph`, circular dependencies found by depth-first search as `DependencyCycle` |
 | 12 | [result-methods.php](classdiscovery-example/examples/12-result-methods.php) | `filter()`, `merge()`, `hasErrors()`, `hasClass()`, `getClass()` |
-| 13 | [psr11-integration.php](classdiscovery-example/examples/13-psr11-integration.php) | `PSR11Integration`, `ConfiguratorBridge` — framework integration factories |
+| 13 | [psr11-integration.php](classdiscovery-example/examples/13-psr11-integration.php) | `ClassDiscoveryServiceProvider` in a `BindableContainer`, `ConfiguratorBridge` — framework integration |
 
 ### Quick API
 
 ```php
+use KaririCode\ClassDiscovery\Example\Attribute\Route;
 use KaririCode\ClassDiscovery\Filter\AttributeFilter;
-use KaririCode\ClassDiscovery\Scanner\{ComposerNamespaceResolver, FileScanner};
+use KaririCode\ClassDiscovery\Scanner\FileScanner;
 
-$scanner = new FileScanner(new ComposerNamespaceResolver(
-    composerJsonPath: __DIR__ . '/composer.json',
-    includeDevAutoload: false,
-));
-$scanner->addFilter(new AttributeFilter(Route::class));
+$scanner = new FileScanner();                            // token-based, loads nothing
+$scanner->addFilter(new AttributeFilter(Route::class));  // the attribute's FQCN
 
-$result = $scanner->scan(['src/Controller']);
+$result = $scanner->scan([__DIR__ . '/src/Controller']);
 
 foreach ($result as $fqcn => $meta) {
-    // $meta->filePath, $meta->attributes[], $meta->isFinal, ...
+    // $meta->filePath, $meta->attributes, $meta->methods, $meta->isFinal, ...
 }
 
 echo $result->count() . " controllers in "
-   . round($result->getScanDuration() * 1000, 1) . "ms\n";
+   . round($result->getScanDuration() * 1000, 1) . " ms\n";
 ```
 
 ```bash
@@ -278,12 +381,18 @@ cd classdiscovery-example && composer install && php run-all.php
 
 ## Library versions
 
-| Library | Constraint in the example | Examples | Rules / Features |
-|---------|---------|----------|-----------------|
-| [`kariricode/transformer`](https://github.com/KaririCode-PHP/transformer) | `@dev` | 6 | 32 rules |
-| [`kariricode/sanitizer`](https://github.com/KaririCode-PHP/sanitizer) | `@dev` | 6 | 33 rules |
-| [`kariricode/dotenv`](https://github.com/KaririCode-PHP/dotenv) | `@dev` | 8 | Full feature set |
-| [`kariricode/class-discovery`](https://github.com/KaririCode-PHP/class-discovery) | `*` | 13 | All scanners & filters |
+| Library | Tested with | Constraint in the example | Examples | Rules / features |
+|---------|-------------|---------------------------|----------|------------------|
+| [`kariricode/transformer`](https://github.com/KaririCode-PHP/transformer) | 3.0.0 | `@dev` | 6 | 32 rules |
+| [`kariricode/sanitizer`](https://github.com/KaririCode-PHP/sanitizer) | 2.0.0 | `@dev` | 6 | 33 rules |
+| [`kariricode/validator`](https://github.com/KaririCode-PHP/validator) | 3.0.0 | `@dev` | 6 | 57 rules |
+| [`kariricode/dotenv`](https://github.com/KaririCode-PHP/dotenv) | 4.5.0 | `@dev` | 8 | Full feature set |
+| [`kariricode/class-discovery`](https://github.com/KaririCode-PHP/class-discovery) | 2.0.0 | `*` | 13 | All scanners & filters |
+| [`kariricode/property-inspector`](https://github.com/KaririCode-PHP/property-inspector) | 3.0.0 | `^3.0` | — | Attribute API of the transformer, sanitizer and validator examples |
+
+The first five install from their sibling clones, so the examples run each
+library's `main`, which holds the code of the version shown.
+`kariricode/property-inspector` comes from Packagist.
 
 ---
 
@@ -291,7 +400,7 @@ cd classdiscovery-example && composer install && php run-all.php
 
 Part of the [KaririCode Framework](https://kariricode.org) ecosystem.
 
-[GitHub Organization](https://github.com/KaririCode-Framework) · [Packagist](https://packagist.org/packages/kariricode/) · [Community](https://kariricode.org/community) · [Docs](https://docs.kariricode.org)
+[GitHub Organization](https://github.com/KaririCode-PHP) · [Packagist](https://packagist.org/packages/kariricode/) · [Community](https://kariricode.org/community) · [Docs](https://docs.kariricode.org)
 
 *Built with ❤️ by [Walmir Silva](https://github.com/walmirsilva) · KaririCode Framework*
 

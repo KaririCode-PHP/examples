@@ -5,7 +5,7 @@
 [![PHP 8.4+](https://img.shields.io/badge/PHP-8.4%2B-777BB4?logo=php&logoColor=white)](https://www.php.net/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-22c55e.svg)](../../LICENSE)
 [![PHPStan Level 9](https://img.shields.io/badge/PHPStan-Level%209-4F46E5)](https://phpstan.org/)
-[![kariricode/dotenv](https://img.shields.io/badge/kariricode%2Fdotenv-v4.x-orange)](https://github.com/KaririCode-Framework/kariricode-dotenv)
+[![kariricode/dotenv](https://img.shields.io/badge/kariricode%2Fdotenv-v4.x-orange)](https://github.com/KaririCode-PHP/dotenv)
 [![ARFA 1.3](https://img.shields.io/badge/ARFA-1.3-blue)](https://kariricode.org)
 [![KaririCode Framework](https://img.shields.io/badge/KaririCode-Framework-orange)](https://kariricode.org)
 
@@ -62,12 +62,12 @@ One library. **Zero manual casting. Zero undefined key warnings. Zero plaintext 
 ## Installation
 
 ```bash
-git clone https://github.com/KaririCode-Framework/kariricode-examples.git
-cd kariricode-examples/dotenv-example
+git clone https://github.com/KaririCode-PHP/examples.git
+cd examples/dotenv-example
 composer install
 ```
 
-> Uses a local path repository pointing to `../../kariricode-dotenv` (v4.x).  
+> Uses a local path repository pointing to `../../dotenv` (v4.x).  
 > To use the released package: `composer require kariricode/dotenv`.
 
 ---
@@ -291,7 +291,7 @@ dotenv-example/
 
 Part of the [KaririCode Framework](https://kariricode.org) ecosystem.
 
-[GitHub](https://github.com/KaririCode-Framework/kariricode-dotenv) · [Packagist](https://packagist.org/packages/kariricode/dotenv) · [Community](https://kariricode.org/community) · [Docs](https://docs.kariricode.org/dotenv)
+[GitHub](https://github.com/KaririCode-PHP/dotenv) · [Packagist](https://packagist.org/packages/kariricode/dotenv) · [Community](https://kariricode.org/community) · [Docs](https://docs.kariricode.org/dotenv)
 
 *Built with ❤️ by [Walmir Silva](https://github.com/walmirsilva) · KaririCode Framework*
 

@@ -8,24 +8,35 @@ declare(strict_types=1);
  * Real-world scenario: sanitizing data coming from an HTTP form submission
  * before persisting to the database.
  *
- * !! PARAMETER REFERENCE (confirmed from implementations):
+ * AttributeSanitizer::sanitize() never modifies the DTO it receives: it returns
+ * a SanitizedObject with a sanitized copy (->object) and the SanitizationResult
+ * that records every change (->result).
  *
- *  trim          : no params — strips leading/trailing whitespace
- *  capitalize    : no params — capitalizes first letter of each word
- *  lower_case    : no params — converts the entire string to lowercase
- *  upper_case    : no params — converts the entire string to uppercase
- *  email_filter  : no params — removes characters invalid in email addresses
+ * !! PARAMETER REFERENCE (confirmed from implementations, kariricode/sanitizer 2.0):
+ *
+ *  trim          : 'characters' (string, default " \t\n\r\0\x0B") — strips both ends
+ *  capitalize    : no params — first letter of each word upper case, the rest lower case
+ *  lower_case    : no params — converts the entire string to lowercase (UTF-8)
+ *  upper_case    : no params — converts the entire string to uppercase (UTF-8)
+ *  email_filter  : no params — lower-cases, then FILTER_SANITIZE_EMAIL: removes whitespace
+ *                  anywhere and every character an address cannot hold (ASCII only)
  *  digits_only   : no params — strips everything except 0-9
- *  normalize_whitespace: no params — collapses multiple whitespace to single space
- *  truncate      : 'maxLength' (int)  — cuts string to at most N chars
+ *  normalize_whitespace: no params — collapses every whitespace run (\r\n, tabs, Unicode
+ *                  spaces) to a single space and trims the ends
+ *  truncate      : 'max' (int, default 255), 'suffix' (string, default '...')
+ *                  — a longer string is cut to exactly max characters, suffix included
  *
  * Run: php examples/01-user-registration.php
  */
 
 require_once __DIR__ . '/../vendor/autoload.php';
 
+use App\Support\Check;
+use KaririCode\PropertyInspector\Core\ReflectionChangeApplier;
+use KaririCode\PropertyInspector\Core\ReflectionPropertyInspector;
 use KaririCode\Sanitizer\Attribute\Sanitize;
-use KaririCode\Sanitizer\Provider\SanitizerServiceProvider;
+use KaririCode\Sanitizer\Core\AttributeSanitizer;
+use KaririCode\Sanitizer\Core\SanitizerEngine;
 
 // ── DTO ──────────────────────────────────────────────────────────────────────
 
@@ -44,14 +55,16 @@ final class UserRegistrationDto
     /**
      * trim → strips spaces
      * lower_case → "WALMIR@..." → "walmir@..."
-     * email_filter → removes any char not valid in an email (keeps a-z 0-9 @ . _ + -)
+     * email_filter → keeps only what FILTER_SANITIZE_EMAIL allows (letters, digits and
+     *                !#$%&'*+-=?^_`{|}~@.[]); it also lower-cases and drops whitespace
+     *                anywhere, so on its own it would clean this input too
      */
     #[Sanitize('trim', 'lower_case', 'email_filter')]
     public string $email = '';
 
     /**
      * digits_only → strips every non-digit character
-     * "+55 (88) 9.9999-8888" → "5588999988888"
+     * "+55 (88) 9.9999-8888" → "5588999998888"
      */
     #[Sanitize('digits_only')]
     public string $phone = '';
@@ -59,9 +72,9 @@ final class UserRegistrationDto
     /**
      * trim → removes surrounding whitespace
      * normalize_whitespace → collapses \r\n and multiple spaces to single space
-     * truncate → maxLength: 150 cuts the string to at most 150 characters
+     * truncate → max: 150 cuts the string to at most 150 characters
      */
-    #[Sanitize('trim', 'normalize_whitespace', ['truncate', ['maxLength' => 150]])]
+    #[Sanitize('trim', 'normalize_whitespace', ['truncate', ['max' => 150]])]
     public string $bio = '';
 
     public function __construct(
@@ -91,23 +104,39 @@ $dto = new UserRegistrationDto(
 
 // ── Sanitize ─────────────────────────────────────────────────────────────────
 
-$sanitizer = (new SanitizerServiceProvider())->createAttributeSanitizer();
-$sanitizer->sanitize($dto);
+// The engine runs the rules. The kariricode/property-inspector inspector reads #[Sanitize],
+// and its applier writes the results into a copy.
+$sanitizer = new AttributeSanitizer(
+    new SanitizerEngine(),
+    new ReflectionPropertyInspector(),
+    new ReflectionChangeApplier(),
+);
+
+$sanitized = $sanitizer->sanitize($dto);
+
+/** @var UserRegistrationDto $clean */
+$clean = $sanitized->object;   // the sanitized copy; $dto keeps the raw input
 
 // ── Print result ─────────────────────────────────────────────────────────────
 
 echo "\n═══ User Registration Form Sanitization ════════════════════════\n";
-printf("  firstName : '%s'\n", $dto->firstName);  // 'Walmir'
-printf("  lastName  : '%s'\n", $dto->lastName);   // 'Silva'
-printf("  email     : '%s'\n", $dto->email);      // 'walmir@kariricode.org'
-printf("  phone     : '%s'\n", $dto->phone);      // '5588999988888' (digits only)
-printf("  bio       : '%s'\n", $dto->bio);        // normalized, no double spaces or \r\n
+printf("  firstName : '%s'\n", $clean->firstName);  // 'Walmir'
+printf("  lastName  : '%s'\n", $clean->lastName);   // 'Silva'
+printf("  email     : '%s'\n", $clean->email);      // 'walmir@kariricode.org'
+printf("  phone     : '%s'\n", $clean->phone);      // '5588999998888' (digits only)
+printf("  bio       : '%s'\n", $clean->bio);        // normalized, no double spaces or \r\n
+echo "─────────────────────────────────────────────────────────────────\n";
+printf("  original  : '%s' (the DTO passed in is never modified)\n", $dto->firstName);
+printf("  changes   : %d, in %s\n", $sanitized->result->modificationCount(), implode(', ', $sanitized->result->modifiedFields()));
 echo "═════════════════════════════════════════════════════════════════\n";
 
-assert($dto->firstName === 'Walmir',               "firstName should be 'Walmir'");
-assert($dto->lastName  === 'Silva',                "lastName should be 'Silva'");
-assert($dto->email     === 'walmir@kariricode.org', "email should be lowercased");
-assert(ctype_digit($dto->phone),                   "phone should be digits only");
-assert($dto->bio       === 'PHP developer. PHP lead at KaririCode. Loves clean code.', "bio normalized");
+Check::that($clean->firstName === 'Walmir',               "firstName should be 'Walmir'");
+Check::that($clean->lastName  === 'Silva',                "lastName should be 'Silva'");
+Check::that($clean->email     === 'walmir@kariricode.org', "email should be lowercased");
+Check::that($clean->phone     === '5588999998888',         "phone should be digits only");
+Check::that($clean->bio       === 'PHP developer. PHP lead at KaririCode. Loves clean code.', "bio normalized");
+Check::that($dto->firstName   === '  walmir   ',           "the original DTO should be untouched");
+Check::that($sanitized->result->modifiedFields() === ['firstName', 'lastName', 'email', 'phone', 'bio'], "every field changed");
+Check::that($sanitized->result->modificationCount() === 8, "8 rule changes recorded (rules that changed nothing record nothing)");
 
 echo "\n✅ All assertions passed!\n\n";

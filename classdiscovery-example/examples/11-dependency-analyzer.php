@@ -6,31 +6,37 @@ declare(strict_types=1);
  * Example 11: DependencyAnalyzer + CircularDetector.
  *
  * Demonstrates:
- *   - DependencyAnalyzer::buildGraph() — builds dependency graph from scan results
- *   - DependencyAnalyzer::detectCircularDependencies() — Tarjan-based cycle detection
+ *   - DependencyAnalyzer::buildGraph() — builds a DependencyGraph from scan results
+ *   - DependencyAnalyzer::detectCircularDependencies() — depth-first cycle search
  *   - CircularDetector::check() — high-level wrapper with optional exception throwing
  *
- * Requires ReflectionScanner (constructors and type hints need reflection).
+ * Requires ReflectionScanner (constructor parameter types need reflection).
  *
  * !! PARAMETER REFERENCE (confirmed from implementations):
  *
  *  DependencyAnalyzer::buildGraph(result: DiscoveryResult): DependencyGraph
- *    - Builds directed graph: FQCN → list of direct dependencies
- *    - Dependencies resolved from constructor param type hints (ReflectionScanner)
+ *    - Builds directed graph: FQCN → what it extends, implements, uses as
+ *      traits and receives in its constructor (parameter types: ReflectionScanner)
+ *    - Union, intersection and nullable types contribute every class they
+ *      name; built-in types are skipped
+ *    - DependencyGraph: ->edges (array<FQCN, list<string>>),
+ *      ->dependenciesOf(class: string): list<string>, ->contains(class: string): bool
  *
- *  DependencyAnalyzer::detectCircularDependencies(graph: DependencyGraph): string[][]
- *    - Tarjan SCC algorithm; returns list of cycles (each cycle is a list of FQCNs)
+ *  DependencyAnalyzer::detectCircularDependencies(graph: DependencyGraph): list<DependencyCycle>
+ *    - Depth-first search; each DependencyCycle has ->path (the first class
+ *      repeated at the end: [A, B, A]) and ->chain() ("A → B → A")
  *
- *  CircularDetector::check(dirs: string[], throw: bool):
- *    - throw = true → throws CircularDependencyException on first cycle found
- *    - throw = false → returns list of cycle descriptions as strings
+ *  CircularDetector(analyzer: DependencyAnalyzer, throwOnDetection: bool = false):
+ *    ->check(result: DiscoveryResult): list<DependencyCycle>
+ *    - throwOnDetection = true  → throws CircularDependencyException (8730) when a cycle exists
+ *    - throwOnDetection = false → returns the cycles found
  */
 
 require_once __DIR__ . '/../vendor/autoload.php';
 
 use KaririCode\ClassDiscovery\Analyzer\CircularDetector;
 use KaririCode\ClassDiscovery\Analyzer\DependencyAnalyzer;
-use KaririCode\ClassDiscovery\Scanner\ComposerNamespaceResolver;
+use KaririCode\ClassDiscovery\Exception\CircularDependencyException;
 use KaririCode\ClassDiscovery\Scanner\ReflectionScanner;
 
 echo "\n";
@@ -38,31 +44,26 @@ echo "╔═══════════════════════�
 echo "║  Example 11: DependencyAnalyzer + CircularDetector       ║\n";
 echo "╚══════════════════════════════════════════════════════════╝\n\n";
 
-$resolver = new ComposerNamespaceResolver(
-    composerJsonPath: __DIR__ . '/../composer.json',
-);
-
-// ReflectionScanner: populates constructor params, interfaces, traits
-$scanner = new ReflectionScanner($resolver);
+// ReflectionScanner: populates constructor parameter types, interfaces, traits
+$scanner = new ReflectionScanner();
 $result  = $scanner->scan([__DIR__ . '/../src']);
 
 echo "📦 Scan result: " . count($result) . " class(es)\n\n";
+
+// Short class name for display: '...\Contract\Loggable' → 'Loggable'; 'Countable' stays as is
+$shortName = static fn (string $class): string => basename(str_replace('\\', '/', $class));
 
 // ── DependencyAnalyzer: build dependency graph ───────────────────
 $analyzer = new DependencyAnalyzer();
 $graph    = $analyzer->buildGraph($result);
 
 echo "── Dependency Graph ───────────────────────────────────────\n";
-foreach ($graph as $class => $deps) {
-    $shortClass = substr($class, strrpos($class, '\\') + 1);
+foreach ($graph->edges as $class => $deps) {
+    $shortClass = $shortName($class);
     if ($deps === []) {
         echo "  {$shortClass}  → (no dependencies)\n";
     } else {
-        $shortDeps = array_map(
-            static fn (string $d): string => substr($d, strrpos($d, '\\') + 1),
-            $deps,
-        );
-        echo "  {$shortClass}  → " . implode(', ', $shortDeps) . "\n";
+        echo "  {$shortClass}  → " . implode(', ', array_map($shortName, $deps)) . "\n";
     }
 }
 
@@ -74,11 +75,7 @@ if ($cycles === []) {
 } else {
     echo "  ⚠  Circular dependency cycle(s) found:\n";
     foreach ($cycles as $cycle) {
-        $shortCycle = array_map(
-            static fn (string $c): string => substr($c, strrpos($c, '\\') + 1),
-            $cycle,
-        );
-        echo "    → " . implode(' → ', $shortCycle) . "\n";
+        echo "    → " . implode(' → ', array_map($shortName, $cycle->path)) . "\n";
     }
 }
 
@@ -94,8 +91,8 @@ try {
     $strictDetector = new CircularDetector($analyzer, throwOnDetection: true);
     $strictDetector->check($result);
     echo "  ✅ No cycles — exception NOT thrown.\n";
-} catch (\KaririCode\ClassDiscovery\Exception\DiscoveryException $e) {
-    echo "  ⚠  Exception thrown: " . $e->getMessage() . "\n";
+} catch (CircularDependencyException $e) {
+    echo "  ⚠  Exception thrown [{$e->getCode()}]: " . $e->getMessage() . "\n";
 }
 
 echo "\n  ✅ DependencyAnalyzer + CircularDetector: OK\n\n";

@@ -4,17 +4,83 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "6f9fd6b10bb3d33d95707742e15076cb",
+    "content-hash": "9e2db691d8eeb59bf95d00f5d8d61026",
     "packages": [
         {
-            "name": "kariricode/dotenv",
-            "version": "dev-develop",
+            "name": "kariricode/contract",
+            "version": "v2.12.2",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/KaririCode-PHP/contract.git",
+                "reference": "de1903f65d512a5d090c7f42dd0cb70f062de99c"
+            },
             "dist": {
-                "type": "path",
-                "url": "../../kariricode-dotenv",
-                "reference": "577eabc544d7091931ce9ec3ac6b5f2c1c197330"
+                "type": "zip",
+                "url": "https://api.github.com/repos/KaririCode-PHP/contract/zipball/de1903f65d512a5d090c7f42dd0cb70f062de99c",
+                "reference": "de1903f65d512a5d090c7f42dd0cb70f062de99c",
+                "shasum": ""
             },
             "require": {
+                "php": "^8.4"
+            },
+            "type": "library",
+            "extra": {
+                "arfa": {
+                    "level": 1,
+                    "version": "1.3"
+                },
+                "asvs": {
+                    "level": 1,
+                    "version": "5.0"
+                },
+                "branch-alias": {
+                    "dev-main": "2.x-dev"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "KaririCode\\Contract\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Walmir Silva",
+                    "email": "walmir.silva@kariricode.org"
+                }
+            ],
+            "description": "Interfaces shared by KaririCode Framework components, so that components depend on contracts instead of on each other. Interfaces only; no runtime dependency beyond PHP.",
+            "homepage": "https://kariricode.org/",
+            "keywords": [
+                "KaririCode",
+                "PSRs",
+                "arfa",
+                "contract",
+                "framework",
+                "interface",
+                "kariri",
+                "php"
+            ],
+            "support": {
+                "issues": "https://github.com/KaririCode-PHP/contract/issues",
+                "source": "https://github.com/KaririCode-PHP/contract"
+            },
+            "time": "2026-12-07T20:01:31+00:00"
+        },
+        {
+            "name": "kariricode/dotenv",
+            "version": "dev-main",
+            "dist": {
+                "type": "path",
+                "url": "../../dotenv",
+                "reference": "d9eca2851db5de75e4cd4be7e176e99ded94dfee"
+            },
+            "require": {
+                "kariricode/contract": "^2.11",
+                "kariricode/exception": "^2.0.3",
                 "php": "^8.4"
             },
             "suggest": {
@@ -24,6 +90,23 @@
                 "bin/kariricode-dotenv"
             ],
             "type": "library",
+            "extra": {
+                "kariricode": {
+                    "arfa": {
+                        "version": "1.3",
+                        "level": 1
+                    },
+                    "asvs": {
+                        "version": "5.0",
+                        "level": 2
+                    },
+                    "spec": "4.3.3",
+                    "error-code-range": "ENV 2700–2799"
+                },
+                "branch-alias": {
+                    "dev-main": "4.x-dev"
+                }
+            },
             "autoload": {
                 "psr-4": {
                     "KaririCode\\Dotenv\\": "src/"
@@ -39,13 +122,50 @@
             },
             "scripts": {
                 "test": [
-                    "phpunit"
+                    "kcode test"
                 ],
-                "analyse": [
-                    "phpstan analyse"
+                "test-unit": [
+                    "kcode test --testsuite=unit,integration"
+                ],
+                "test-conformance": [
+                    "kcode test --testsuite=conformance"
+                ],
+                "phpstan": [
+                    "kcode run phpstan analyse --no-progress --memory-limit=1G"
+                ],
+                "psalm": [
+                    "kcode run psalm --no-cache --show-info=false"
+                ],
+                "complexity": [
+                    "kcode complexity src tools/complexity-baseline.json"
+                ],
+                "mutation": [
+                    "Composer\\Config::disableProcessTimeout",
+                    "kcode run infection --threads=max --only-covering-test-cases --no-progress --show-mutations=0"
+                ],
+                "security": [
+                    "@composer validate --strict",
+                    "@composer audit --locked",
+                    "@composer audit --locked --working-dir=.kcode",
+                    "kcode secret:scan",
+                    "kcode secret:scan --self-test"
+                ],
+                "sbom": [
+                    "kcode sbom sbom.cdx.json"
+                ],
+                "cs-check": [
+                    "kcode cs:fix --check"
                 ],
                 "cs-fix": [
-                    "php-cs-fixer fix"
+                    "kcode cs:fix"
+                ],
+                "check": [
+                    "@cs-check",
+                    "@phpstan",
+                    "@psalm",
+                    "@complexity",
+                    "@test",
+                    "@mutation"
                 ]
             },
             "license": [
@@ -54,10 +174,10 @@
             "authors": [
                 {
                     "name": "Walmir Silva",
-                    "email": "community@kariricode.org"
+                    "email": "walmir.silva@kariricode.org"
                 }
             ],
-            "description": "The only PHP dotenv with auto type casting, AES-256-GCM encryption, OPcache caching, fluent validation DSL, environment-aware loading, and CLI tooling — zero dependencies, PHP 8.4+, ARFA 1.3.",
+            "description": "Production-grade PHP dotenv with type casting, AES-256-GCM encrypted values, an OPcache-friendly cache, a validation DSL, environment-aware loading and a CLI, for PHP 8.4+, ARFA 1.3.",
             "homepage": "https://kariricode.org",
             "keywords": [
                 "cache",
@@ -74,14 +194,73 @@
                 "type-safe",
                 "validation"
             ],
-            "support": {
-                "issues": "https://github.com/KaririCode-Framework/kariricode-dotenv/issues",
-                "source": "https://github.com/KaririCode-Framework/kariricode-dotenv"
-            },
             "transport-options": {
                 "symlink": true,
                 "relative": true
             }
+        },
+        {
+            "name": "kariricode/exception",
+            "version": "v2.0.4",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/KaririCode-PHP/exception.git",
+                "reference": "88d7e4b4bc222f56e8af295bf9a8dde22a27a8d9"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/KaririCode-PHP/exception/zipball/88d7e4b4bc222f56e8af295bf9a8dde22a27a8d9",
+                "reference": "88d7e4b4bc222f56e8af295bf9a8dde22a27a8d9",
+                "shasum": ""
+            },
+            "require": {
+                "kariricode/contract": "^2.11",
+                "php": "^8.4"
+            },
+            "type": "library",
+            "extra": {
+                "arfa": {
+                    "level": 1,
+                    "version": "1.3"
+                },
+                "asvs": {
+                    "level": 1,
+                    "version": "5.0"
+                },
+                "branch-alias": {
+                    "dev-main": "2.x-dev"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "KaririCode\\Exception\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Walmir Silva",
+                    "email": "walmir.silva@kariricode.org"
+                }
+            ],
+            "description": "Optional base classes for the exception families of kariricode/contract: one abstract base per family, error codes as int-backed enums inside registered blocks, and messages that are safe to log.",
+            "homepage": "https://kariricode.org/",
+            "keywords": [
+                "KaririCode",
+                "arfa",
+                "contract",
+                "error-codes",
+                "exception",
+                "php84"
+            ],
+            "support": {
+                "issues": "https://github.com/KaririCode-PHP/exception/issues",
+                "source": "https://github.com/KaririCode-PHP/exception"
+            },
+            "time": "2026-12-07T15:01:53+00:00"
         }
     ],
     "packages-dev": [],

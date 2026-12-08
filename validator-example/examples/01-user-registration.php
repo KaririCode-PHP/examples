@@ -8,25 +8,28 @@ declare(strict_types=1);
  * Real-world scenario: validating data coming from an HTTP form submission
  * (sign-up page) before creating a user account in the database.
  *
- * !! PARAMETER REFERENCE (confirmed from implementations):
+ * !! PARAMETER REFERENCE (confirmed from implementations — kariricode/validator 3.0):
  *
- *  required      : no params — value must be non-empty
- *  email         : no params — must be a valid e-mail address
- *  length        : 'min'(int), 'max'(int) — string length bounds
- *  pattern       : 'regex'(string PCRE) — must match the pattern
- *  not_empty     : no params — value must not be an empty string
- *  alpha         : no params — only a-z A-Z allowed
- *  alphanumeric  : no params — only a-z A-Z 0-9
- *  url           : no params — must be a valid URL
- *  choice        : 'choices'(array) — value must be one of the listed options
+ *  required      : no params — fails for null, '' or whitespace only, and []; 0, "0" and false pass
+ *  email         : no params — FILTER_VALIDATE_EMAIL syntax (at most 254 characters)
+ *  length        : 'min'(int), 'max'(int), at least one — UTF-8 character count, inclusive
+ *  pattern       : 'pattern'(string PCRE with delimiters) — must match; anchor whole-value formats with \A and \z
+ *  not_empty     : no params — a string with at least one non-whitespace character
+ *  alpha         : no params — Unicode letters only ('José' passes, 'Silva2' fails)
+ *  alphanumeric  : no params — Unicode letters and digits only
+ *  url           : 'schemes'(list<string>, default ['http', 'https']) — valid URL with an allowed scheme
+ *  choice        : 'choices'(non-empty list) — value must be identical (===) to one of the options
  *
  * Run: php examples/01-user-registration.php
  */
 
 require_once __DIR__ . '/../vendor/autoload.php';
 
+use KaririCode\PropertyInspector\Core\ReflectionPropertyInspector;
 use KaririCode\Validator\Attribute\Validate;
-use KaririCode\Validator\Provider\ValidatorServiceProvider;
+use KaririCode\Validator\Core\AttributeValidator;
+use KaririCode\Validator\Core\ValidatorEngine;
+use KaririCode\Validator\Result\ValidationResult;
 
 // ── DTO ──────────────────────────────────────────────────────────────────────
 
@@ -37,10 +40,10 @@ use KaririCode\Validator\Provider\ValidatorServiceProvider;
 final class UserRegistrationInput
 {
     /**
-     * required → must not be empty/null
-     * not_empty → must not be blank string
+     * required → must not be null, blank or []
+     * not_empty → must contain a non-whitespace character
      * length  → 2 ≤ name ≤ 80 characters
-     * alpha   → letters only (no numbers, no symbols)
+     * alpha   → Unicode letters only (accents allowed; no digits, spaces or symbols)
      */
     #[Validate('required', 'not_empty', ['length', ['min' => 2, 'max' => 80]], 'alpha')]
     public string $firstName = '';
@@ -58,15 +61,15 @@ final class UserRegistrationInput
 
     /**
      * required → must be present
-     * length → at least 8 chars for security
-     * pattern → must contain ≥1 digit
+     * length → 8 .. 72 chars (72: the bcrypt input limit)
+     * pattern → must contain ≥1 digit (unanchored on purpose: "contains")
      */
     #[Validate('required', ['length', ['min' => 8, 'max' => 72]], ['pattern', ['pattern' => '/\d/']])]
     public string $password = '';
 
     /**
-     * required → must be present
-     * url → must start with http:// or https://
+     * url → a valid URL whose scheme is http or https (the default 'schemes');
+     *       ftp://, javascript: and file: URLs fail
      */
     #[Validate('url')]
     public string $website = '';
@@ -96,19 +99,24 @@ final class UserRegistrationInput
 
 // ── Setup ─────────────────────────────────────────────────────────────────────
 
-$provider  = new ValidatorServiceProvider();
-$validator = $provider->createAttributeValidator();
+// The engine comes with the 52 built-in aliases. AttributeValidator reads the
+// #[Validate] attributes through the kariricode/contract PropertyInspector
+// port, implemented by kariricode/property-inspector's
+// ReflectionPropertyInspector (it caches the reflection per class).
+// ValidatorServiceProvider binds both in a kariricode/contract container.
+$validator = new AttributeValidator(new ValidatorEngine(), new ReflectionPropertyInspector());
 
 // ── Helper ────────────────────────────────────────────────────────────────────
 
-function printResult(string $label, object $dto, object $result): void
+function printResult(string $label, ValidationResult $result): void
 {
     $valid = $result->isValid();
     echo "\n─── {$label} " . str_repeat('─', max(1, 55 - strlen($label))) . "\n";
     echo '  valid  : ' . ($valid ? '✅ true' : '❌ false') . PHP_EOL;
     if (! $valid) {
-        foreach ($result->getErrors() as $err) {
-            printf("  ✗ %-14s %s\n", $err->field . ':', $err->message);
+        // ValidationError: field, errorCode (stable, e.g. 'string.email'), message, parameters
+        foreach ($result->errors as $err) {
+            printf("  ✗ %-14s %s [%s]\n", $err->field . ':', $err->message, $err->errorCode);
         }
     }
     echo PHP_EOL;
@@ -128,7 +136,7 @@ $valid = new UserRegistrationInput(
 );
 
 $result = $validator->validate($valid);
-printResult('Scenario A — valid registration', $valid, $result);
+printResult('Scenario A — valid registration', $result);
 assert($result->isValid(), 'A: all valid input should pass');
 
 // ┌──────────────────────────────────────────────────────────────────────────┐
@@ -139,19 +147,21 @@ $invalid = new UserRegistrationInput(
     firstName: 'W',           // too short (< 2 chars alpha)
     lastName:  '123Silva',    // contains digits → alpha fails
     email:     'not-an-email',
-    password:  'short',       // < 8 chars
+    password:  'short',       // < 8 chars and no digit
     website:   'ftp://wrong', // not http(s)
     role:      'superuser',   // not in choices
 );
 
 $result = $validator->validate($invalid);
-printResult('Scenario B — multiple errors', $invalid, $result);
+printResult('Scenario B — multiple errors', $result);
 assert(! $result->isValid(), 'B: invalid input must fail');
 // Check that errors exist for the specific expected fields
-$errorFields = array_column($result->getErrors(), 'field');
+$errorFields = $result->failedFields();
 assert(in_array('firstName', $errorFields, true), 'B: firstName error expected');
 assert(in_array('email',     $errorFields, true), 'B: email error expected');
 assert(in_array('role',      $errorFields, true), 'B: role error expected');
+// Collect-all: every failing rule of a field is reported, not only the first
+assert(count($result->errorsFor('password')) === 2, 'B: password breaks length and pattern');
 
 // ┌──────────────────────────────────────────────────────────────────────────┐
 // │  SCENARIO C — boundary: minimum-length strings                           │
@@ -167,7 +177,7 @@ $boundary = new UserRegistrationInput(
 );
 
 $result = $validator->validate($boundary);
-printResult('Scenario C — boundary valid', $boundary, $result);
+printResult('Scenario C — boundary valid', $result);
 assert($result->isValid(), 'C: boundary-minimum values should pass');
 
 echo "═══════════════════════════════════════════════════════\n";

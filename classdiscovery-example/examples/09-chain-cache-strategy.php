@@ -12,13 +12,16 @@ declare(strict_types=1);
  *
  * !! PARAMETER REFERENCE (confirmed from implementations):
  *
- *  MemoryCacheStrategy():
+ *  MemoryCacheStrategy(clock: ClockInterface = new SystemClock()):
  *    - In-process array cache, no persistence between requests
- *    - Zero I/O overhead; ideal for tests and dev with multiple scans
+ *    - Zero I/O overhead: a hit returns the very same DiscoveryResult instance
+ *    - Ideal for tests and dev with multiple scans
+ *    - clock: PSR-20 clock that decides expiry (default TTL 3600 s per entry)
  *
- *  ChainCacheStrategy(strategies: CacheStrategy[]):
+ *  ChainCacheStrategy(CacheStrategy ...$tiers):
  *    - Checks L1 first, falls back to L2, promotes result back to L1 on hit
- *    - strategies: ordered from fastest to slowest (e.g. [Memory, File])
+ *    - tiers: variadic, ordered from fastest to slowest (e.g. Memory, File)
+ *    - set() and clear() reach every tier
  */
 
 require_once __DIR__ . '/../vendor/autoload.php';
@@ -26,25 +29,20 @@ require_once __DIR__ . '/../vendor/autoload.php';
 use KaririCode\ClassDiscovery\Cache\ChainCacheStrategy;
 use KaririCode\ClassDiscovery\Cache\FileCacheStrategy;
 use KaririCode\ClassDiscovery\Cache\MemoryCacheStrategy;
-use KaririCode\ClassDiscovery\Scanner\ComposerNamespaceResolver;
 use KaririCode\ClassDiscovery\Scanner\FileScanner;
 
 echo "\n";
 echo "╔══════════════════════════════════════════════════════════╗\n";
-echo "║  Example 09: ChainCacheStrategy — Memory + File Tiers   ║\n";
+echo "║  Example 09: ChainCacheStrategy — Memory + File Tiers    ║\n";
 echo "╚══════════════════════════════════════════════════════════╝\n\n";
 
 $cacheDir = sys_get_temp_dir() . '/kariricode-classdiscovery-chain-cache';
 $src      = [__DIR__ . '/../src'];
 
-$resolver = new ComposerNamespaceResolver(
-    composerJsonPath: __DIR__ . '/../composer.json',
-);
-
 // ── MemoryCacheStrategy (standalone) ───────────────────────────
 echo "── MemoryCacheStrategy (in-process, no I/O) ───────────────\n";
 $memory  = new MemoryCacheStrategy();
-$scanner = new FileScanner($resolver);
+$scanner = new FileScanner();
 $scanner->setCacheStrategy($memory);
 
 $t0       = hrtime(true);
@@ -65,7 +63,7 @@ $fileCache = new FileCacheStrategy($cacheDir);
 $fileCache->clear(); // start cold
 
 $chain           = new ChainCacheStrategy(new MemoryCacheStrategy(), $fileCache);
-$chainedScanner  = new FileScanner($resolver);
+$chainedScanner  = new FileScanner();
 $chainedScanner->setCacheStrategy($chain);
 
 // Cold scan — writes to both L1 and L2
@@ -83,7 +81,7 @@ echo "  🧠 L1 hit     : " . count($result) . " class(es) in " . round($l1Ms, 3
 // Simulate a new process: L1 miss → L2 hit + auto-promote to new L1
 $newMemory = new MemoryCacheStrategy();
 $newChain  = new ChainCacheStrategy($newMemory, $fileCache); // same file cache
-$newScanner = new FileScanner($resolver);
+$newScanner = new FileScanner();
 $newScanner->setCacheStrategy($newChain);
 
 $t0    = hrtime(true);

@@ -10,7 +10,7 @@
     "repositories": [
         {
             "type": "path",
-            "url": "../../kariricode-dotenv",
+            "url": "../../dotenv",
             "options": {
                 "symlink": true
             }

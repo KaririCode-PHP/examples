@@ -15,7 +15,7 @@
     "repositories": [
         {
             "type": "path",
-            "url": "../../kariricode-classdiscovery",
+            "url": "../../class-discovery",
             "options": {
                 "symlink": true
             }

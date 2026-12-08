@@ -4,12 +4,13 @@
     "type": "project",
     "require": {
         "php": "^8.4",
+        "kariricode/property-inspector": "^3.0",
         "kariricode/sanitizer": "@dev"
     },
     "repositories": [
         {
             "type": "path",
-            "url": "../../kariricode-sanitizer",
+            "url": "../../sanitizer",
             "options": {
                 "symlink": true
             }

@@ -8,25 +8,36 @@ declare(strict_types=1);
  * Real-world scenario: validating the identity and tax documents required
  * by a Brazilian fintech onboarding flow.
  *
- * !! PARAMETER REFERENCE (confirmed from implementations):
+ * !! PARAMETER REFERENCE (confirmed from implementations — kariricode/validator 3.0):
  *
- *  cpf    : no params — validates a Brazilian CPF (11-digit individual tax number)
- *           Luhn-like algorithm with two check digits.
- *  cnpj   : no params — validates a Brazilian CNPJ (14-digit company tax number)
- *           Módulo 11 with two check digits (supports XX.XXX.XXX/XXXX-XX format).
- *  cep    : no params — validates a Brazilian postal code (CEP).
- *           Accepts 8 digits optionally formatted as XXXXX-XXX.
- *  pis    : no params — validates a Brazilian PIS/PASEP/NIT social contribution number (11 digits).
- *  pattern: 'regex'(string PCRE) — regex the value must match
- *  length : 'min'(int), 'max'(int) — character count bounds
+ *  cpf    : no params — validates a Brazilian CPF (11-digit individual tax number),
+ *           bare or formatted as 000.000.000-00; two Módulo 11 check digits;
+ *           one repeated digit (111.111.111-11) fails.
+ *  cnpj   : no params — validates a Brazilian CNPJ (company tax number): 12 characters
+ *           [0-9A-Z] and two numeric check digits (Módulo 11, each character counting
+ *           its ASCII code − 48), bare or formatted as XX.XXX.XXX/XXXX-XX. Numeric CNPJs
+ *           and the alphanumeric CNPJ issued from July 2026 (IN RFB nº 2.229/2024,
+ *           e.g. 12.ABC.345/01DE-35) both pass; lower-case letters fail.
+ *  cep    : no params — validates a Brazilian postal code (CEP): 8 digits,
+ *           bare or formatted as XXXXX-XXX; all zeros fails.
+ *  pis    : no params — validates a Brazilian PIS/PASEP/NIT social contribution number:
+ *           11 digits, bare or formatted as 000.00000.00-0; Módulo 11 check digit.
+ *  pattern: 'pattern'(string PCRE with delimiters) — regex the value must match; anchor with \A and \z
+ *  length : 'min'(int), 'max'(int), at least one — character count bounds, inclusive
+ *
+ *  The document rules accept the bare or the formatted value and nothing else:
+ *  text around a number ("CPF 529.982.247-25") fails instead of being stripped.
  *
  * Run: php examples/03-brazilian-documents.php
  */
 
 require_once __DIR__ . '/../vendor/autoload.php';
 
+use KaririCode\PropertyInspector\Core\ReflectionPropertyInspector;
 use KaririCode\Validator\Attribute\Validate;
-use KaririCode\Validator\Provider\ValidatorServiceProvider;
+use KaririCode\Validator\Core\AttributeValidator;
+use KaririCode\Validator\Core\ValidatorEngine;
+use KaririCode\Validator\Result\ValidationResult;
 
 // ── DTO ───────────────────────────────────────────────────────────────────────
 
@@ -54,7 +65,7 @@ final class BrazilianPersonInput
     public string $cep = '';
 
     /** length + pattern → simple phone check (10–11 digits, no formatting) */
-    #[Validate('required', ['length', ['min' => 10, 'max' => 11]], ['pattern', ['pattern' => '/^\d+$/']])]
+    #[Validate('required', ['length', ['min' => 10, 'max' => 11]], ['pattern', ['pattern' => '/\A\d+\z/']])]
     public string $phone = '';
 
     public function __construct(
@@ -77,7 +88,8 @@ final class BrazilianCompanyInput
 {
     /**
      * cnpj → validates the CNPJ check digits
-     *         Accepts "XX.XXX.XXX/XXXX-XX" or "XXXXXXXXXXXXXX" (14 raw digits)
+     *         Accepts numeric and alphanumeric CNPJs, bare or formatted:
+     *         "11.222.333/0001-81", "11222333000181", "12.ABC.345/01DE-35"
      */
     #[Validate('required', 'cnpj')]
     public string $cnpj = '';
@@ -98,17 +110,17 @@ final class BrazilianCompanyInput
 
 // ── Setup ─────────────────────────────────────────────────────────────────────
 
-$provider  = new ValidatorServiceProvider();
-$validator = $provider->createAttributeValidator();
+$engine    = new ValidatorEngine();
+$validator = new AttributeValidator($engine, new ReflectionPropertyInspector());
 
-function printResult03(string $label, object $result): void
+function printResult03(string $label, ValidationResult $result): void
 {
     $valid = $result->isValid();
     echo "\n─── {$label} " . str_repeat('─', max(1, 55 - strlen($label))) . "\n";
     echo '  valid  : ' . ($valid ? '✅ true' : '❌ false') . PHP_EOL;
     if (! $valid) {
-        foreach ($result->getErrors() as $err) {
-            printf("  ✗ %-12s %s\n", $err->field . ':', $err->message);
+        foreach ($result->errors as $err) {
+            printf("  ✗ %-12s %s [%s]\n", $err->field . ':', $err->message, $err->errorCode);
         }
     }
     echo PHP_EOL;
@@ -141,6 +153,7 @@ $badPerson = new BrazilianPersonInput(
 $result = $validator->validate($badPerson);
 printResult03('Person B — invalid documents', $result);
 assert(! $result->isValid(), 'Person B: invalid docs should fail');
+assert($result->failedFields() === ['cpf', 'pis', 'cep', 'phone'], 'Person B: every document fails');
 
 // ┌──────────────────────────────────────────────────────────────────────────┐
 // │  CNPJ — Pessoa Jurídica                                                   │
@@ -166,24 +179,42 @@ $badCompany = new BrazilianCompanyInput(
 $result = $validator->validate($badCompany);
 printResult03('Company B — invalid CNPJ', $result);
 assert(! $result->isValid(), 'Company B: invalid CNPJ should fail');
+assert($result->failedFields() === ['cnpj', 'companyName'], 'Company B: the CEP is well formed');
 
 // ┌──────────────────────────────────────────────────────────────────────────┐
-// │  Engine API — batch validate a list of CPFs                               │
+// │  Engine API — batch validate CPFs and CNPJs (numeric and alphanumeric)    │
 // └──────────────────────────────────────────────────────────────────────────┘
 
-echo "─── Engine API: batch CPF validation ─────────────────────────────────────\n\n";
+echo "─── Engine API: batch CPF / CNPJ validation ──────────────────────────────\n\n";
 
-$engine = $provider->createEngine();
-$cpfs   = [
-    '529.982.247-25', // ✅ valid
-    '111.111.111-11', // ❌ sequential
-    '000.000.000-00', // ❌ all zeros
+$cpfs = [
+    ['529.982.247-25', true],  // ✅ valid
+    ['111.111.111-11', false], // ❌ sequential
+    ['000.000.000-00', false], // ❌ all zeros
 ];
 
-foreach ($cpfs as $cpf) {
+foreach ($cpfs as [$cpf, $expected]) {
     $r = $engine->validate(['cpf' => $cpf], ['cpf' => ['cpf']]);
     $icon = $r->isValid() ? '✅' : '❌';
-    printf("  cpf %-20s %s\n", $cpf, $icon);
+    printf("  cpf  %-20s %s\n", $cpf, $icon);
+    assert($r->isValid() === $expected, "Batch: unexpected result for CPF {$cpf}");
+}
+
+// From July 2026 the Receita Federal also issues alphanumeric CNPJs: the twelve
+// characters of root and order may be letters, the two check digits stay numeric.
+$cnpjs = [
+    ['11.222.333/0001-81', true],  // ✅ numeric
+    ['12.ABC.345/01DE-35', true],  // ✅ alphanumeric (the Receita Federal's example)
+    ['12ABC34501DE35',     true],  // ✅ alphanumeric, bare
+    ['12.abc.345/01de-35', false], // ❌ lower-case letters
+    ['12.ABC.345/01DE-36', false], // ❌ wrong check digit
+];
+
+foreach ($cnpjs as [$cnpj, $expected]) {
+    $r = $engine->validate(['cnpj' => $cnpj], ['cnpj' => ['cnpj']]);
+    $icon = $r->isValid() ? '✅' : '❌';
+    printf("  cnpj %-20s %s\n", $cnpj, $icon);
+    assert($r->isValid() === $expected, "Batch: unexpected result for CNPJ {$cnpj}");
 }
 
 echo PHP_EOL;

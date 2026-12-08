@@ -4,10 +4,10 @@
 declare(strict_types=1);
 
 /**
- * Run all kariricode/classdiscovery examples in sequence.
+ * Run all kariricode/class-discovery examples in sequence.
  * Validates the library end-to-end against real use cases.
  *
- * Usage: php run-all.php
+ * Usage: php run-all.php (each example runs with the same PHP binary)
  */
 
 $examples = [
@@ -17,13 +17,13 @@ $examples = [
     '04' => 'Event Listener Discovery',
     '05' => 'File Cache Strategy',
     '06' => 'ReflectionScanner + Attribute Instances',
-    '07' => 'AttributeScanner — scanForAttribute / scanForAttributes',
+    '07' => 'AttributeScanner — scanForAttribute / scanForAttributes / discover',
     '08' => 'CompositeFilter / InterfaceFilter / NamespaceFilter / StructuralFilter',
     '09' => 'ChainCacheStrategy — Memory (L1) + File (L2)',
     '10' => 'DirectoryScanner — maxDepth, setPattern, setFollowSymlinks',
     '11' => 'DependencyAnalyzer + CircularDetector',
     '12' => 'DiscoveryResult — filter, merge, hasClass, getErrors',
-    '13' => 'PSR11Integration + ConfiguratorBridge',
+    '13' => 'ClassDiscoveryServiceProvider + ConfiguratorBridge',
 ];
 
 $examplesDir = __DIR__ . '/examples';
@@ -32,7 +32,7 @@ $failed      = 0;
 
 echo "\n";
 echo "╔══════════════════════════════════════════════════════════════╗\n";
-echo "║        kariricode/classdiscovery — Example Validation        ║\n";
+echo "║        kariricode/class-discovery — Example Validation       ║\n";
 echo "╚══════════════════════════════════════════════════════════════╝\n";
 
 foreach ($examples as $number => $name) {
@@ -49,7 +49,7 @@ foreach ($examples as $number => $name) {
     $output = null;
     $exitCode = null;
 
-    exec("php -f " . escapeshellarg($script) . " 2>&1", $output, $exitCode);
+    exec(escapeshellarg(PHP_BINARY) . " -f " . escapeshellarg($script) . " 2>&1", $output, $exitCode);
 
     if ($exitCode === 0) {
         echo implode("\n", $output) . "\n";
@@ -70,7 +70,7 @@ if ($failed > 0) {
 }
 $total = $passed + $failed;
 echo " ({$total} total)";
-$padding = str_repeat(' ', max(0, 43 - strlen("{$passed} passed") - strlen($failed > 0 ? " / {$failed} failed" : "") - strlen("({$total} total)")));
+$padding = str_repeat(' ', max(0, 50 - strlen("{$passed} passed") - strlen($failed > 0 ? " / {$failed} failed" : "") - strlen("({$total} total)")));
 echo "{$padding}║\n";
 echo "╚══════════════════════════════════════════════════════════════╝\n\n";
 

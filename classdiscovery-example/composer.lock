@@ -4,25 +4,43 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "9443323a4098179007ea5ca33429e91b",
+    "content-hash": "988a84d54212ce1c9c3e7d49db390fe2",
     "packages": [
         {
             "name": "kariricode/class-discovery",
-            "version": "dev-develop",
+            "version": "dev-main",
             "dist": {
                 "type": "path",
-                "url": "../../kariricode-classdiscovery",
-                "reference": "08f37a7db162510f14769bc9eae45d48bf20a347"
+                "url": "../../class-discovery",
+                "reference": "6ec55ee882efeac0444e3757ed22918180129f3e"
             },
             "require": {
-                "php": "^8.4"
+                "kariricode/contract": "^2.11",
+                "php": "^8.4",
+                "psr/clock": "^1.0"
             },
             "suggest": {
                 "kariricode/cache": "For PSR-16 cache integration via CacheBridge",
                 "kariricode/configurator": "For environment-aware discovery configuration",
-                "kariricode/dependency-injection": "For PSR-11 container integration"
+                "kariricode/dependency-injection": "For PSR-11 container integration",
+                "psr/simple-cache": "For CacheBridge (any PSR-16 cache implementation)"
             },
             "type": "library",
+            "extra": {
+                "kariricode": {
+                    "component": "class-discovery",
+                    "spec": "4.3.3",
+                    "arfa": {
+                        "version": "1.3",
+                        "level": 1
+                    },
+                    "asvs": {
+                        "version": "5.0",
+                        "level": 1
+                    },
+                    "error-code-range": "8700–8799"
+                }
+            },
             "autoload": {
                 "psr-4": {
                     "KaririCode\\ClassDiscovery\\": "src/"
@@ -34,17 +52,49 @@
                 }
             },
             "scripts": {
-                "quality": [
-                    "kcode quality"
-                ],
                 "test": [
-                    "kcode test --coverage"
+                    "kcode test"
                 ],
-                "analyse": [
-                    "kcode analyse"
+                "test-conformance": [
+                    "kcode test --testsuite=Conformance"
                 ],
-                "cs:fix": [
+                "phpstan": [
+                    "kcode run phpstan analyse --memory-limit=1G --no-progress"
+                ],
+                "psalm": [
+                    "kcode run psalm --no-cache"
+                ],
+                "cs-check": [
+                    "kcode cs:fix --check"
+                ],
+                "cs-fix": [
                     "kcode cs:fix"
+                ],
+                "complexity": [
+                    "kcode complexity src tools/complexity-baseline.json"
+                ],
+                "security": [
+                    "@composer validate --strict",
+                    "@composer audit --locked",
+                    "@composer audit --locked --working-dir=.kcode",
+                    "kcode secret:scan",
+                    "kcode secret:scan --self-test"
+                ],
+                "quality": [
+                    "@cs-check",
+                    "@phpstan",
+                    "@psalm",
+                    "@complexity",
+                    "@test",
+                    "@infection",
+                    "@security",
+                    "@sbom"
+                ],
+                "infection": [
+                    "kcode run infection --threads=max"
+                ],
+                "sbom": [
+                    "kcode sbom sbom.cdx.json"
                 ]
             },
             "license": [
@@ -56,11 +106,136 @@
                     "email": "walmir.silva@kariricode.org"
                 }
             ],
-            "description": "PHP 8.4+ class discovery component with attribute scanning, token-based parsing, multi-tier caching, and dependency analysis. Part of the KaririCode Framework ecosystem.",
+            "description": "PHP 8.4+ class discovery component with attribute scanning, caching, and dependency analysis. Part of the KaririCode Framework ecosystem.",
+            "homepage": "https://github.com/KaririCode-PHP/class-discovery",
+            "keywords": [
+                "attributes",
+                "class-discovery",
+                "kariricode",
+                "psr-4",
+                "reflection",
+                "tokenizer"
+            ],
+            "support": {
+                "issues": "https://github.com/KaririCode-PHP/class-discovery/issues",
+                "source": "https://github.com/KaririCode-PHP/class-discovery"
+            },
             "transport-options": {
                 "symlink": true,
                 "relative": true
             }
+        },
+        {
+            "name": "kariricode/contract",
+            "version": "v2.12.2",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/KaririCode-PHP/contract.git",
+                "reference": "de1903f65d512a5d090c7f42dd0cb70f062de99c"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/KaririCode-PHP/contract/zipball/de1903f65d512a5d090c7f42dd0cb70f062de99c",
+                "reference": "de1903f65d512a5d090c7f42dd0cb70f062de99c",
+                "shasum": ""
+            },
+            "require": {
+                "php": "^8.4"
+            },
+            "type": "library",
+            "extra": {
+                "arfa": {
+                    "level": 1,
+                    "version": "1.3"
+                },
+                "asvs": {
+                    "level": 1,
+                    "version": "5.0"
+                },
+                "branch-alias": {
+                    "dev-main": "2.x-dev"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "KaririCode\\Contract\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Walmir Silva",
+                    "email": "walmir.silva@kariricode.org"
+                }
+            ],
+            "description": "Interfaces shared by KaririCode Framework components, so that components depend on contracts instead of on each other. Interfaces only; no runtime dependency beyond PHP.",
+            "homepage": "https://kariricode.org/",
+            "keywords": [
+                "KaririCode",
+                "PSRs",
+                "arfa",
+                "contract",
+                "framework",
+                "interface",
+                "kariri",
+                "php"
+            ],
+            "support": {
+                "issues": "https://github.com/KaririCode-PHP/contract/issues",
+                "source": "https://github.com/KaririCode-PHP/contract"
+            },
+            "time": "2026-12-07T20:01:31+00:00"
+        },
+        {
+            "name": "psr/clock",
+            "version": "1.0.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/php-fig/clock.git",
+                "reference": "e41a24703d4560fd0acb709162f73b8adfc3aa0d"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/php-fig/clock/zipball/e41a24703d4560fd0acb709162f73b8adfc3aa0d",
+                "reference": "e41a24703d4560fd0acb709162f73b8adfc3aa0d",
+                "shasum": ""
+            },
+            "require": {
+                "php": "^7.0 || ^8.0"
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "Psr\\Clock\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "PHP-FIG",
+                    "homepage": "https://www.php-fig.org/"
+                }
+            ],
+            "description": "Common interface for reading the clock.",
+            "homepage": "https://github.com/php-fig/clock",
+            "keywords": [
+                "clock",
+                "now",
+                "psr",
+                "psr-20",
+                "time"
+            ],
+            "support": {
+                "issues": "https://github.com/php-fig/clock/issues",
+                "source": "https://github.com/php-fig/clock/tree/1.0.0"
+            },
+            "time": "2022-11-25T14:36:26+00:00"
         }
     ],
     "packages-dev": [],
