@@ -9,6 +9,7 @@ use KaririCode\Framework\State\RetentionPolicy;
 use Nyholm\Psr7\Response;
 
 require __DIR__ . '/vendor/autoload.php';
+require __DIR__ . '/QuoteRules.php';
 require __DIR__ . '/../starter/runtime/Access.php';
 
 final class QuoteError extends RuntimeException implements KaririCode\GraphQL\Contract\ClientSafe
@@ -29,15 +30,12 @@ function quote(string $authorization, string $tenant, array $input, string $chan
             $identity = static fn($value) => $value;
             $flow = new Flow(new Preparation(
                 $identity,
-                static fn(array $v) => count($v) === 2 && is_string($v['sku'] ?? null)
-                    && preg_match('/^[A-Z0-9-]{1,32}$/D', $v['sku'])
-                    && is_int($v['quantity'] ?? null) && $v['quantity'] >= 1 && $v['quantity'] <= 100
+                static fn(array $v) => QuoteRules::valid($v)
                         ? [] : [new PreparationError('input', 'invalid', 'Invalid quote')],
                 $identity, $identity
             ), new StatePipeline([Stage::data('price', static function (array $v) use (&$phase) {
                 $phase = 'run';
-                $price = ['LIVRO-1'=>1250][$v['sku']] ?? null;
-                return $price === null ? ['missing'=>true] : ['totalCentavos'=>$price * $v['quantity']];
+                return QuoteRules::price($v) ?? ['missing'=>true];
             })]), RetentionPolicy::disabled());
             $result = $flow->run($input);
             if ($result->isRejected()) {

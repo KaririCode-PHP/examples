@@ -1,0 +1,11 @@
+{
+    "name": "kariricode-examples/optional-sse",
+    "description": "Isolated sse exercise",
+    "type": "project",
+    "license": "MIT",
+    "require": {
+        "php": "^8.4",
+        "kariricode/sse": "^4.1",
+        "nyholm/psr7": "^1.8.2"
+    }
+}

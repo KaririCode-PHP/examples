@@ -6,6 +6,8 @@ Runnable examples for the KaririCode framework, transformer, sanitizer, validato
 
 Try the [four-transport quote](transports/README.md) for CLI, HTTP, unary gRPC and GraphQL mutation parity.
 
+See the [optional examples](optional/README.md) for SSE, WebSocket, escaped HTML and resumable CSV imports.
+
 ## Start a local orders project
 
 With PHP 8.4 or 8.5 and Composer 2, run
