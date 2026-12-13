@@ -71,6 +71,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
+          fetch-depth: 0
           persist-credentials: false
       - uses: shivammathur/setup-php@f3e473d116dcccaddc5834248c87452386958240
         with:
@@ -83,3 +84,11 @@ jobs:
           ORDERS_TEST_DSN: "pgsql:host=127.0.0.1;port=${{ job.services.postgres.ports[5432] }};dbname=postgres;user=postgres"
           PGPASSWORD: disposable
         run: php starter/postgres/test.php
+      - name: Rehearse pinned starter upgrade, recovery and rollback
+        env:
+          PILOT_CONTAINER: ${{ job.services.postgres.id }}
+        run: |
+          python3 -B starter/pilot/rehearse.py "$RUNNER_TEMP/pilot"
+          cd "$RUNNER_TEMP/pilot"
+          sha256sum --check SHA256SUMS
+          cat SHA256SUMS
