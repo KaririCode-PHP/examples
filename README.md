@@ -2,7 +2,7 @@
 
 [![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
-Runnable examples for the KaririCode transformer, sanitizer, validator, dotenv and class-discovery libraries.
+Runnable examples for the KaririCode framework, transformer, sanitizer, validator, dotenv and class-discovery libraries.
 
 ## Contents
 
@@ -10,6 +10,7 @@ Runnable examples for the KaririCode transformer, sanitizer, validator, dotenv a
 - [Requirements](#requirements)
 - [Installation](#installation)
 - [Usage](#usage)
+- [Framework orders](framework-orders/README.md)
 - [Transformer example](#transformer-example)
 - [Sanitizer example](#sanitizer-example)
 - [Validator example](#validator-example)
@@ -22,7 +23,7 @@ Runnable examples for the KaririCode transformer, sanitizer, validator, dotenv a
 
 ## Overview
 
-This monorepo contains runnable example projects for each KaririCode Framework library. Every example is:
+This monorepo contains runnable example projects for each KaririCode Framework library. The [orders project](framework-orders/README.md) uses released packages from Composer. The standalone library examples below are:
 
 - **Self-contained** — has its own `composer.json` and `vendor/`
 - **Commented** — most scripts document the parameters they use in a `!! PARAMETER REFERENCE` block
