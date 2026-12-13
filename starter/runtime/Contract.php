@@ -15,7 +15,7 @@ function projection(string $class): array
     return ['type' => 'object', 'properties' => $fields, 'required' => array_keys($fields), 'additionalProperties' => false];
 }
 
-function contract(array $routes): array
+function contract(array $routes, bool $protected = false): array
 {
     $input = projection(Quantity::class);
     $input['properties']['quantity'] += ['minimum' => 1, 'maximum' => Quantity::MAX];
@@ -29,6 +29,15 @@ function contract(array $routes): array
             'example' => ['status' => $status, 'title' => $title],
         ]]];
     }
+    if ($protected) {
+        $responses[401] = ['description' => 'Bearer authentication required', 'headers' => [
+            'WWW-Authenticate' => ['schema' => ['type' => 'string']],
+        ]];
+        $responses[403] = ['description' => 'Tenant or operation forbidden'];
+        $responses[429] = ['description' => 'Quota exhausted', 'headers' => [
+            'Retry-After' => ['schema' => ['type' => 'integer', 'minimum' => 1]],
+        ]];
+    }
     $paths = [];
     foreach (array_keys($routes) as $path) {
         $paths[$path] = ['post' => [
@@ -39,6 +48,16 @@ function contract(array $routes): array
             ]]],
             'responses' => $responses,
         ]];
+        if ($protected) {
+            $paths[$path]['post']['parameters'] = [[
+                'name' => 'X-Tenant', 'in' => 'header', 'required' => true, 'schema' => ['type' => 'string'],
+            ]];
+        }
     }
-    return ['openapi' => '3.1.0', 'info' => ['title' => 'Local quotations', 'version' => '1.0.0'], 'paths' => (object) $paths];
+    $document = ['openapi' => '3.1.0', 'info' => ['title' => 'Local quotations', 'version' => '1.0.0'], 'paths' => (object) $paths];
+    if ($protected) {
+        $document['components']['securitySchemes']['token'] = ['type' => 'http', 'scheme' => 'bearer'];
+        $document['security'] = [['token' => []]];
+    }
+    return $document;
 }

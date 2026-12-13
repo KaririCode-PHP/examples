@@ -1,0 +1,118 @@
+<?php
+
+declare(strict_types=1);
+
+use Nyholm\Psr7\Response;
+use Psr\Http\Message\ResponseInterface;
+use Psr\Http\Message\ServerRequestInterface;
+
+final readonly class OrderIdentity
+{
+    public function __construct(public string $subject, public array $memberships) {}
+}
+
+final readonly class OrderAccess
+{
+    private const array ROLES = ['operation-CotarPedido' => ['buyer', 'manager']];
+
+    public function __construct(private array $identities, private string $ledger) {}
+
+    public static function configured(): ?self
+    {
+        $profile = require __DIR__ . '/access-profile.php';
+        if ($profile === 'demo') {
+            return null;
+        }
+        $directory = getenv('ORDERS_ACCESS_DIR');
+        if ($profile !== 'protected' || !$directory || !str_starts_with($directory, '/')) {
+            throw new StarterIssue('Set ORDERS_ACCESS_DIR to a private absolute directory.');
+        }
+        $data = json_decode(file_get_contents($directory . '/identities.json'), true, flags: JSON_THROW_ON_ERROR);
+        if (!is_array($data) || !$data) {
+            throw new StarterIssue('Configure identities.json before serving.');
+        }
+        $identities = [];
+        foreach ($data as $digest => $record) {
+            if (!preg_match('/^[a-f0-9]{64}$/D', (string) $digest)
+                || !is_string($record['subject'] ?? null) || $record['subject'] === ''
+                || !is_array($record['memberships'] ?? null)) {
+                throw new StarterIssue('Invalid identity record.');
+            }
+            $identities[$digest] = new OrderIdentity($record['subject'], $record['memberships']);
+        }
+        return new self($identities, $directory . '/quota.json');
+    }
+
+    public function http(ServerRequestInterface $request, string $operation, Closure $run): ResponseInterface
+    {
+        if (array_intersect(['identity', 'auth_result'], array_map('strtolower', array_keys($request->getAttributes())))) {
+            return $this->deny(400, 'Reserved attribute');
+        }
+        // The shipped server accepts only loopback. Never trust forwarding headers.
+        return $this->execute('loopback', $operation, $request->getHeaderLine('Authorization'),
+            $request->getHeaderLine('X-Tenant'), $run);
+    }
+
+    public function console(string $operation, Closure $run): ResponseInterface
+    {
+        return $this->execute('console', $operation, 'Bearer ' . getenv('ORDERS_TOKEN'),
+            (string) getenv('ORDERS_TENANT'), $run);
+    }
+
+    private function execute(string $origin, string $operation, string $authorization, string $tenant,
+        Closure $run): ResponseInterface
+    {
+        if ($denied = $this->limit('origin:' . $origin, 60)) {
+            return $denied;
+        }
+        $identity = preg_match('/^Bearer ([a-zA-Z0-9._~-]+)$/iD', $authorization, $match)
+            ? $this->identities[hash('sha256', $match[1])] ?? null : null;
+        if (!$identity instanceof OrderIdentity) {
+            return $this->deny(401, 'Authentication required')->withHeader('WWW-Authenticate', 'Bearer realm="orders"');
+        }
+        if ($denied = $this->limit('subject:' . $identity->subject, 10)) {
+            return $denied;
+        }
+        if (!preg_match('/^[a-zA-Z0-9_-]{1,64}$/D', $tenant)
+            || !in_array($identity->memberships[$tenant] ?? null, self::ROLES[$operation] ?? [], true)) {
+            return $this->deny(403, 'Forbidden');
+        }
+        return $run();
+    }
+
+    private function deny(int $status, string $title): Response
+    {
+        return new Response($status, ['Content-Type' => 'application/problem+json'],
+            json_encode(compact('status', 'title'), JSON_THROW_ON_ERROR));
+    }
+
+    private function limit(string $key, int $max): ?Response
+    {
+        $file = fopen($this->ledger, 'c+');
+        if (!$file || !flock($file, LOCK_EX)) {
+            throw new RuntimeException('Quota unavailable');
+        }
+        try {
+            $now = time();
+            $window = intdiv($now, 60);
+            $raw = stream_get_contents($file);
+            $state = $raw === '' ? [] : json_decode($raw, true, flags: JSON_THROW_ON_ERROR);
+            if (($state['window'] ?? null) !== $window) {
+                $state = ['window' => $window, 'counts' => []];
+            }
+            $bucket = hash('sha256', $key);
+            $count = $state['counts'][$bucket] ?? 0;
+            if ($count >= $max) {
+                return $this->deny(429, 'Too many requests')->withHeader('Retry-After', (string) (60 - $now % 60));
+            }
+            $state['counts'][$bucket] = $count + 1;
+            $json = json_encode($state, JSON_THROW_ON_ERROR);
+            if (!rewind($file) || !ftruncate($file, 0) || fwrite($file, $json) !== strlen($json) || !fflush($file)) {
+                throw new RuntimeException('Quota unavailable');
+            }
+            return null;
+        } finally {
+            fclose($file);
+        }
+    }
+}

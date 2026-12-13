@@ -16,7 +16,7 @@ try {
     $app = new Starter(require __DIR__ . '/config.php', $command === 'trace' ? $trace : null, $build === false ? null : $build);
     switch ($command) {
         case 'doctor':
-            $result = ['ok' => true, 'locale' => $app->locale, 'routes' => ['GET /health', 'GET /orders/1'],
+            $result = ['ok' => true, 'locale' => $app->locale, 'routes' => $app->access === null ? ['GET /health', 'GET /orders/1'] : ['GET /health'],
                 'operations' => $app->map, 'bindings' => $app->bindings, 'compiled' => $build !== false];
             break;
         case 'build':
@@ -27,7 +27,7 @@ try {
             exit;
         case 'openapi':
             require __DIR__ . '/Contract.php';
-            $result = contract($app->map['http']);
+            $result = contract($app->map['http'], $app->access !== null);
             break;
         case 'run':
         case 'trace':

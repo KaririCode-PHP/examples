@@ -50,3 +50,33 @@ composer serve
 ```
 
 Use the digest printed by a trusted local build. Compiled mode verifies the route map and DI source against this digest before loading definitions. It checks the PHP version, source, Composer files and locale on each boot. It restores OrdersProvider factories at runtime. Keep build/ private and read-only while serving. Stop the server and unset APP_BUILD to return to dynamic mode. To roll back, restore the matching code, dependencies and build directory together and select the previous digest. Rebuild in a clean tree if files are damaged. No performance improvement is assumed for this small demo.
+
+## KC-13 · Protected local exercise
+
+Generate CotarPedido as above. Stop the demo server first. From the generated directory, use a dedicated shell for this exercise.
+
+```sh
+export ORDERS_ACCESS_DIR="$(mktemp -d)"
+export ORDERS_TOKEN="$(php -r 'echo bin2hex(random_bytes(32));')"
+export ORDERS_TENANT=acme
+php -r 'file_put_contents(getenv("ORDERS_ACCESS_DIR")."/identities.json", json_encode([hash("sha256", getenv("ORDERS_TOKEN")) => ["subject"=>"local-user","memberships"=>["acme"=>"buyer","other"=>"viewer"]]]));'
+printf "%s\n" "<?php return 'protected';" > access-profile.php
+unset APP_BUILD
+php app.php doctor
+php app.php run CotarPedido '{"quantity":2}'
+ORDERS_TENANT=other php app.php run CotarPedido '{"quantity":2}'
+php app.php openapi
+```
+
+Expect 2500 cents then 403. Keep the private directory outside the project. Start the loopback server with ORDERS_ACCESS_DIR set and ORDERS_TOKEN unset. HTTP clients send Authorization with Bearer followed by the token and X-Tenant with the tenant name. Never commit tokens or pass them as command arguments.
+
+| Protected entry | Decision |
+| --- | --- |
+| GET /health | Public |
+| Missing or invalid bearer | 401 with challenge |
+| CotarPedido for buyer or manager in the requested tenant | Allowed |
+| Viewer, missing membership, unlisted operation or legacy order lookup | 403 |
+| Reserved identity or auth_result request attribute | 400 |
+| Over 60 attempts per origin or 10 authenticated requests per subject per fixed minute | 429 with Retry-After in seconds over HTTP |
+
+HTTP loopback and console have separate origin budgets. Credentials sharing a subject share its budget across both channels. The local file ledger needs a single host and working file locks. Protect the directory from other users. This exercise has no token issuer, distributed quota service or tenant data store. Use only synthetic data. To revoke access stop the server and remove the identity from the private file. Return to demo mode only in a fresh isolated copy. Rebuild compiled files after changing profiles.
