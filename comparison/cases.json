@@ -1,0 +1,13 @@
+[
+  ["json","GET","/json","","",200,{"ok":true}],
+  ["static","GET","/static/499","","",200,{"route":"s499","id":null}],
+  ["dynamic","GET","/dynamic/499/7","","",200,{"route":"d499","id":"7"}],
+  ["valid","POST","/quote","","{\"quantity\":2}",200,{"total":2500}],
+  ["invalid","POST","/quote","","{\"quantity\":0}",422,{"error":"quantity"}],
+  ["allowed","GET","/auth","Bearer fixture-a","",200,{"tenant":"a"}],
+  ["denied","GET","/auth","","",401,{"error":"unauthorized"}],
+  ["order-a","GET","/orders/1","Bearer fixture-a","",200,{"total":1250}],
+  ["order-b","GET","/orders/1","Bearer fixture-b","",200,{"total":2500}],
+  ["missing","GET","/orders/2","Bearer fixture-a","",404,{"error":"missing"}],
+  ["pipeline","GET","/pipeline","","",200,{"total":2410}]
+]
