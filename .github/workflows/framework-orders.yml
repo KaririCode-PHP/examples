@@ -56,3 +56,30 @@ jobs:
           python3 -m venv "$RUNNER_TEMP/validation"
           "$RUNNER_TEMP/validation/bin/python" -m pip install openapi-spec-validator==0.7.2
           "$RUNNER_TEMP/validation/bin/python" ../starter/m1.py
+
+  tenant-isolation:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: disposable
+        ports:
+          - 5432/tcp
+        options: --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 3s --health-retries 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@f3e473d116dcccaddc5834248c87452386958240
+        with:
+          php-version: '8.4'
+          extensions: mbstring, intl, pdo_pgsql
+          coverage: none
+      - run: composer install --working-dir=framework-orders --no-plugins --no-scripts --no-interaction
+      - name: Check PostgreSQL tenant isolation
+        env:
+          ORDERS_TEST_DSN: "pgsql:host=127.0.0.1;port=${{ job.services.postgres.ports[5432] }};dbname=postgres;user=postgres"
+          PGPASSWORD: disposable
+        run: php starter/postgres/test.php
