@@ -29,3 +29,16 @@ At PostgreSQL READ COMMITTED, the unique receipt reserves a tenant, actor, opera
 The order, receipt and outbox entry commit together. Encoding happens afterwards. A separate transaction creates a fulfillment task keyed by tenant and event. Acknowledgement follows that commit. After interruption, retry deliverNext with the same authorized tenant. The durable task absorbs duplicate deliveries. To recover, pause delivery, reconcile pending event IDs against fulfillment and resume without changing IDs. External effects require their own idempotency protocol.
 
 The race test uses a second PHP process and checks the actual PostgreSQL blocking relation before releasing the first transaction. Fault hooks simulate rollback, failed response encoding and lost acknowledgement. The test deliberately leaves tenant B pending to detect cross-tenant consumption. No HTTP server or external message broker is required.
+
+## Remote failure containment (T-17)
+
+The same suite requires PHP cURL and Python 3. It starts a temporary loopback HTTP service. The CI log records destination alias, terminal state, reserved attempts, reason, end-to-end milliseconds and cumulative cURL milliseconds. The stub independently counts received calls.
+
+RemoteDispatch owns retries. Configure a stable destination alias with a trusted URL and a boolean confirming that the receiver deduplicates the supplied event ID. Default to false when this guarantee is absent. Never recycle aliases. The client sends one POST per attempt without redirects. Queue redelivery cannot create another claim for the same tenant, fulfillment event and destination.
+
+* Allow one attempt for unsafe writes and at most three for safe writes. Retry transport failures, 429, 502, 503 and 504 with delays of 40 and 80 ms. A positive or unrecognized Retry-After defers to reconciliation because even one second exceeds the budget.
+* The monotonic 800 ms retry budget starts after the durable claim. Reserve 30 ms for completion. Each cURL timeout is at most 300 ms and shrinks to fit the remaining window. Database operations and OS scheduling can delay return. The elapsed-time test allows 100 ms for this overhead.
+* Three consecutive transient failures open that destination for one second in the sequential worker. The next eligible event probes recovery. Other destinations remain available. Circuit state is process-local.
+* The PostgreSQL dead-letter queue consists of dispatch rows in state dead. Within the authorized tenant transaction inspect destination, event_id, reason, attempts and updated_at. Attempts are reserved before I/O. A crash can leave a sending row with an uncertain outcome. Pause dispatch, drain active workers, reconcile these rows and dead letters against the receiver by event ID. Never delete a claim to force a retry. Disable safe retries in trusted configuration to limit new events to one attempt.
+
+This exercise uses the KC-16 fulfillment table as its source. It does not provision an external broker or a shared circuit breaker.
