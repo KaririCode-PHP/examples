@@ -26,3 +26,13 @@ assert($result->run?->state->data['totalCentavos'] === 2500);
 ```
 
 Decode checks types and selects only the two allowed fields. Preparation trims once, validates the cleaned object in the quote group and gives that same object to the transformer. The command contains only the normalized reference and quantity. The price comes from the application. Invalid fields stop the flow before transformation, construction or pricing. This example performs no write.
+
+## Failure policy before persistence
+
+Run `php outcomes-test.php` to exercise a separate, in-memory write probe. It does not expose a public write route. The probe counts calls at the point where a real application would commit a transaction.
+
+- A rejected preparation becomes a 422 response with public field pointers. A successful run must also have no accumulated errors and no failed or skipped mandatory stage.
+- Only a direct MissingOrder or StaleOrder cause of a stage failure is translated by the application. MissingOrder supplies an explicit public message through ClientSafe. Unrecognized wrappers propagate intact to the HTTP middleware. Do not walk the entire chain of previous exceptions.
+- The middleware handles direct exceptions, preserves retry delays and reports server failures once. The error report may contain private state. Redact it before exporting logs.
+
+All stages in this example are mandatory. Define a separate policy if a real flow allows optional stages. The existing read-only kernel still returns its own 405 with Allow.
