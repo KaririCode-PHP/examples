@@ -8,7 +8,7 @@ Try the [four-transport quote](transports/README.md) for CLI, HTTP, unary gRPC a
 
 See the [optional examples](optional/README.md) for SSE, WebSocket, escaped HTML and resumable CSV imports.
 
-See the [paired HTTP benchmark](comparison/README.md) for methodology, limitations and reproducible runs.
+See the [paired HTTP benchmark](comparison/README.md) for methodology, limitations and reproducible runs. Review the [measured results and raw histograms](results/kc23/README.md).
 
 ## Start a local orders project
 
