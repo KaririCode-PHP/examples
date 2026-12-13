@@ -19,7 +19,7 @@ import time
 ROOT = Path(__file__).resolve().parent
 PHP = ['php', '-d', 'opcache.enable_cli=0', '-d', 'opcache.jit=off', '-d', 'display_errors=0']
 ADAPTERS = ['kariricode', 'laravel', 'symfony']
-CASES = json.loads(Path('cases.json').read_text())
+CASES = json.loads((ROOT / 'cases.json').read_text())
 
 
 def sha(data):
