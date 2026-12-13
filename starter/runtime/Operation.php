@@ -121,9 +121,19 @@ final class QuoteTransport
 final readonly class OperationRouter implements RequestHandlerInterface
 {
     public function __construct(private Orders $orders, private QuoteTransport $transport,
-        private array $routes, private Closure $language, private ?Closure $sink = null) {}
+        private array $routes, private Closure $language, private ?Closure $sink = null,
+        private ?OrderAccess $access = null, private array $operations = []) {}
 
     public function handle(ServerRequestInterface $request): ResponseInterface
+    {
+        $path = $request->getUri()->getPath();
+        if ($this->access !== null && $path !== '/health') {
+            return $this->access->http($request, $this->operations[$path] ?? '', fn() => $this->dispatch($request));
+        }
+        return $this->dispatch($request);
+    }
+
+    private function dispatch(ServerRequestInterface $request): ResponseInterface
     {
         $action = $this->routes[$request->getUri()->getPath()] ?? null;
         if ($action === null) {

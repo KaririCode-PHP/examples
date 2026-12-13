@@ -11,6 +11,7 @@ use KaririCode\Framework\Http\HttpKernel;
 
 require_once __DIR__ . '/bootstrap.php';
 require_once __DIR__ . '/Operation.php';
+require_once __DIR__ . '/Access.php';
 
 final class StarterIssue extends LogicException {}
 
@@ -47,6 +48,7 @@ final class Registration implements BindableContainer
 
 final class Starter
 {
+    public readonly ?OrderAccess $access;
     public array $bindings;
     public array $map;
     public HttpKernel $kernel;
@@ -57,6 +59,7 @@ final class Starter
 
     public function __construct(private array $config, private ?Closure $sink = null, ?string $build = null)
     {
+        $this->access = OrderAccess::configured();
         foreach (['APP_ENV', 'KCODE_ENV'] as $key) {
             if (!in_array(getenv($key), [false, 'local'], true)) {
                 throw new StarterIssue('environment: conflicting or invalid mode. Use local only.');
@@ -105,7 +108,7 @@ final class Starter
         foreach ($this->map['console'] as $name => $directory) {
             $this->actions[$name] = $this->action($directory);
         }
-        $this->kernel = new HttpKernel(new OperationRouter($this->container->get(Orders::class), $this->transport, $routes, $this->language(...), $sink));
+        $this->kernel = new HttpKernel(new OperationRouter($this->container->get(Orders::class), $this->transport, $routes, $this->language(...), $sink, $this->access, $this->map['http']));
     }
 
     public function language(?string $requested = null): string
@@ -120,7 +123,8 @@ final class Starter
     public function console(string $name, string $body): Psr\Http\Message\ResponseInterface
     {
         $action = $this->actions[$name] ?? throw new StarterIssue('console.php: unknown command. Register a console operation.');
-        return $this->transport->invoke($action, $body, sink: $this->sink);
+        $run = fn() => $this->transport->invoke($action, $body, sink: $this->sink);
+        return $this->access === null ? $run() : $this->access->console($this->map['console'][$name], $run);
     }
 
     private function action(string $directory): Closure

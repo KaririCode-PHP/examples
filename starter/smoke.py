@@ -40,6 +40,7 @@ with tempfile.TemporaryDirectory() as directory:
     run("php", creator, "orders")
     os.chdir("orders")
     run("composer", "install", "--no-interaction")
+    run("php", creator.with_name("access-test.php"), "--disposable")
     server = subprocess.Popen(["composer", "serve"], start_new_session=True)
     try:
         for attempt in range(100):
