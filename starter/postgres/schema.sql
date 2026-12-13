@@ -10,3 +10,43 @@ ALTER TABLE orders FORCE ROW LEVEL SECURITY;
 CREATE POLICY tenant_orders ON orders
     USING (tenant = nullif(current_setting('orders.tenant', true), ''))
     WITH CHECK (tenant = nullif(current_setting('orders.tenant', true), ''));
+
+ALTER TABLE orders ADD COLUMN sku text, ADD COLUMN quantity integer CHECK (quantity BETWEEN 1 AND 100);
+CREATE SEQUENCE order_ids START 1000;
+CREATE TABLE receipts (
+    tenant text NOT NULL,
+    actor_hash text NOT NULL,
+    operation text NOT NULL,
+    key_hash text NOT NULL,
+    fingerprint text NOT NULL,
+    order_id bigint NOT NULL DEFAULT nextval('order_ids'),
+    total integer NOT NULL,
+    PRIMARY KEY (tenant, actor_hash, operation, key_hash),
+    FOREIGN KEY (tenant, order_id) REFERENCES orders DEFERRABLE INITIALLY DEFERRED
+);
+CREATE TABLE outbox (
+    tenant text NOT NULL,
+    event_id text NOT NULL,
+    order_id bigint NOT NULL,
+    delivered_at timestamptz,
+    PRIMARY KEY (tenant, event_id),
+    UNIQUE (tenant, order_id),
+    FOREIGN KEY (tenant, order_id) REFERENCES orders
+);
+-- The consumer's durable business effect is a single fulfillment task.
+CREATE TABLE fulfillment (
+    tenant text NOT NULL,
+    event_id text NOT NULL,
+    order_id bigint NOT NULL,
+    PRIMARY KEY (tenant, event_id),
+    FOREIGN KEY (tenant, order_id) REFERENCES orders
+);
+DO $$
+DECLARE t text;
+BEGIN
+    FOREACH t IN ARRAY ARRAY['receipts','outbox','fulfillment'] LOOP
+        EXECUTE format('ALTER TABLE %I ENABLE ROW LEVEL SECURITY', t);
+        EXECUTE format('ALTER TABLE %I FORCE ROW LEVEL SECURITY', t);
+        EXECUTE format('CREATE POLICY isolated ON %I USING (tenant = current_setting(''orders.tenant'', true))', t);
+    END LOOP;
+END $$;

@@ -19,3 +19,13 @@ T-14 covers two tenants with ID 1, missing scope, direct SQL under row security,
 The same test command runs 10,000 requests on Linux using the fixture above. The worker consumes the generator inside the request scope, rolls back unfinished work, clears the scoped repository cache, invokes the restoration hook and ends the KaririCode DI scope. Drop caught exceptions after reporting because debug backtraces can retain request arguments. Discard the worker and its connection on cleanup failure.
 
 The test checks alternating tenants, missing context, interrupted streams, scoped object release and retirement after a failed restore. A suspended Fiber exercises rejection of overlapping calls. Parallel serving remains disabled. RSS samples in KiB are reported every 1,000 requests without imposing an unapproved production budget. The restoration hook checks PostgreSQL state. This fixture does not certify a KaririCode ORM session or runtime sandbox.
+
+## Idempotent creation and delivery (T-16)
+
+Run the command above with proc_open available. The ten synthetic cases in vectors.json exercise the authorized service directly. The catalog contains LIVRO-1 at 1250 BRL cents. Each attempt, including a retry, must pass OrderAccess again. Supply a high-entropy opaque key of 1–128 bytes. The example stores SHA-256 digests of the key and actor and never logs them.
+
+At PostgreSQL READ COMMITTED, the unique receipt reserves a tenant, actor, operation and key. The normalized SKU and quantity determine the fingerprint. Equivalent requests replay the original 201 projection. Different content returns 409. A lock wait exceeding five seconds returns a transient 409 with Retry-After. Keep receipts beyond the entire redelivery window. This fixture retains them until teardown.
+
+The order, receipt and outbox entry commit together. Encoding happens afterwards. A separate transaction creates a fulfillment task keyed by tenant and event. Acknowledgement follows that commit. After interruption, retry deliverNext with the same authorized tenant. The durable task absorbs duplicate deliveries. To recover, pause delivery, reconcile pending event IDs against fulfillment and resume without changing IDs. External effects require their own idempotency protocol.
+
+The race test uses a second PHP process and checks the actual PostgreSQL blocking relation before releasing the first transaction. Fault hooks simulate rollback, failed response encoding and lost acknowledgement. The test deliberately leaves tenant B pending to detect cross-tenant consumption. No HTTP server or external message broker is required.

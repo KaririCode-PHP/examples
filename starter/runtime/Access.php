@@ -124,8 +124,10 @@ final readonly class OrderAccess
 
 final readonly class AuthorizedOrders
 {
+    public string $actor;
     public function __construct(public string $tenant, OrderIdentity $identity)
     {
+        $this->actor = $identity->subject;
         if (!preg_match('/^[a-zA-Z0-9_-]{1,64}$/D', $tenant)
             || ($identity->memberships[$tenant] ?? null) !== 'manager') {
             throw new InvalidArgumentException('Manager membership required');

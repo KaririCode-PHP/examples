@@ -6,6 +6,7 @@ use Nyholm\Psr7\Response;
 
 require ($argv[1] ?? dirname(__DIR__, 2) . '/framework-orders/vendor/autoload.php');
 require __DIR__ . '/../runtime/Access.php';
+require __DIR__ . '/TenantTransaction.php';
 require __DIR__ . '/TenantOrders.php';
 
 function verify(bool $ok, string $label): void
@@ -29,6 +30,9 @@ try {
     $db->exec("INSERT INTO orders(tenant,id,total) VALUES ('a',1,100),('b',1,200)");
     $db->exec("GRANT USAGE ON SCHEMA $name TO $name");
     $db->exec("GRANT SELECT, UPDATE(total,version) ON orders TO $name");
+    $db->exec("GRANT USAGE ON SEQUENCE order_ids TO $name");
+    $db->exec("GRANT SELECT, INSERT ON orders, receipts, outbox, fulfillment TO $name");
+    $db->exec("GRANT UPDATE(delivered_at) ON outbox TO $name");
     $db->commit();
     $db->exec("SET ROLE $name");
     $store = new TenantOrders($db);
@@ -79,6 +83,7 @@ try {
     verify($last->getStatusCode() === 200, 'second writer denied');
     echo 'T-14 passed on PHP ', PHP_VERSION, ' PostgreSQL ', $db->getAttribute(PDO::ATTR_SERVER_VERSION), PHP_EOL;
     require __DIR__ . "/worker-test.php";
+    require __DIR__ . "/delivery-test.php";
 } finally {
     unlink($ledger);
     if ($db->inTransaction()) {
