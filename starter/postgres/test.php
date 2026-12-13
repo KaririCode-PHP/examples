@@ -78,6 +78,7 @@ try {
     });
     verify($last->getStatusCode() === 200, 'second writer denied');
     echo 'T-14 passed on PHP ', PHP_VERSION, ' PostgreSQL ', $db->getAttribute(PDO::ATTR_SERVER_VERSION), PHP_EOL;
+    require __DIR__ . "/worker-test.php";
 } finally {
     unlink($ledger);
     if ($db->inTransaction()) {

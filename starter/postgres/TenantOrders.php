@@ -13,6 +13,11 @@ final class TenantOrders
 
     public function __construct(private readonly PDO $db) {}
 
+    public function reset(): void
+    {
+        $this->cache = [];
+    }
+
     // Accept only the tenant supplied by the authorization callback.
     public function read(AuthorizedOrders $scope, int $id): ?array
     {
