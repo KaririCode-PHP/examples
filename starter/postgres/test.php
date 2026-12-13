@@ -33,6 +33,7 @@ try {
     $db->exec("GRANT USAGE ON SEQUENCE order_ids TO $name");
     $db->exec("GRANT SELECT, INSERT ON orders, receipts, outbox, fulfillment TO $name");
     $db->exec("GRANT UPDATE(delivered_at) ON outbox TO $name");
+    $db->exec("GRANT SELECT, INSERT, UPDATE ON dispatch TO $name");
     $db->commit();
     $db->exec("SET ROLE $name");
     $store = new TenantOrders($db);
@@ -84,6 +85,7 @@ try {
     echo 'T-14 passed on PHP ', PHP_VERSION, ' PostgreSQL ', $db->getAttribute(PDO::ATTR_SERVER_VERSION), PHP_EOL;
     require __DIR__ . "/worker-test.php";
     require __DIR__ . "/delivery-test.php";
+    require __DIR__ . "/remote-test.php";
 } finally {
     unlink($ledger);
     if ($db->inTransaction()) {

@@ -50,3 +50,18 @@ BEGIN
         EXECUTE format('CREATE POLICY isolated ON %I USING (tenant = current_setting(''orders.tenant'', true))', t);
     END LOOP;
 END $$;
+
+CREATE TABLE dispatch (
+    tenant text NOT NULL,
+    event_id text NOT NULL,
+    destination text NOT NULL,
+    state text NOT NULL CHECK (state IN ('sending','sent','dead')),
+    attempts integer NOT NULL DEFAULT 0 CHECK (attempts BETWEEN 0 AND 3),
+    reason text NOT NULL DEFAULT 'claimed',
+    updated_at timestamptz NOT NULL DEFAULT now(),
+    PRIMARY KEY (tenant,event_id,destination),
+    FOREIGN KEY (tenant,event_id) REFERENCES fulfillment
+);
+ALTER TABLE dispatch ENABLE ROW LEVEL SECURITY;
+ALTER TABLE dispatch FORCE ROW LEVEL SECURITY;
+CREATE POLICY dispatch_scope ON dispatch USING (tenant = current_setting('orders.tenant', true));
