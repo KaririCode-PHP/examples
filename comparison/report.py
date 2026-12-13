@@ -53,7 +53,7 @@ def report(folder):
             check(data['seconds'] >= env['target_seconds'] and not data['errors'], 'incomplete run')
             check(combined.total() == data['count'] and percentiles(combined) == data['latency_us'], 'bad totals')
             check(data['count']/data['seconds'] == data['rps'], 'rate mismatch')
-            check(sum(counts[i] for i,c in enumerate(CASES) if c[5]>=400) == data['expected_4xx'], '4xx mismatch')
+            check(sum(data['scenarios'][c[0]]['count'] for c in CASES if c[5]>=400) == data['expected_4xx'], '4xx mismatch')
             groups[key[0],name].append((env, data))
             if key[0] == 1:
                 worker = load(directory / (name+'.worker.json'))
