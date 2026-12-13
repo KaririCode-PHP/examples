@@ -46,7 +46,7 @@ jobs:
         run: |
           flags=()
           if [ "${{ matrix.clients }}" = 1 ]; then flags+=(--workers); fi
-          python3 comparison/bench.py results --clients ${{ matrix.clients }} --round ${{ matrix.round }} "${flags[@]}"
+          python3 comparison/bench.py benchmark-output --clients ${{ matrix.clients }} --round ${{ matrix.round }} "${flags[@]}"
           if [ "${{ matrix.clients }}-${{ matrix.round }}" = 1-1 ]; then
             EXPECT_CACHE=off FORCE_OFF=1 python3 comparison/phases.py > "$RUNNER_TEMP/phases.csv"
             python3 comparison/phase_summary.py "$RUNNER_TEMP/phases.csv" > "$RUNNER_TEMP/medians.csv"
@@ -54,7 +54,7 @@ jobs:
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: paired-${{ matrix.clients }}-${{ matrix.round }}
-          path: results/
+          path: benchmark-output/
           if-no-files-found: error
   verify:
     needs: paired
@@ -66,10 +66,10 @@ jobs:
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
         with:
           pattern: paired-*
-          path: results
-      - run: python3 comparison/report.py results | tee results/summary.txt
+          path: benchmark-output
+      - run: python3 comparison/report.py benchmark-output | tee benchmark-output/summary.txt
         shell: bash
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: comparison-evidence
-          path: results/
+          path: benchmark-output/
