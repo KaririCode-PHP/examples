@@ -92,3 +92,31 @@ jobs:
           cd "$RUNNER_TEMP/pilot"
           sha256sum --check SHA256SUMS
           cat SHA256SUMS
+
+  transport-parity:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['8.4', '8.5']
+    defaults:
+      run:
+        working-directory: transports
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@f3e473d116dcccaddc5834248c87452386958240
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: mbstring
+          coverage: none
+          tools: composer:v2
+      - run: composer validate --strict
+      - run: composer install --no-plugins --no-scripts --no-interaction --prefer-dist
+      - name: Compare CLI, PSR-15, unary gRPC and GraphQL
+        run: |
+          python3 -m venv "$RUNNER_TEMP/transport-env"
+          "$RUNNER_TEMP/transport-env/bin/python" -m pip install -r requirements.txt
+          "$RUNNER_TEMP/transport-env/bin/python" -B test.py

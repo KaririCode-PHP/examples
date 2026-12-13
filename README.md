@@ -4,6 +4,8 @@
 
 Runnable examples for the KaririCode framework, transformer, sanitizer, validator, dotenv and class-discovery libraries.
 
+Try the [four-transport quote](transports/README.md) for CLI, HTTP, unary gRPC and GraphQL mutation parity.
+
 ## Start a local orders project
 
 With PHP 8.4 or 8.5 and Composer 2, run
