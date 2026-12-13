@@ -8,6 +8,8 @@ Try the [four-transport quote](transports/README.md) for CLI, HTTP, unary gRPC a
 
 See the [optional examples](optional/README.md) for SSE, WebSocket, escaped HTML and resumable CSV imports.
 
+See the [paired HTTP benchmark](comparison/README.md) for methodology, limitations and reproducible runs.
+
 ## Start a local orders project
 
 With PHP 8.4 or 8.5 and Composer 2, run
