@@ -13,7 +13,10 @@ final readonly class OrderIdentity
 
 final readonly class OrderAccess
 {
-    private const array ROLES = ['operation-CotarPedido' => ['buyer', 'manager']];
+    private const array ROLES = [
+        'operation-CotarPedido' => ['buyer', 'manager'],
+        'postgres-orders' => ['manager'],
+    ];
 
     public function __construct(private array $identities, private string $ledger) {}
 
@@ -77,7 +80,9 @@ final readonly class OrderAccess
             || !in_array($identity->memberships[$tenant] ?? null, self::ROLES[$operation] ?? [], true)) {
             return $this->deny(403, 'Forbidden');
         }
-        return $run();
+        return $operation === 'postgres-orders'
+            ? $run(new AuthorizedOrders($tenant, $identity))
+            : $run();
     }
 
     private function deny(int $status, string $title): Response
@@ -113,6 +118,17 @@ final readonly class OrderAccess
             return null;
         } finally {
             fclose($file);
+        }
+    }
+}
+
+final readonly class AuthorizedOrders
+{
+    public function __construct(public string $tenant, OrderIdentity $identity)
+    {
+        if (!preg_match('/^[a-zA-Z0-9_-]{1,64}$/D', $tenant)
+            || ($identity->memberships[$tenant] ?? null) !== 'manager') {
+            throw new InvalidArgumentException('Manager membership required');
         }
     }
 }
