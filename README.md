@@ -4,6 +4,20 @@
 
 Runnable examples for the KaririCode framework, transformer, sanitizer, validator, dotenv and class-discovery libraries.
 
+## Start a local orders project
+
+With PHP 8.4 or 8.5 and Composer 2, run
+
+```sh
+git clone --depth 1 https://github.com/KaririCode-PHP/examples.git
+php examples/starter/create.php my-orders
+cd my-orders
+composer install
+composer serve
+```
+
+Open http://127.0.0.1:8000/health and http://127.0.0.1:8000/orders/1. The [starter candidate](starter/README.md) copies the tested orders kernel, tests and lock into a new independent Composer project. No global Devkit, Docker, Node or database is needed. Local development only.
+
 ## Contents
 
 - [Overview](#overview)

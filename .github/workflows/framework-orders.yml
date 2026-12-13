@@ -38,3 +38,6 @@ jobs:
       - run: composer test
       - name: Check the benchmark harness without enforcing machine-specific timings
         run: python3 benchmarks/baseline.py --warmup 1 --seconds 1 > "$RUNNER_TEMP/orders.json"
+      - name: Generate and serve an independent local project
+        if: matrix.dependencies == 'locked'
+        run: python3 ../starter/smoke.py
