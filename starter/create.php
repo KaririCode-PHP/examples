@@ -37,5 +37,8 @@ foreach ([
         }
     }
 }
+if (file_put_contents($target . '/recipes.lock', "{}\n") !== 3) {
+    throw new RuntimeException('Cannot initialize recipes.lock');
+}
 file_put_contents($target . "/.gitignore", "\n/build/\n", FILE_APPEND);
 echo "In your new directory run composer install, then composer serve. Open http://127.0.0.1:8000/health\n";

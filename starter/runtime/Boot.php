@@ -12,6 +12,7 @@ use KaririCode\Framework\Http\HttpKernel;
 require_once __DIR__ . '/bootstrap.php';
 require_once __DIR__ . '/Operation.php';
 require_once __DIR__ . '/Access.php';
+require_once __DIR__ . '/Recipes.php';
 
 final class StarterIssue extends LogicException {}
 
@@ -59,7 +60,8 @@ final class Starter
 
     public function __construct(private array $config, private ?Closure $sink = null, ?string $build = null)
     {
-        $this->access = OrderAccess::configured();
+        $settings = Recipes::settings(Recipes::read());
+        $this->access = OrderAccess::configured($settings['auth'] ?? null);
         foreach (['APP_ENV', 'KCODE_ENV'] as $key) {
             if (!in_array(getenv($key), [false, 'local'], true)) {
                 throw new StarterIssue('environment: conflicting or invalid mode. Use local only.');
@@ -77,7 +79,7 @@ final class Starter
         }
         $this->container = new Container();
         if ($build === null) {
-            $this->map = self::discover();
+            $this->map = self::discover($settings);
             $this->container->singleton(QuoteTransport::class, QuoteTransport::class);
         } else {
             $this->load($build);
@@ -129,10 +131,13 @@ final class Starter
 
     private function action(string $directory): Closure
     {
+        if ($directory === 'recipe-quote') {
+            return static fn(int $quantity): int => 1250 * $quantity;
+        }
         return require __DIR__ . '/' . $directory . '/action.php';
     }
 
-    private static function discover(): array
+    public static function discover(array $settings): array
     {
         $map = ['http' => [], 'console' => []];
         foreach (glob(__DIR__ . '/operation-*', GLOB_ONLYDIR) as $dir) {
@@ -150,13 +155,21 @@ final class Starter
                 $map[$channel][$key] = basename($dir);
             }
         }
+        foreach (['http', 'console'] as $channel) {
+            foreach ($settings[$channel] ?? [] as $key) {
+                if (isset($map[$channel][$key])) {
+                    throw new StarterIssue("Conflict: $channel registration $key");
+                }
+                $map[$channel][$key] = 'recipe-quote';
+            }
+        }
         return $map;
     }
 
     private function fingerprint(): string
     {
         $files = [];
-        foreach (['*.php', 'operation-*/*.php', 'composer.*'] as $pattern) {
+        foreach (['*.php', 'operation-*/*.php', 'composer.*', 'recipes.lock'] as $pattern) {
             foreach (glob(__DIR__ . '/' . $pattern) as $file) {
                 $files[substr($file, strlen(__DIR__))] = hash_file('sha256', $file);
             }

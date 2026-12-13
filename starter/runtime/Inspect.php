@@ -32,9 +32,11 @@ final readonly class Inspection implements BindingSource, RouteSource
     public function routes(): iterable
     {
         yield new RouteEntry('GET', '/health', Orders::class);
-        yield new RouteEntry('GET', '/orders/1', Orders::class);
+        if ($this->starter->access === null) {
+            yield new RouteEntry('GET', '/orders/1', Orders::class);
+        }
         foreach ($this->starter->map['http'] as $route => $dir) {
-            yield new RouteEntry('POST', $route, $dir . '/action.php');
+            yield new RouteEntry('POST', $route, $dir === 'recipe-quote' ? 'Boot.php' : $dir . '/action.php');
         }
     }
 }
