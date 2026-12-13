@@ -1,0 +1,234 @@
+{
+    "openapi": "3.1.0",
+    "info": {
+        "title": "Local quotations",
+        "version": "1.0.0"
+    },
+    "paths": {
+        "/v1/CotarPedido": {
+            "post": {
+                "operationId": "CotarPedido",
+                "x-runtime-rules": [
+                    "JSON integer token only",
+                    "Unit price is determined by the server"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "quantity": {
+                                        "type": "integer",
+                                        "minimum": 1,
+                                        "maximum": 100
+                                    }
+                                },
+                                "required": [
+                                    "quantity"
+                                ],
+                                "additionalProperties": false
+                            },
+                            "example": {
+                                "quantity": 2
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Price in BRL cents",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "totalCentavos": {
+                                            "type": "integer"
+                                        }
+                                    },
+                                    "required": [
+                                        "totalCentavos"
+                                    ],
+                                    "additionalProperties": false
+                                },
+                                "example": {
+                                    "totalCentavos": 2500
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Malformed JSON",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "status",
+                                        "title"
+                                    ],
+                                    "additionalProperties": false,
+                                    "properties": {
+                                        "status": {
+                                            "type": "integer",
+                                            "const": 400
+                                        },
+                                        "title": {
+                                            "type": "string"
+                                        }
+                                    }
+                                },
+                                "example": {
+                                    "status": 400,
+                                    "title": "Malformed JSON"
+                                }
+                            }
+                        }
+                    },
+                    "405": {
+                        "description": "Method not allowed",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "status",
+                                        "title"
+                                    ],
+                                    "additionalProperties": false,
+                                    "properties": {
+                                        "status": {
+                                            "type": "integer",
+                                            "const": 405
+                                        },
+                                        "title": {
+                                            "type": "string"
+                                        }
+                                    }
+                                },
+                                "example": {
+                                    "status": 405,
+                                    "title": "Method not allowed"
+                                }
+                            }
+                        }
+                    },
+                    "406": {
+                        "description": "Expected JSON response",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "status",
+                                        "title"
+                                    ],
+                                    "additionalProperties": false,
+                                    "properties": {
+                                        "status": {
+                                            "type": "integer",
+                                            "const": 406
+                                        },
+                                        "title": {
+                                            "type": "string"
+                                        }
+                                    }
+                                },
+                                "example": {
+                                    "status": 406,
+                                    "title": "Expected JSON response"
+                                }
+                            }
+                        }
+                    },
+                    "415": {
+                        "description": "Expected JSON request",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "status",
+                                        "title"
+                                    ],
+                                    "additionalProperties": false,
+                                    "properties": {
+                                        "status": {
+                                            "type": "integer",
+                                            "const": 415
+                                        },
+                                        "title": {
+                                            "type": "string"
+                                        }
+                                    }
+                                },
+                                "example": {
+                                    "status": 415,
+                                    "title": "Expected JSON request"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Invalid quantity",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "status",
+                                        "title"
+                                    ],
+                                    "additionalProperties": false,
+                                    "properties": {
+                                        "status": {
+                                            "type": "integer",
+                                            "const": 422
+                                        },
+                                        "title": {
+                                            "type": "string"
+                                        }
+                                    }
+                                },
+                                "example": {
+                                    "status": 422,
+                                    "title": "Invalid quantity"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Operation failed",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "status",
+                                        "title"
+                                    ],
+                                    "additionalProperties": false,
+                                    "properties": {
+                                        "status": {
+                                            "type": "integer",
+                                            "const": 500
+                                        },
+                                        "title": {
+                                            "type": "string"
+                                        }
+                                    }
+                                },
+                                "example": {
+                                    "status": 500,
+                                    "title": "Operation failed"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

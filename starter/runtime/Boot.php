@@ -1,0 +1,203 @@
+<?php
+
+declare(strict_types=1);
+
+use KaririCode\Contract\DI\BindableContainer;
+use KaririCode\DependencyInjection\Compiler\ContainerCompiler;
+use KaririCode\DependencyInjection\Core\Container;
+use KaririCode\Framework\Application\Application;
+use KaririCode\Framework\Enum\Environment;
+use KaririCode\Framework\Http\HttpKernel;
+
+require_once __DIR__ . '/bootstrap.php';
+require_once __DIR__ . '/Operation.php';
+
+final class StarterIssue extends LogicException {}
+
+final class Registration implements BindableContainer
+{
+    public array $bindings = [];
+
+    public function __construct(private Container $container) {}
+
+    public function get(string $id): mixed
+    {
+        throw new StarterIssue('config.php: premature get. Resolve services after registration.');
+    }
+
+    public function has(string $id): bool
+    {
+        return isset($this->bindings[$id]);
+    }
+
+    public function bind(string $abstract, callable|string|null $concrete, bool $singleton = false): void
+    {
+        if ($this->has($abstract)) {
+            throw new StarterIssue('config.php: duplicate binding. Keep one registration.');
+        }
+        $this->bindings[$abstract] = [is_string($concrete) ? $concrete : 'factory', $singleton];
+        $this->container->bind($abstract, $concrete, $singleton);
+    }
+
+    public function instance(string $abstract, mixed $value): void
+    {
+        throw new StarterIssue('config.php: dynamic value. Use a runtime factory.');
+    }
+}
+
+final class Starter
+{
+    public array $bindings;
+    public array $map;
+    public HttpKernel $kernel;
+    public QuoteTransport $transport;
+    private array $actions = [];
+    private Container $container;
+    public readonly string $locale;
+
+    public function __construct(private array $config, private ?Closure $sink = null, ?string $build = null)
+    {
+        foreach (['APP_ENV', 'KCODE_ENV'] as $key) {
+            if (!in_array(getenv($key), [false, 'local'], true)) {
+                throw new StarterIssue('environment: conflicting or invalid mode. Use local only.');
+            }
+        }
+        $this->locale = getenv('APP_LOCALE') === false ? ($config['locale'] ?? '') : getenv('APP_LOCALE');
+        $this->language($this->locale);
+        if (array_key_exists("environment", $config) && $config["environment"] !== "local") {
+            throw new StarterIssue("config.php: conflicting environment. Use local only.");
+        }
+        foreach (['bindings', 'routes'] as $adapter) {
+            if (!in_array($adapter, $config['adapters'] ?? [], true)) {
+                throw new StarterIssue("config.php: $adapter not collected. Restore the adapter.");
+            }
+        }
+        $this->container = new Container();
+        if ($build === null) {
+            $this->map = self::discover();
+            $this->container->singleton(QuoteTransport::class, QuoteTransport::class);
+        } else {
+            $this->load($build);
+        }
+        $registry = new Registration($this->container);
+        $providers = [];
+        foreach ($config['providers'] ?? [] as $class) {
+            if (isset($providers[$class])) {
+                throw new StarterIssue('config.php: duplicate provider. Remove the second registration.');
+            }
+            $provider = new $class();
+            $provider->register($registry);
+            $providers[$class] = $provider;
+        }
+        if (!$registry->has(Orders::class) || $this->container->missingRuntimeBindings() !== []) {
+            throw new StarterIssue('config.php: missing binding. Restore OrdersProvider and runtime factories.');
+        }
+        $this->bindings = $registry->bindings + [QuoteTransport::class => [QuoteTransport::class, true]];
+        Application::create(__DIR__, Environment::Local, $this->container, [])->boot();
+        foreach ($providers as $provider) {
+            $provider->boot();
+        }
+        $this->transport = $this->container->get(QuoteTransport::class);
+        $routes = [];
+        foreach ($this->map['http'] as $path => $directory) {
+            $routes[$path] = $this->action($directory);
+        }
+        foreach ($this->map['console'] as $name => $directory) {
+            $this->actions[$name] = $this->action($directory);
+        }
+        $this->kernel = new HttpKernel(new OperationRouter($this->container->get(Orders::class), $this->transport, $routes, $this->language(...), $sink));
+    }
+
+    public function language(?string $requested = null): string
+    {
+        $locale = $requested ?? $this->locale;
+        if (!in_array($locale, ['pt_BR', 'en_US'], true)) {
+            throw new StarterIssue('config.php: unsupported locale. Select pt_BR or en_US.');
+        }
+        return $locale;
+    }
+
+    public function console(string $name, string $body): Psr\Http\Message\ResponseInterface
+    {
+        $action = $this->actions[$name] ?? throw new StarterIssue('console.php: unknown command. Register a console operation.');
+        return $this->transport->invoke($action, $body, sink: $this->sink);
+    }
+
+    private function action(string $directory): Closure
+    {
+        return require __DIR__ . '/' . $directory . '/action.php';
+    }
+
+    private static function discover(): array
+    {
+        $map = ['http' => [], 'console' => []];
+        foreach (glob(__DIR__ . '/operation-*', GLOB_ONLYDIR) as $dir) {
+            if (!preg_match('/^operation-[A-Z][A-Za-z0-9]{0,63}$/D', basename($dir)) || !is_file("$dir/action.php")) {
+                throw new StarterIssue('action.php: incomplete operation. Restore the generated files.');
+            }
+            foreach (['http' => '#^/v1/[A-Z][A-Za-z0-9]*$#D', 'console' => '#^[A-Z][A-Za-z0-9]*$#D'] as $channel => $pattern) {
+                if (!is_file("$dir/$channel.php")) {
+                    continue;
+                }
+                $key = require "$dir/$channel.php";
+                if (!is_string($key) || !preg_match($pattern, $key) || isset($map[$channel][$key])) {
+                    throw new StarterIssue("$channel.php: invalid or duplicate registration. Use a unique name.");
+                }
+                $map[$channel][$key] = basename($dir);
+            }
+        }
+        return $map;
+    }
+
+    private function fingerprint(): string
+    {
+        $files = [];
+        foreach (['*.php', 'operation-*/*.php', 'composer.*'] as $pattern) {
+            foreach (glob(__DIR__ . '/' . $pattern) as $file) {
+                $files[substr($file, strlen(__DIR__))] = hash_file('sha256', $file);
+            }
+        }
+        return hash('sha256', serialize([PHP_VERSION, $this->locale, $files]));
+    }
+
+    private function digest(string $routes, string $services): string
+    {
+        return hash('sha256', $this->fingerprint() . hash('sha256', $routes) . hash('sha256', $services));
+    }
+
+    public function build(): string
+    {
+        $services = (new ContainerCompiler())->generate($this->container->freeze());
+        $routes = json_encode($this->map, JSON_THROW_ON_ERROR);
+        $id = $this->digest($routes, $services);
+        $dir = __DIR__ . '/build/' . $id;
+        if (!is_dir($dir)) {
+            $temp = __DIR__ . '/build/tmp-' . bin2hex(random_bytes(8));
+            if (!mkdir($temp, 0700, true)
+                || file_put_contents("$temp/routes.json", $routes) !== strlen($routes)
+                || file_put_contents("$temp/services.php", $services) !== strlen($services)
+                || !rename($temp, $dir)) {
+                throw new RuntimeException('Build failed');
+            }
+        }
+        $this->verify($id);
+        return $id;
+    }
+
+    private function verify(string $id): array
+    {
+        $dir = __DIR__ . '/build/' . $id;
+        if (!preg_match('/^[a-f0-9]{64}$/D', $id) || !is_file("$dir/routes.json") || !is_file("$dir/services.php")
+            || $this->digest($routes = file_get_contents("$dir/routes.json"), file_get_contents("$dir/services.php")) !== $id) {
+            throw new StarterIssue('build/: stale or incomplete. Unset APP_BUILD and rebuild in a clean tree.');
+        }
+        return [json_decode($routes, true, flags: JSON_THROW_ON_ERROR), "$dir/services.php"];
+    }
+
+    private function load(string $id): void
+    {
+        [$this->map, $file] = $this->verify($id);
+        require_once $file;
+        $this->container = Container::fromCompiled(new KaririCode\DependencyInjection\Compiled\CompiledServices());
+    }
+}

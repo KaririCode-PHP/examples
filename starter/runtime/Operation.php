@@ -1,0 +1,138 @@
+<?php
+
+declare(strict_types=1);
+
+use KaririCode\Framework\Pipeline\Stage;
+use KaririCode\Framework\Pipeline\StatePipeline;
+use KaririCode\Framework\State\PayloadState;
+use KaririCode\Framework\State\RetentionPolicy;
+use Nyholm\Psr7\Response;
+use Psr\Http\Message\ResponseInterface;
+use Psr\Http\Message\ServerRequestInterface;
+use Psr\Http\Server\RequestHandlerInterface;
+
+final readonly class Quantity
+{
+    public const int MAX = 100;
+
+    public function __construct(public int $quantity) {}
+}
+
+final readonly class Price
+{
+    public function __construct(public int $totalCentavos) {}
+}
+
+final class QuoteTransport
+{
+    public const array ERRORS = [
+        400 => 'Malformed JSON', 405 => 'Method not allowed', 406 => 'Expected JSON response',
+        415 => 'Expected JSON request', 422 => 'Invalid quantity', 500 => 'Operation failed',
+    ];
+
+    public function invoke(Closure $action, string $body, string $method = 'POST',
+        string $type = 'application/json', string $accept = '*/*', string $channel = 'console',
+        ?Closure $sink = null, ?Closure $encoder = null): ResponseInterface
+    {
+        $start = hrtime(true);
+        $phase = 'decode';
+        $times = [];
+        $status = 500;
+        try {
+            $input = $this->decode($method, $type, $accept, $body);
+            if (is_int($input)) {
+                $status = $input;
+                return self::problem($status);
+            }
+            $times['decode'] = hrtime(true) - $start;
+            $phase = 'run';
+            $pipeline = new StatePipeline([Stage::data('price', static fn(Quantity $q) => new Price($action($q->quantity)))]);
+            $run = $pipeline->run(PayloadState::create($input, RetentionPolicy::disabled()));
+            $times['pipeline'] = $run->durationNs;
+            $times['run'] = hrtime(true) - $start - $times['decode'];
+            $phase = 'encode';
+            $json = $encoder === null ? json_encode($run->state->data, JSON_THROW_ON_ERROR) : $encoder($run->state->data);
+            $response = new Response(200, ['Content-Type' => 'application/json'], $json);
+            $status = 200;
+            return $response;
+        } catch (Throwable) {
+            return self::problem(500);
+        } finally {
+            $elapsed = hrtime(true) - $start;
+            $times[$phase] = $elapsed - ($times['decode'] ?? 0) - ($times['run'] ?? 0);
+            try {
+                $sink?->__invoke(['transport' => $channel === 'http' ? 'http' : 'console',
+                    'status' => $status, 'phase' => $phase, 'elapsedNs' => $elapsed, 'phasesNs' => $times]);
+            } catch (Throwable) {
+                // An optional exporter cannot replace the transport response.
+            }
+        }
+    }
+
+    private function decode(string $method, string $type, string $accept, string $body): Quantity|int
+    {
+        if ($method !== 'POST') {
+            return 405;
+        }
+        if (strtolower(trim(explode(';', $type)[0])) !== 'application/json') {
+            return 415;
+        }
+        if (!$this->acceptsJson($accept)) {
+            return 406;
+        }
+        try {
+            $data = json_decode($body, false, 32, JSON_THROW_ON_ERROR);
+        } catch (JsonException) {
+            return 400;
+        }
+        if (!$data instanceof stdClass || array_keys((array) $data) !== ['quantity']
+            || !is_int($data->quantity) || $data->quantity < 1 || $data->quantity > Quantity::MAX) {
+            return 422;
+        }
+        return new Quantity($data->quantity);
+    }
+
+    private function acceptsJson(string $accept): bool
+    {
+        $weights = [];
+        foreach (explode(',', strtolower($accept)) as $part) {
+            $parts = array_map('trim', explode(';', $part));
+            $media = array_shift($parts);
+            $weights[$media] = 1;
+            foreach ($parts as $param) {
+                if (str_starts_with($param, 'q=')) {
+                    $weights[$media] = (float) substr($param, 2);
+                }
+            }
+        }
+        return ($weights['application/json'] ?? $weights['application/*'] ?? $weights['*/*'] ?? 0) > 0;
+    }
+
+    public static function problem(int $status): Response
+    {
+        $headers = ['Content-Type' => 'application/problem+json'];
+        if ($status === 405) {
+            $headers['Allow'] = 'POST';
+        }
+        return new Response($status, $headers, json_encode(['status' => $status, 'title' => self::ERRORS[$status]], JSON_THROW_ON_ERROR));
+    }
+}
+
+final readonly class OperationRouter implements RequestHandlerInterface
+{
+    public function __construct(private Orders $orders, private QuoteTransport $transport,
+        private array $routes, private Closure $language, private ?Closure $sink = null) {}
+
+    public function handle(ServerRequestInterface $request): ResponseInterface
+    {
+        $action = $this->routes[$request->getUri()->getPath()] ?? null;
+        if ($action === null) {
+            return $this->orders->handle($request);
+        }
+        $response = $this->transport->invoke($action, (string) $request->getBody(), $request->getMethod(),
+            $request->getHeaderLine('Content-Type'), $request->getHeaderLine('Accept') ?: '*/*', 'http', $this->sink);
+        $requested = str_replace('-', '_', $request->getHeaderLine('Accept-Language'));
+        $locale = ($this->language)(in_array($requested, ['pt_BR', 'en_US'], true) ? $requested : null);
+        return $response->withHeader('Content-Language', str_replace('_', '-', $locale))->withHeader('Vary', 'Accept-Language');
+    }
+}

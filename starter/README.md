@@ -10,3 +10,43 @@ composer serve
 Open http://127.0.0.1:8000/health for HTTP 200 and `{"status":"ok"}`. Try http://127.0.0.1:8000/orders/1 for the sample order. Stop with Ctrl+C. Run `composer test` to verify boot and four in-memory requests. Edit the catalog in bootstrap.php and the expectations in tests.php together.
 
 This read-only demo has no persistent storage. Use only the supplied loopback launcher and numeric address. Leave APP_ENV unset or set it to local. The launcher reads process variables and does not load .env files. Never deploy this directory to a web server. If port 8000 is busy, stop the conflicting service or use `php -S 127.0.0.1:8080 router.php` and adjust the URL. For extension errors check `php --ini` and `php -m` for the CLI binary, then run `composer check-platform-reqs --lock`.
+
+## One operation, two entry points
+
+Use the M1 KaririCode CLI checkout with its own Composer dependencies installed. Set KCLI_ROOT to its absolute directory. Run these commands from the generated application root.
+
+```sh
+php "$KCLI_ROOT/bin/kcli" make:operation CotarPedido --http --console --test --dry-run
+php "$KCLI_ROOT/bin/kcli" make:operation CotarPedido --http --console --test
+php operation-CotarPedido/test.php
+php app.php doctor
+php app.php run CotarPedido '{"quantity":2}'
+php app.php trace CotarPedido '{"quantity":2}'
+php Inspect.php inspect:router --format=json
+php Inspect.php inspect:container --format=json
+php app.php openapi > openapi.json
+composer serve
+```
+
+In a second terminal run
+
+```sh
+curl -i -H 'Content-Type: application/json' -d '{"quantity":2}' http://127.0.0.1:8000/v1/CotarPedido
+```
+
+Expect 2500 cents. Change 1250 to 1500 in operation-CotarPedido/action.php. Both channels should return 3000. Update the test expectation and the example in Contract.php when intentionally changing the price. Repeating generation refuses an existing directory. Use version control to review and undo only unmodified generated files. Omit any combination of --http, --console and --test for a smaller operation. Only registrations in operation-*/http.php and console.php are read. Do not put untrusted PHP files in the project.
+
+The v1 template accepts only quantity as an integer token from 1 through 100. The output is a Price projection. The repository checks the original v1 contract against starter/quotation-v1.json. Keep that baseline immutable. Breaking changes require a separate versioned endpoint, a migration guide and parallel consumer tests before retiring v1. The current generator targets v1 only.
+
+Doctor reports JSON and exits nonzero for invalid configuration. The local profile accepts APP_ENV and KCODE_ENV unset or local. APP_LOCALE can be pt_BR or en_US. The demo selects a language per request without changing process locale. Inspect.php loads the optional CLI adapters from KCLI_ROOT. Trace prints one event on stderr per invocation, with nanosecond durations. Pipeline time is part of run time. No payloads, identifiers or exception details are exported.
+
+## Optional compiled mode
+
+```sh
+php app.php build
+export APP_BUILD="$(php app.php build)"
+php app.php doctor
+composer serve
+```
+
+Use the digest printed by a trusted local build. Compiled mode verifies the route map and DI source against this digest before loading definitions. It checks the PHP version, source, Composer files and locale on each boot. It restores OrdersProvider factories at runtime. Keep build/ private and read-only while serving. Stop the server and unset APP_BUILD to return to dynamic mode. To roll back, restore the matching code, dependencies and build directory together and select the previous digest. Rebuild in a clean tree if files are damaged. No performance improvement is assumed for this small demo.
