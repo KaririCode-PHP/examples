@@ -2,6 +2,8 @@
 
 [![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
+[Start here · Comece aqui](adoption/README.md) — orders, standalone sanitizer and isolated Devkit (EN / PT-BR).
+
 Runnable examples for the KaririCode framework, transformer, sanitizer, validator, dotenv and class-discovery libraries.
 
 Try the [four-transport quote](transports/README.md) for CLI, HTTP, unary gRPC and GraphQL mutation parity.
