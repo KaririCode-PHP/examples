@@ -1,0 +1,14 @@
+{
+    "name": "kariricode-examples/transports",
+    "description": "One protected quote across four transports",
+    "license": "MIT",
+    "type": "project",
+    "require": {
+        "php": "^8.4",
+        "kariricode/framework": "^4.4",
+        "kariricode/console": "^4.8",
+        "kariricode/graphql": "^4.1",
+        "kariricode/grpc": "^4.1",
+        "nyholm/psr7": "^1.8.2"
+    }
+}

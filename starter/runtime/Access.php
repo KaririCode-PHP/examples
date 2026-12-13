@@ -15,6 +15,7 @@ final readonly class OrderAccess
 {
     private const array ROLES = [
         'recipe-quote' => ['buyer', 'manager'],
+        'transport-quote' => ['buyer', 'manager'],
         'operation-CotarPedido' => ['buyer', 'manager'],
         'postgres-orders' => ['manager'],
     ];
@@ -64,6 +65,11 @@ final readonly class OrderAccess
     {
         return $this->execute('console', $operation, 'Bearer ' . getenv('ORDERS_TOKEN'),
             (string) getenv('ORDERS_TENANT'), $run);
+    }
+
+    public function transport(string $authorization, string $tenant, Closure $run): ResponseInterface
+    {
+        return $this->execute("loopback", "transport-quote", $authorization, $tenant, $run);
     }
 
     private function execute(string $origin, string $operation, string $authorization, string $tenant,

@@ -1,0 +1,3 @@
+mutation Quote($sku: String!, $quantity: Int!) {
+  quote(sku: $sku, quantity: $quantity) { totalCentavos }
+}
