@@ -1,0 +1,116 @@
+[
+  {
+    "contexto": "A",
+    "chave": "k1",
+    "entrada": {
+      "sku": "LIVRO-1",
+      "quantidade": 2
+    },
+    "status": 201,
+    "novosPedidos": 1,
+    "novosEventosLogicos": 1,
+    "totalCentavos": 2500
+  },
+  {
+    "contexto": "A",
+    "chave": "k1",
+    "entrada": {
+      "sku": "LIVRO-1",
+      "quantidade": 2
+    },
+    "status": 201,
+    "novosPedidos": 0,
+    "novosEventosLogicos": 0,
+    "totalCentavos": 2500
+  },
+  {
+    "contexto": "A",
+    "chave": "k1",
+    "entrada": {
+      "sku": "LIVRO-1",
+      "quantidade": 3
+    },
+    "status": 409,
+    "novosPedidos": 0,
+    "novosEventosLogicos": 0
+  },
+  {
+    "contexto": "B",
+    "chave": "k1",
+    "entrada": {
+      "sku": "LIVRO-1",
+      "quantidade": 2
+    },
+    "status": 201,
+    "novosPedidos": 1,
+    "novosEventosLogicos": 1,
+    "totalCentavos": 2500
+  },
+  {
+    "contexto": "A",
+    "chave": "k2",
+    "entrada": {
+      "sku": "LIVRO-1",
+      "quantidade": 0
+    },
+    "status": 422,
+    "novosPedidos": 0,
+    "novosEventosLogicos": 0
+  },
+  {
+    "contexto": "A",
+    "chave": "k3",
+    "entrada": {
+      "sku": "LIVRO-1",
+      "quantidade": 101
+    },
+    "status": 422,
+    "novosPedidos": 0,
+    "novosEventosLogicos": 0
+  },
+  {
+    "contexto": "sem_identidade",
+    "chave": "k4",
+    "entrada": {
+      "sku": "LIVRO-1",
+      "quantidade": 1
+    },
+    "status": 401,
+    "novosPedidos": 0,
+    "novosEventosLogicos": 0
+  },
+  {
+    "contexto": "negado",
+    "chave": "k1",
+    "entrada": {
+      "sku": "LIVRO-1",
+      "quantidade": 2
+    },
+    "status": 403,
+    "novosPedidos": 0,
+    "novosEventosLogicos": 0
+  },
+  {
+    "contexto": "A",
+    "chave": "",
+    "entrada": {
+      "sku": "LIVRO-1",
+      "quantidade": 1
+    },
+    "status": 400,
+    "novosPedidos": 0,
+    "novosEventosLogicos": 0
+  },
+  {
+    "contexto": "A",
+    "chave": "k5",
+    "entrada": {
+      "sku": "LIVRO-1",
+      "quantidade": 1
+    },
+    "status": 201,
+    "novosPedidos": 1,
+    "novosEventosLogicos": 1,
+    "totalCentavos": 1250
+  }
+]
