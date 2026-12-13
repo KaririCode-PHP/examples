@@ -64,6 +64,7 @@ with tempfile.TemporaryDirectory() as directory:
 
     run("composer", "validate", "--strict")
     run("composer", "test")
+    run("python3", creator.with_name("recipe-test.py"), "--disposable")
     production = dict(os.environ, APP_ENV="production")
     run("composer", "serve", env=production, reject="Local demo only")
     run("php", creator, "blocked", env=production, reject="Local demo only")

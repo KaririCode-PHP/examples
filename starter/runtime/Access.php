@@ -14,15 +14,19 @@ final readonly class OrderIdentity
 final readonly class OrderAccess
 {
     private const array ROLES = [
+        'recipe-quote' => ['buyer', 'manager'],
         'operation-CotarPedido' => ['buyer', 'manager'],
         'postgres-orders' => ['manager'],
     ];
 
-    public function __construct(private array $identities, private string $ledger) {}
+    public function __construct(private array $identities, private string $ledger, private ?array $roles = null) {}
 
-    public static function configured(): ?self
+    public static function configured(?array $roles = null): ?self
     {
         $profile = require __DIR__ . '/access-profile.php';
+        if ($profile === 'demo' && $roles !== null) {
+            $profile = 'protected';
+        }
         if ($profile === 'demo') {
             return null;
         }
@@ -43,7 +47,7 @@ final readonly class OrderAccess
             }
             $identities[$digest] = new OrderIdentity($record['subject'], $record['memberships']);
         }
-        return new self($identities, $directory . '/quota.json');
+        return new self($identities, $directory . '/quota.json', $roles);
     }
 
     public function http(ServerRequestInterface $request, string $operation, Closure $run): ResponseInterface
@@ -76,8 +80,12 @@ final readonly class OrderAccess
         if ($denied = $this->limit('subject:' . $identity->subject, 10)) {
             return $denied;
         }
+        $allowed = self::ROLES[$operation] ?? [];
+        if ($this->roles !== null) {
+            $allowed = array_intersect($allowed, $this->roles);
+        }
         if (!preg_match('/^[a-zA-Z0-9_-]{1,64}$/D', $tenant)
-            || !in_array($identity->memberships[$tenant] ?? null, self::ROLES[$operation] ?? [], true)) {
+            || !in_array($identity->memberships[$tenant] ?? null, $allowed, true)) {
             return $this->deny(403, 'Forbidden');
         }
         return $operation === 'postgres-orders'

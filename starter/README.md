@@ -80,3 +80,33 @@ Expect 2500 cents then 403. Keep the private directory outside the project. Star
 | Over 60 attempts per origin or 10 authenticated requests per subject per fixed minute | 429 with Retry-After in seconds over HTTP |
 
 HTTP loopback and console have separate origin budgets. Credentials sharing a subject share its budget across both channels. The local file ledger needs a single host and working file locks. Protect the directory from other users. This exercise has no token issuer, distributed quota service or tenant data store. Use only synthetic data. To revoke access stop the server and remove the identity from the private file. Return to demo mode only in a fresh isolated copy. Rebuild compiled files after changing profiles.
+
+## Optional recipes (KC-18)
+
+Run these commands in a newly generated local project after composer install. Stop the local server and unset APP_BUILD before changing recipes. Review the JSON plan first. Only --apply publishes changes.
+
+```sh
+php app.php add http
+php app.php add http --apply
+php app.php add console --apply
+php app.php run Quote '{"quantity":2}'
+php app.php add http@2 --apply
+php app.php doctor
+composer test
+php app.php rollback http
+php app.php rollback http --apply
+```
+
+| Recipe | Version 1 | Version 2 |
+| --- | --- | --- |
+| http | POST /v1/Quote | Also POST /v1/Price |
+| console | Quote | Also Price |
+| auth | Require manager or buyer membership for quotes | Restrict quotes to managers |
+
+HTTP and console use the same quantity contract and price of 1250 cents per unit. These recipes register the sample quote in the existing transports. They reuse the starter's Composer dependencies and OrdersProvider. They do not install global CLI commands or change composer.lock.
+
+For auth, prepare ORDERS_ACCESS_DIR and identities.json as described above. Leave access-profile.php unchanged and run `php app.php add auth` then `php app.php add auth --apply`. Auth can narrow existing permissions. Removing its last version restores the base profile, which defaults to the public loopback demo. Check that profile before restarting. The installer never writes identity or quota data.
+
+Commit recipes.lock and the versioned recipe-*.json files together. The lock records version history and SHA-256 digests. An omitted version keeps the current version or selects v1 on first install. Rollback pops one version. Generated files remain on disk for review and reuse. An edited active file stops boot and blocks changes. Preserve the edit elsewhere and restore the original bytes from version control before retrying. A conflicting operation name must be resolved explicitly.
+
+On a local filesystem supporting locks, hard links and atomic rename, the installer stages a version before replacing recipes.lock. An interrupted run can leave an inactive file. Repeat the command to reuse it after hash verification. Rebuild compiled mode after every activation or rollback. Run starter/smoke.py from the examples checkout to exercise T-18 in a disposable project.
