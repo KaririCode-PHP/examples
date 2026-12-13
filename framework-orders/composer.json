@@ -11,7 +11,9 @@
         "kariricode/property-inspector": "^3.0",
         "kariricode/sanitizer": "^2.2",
         "kariricode/validator": "^3.2",
-        "kariricode/transformer": "^3.2"
+        "kariricode/transformer": "^3.2",
+        "kariricode/http": "^4.2",
+        "kariricode/exception": "^2.1"
     },
-    "scripts": {"test": ["@php tests.php", "@php quote-test.php"]}
+    "scripts": {"test": ["@php tests.php", "@php quote-test.php", "@php outcomes-test.php"]}
 }
