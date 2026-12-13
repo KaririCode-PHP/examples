@@ -120,3 +120,37 @@ jobs:
           python3 -m venv "$RUNNER_TEMP/transport-env"
           "$RUNNER_TEMP/transport-env/bin/python" -m pip install -r requirements.txt
           "$RUNNER_TEMP/transport-env/bin/python" -B test.py
+
+  optional:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix:
+        example: [sse, websocket, html, batch]
+        php: ['8.4', '8.5']
+    defaults:
+      run:
+        working-directory: optional/${{ matrix.example }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@f3e473d116dcccaddc5834248c87452386958240
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: mbstring, pdo_sqlite
+          coverage: none
+          tools: composer:v2
+      - run: composer validate --strict
+      - run: composer install --no-plugins --no-scripts --no-interaction --prefer-dist
+      - name: Run isolated exercise and record executor
+        run: |
+          php -v
+          uname -sm
+          sha256sum composer.lock
+          python3 -m venv "$RUNNER_TEMP/optional-env"
+          if test -f requirements.txt; then
+            "$RUNNER_TEMP/optional-env/bin/python" -m pip install -r requirements.txt
+          fi
+          "$RUNNER_TEMP/optional-env/bin/python" -B test.py

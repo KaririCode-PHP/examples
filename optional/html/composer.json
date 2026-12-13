@@ -1,0 +1,10 @@
+{
+    "name": "kariricode-examples/optional-html",
+    "description": "Isolated html exercise",
+    "type": "project",
+    "license": "MIT",
+    "require": {
+        "php": "^8.4",
+        "kariricode/template": "^4.0"
+    }
+}

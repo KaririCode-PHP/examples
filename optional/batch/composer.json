@@ -1,0 +1,12 @@
+{
+    "name": "kariricode-examples/optional-batch",
+    "description": "Isolated batch exercise",
+    "type": "project",
+    "license": "MIT",
+    "require": {
+        "php": "^8.4",
+        "kariricode/dataflow": "^6.1",
+        "kariricode/processor-pipeline": "^3.1",
+        "ext-pdo_sqlite": "*"
+    }
+}
