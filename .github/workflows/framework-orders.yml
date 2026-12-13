@@ -41,3 +41,18 @@ jobs:
       - name: Generate and serve an independent local project
         if: matrix.dependencies == 'locked'
         run: python3 ../starter/smoke.py
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        if: matrix.dependencies == 'locked'
+        with:
+          repository: KaririCode-PHP/cli
+          ref: 8c175f59c8f2bd7607bb349c0a684a3b2ff29017
+          path: tools/cli
+          persist-credentials: false
+      - name: Exercise M1 channels, contract, telemetry and compiled boot
+        if: matrix.dependencies == 'locked'
+        run: |
+          export KCLI_ROOT="$GITHUB_WORKSPACE/tools/cli"
+          composer install --working-dir="$KCLI_ROOT" --no-interaction --no-plugins --no-scripts
+          python3 -m venv "$RUNNER_TEMP/validation"
+          "$RUNNER_TEMP/validation/bin/python" -m pip install openapi-spec-validator==0.7.2
+          "$RUNNER_TEMP/validation/bin/python" ../starter/m1.py

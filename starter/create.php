@@ -17,8 +17,8 @@ if (str_contains($target, '://') || !@mkdir($target, 0755)) {
 $source = dirname(__DIR__) . '/framework-orders';
 $manifest = json_decode(file_get_contents($source . '/composer.json'), true, flags: JSON_THROW_ON_ERROR);
 $manifest['scripts'] = [
-    'test' => '@php tests.php',
-    'serve' => ['Composer\\Config::disableProcessTimeout', '@php local.php', '@php -S 127.0.0.1:8000 router.php'],
+    'test' => ['@php tests.php', '@php test-operations.php'],
+    'serve' => ['Composer\\Config::disableProcessTimeout', '@php local.php', '@php app.php doctor', '@php -S 127.0.0.1:8000 router.php'],
 ];
 $json = json_encode($manifest, JSON_THROW_ON_ERROR | JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) . PHP_EOL;
 if (file_put_contents($target . '/composer.json', $json) !== strlen($json)) {
@@ -27,6 +27,7 @@ if (file_put_contents($target . '/composer.json', $json) !== strlen($json)) {
 
 foreach ([
     $source => ['composer.lock', 'bootstrap.php', 'tests.php'],
+    __DIR__ . '/runtime' => array_map('basename', glob(__DIR__ . '/runtime/*.php')),
     __DIR__ => ['local.php', 'router.php', 'README.md'],
     dirname(__DIR__) => ['LICENSE', '.gitignore'],
 ] as $directory => $files) {
@@ -36,4 +37,5 @@ foreach ([
         }
     }
 }
+file_put_contents($target . "/.gitignore", "\n/build/\n", FILE_APPEND);
 echo "In your new directory run composer install, then composer serve. Open http://127.0.0.1:8000/health\n";
