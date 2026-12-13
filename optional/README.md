@@ -34,3 +34,7 @@ In batch run `php import.php orders.csv results.sqlite`. Use a trusted input fil
 A transaction commits up to 100 outcomes. A null total marks a rejected record. The file digest and zero-based record index identify the outcome. Resume the identical file against the same database to skip committed records. An edited file is a new import. Keep the results table intact. The test stops after 153 writes, resumes with 100 committed records and repeats the entire input to verify zero new writes. SQLite here demonstrates single-process resume only.
 
 To withdraw an example, stop its process and remove its catalog link. Keep any batch results until reconciliation.
+
+## Experimental tools
+
+The [local flow viewer study](panel/README.md) is opt-in. Terminal inspection remains the default pending human evaluation.

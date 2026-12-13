@@ -154,3 +154,31 @@ jobs:
             "$RUNNER_TEMP/optional-env/bin/python" -m pip install -r requirements.txt
           fi
           "$RUNNER_TEMP/optional-env/bin/python" -B test.py
+
+  local-panel:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@f3e473d116dcccaddc5834248c87452386958240
+        with:
+          php-version: '8.4'
+          extensions: mbstring, intl
+          coverage: none
+          tools: composer:v2
+      - name: Check local trace filtering and window expiry on a virtual display
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y python3-tk xvfb xauth fonts-dejavu-core
+          export APP_ENV=local
+          app="$RUNNER_TEMP/panel-starter"
+          php starter/create.php "$app"
+          composer install --working-dir="$app" --no-plugins --no-scripts --no-interaction
+          php "$app/app.php" add console --apply
+          php -v
+          uname -sm
+          sha256sum "$app/composer.lock"
+          cd optional/panel
+          xvfb-run -a /usr/bin/python3 -B test.py "$app"
