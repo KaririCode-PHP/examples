@@ -1,0 +1,13 @@
+{
+    "name": "kariricode-examples/framework-orders",
+    "description": "Order lookup with a real KaririCode application and DI container",
+    "type": "project",
+    "license": "MIT",
+    "require": {
+        "php": "^8.4",
+        "kariricode/framework": "^4.4",
+        "kariricode/dependency-injection": "^4.0",
+        "nyholm/psr7": "^1.8.2"
+    },
+    "scripts": {"test": "@php tests.php"}
+}
