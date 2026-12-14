@@ -19,6 +19,7 @@ See the [persistent HTTP results](results/kc28e/README.md) for adapter and worke
 See the [worker stability study](results/kc28f/README.md) for memory, isolation and latency over 15 minutes.
 See the [native HTTP measurements](results/kc28g/README.md) for stream and message construction costs.
 See the [paired native HTTP optimization study](results/kc28h/README.md) for before-and-after measurements and stream parity.
+See the [paired framework and runtime results](results/kc28i/README.md) for the HTTP optimization under concurrent load.
 
 
 ## Start a local orders project
