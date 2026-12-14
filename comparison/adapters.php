@@ -7,7 +7,7 @@ use Illuminate\Events\Dispatcher;
 use Illuminate\Routing\Router;
 use KaririCode\Framework\Http\HttpKernel;
 use KaririCode\Router\Core\RouteRegistry;
-use Nyholm\Psr7\{Response, ServerRequest};
+use KaririCode\Http\Message\{Response, ServerRequest};
 use Psr\Http\Message\{ResponseInterface, ServerRequestInterface};
 use Psr\Http\Server\RequestHandlerInterface;
 use Symfony\Component\EventDispatcher\EventDispatcher;
@@ -95,11 +95,11 @@ function adapter(string $name): Closure
                 $route = $this->registry->match($request->getMethod(), $request->getUri()->getPath());
                 [$code, $data] = work($route->handler(), $route->parameters->get('id'),
                     $request->getHeaderLine('Authorization'), (string) $request->getBody());
-                return new Response($code, ['Content-Type'=>'application/json'], json_encode($data, JSON_THROW_ON_ERROR));
+                return new Response($code, '', ['Content-Type'=>'application/json'], \KaririCode\Http\Message\Stream::fromString(json_encode($data, JSON_THROW_ON_ERROR)));
             }
         });
         return static function ($verb, $uri, $token, $body) use ($kernel) {
-            $r = $kernel->handle(new ServerRequest($verb, $uri, ['Authorization'=>$token], $body));
+            $r = $kernel->handle(new ServerRequest($verb, $uri, ['Authorization'=>$token], \KaririCode\Http\Message\Stream::fromString($body)));
             return [$r->getStatusCode(), (string) $r->getBody()];
         };
     }

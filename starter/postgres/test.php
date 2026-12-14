@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use Nyholm\Psr7\Response;
+use KaririCode\Http\Message\Response;
 
 require ($argv[1] ?? dirname(__DIR__, 2) . '/framework-orders/vendor/autoload.php');
 require __DIR__ . '/../runtime/Access.php';

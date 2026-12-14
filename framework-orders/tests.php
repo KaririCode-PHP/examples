@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 use KaririCode\Framework\Enum\Environment;
-use Nyholm\Psr7\ServerRequest;
+use KaririCode\Http\Message\ServerRequest;
 
 require __DIR__ . '/bootstrap.php';
 

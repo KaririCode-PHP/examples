@@ -9,6 +9,6 @@
         "kariricode/console": "^4.8",
         "kariricode/graphql": "^4.1",
         "kariricode/grpc": "^4.1",
-        "nyholm/psr7": "^1.8.2"
+        "kariricode/http": "^4.2"
     }
 }

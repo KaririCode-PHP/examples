@@ -8,7 +8,7 @@ use KaririCode\DependencyInjection\Core\Container;
 use KaririCode\Framework\Application\Application;
 use KaririCode\Framework\Enum\Environment;
 use KaririCode\Framework\Http\HttpKernel;
-use Nyholm\Psr7\Response;
+use KaririCode\Http\Message\Response;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Http\Server\RequestHandlerInterface;
@@ -27,13 +27,13 @@ final readonly class Orders implements RequestHandlerInterface
         $record = self::CATALOG[$request->getUri()->getPath()] ?? null;
         $headers = ['Content-Type' => 'application/json'];
         if ($record === null) {
-            return new Response(404, $headers, '{"error":"Not Found"}');
+            return new Response(404, '', $headers, \KaririCode\Http\Message\Stream::fromString('{"error":"Not Found"}'));
         }
         if ($request->getMethod() !== 'GET') {
-            return new Response(405, $headers + ['Allow' => 'GET'], '{"error":"Method Not Allowed"}');
+            return new Response(405, '', $headers + ['Allow' => 'GET'], \KaririCode\Http\Message\Stream::fromString('{"error":"Method Not Allowed"}'));
         }
 
-        return new Response(200, $headers, json_encode($record, JSON_THROW_ON_ERROR));
+        return new Response(200, '', $headers, \KaririCode\Http\Message\Stream::fromString(json_encode($record, JSON_THROW_ON_ERROR)));
     }
 }
 

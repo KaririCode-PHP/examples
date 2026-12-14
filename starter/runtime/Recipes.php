@@ -101,7 +101,7 @@ final class Recipes
         $settings = self::settings($next, $command === 'add');
         Starter::discover($settings);
         $entry = isset($next[$name]) ? end($next[$name]) : null;
-        $deps = ['kariricode/framework', 'kariricode/dependency-injection', 'nyholm/psr7'];
+        $deps = ['kariricode/framework', 'kariricode/dependency-injection', 'kariricode/http'];
         foreach ($deps as $package) {
             if (!Composer\InstalledVersions::isInstalled($package)) {
                 throw new StarterIssue("Install $package with Composer first.");

@@ -6,7 +6,7 @@ use KaririCode\Framework\Pipeline\Stage;
 use KaririCode\Framework\Pipeline\StatePipeline;
 use KaririCode\Framework\State\PayloadState;
 use KaririCode\Framework\State\RetentionPolicy;
-use Nyholm\Psr7\Response;
+use KaririCode\Http\Message\Response;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Http\Server\RequestHandlerInterface;
@@ -52,7 +52,7 @@ final class QuoteTransport
             $times['run'] = hrtime(true) - $start - $times['decode'];
             $phase = 'encode';
             $json = $encoder === null ? json_encode($run->state->data, JSON_THROW_ON_ERROR) : $encoder($run->state->data);
-            $response = new Response(200, ['Content-Type' => 'application/json'], $json);
+            $response = new Response(200, '', ['Content-Type' => 'application/json'], \KaririCode\Http\Message\Stream::fromString($json));
             $status = 200;
             return $response;
         } catch (Throwable) {
@@ -114,7 +114,7 @@ final class QuoteTransport
         if ($status === 405) {
             $headers['Allow'] = 'POST';
         }
-        return new Response($status, $headers, json_encode(['status' => $status, 'title' => self::ERRORS[$status]], JSON_THROW_ON_ERROR));
+        return new Response($status, '', $headers, \KaririCode\Http\Message\Stream::fromString(json_encode(['status' => $status, 'title' => self::ERRORS[$status]], JSON_THROW_ON_ERROR)));
     }
 }
 

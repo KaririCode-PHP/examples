@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use Nyholm\Psr7\Response;
+use KaririCode\Http\Message\Response;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 
@@ -109,8 +109,8 @@ final readonly class OrderAccess
 
     private function deny(int $status, string $title): Response
     {
-        return new Response($status, ['Content-Type' => 'application/problem+json'],
-            json_encode(compact('status', 'title'), JSON_THROW_ON_ERROR));
+        return new Response($status, '', ['Content-Type' => 'application/problem+json'],
+            \KaririCode\Http\Message\Stream::fromString(json_encode(compact('status', 'title'), JSON_THROW_ON_ERROR)));
     }
 
     private function limit(string $key, int $max): ?Response

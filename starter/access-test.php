@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 // Run from a freshly installed disposable starter, without existing operations.
-use Nyholm\Psr7\ServerRequest;
+use KaririCode\Http\Message\ServerRequest;
 
 if (($argv[1] ?? "") !== "--disposable") {
     exit(1);
@@ -44,7 +44,7 @@ try {
         $app->map['http']['/v1/Quote'] = 'operation-Other';
     }
     $body = '{"quantity":2}';
-    $request = new ServerRequest('POST', '/v1/Quote', ['Content-Type' => 'application/json'], $body);
+    $request = new ServerRequest('POST', '/v1/Quote', ['Content-Type' => 'application/json'], \KaririCode\Http\Message\Stream::fromString($body));
     $http = $app->kernel->handle(...);
     $console = fn() => $app->console('Quote', $body);
     putenv('ORDERS_TOKEN');

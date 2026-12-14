@@ -7,6 +7,6 @@
         "php": "^8.4",
         "kariricode/websocket": "^4.1",
         "kariricode/eventloop": "^4.2",
-        "nyholm/psr7": "^1.8.2"
+        "kariricode/http": "^4.2"
     }
 }

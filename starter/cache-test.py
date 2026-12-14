@@ -68,8 +68,8 @@ with tempfile.TemporaryDirectory() as root:
     $start = hrtime(true); $app = Starter::boot(); $elapsed = hrtime(true)-$start;
     $bytes = memory_get_usage();
     if (count($app->map['http']) !== 100) exit(1);
-    $request = new Nyholm\Psr7\ServerRequest('POST', '/v1/Quote99',
-        ['Content-Type' => 'application/json'], '{"quantity":2}');
+    $request = new KaririCode\Http\Message\ServerRequest('POST', '/v1/Quote99',
+        ['Content-Type' => 'application/json'], \KaririCode\Http\Message\Stream::fromString('{"quantity":2}'));
     $result = $app->kernel->handle($request);
     $total = hrtime(true)-$start;
     if ($result->getStatusCode() !== 200 ||
