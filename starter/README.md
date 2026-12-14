@@ -172,3 +172,68 @@ operations, three local runs of ten compiled samples each compared
 The heap reduction was repeatable. The time differences were small relative
 to run variation. Reading the source tree and hashing its contents still
 dominate verification. Keep the release directory immutable while serving.
+
+## KC-28D · Experimental sequential HTTP worker
+
+Use a fresh CLI process per trusted immutable local release. Install the
+locked dependencies, build with APP_BUILD unset and export the verified
+release ID as above. Keep code, vendor and build files on a read-only mount
+for the entire process lifetime. Keep the private identity and quota directory
+outside the release. The worker assumes this deployment boundary. It does
+not mount or authenticate the filesystem. Do not use a writable checkout
+for serving or switch a symlink under a running process.
+
+To exercise the API from the generated project with APP_BUILD set, run
+
+```sh
+php -r '
+require "ReleaseWorker.php";
+$worker = ReleaseWorker::activate();
+try {
+    for ($i = 0; $i < 3; ++$i) {
+        $request = new Nyholm\Psr7\ServerRequest("GET", "/health");
+        echo $worker->handle($request)->getBody(), PHP_EOL;
+    }
+} finally {
+    $worker->retire();
+}'
+```
+
+Activation runs the regular compiled boot and verifies the release digest.
+The worker keeps the HTTP map, policy, locale and verified action hashes.
+It discards the initial container and credentials. Each request uses a new
+orders handler, transport and kernel. Protected requests reload identities
+and use the shared quota ledger. An admitted action is checked against its
+activation hash before use. Other release inputs are checked at activation
+only. Dynamic and ordinary compiled boot retain their existing checks.
+
+Only use the starter's stateless orders profile and trusted, side-effect-free
+action files returning static closures without captures. A template is loaded
+once per used operation and cloned per call. Avoid global state, shared
+objects and mutable process settings. Cloning cannot isolate arbitrary PHP.
+This local experiment excludes concurrent requests, custom providers,
+database sessions and streaming responses.
+
+Overlap is rejected. Changed release environment, uncaught exceptions and
+5xx responses retire the worker. Stop admission, drain the current request
+and discard the process on retirement. To upgrade, activate and check a new
+process in a separate release directory before draining the old one. To
+roll back, start another fresh process with the previous directory, lock
+and ID. Never reuse an activated process for another build.
+
+### Reproduction and limits
+
+From the examples checkout run `python3 -B starter/release-test.py`.
+The test intentionally mutates disposable files to check rejection. It covers
+version changes, rollback, credential revocation, tenant denials, overlapping
+Fibers, action tampering and state isolation. After 100 warmups it alternates
+locales for 10,000 requests, checks that each request object is released and
+limits retained PHP heap growth to 1 MiB. This guard does not measure RSS.
+
+The diagnostic uses 100 HTTP registrations and seven alternating pairs of
+fresh PHP processes. Each process handles one warmup and 100 timed demo
+requests. The baseline repeats compiled boot per request. The worker records
+activation separately. Output includes nanosecond samples for each round's
+median and p95. Request construction, network, production traffic and
+protected-profile identity reads are outside the timed interval. Keep
+dynamic mode as the default.

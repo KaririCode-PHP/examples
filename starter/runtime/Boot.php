@@ -70,10 +70,11 @@ final class Starter
             : new self(null, $sink, $id);
     }
 
-    public function __construct(?array $config, private ?Closure $sink = null, ?string $build = null)
+    public function __construct(?array $config, private ?Closure $sink = null, ?string $build = null, ?array &$verifiedFiles = null)
     {
+        $verifiedFiles = null;
         if ($build !== null) {
-            [$this->map, $file, $cached] = $this->verify($build);
+            [$this->map, $file, $cached] = $this->verify($build, $verifiedFiles);
             if ($config !== null && $this->publicSettings($config) !== $cached) {
                 throw new StarterIssue('build/: stale configuration.');
             }
@@ -209,7 +210,7 @@ final class Starter
         return $map;
     }
 
-    private function fingerprint(): string
+    private function sourceDigests(): array
     {
         $files = [];
         foreach (['*.php', 'operation-*/*.php', 'composer.*', 'recipes.lock'] as $pattern) {
@@ -217,7 +218,12 @@ final class Starter
                 $files[substr($file, strlen(__DIR__))] = hash_file('sha256', $file);
             }
         }
-        return hash('sha256', serialize([PHP_VERSION, getenv('APP_LOCALE'), $files]));
+        return $files;
+    }
+
+    private function fingerprint(?array $files = null): string
+    {
+        return hash('sha256', serialize([PHP_VERSION, getenv('APP_LOCALE'), $files ?? $this->sourceDigests()]));
     }
 
     private function publicSettings(array $config): array
@@ -230,9 +236,9 @@ final class Starter
         ];
     }
 
-    private function digest(string $routes, string $services, string $settings): string
+    private function digest(string $routes, string $services, string $settings, ?array $files = null): string
     {
-        $fingerprint = $this->fingerprint();
+        $fingerprint = $this->fingerprint($files);
         if (class_exists(BootArtifacts::class)) {
             return (new BootArtifacts($fingerprint, $routes, $services, $settings))->id();
         }
@@ -265,7 +271,7 @@ final class Starter
         return $id;
     }
 
-    private function verify(string $id): array
+    private function verify(string $id, ?array &$verifiedFiles = null): array
     {
         $dir = __DIR__ . '/build/' . $id;
         $error = 'build/: stale or incomplete. Unset APP_BUILD and rebuild in a clean tree.';
@@ -280,9 +286,11 @@ final class Starter
         };
         $routes = $read("$dir/routes.json");
         $settings = $read("$dir/settings.json");
-        if (!hash_equals($id, $this->digest($routes, $read("$dir/services.php"), $settings))) {
+        $files = $this->sourceDigests();
+        if (!hash_equals($id, $this->digest($routes, $read("$dir/services.php"), $settings, $files))) {
             throw new StarterIssue($error);
         }
+        $verifiedFiles = $files;
         return [json_decode($routes, true, flags: JSON_THROW_ON_ERROR), "$dir/services.php",
             json_decode($settings, true, flags: JSON_THROW_ON_ERROR)];
     }

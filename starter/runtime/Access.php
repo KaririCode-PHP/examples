@@ -31,8 +31,16 @@ final readonly class OrderAccess
         if ($profile === 'demo') {
             return null;
         }
+        if ($profile !== 'protected') {
+            throw new StarterIssue('Invalid access profile.');
+        }
+        return self::protectedAccess($roles);
+    }
+
+    public static function protectedAccess(?array $roles): self
+    {
         $directory = getenv('ORDERS_ACCESS_DIR');
-        if ($profile !== 'protected' || !$directory || !str_starts_with($directory, '/')) {
+        if (!$directory || !str_starts_with($directory, '/')) {
             throw new StarterIssue('Set ORDERS_ACCESS_DIR to a private absolute directory.');
         }
         $data = json_decode(file_get_contents($directory . '/identities.json'), true, flags: JSON_THROW_ON_ERROR);
