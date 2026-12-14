@@ -7,11 +7,24 @@ if (PHP_SAPI !== 'cli' || getenv('APP_ENV') !== 'local' || $argc !== 2) {
     exit(1);
 }
 $name = $argv[1];
+$runtime = null;
+if (getenv('KC_SOURCE') !== false && !in_array($name, ['laravel', 'symfony'], true)) {
+    require __DIR__.'/integration.php';
+    if (str_starts_with($name, 'runtime')) {
+        $runtime = new KaririCode\Runtime\Http\HttpMessageFactory();
+        $name = 'worker';
+    } else {
+        $name = 'kariricode';
+    }
+}
 if (in_array($name, ['boot', 'worker'], true)) {
     require 'ReleaseWorker.php';
     $worker = $name === 'worker' ? ReleaseWorker::activate() : null;
-    $dispatch = static function ($verb, $uri, $token, $body) use ($worker): array {
-        $request = new KaririCode\Http\Message\ServerRequest($verb, $uri, ['Content-Type'=>'application/json'], \KaririCode\Http\Message\Stream::fromString($body));
+    $dispatch = static function ($verb, $uri, $token, $body) use ($worker, $runtime): array {
+        $request = $runtime !== null
+            ? $runtime->fromSwoole(['request_method'=>$verb, 'request_uri'=>$uri, 'server_protocol'=>'HTTP/1.1'],
+                ['host'=>'localhost', 'content-type'=>'application/json'], [], [], null, [], $body)
+            : new KaririCode\Http\Message\ServerRequest($verb, $uri, ['Content-Type'=>'application/json'], \KaririCode\Http\Message\Stream::fromString($body));
         $response = ($worker ?? Starter::boot()->kernel)->handle($request);
         return [$response->getStatusCode(), (string) $response->getBody()];
     };

@@ -1,4 +1,4 @@
-# KC-28E · Persistent HTTP on loopback
+# KC-28E and KC-28I · Persistent HTTP on loopback
 
 The [workflow](https://github.com/KaririCode-PHP/examples/actions/workflows/persistent.yml)
 runs five rounds at 1, 16 and 64 clients. Each round uses one Linux runner,
@@ -17,7 +17,7 @@ the benchmark's bounded requests on loopback. Never expose it to traffic.
   and one reused PDO connection. Adapter order rotates by round. Rejections
   count toward throughput. These are component assemblies on a shared
   harness. No Octane, RoadRunner or production application is measured.
-- The starter has 100 HTTP operations. One successful demo quote runs
+- In the original KC-28E mode the starter has 100 HTTP operations. One successful demo quote runs
   through the actual KC-28D ReleaseWorker or compiled Starter boot per
   request. Both reuse the PHP process. The order reverses on even rounds.
   Compare these two rows only with each other. There is no database work
@@ -59,3 +59,24 @@ python3 -B persistent/report.py runs
 
 For a smoke run pass --quick to run.py using a separate directory.
 The verifier rejects quick timings. Full serial reproduction takes about two hours.
+
+## KC-28I paired mode
+
+The workflow now runs with `--sources sources`. Check out the four revisions
+in `run.py` under that directory as base, http, framework and runtime.
+Use the HTTP repository for both base (v4.2.0) and http (KC-28H).
+The runner checks Git revisions and source cleanliness. A separate Composer
+loader selects each tree in a fresh server process. Reflection verifies
+the resolved stream, message trait, HTTP kernel and runtime factory.
+
+Each mixed round includes both KaririCode versions next to each other,
+Laravel and Symfony. A separate quote pair uses the runtime's fromSwoole
+conversion and the generated ReleaseWorker with 100 operations. This exercises
+the adapter with synthetic Swoole arrays on the common socket harness.
+It does not start a Swoole daemon. The starter build and route tables are
+shared fixtures. Only the HTTP source changes within each pair.
+
+Use `python3 -B persistent/report.py benchmark-output --paired` to verify
+all 90 windows. Paired changes are medians of the five within-runner
+percentage changes from base. The first version alternates between rounds.
+Omit both CLI switches to reproduce the original KC-28E workload.
