@@ -25,7 +25,8 @@ check(mkdir($operation), 'operation');
 try {
     file_put_contents("$operation/http.php", "<?php return '/v1/Quote';");
     file_put_contents("$operation/console.php", "<?php return 'Quote';");
-    file_put_contents("$operation/action.php", '<?php return static function(int $q): int { ++$GLOBALS["effects"]; return 1250 * $q; };');
+    $loads = 0;
+    file_put_contents("$operation/action.php", '<?php ++$GLOBALS["loads"]; return static function(int $q): int { ++$GLOBALS["effects"]; return 1250 * $q; };');
     $effects = 0;
     file_put_contents('access-profile.php', "<?php return 'protected';");
     putenv("ORDERS_ACCESS_DIR=$dir");
@@ -34,6 +35,14 @@ try {
         'subject' => 'example', 'memberships' => ['a' => 'buyer', 'b' => 'viewer'],
     ]], JSON_THROW_ON_ERROR));
     $app = new Starter(require 'config.php');
+    $compiled = ($argv[2] ?? '') === '--compiled';
+    if ($compiled) {
+        $app = new Starter(null, build: $app->build());
+        $loads = 0;
+        // Inspection data must never redirect an authorized channel to another action.
+        $app->map['console']['Quote'] = 'operation-Other';
+        $app->map['http']['/v1/Quote'] = 'operation-Other';
+    }
     $body = '{"quantity":2}';
     $request = new ServerRequest('POST', '/v1/Quote', ['Content-Type' => 'application/json'], $body);
     $http = $app->kernel->handle(...);
@@ -52,11 +61,13 @@ try {
         check($http($request->withAttribute($key, 'fake'))->getStatusCode() === 400, 'reserved');
     }
     check($effects === 0, 'denied effect');
+    check(!$compiled || $loads === 0, 'denial loaded a deferred action');
     putenv('ORDERS_TENANT=a');
     foreach ([$http($request), $console()] as $response) {
         check((string) $response->getBody() === '{"totalCentavos":2500}', 'price');
     }
     check($effects === 2, 'allowed effects');
+    check(!$compiled || $loads === 2, 'expected one import per authorized channel');
     // Keep the quota assertions within one fixed minute.
     if (time() % 60 >= 58) {
         sleep(2);
@@ -75,6 +86,7 @@ try {
         $result = $http($request->withoutHeader('Authorization'));
     }
     check($result->getStatusCode() === 429 && $effects === $before, 'origin quota');
+    check(!$compiled || $loads === 2, 'repeated dispatch reloaded a handler');
     echo "KC-13 passed on PHP ", PHP_VERSION, PHP_EOL;
 } finally {
     file_put_contents('access-profile.php', "<?php return 'demo';\n");

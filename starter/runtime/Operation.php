@@ -121,7 +121,7 @@ final class QuoteTransport
 final readonly class OperationRouter implements RequestHandlerInterface
 {
     public function __construct(private Orders $orders, private QuoteTransport $transport,
-        private array $routes, private Closure $language, private ?Closure $sink = null,
+        private Closure $resolve, private Closure $language, private ?Closure $sink = null,
         private ?OrderAccess $access = null, private array $operations = []) {}
 
     public function handle(ServerRequestInterface $request): ResponseInterface
@@ -135,7 +135,7 @@ final readonly class OperationRouter implements RequestHandlerInterface
 
     private function dispatch(ServerRequestInterface $request): ResponseInterface
     {
-        $action = $this->routes[$request->getUri()->getPath()] ?? null;
+        $action = ($this->resolve)($request->getUri()->getPath());
         if ($action === null) {
             return $this->orders->handle($request);
         }

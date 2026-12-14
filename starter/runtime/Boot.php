@@ -55,7 +55,8 @@ final class Starter
     public array $map;
     public HttpKernel $kernel;
     public QuoteTransport $transport;
-    private array $actions = [];
+    private Closure $consoleAction;
+    private readonly array $consoleMap;
     private Container $container;
     public readonly string $locale;
 
@@ -96,8 +97,8 @@ final class Starter
                 throw new StarterIssue("config.php: $adapter not collected. Restore the adapter.");
             }
         }
-        $this->container = new Container();
         if ($build === null) {
+            $this->container = new Container();
             $this->map = self::discover($settings);
             $this->container->singleton(QuoteTransport::class, QuoteTransport::class);
         } else {
@@ -123,14 +124,28 @@ final class Starter
             $provider->boot();
         }
         $this->transport = $this->container->get(QuoteTransport::class);
-        $routes = [];
-        foreach ($this->map['http'] as $path => $directory) {
-            $routes[$path] = $this->action($directory, $build !== null);
+        $httpAction = self::resolver($this->map['http'], $build !== null);
+        $this->consoleMap = $this->map['console'];
+        $this->consoleAction = self::resolver($this->consoleMap, $build !== null);
+        $this->kernel = new HttpKernel(new OperationRouter($this->container->get(Orders::class), $this->transport, $httpAction, $this->language(...), $sink, $this->access, $this->map['http']));
+    }
+
+    /** Keep lookups bound to the verified map, even if a caller edits the public inspection data. */
+    private static function resolver(array $map, bool $compiled): Closure
+    {
+        $actions = [];
+        if (!$compiled) {
+            foreach ($map as $key => $directory) {
+                $actions[$key] = self::action($directory, false);
+            }
+            return static fn(string $key): ?Closure => $actions[$key] ?? null;
         }
-        foreach ($this->map['console'] as $name => $directory) {
-            $this->actions[$name] = $this->action($directory, $build !== null);
-        }
-        $this->kernel = new HttpKernel(new OperationRouter($this->container->get(Orders::class), $this->transport, $routes, $this->language(...), $sink, $this->access, $this->map['http']));
+        return static function (string $key) use ($map, &$actions): ?Closure {
+            if (!isset($map[$key])) {
+                return null;
+            }
+            return $actions[$key] ??= self::action($map[$key], true);
+        };
     }
 
     public function language(?string $requested = null): string
@@ -144,12 +159,12 @@ final class Starter
 
     public function console(string $name, string $body): Psr\Http\Message\ResponseInterface
     {
-        $action = $this->actions[$name] ?? throw new StarterIssue('console.php: unknown command. Register a console operation.');
+        $action = ($this->consoleAction)($name) ?? throw new StarterIssue('console.php: unknown command. Register a console operation.');
         $run = fn() => $this->transport->invoke($action, $body, sink: $this->sink);
-        return $this->access === null ? $run() : $this->access->console($this->map['console'][$name], $run);
+        return $this->access === null ? $run() : $this->access->console($this->consoleMap[$name], $run);
     }
 
-    private function action(string $directory, bool $defer): Closure
+    private static function action(string $directory, bool $defer): Closure
     {
         if ($directory === 'recipe-quote') {
             return static fn(int $quantity): int => 1250 * $quantity;

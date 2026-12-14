@@ -140,3 +140,35 @@ and cumulative time through the first in-process response. Both exclude
 process startup and network time. The guard flags a compiled median over
 1.5 times the paired dynamic baseline. This tolerance is a regression
 screen for shared runners. Production latency targets are separate.
+
+## KC-28C validation costs
+
+Compiled boot creates one container and two channel resolvers. Each resolver
+keeps its own verified map and only allocates a handler for a requested key.
+The HTTP access check precedes lookup. Both channels import the action only
+after authorization and input validation. The handler cache is local to the
+application instance. Continue to use dynamic boot by default.
+
+The regression check also reports PHP heap usage immediately after boot.
+After the first response it times a separate verification and fingerprint
+with PHP stat and realpath caches cleared. The fingerprint is part of
+verification. These two diagnostic samples overlap and cannot be added
+to boot time. They exclude operating system cache eviction. No timestamp
+shortcut is used. The test changes an unused action without changing its
+length or mtime and adds a new registration. Both invalidate the release.
+
+On Linux x86_64 with PHP 8.4.27, the published orders lock and 100 HTTP
+operations, three local runs of ten compiled samples each compared
+894e611 with this revision using the same instrumented probe.
+
+| Median | KC-28B | KC-28C |
+| --- | ---: | ---: |
+| PHP heap after boot, bytes | 1,139,472 | 1,049,944 |
+| Boot, ms | 3.862 | 3.762 |
+| Through first response, ms | 5.888 | 5.765 |
+| Verification probe, ms | 1.875 | 1.860 |
+| Fingerprint probe, ms | 1.635 | 1.649 |
+
+The heap reduction was repeatable. The time differences were small relative
+to run variation. Reading the source tree and hashing its contents still
+dominate verification. Keep the release directory immutable while serving.
