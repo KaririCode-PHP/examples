@@ -62,6 +62,7 @@ jobs:
           composer install --working-dir="$KCLI_ROOT" --no-interaction --no-plugins --no-scripts
           export FRAMEWORK_ROOT="$GITHUB_WORKSPACE/tools/framework"
           python3 -B ../starter/cache-test.py
+          python3 -B ../starter/release-test.py
           python3 -m venv "$RUNNER_TEMP/validation"
           "$RUNNER_TEMP/validation/bin/python" -m pip install openapi-spec-validator==0.7.2
           "$RUNNER_TEMP/validation/bin/python" ../starter/m1.py
