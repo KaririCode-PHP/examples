@@ -1,0 +1,12 @@
+{
+    "name": "kariricode-examples/http-integration",
+    "description": "Isolated KC-28I HTTP integration probe",
+    "license": "MIT",
+    "type": "project",
+    "require": {
+        "php": "^8.4",
+        "kariricode/framework": "dev-main",
+        "kariricode/http": "dev-main",
+        "kariricode/runtime": "dev-main"
+    }
+}
