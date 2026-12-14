@@ -6,7 +6,7 @@ from pathlib import Path
 from statistics import median
 import sys
 
-from run import ADAPTERS, CASES, QUOTE, percentiles, sha
+from run import PINS, profiles, ADAPTERS, CASES, QUOTE, percentiles, sha
 
 
 def check(ok, message):
@@ -14,7 +14,7 @@ def check(ok, message):
         raise ValueError(message)
 
 
-def verify(folder):
+def verify(folder, paired=False):
     rows = []
     groups = defaultdict(list)
     seen = set()
@@ -28,12 +28,11 @@ def verify(folder):
         if identity is None:
             identity = version
         check(identity == version, 'mixed software or artifacts')
-        offset = (key[1]-1) % 3
-        order = ADAPTERS[offset:] + ADAPTERS[:offset]
-        order += ['boot','worker'] if key[1] % 2 else ['worker','boot']
+        check(meta.get('sources') == (PINS if paired else None), 'unexpected source revisions')
+        order = profiles(key[1], paired)
         check(order == meta['order'] and set(order) == set(meta['samples']), 'wrong adapter order')
         for name in order:
-            cases = CASES if name in ADAPTERS else QUOTE
+            cases = CASES if name.removesuffix('_base') in ADAPTERS else QUOTE
             r = meta['samples'][name]
             check(r['seconds'] >= 60 and r['warmup'] >= 30 and r['offset'] > 0, 'short run')
             raw = (file.parent / (name+'.hist.json')).read_bytes()
@@ -68,5 +67,16 @@ def verify(folder):
         print(*key, *(round(median(col),3) for col in zip(*values)), round(min(rates),2), round(max(rates),2))
 
 
+    if paired:
+        index = {(c, i, name): stats for c, i, name, _, _, *stats in rows}
+        for c in (1, 16, 64):
+            for name in ('kariricode', 'runtime'):
+                for metric, field in enumerate(fields[:3]):
+                    changes = [100 * (index[c,i,name][metric] / index[c,i,name+'_base'][metric] - 1)
+                               for i in range(1, 6)]
+                    print('Paired', c, name, field, round(median(changes), 2), [round(x, 2) for x in changes])
+        print((folder / 'measurements.csv').read_text())
+
+
 if __name__ == '__main__':
-    verify(Path(sys.argv[1]))
+    verify(Path(sys.argv[1]), '--paired' in sys.argv[2:])

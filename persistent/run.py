@@ -21,6 +21,31 @@ QUOTE = [['quote', 'POST', '/v1/CotarPedido', '', '{"quantity":2}', 200, {'total
 PHP = ['php', '-d', 'opcache.enable_cli=1', '-d', 'opcache.jit=off', '-d', 'display_errors=stderr']
 
 
+PINS = {
+    'base': 'd1cf3547e6ab6edafd215d9457c4b0cf12179e43',
+    'http': 'f4d965a54040b08780edfdc7224dde6a6a4650e3',
+    'runtime': 'd29b2cb52c5156f040f7cb9976e98fbd599e54f9',
+    'framework': '3b2288a075f6a94e485eac9368da17dae51c017d',
+}
+
+
+def profiles(round_number, paired):
+    offset = (round_number - 1) % 3
+    order = ADAPTERS[offset:] + ADAPTERS[:offset]
+    if not paired:
+        return order + (['boot', 'worker'] if round_number % 2 else ['worker', 'boot'])
+    for name in ['kariricode', 'runtime']:
+        pair = [name + '_base', name]
+        if round_number % 2 == 0:
+            pair.reverse()
+        if name == 'runtime':
+            order.extend(pair)
+        else:
+            i = order.index(name)
+            order[i:i+1] = pair
+    return order
+
+
 def wire(address, case):
     label, verb, path, token, body, status, data = case
     request = (f'{verb} {path} HTTP/1.1\r\nHost: {address}\r\nContent-Type: application/json\r\n'
@@ -75,7 +100,7 @@ async def window(port, pid, cases, clients, seconds, offset):
 
 
 async def trial(name, folder, env, cpu, args):
-    starter = name in ('boot', 'worker')
+    starter = name in ('boot', 'worker', 'runtime', 'runtime_base')
     cases = QUOTE if starter else CASES
     proc = await asyncio.create_subprocess_exec(
         'taskset', '-c', str(cpu), *PHP, str(HERE / 'server.php'), name,
@@ -114,6 +139,14 @@ async def run(args):
     env = dict(os.environ, APP_ENV='local')
     for key in ('APP_BUILD', 'BENCH_TABLES', 'BENCH_TABLE_DIR', 'APP_LOCALE', 'KCODE_ENV'):
         env.pop(key, None)
+    env.pop('KC_SOURCE', None)
+    if args.sources:
+        env['KC_SOURCE'] = str(args.sources.resolve())
+        for name, ref in PINS.items():
+            repo = args.sources / name
+            if command('git', 'rev-parse', 'HEAD', cwd=repo) != ref or command(
+                    'git', 'status', '--porcelain', '--untracked-files=all', '--', 'src', cwd=repo):
+                raise RuntimeError(f'Expected clean {name} source at {ref}')
     with tempfile.TemporaryDirectory() as root:
         app = Path(root) / 'app'
         command('php', ROOT / 'starter/create.php', app, env=env)
@@ -126,18 +159,16 @@ async def run(args):
         release = command('php', 'app.php', 'build', cwd=app, env=env)
         tables = command('php', ROOT / 'comparison/warm.php', root, env=env)
         await asyncio.sleep(3)
-        offset = (args.round - 1) % 3
-        order = ADAPTERS[offset:] + ADAPTERS[:offset]
-        order += ['boot', 'worker'] if args.round % 2 else ['worker', 'boot']
+        order = profiles(args.round, bool(args.sources))
         samples = {}
         for name in order:
-            if name in ADAPTERS:
+            if name.removesuffix('_base') in ADAPTERS:
                 samples[name] = await trial(name, ROOT / 'comparison', dict(env, BENCH_TABLE_DIR=root,
                     BENCH_TABLES=tables), cpus[0], args)
             else:
                 samples[name] = await trial(name, app, dict(env, APP_BUILD=release), cpus[0], args)
         metadata = dict(commit=command('git', 'rev-parse', 'HEAD', cwd=ROOT), clients=args.clients,
-            round=args.round, quick=args.quick, php=command('php', '-r', 'echo PHP_VERSION;'),
+            round=args.round, sources=PINS if args.sources else None, quick=args.quick, php=command('php', '-r', 'echo PHP_VERSION;'),
             python=platform.python_version(), cpu_ids=[cpus[0], cpus[-1]], order=order,
             cpu=next(line for line in Path('/proc/cpuinfo').read_text().splitlines() if 'model name' in line),
             tables=json.loads(tables), release=release, samples=samples,
@@ -151,4 +182,5 @@ if __name__ == '__main__':
     parser.add_argument('--clients', type=int, choices=[1,16,64], required=True)
     parser.add_argument('--round', type=int, choices=range(1,6), required=True)
     parser.add_argument('--quick', action='store_true')
+    parser.add_argument('--sources', type=Path)
     asyncio.run(run(parser.parse_args()))
