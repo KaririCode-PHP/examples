@@ -45,14 +45,14 @@ jobs:
         if: matrix.dependencies == 'locked'
         with:
           repository: KaririCode-PHP/cli
-          ref: 4202f2928be4b8c0d90e7d9e8cd8a60120ca86f8
+          ref: 3c0a3bd068192ec9129a94cffbcd655e89277a00
           path: tools/cli
           persist-credentials: false
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         if: matrix.dependencies == 'locked'
         with:
           repository: KaririCode-PHP/framework
-          ref: aa739ce82223ba43340478f7f33ea42f116ef7f0
+          ref: 3f5348766e08389771d2352dbdb15b3417795cf4
           path: tools/framework
           persist-credentials: false
       - name: Exercise M1 channels, contract, telemetry and compiled boot
