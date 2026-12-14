@@ -15,6 +15,7 @@ import platform
 import socket
 import subprocess
 import time
+import tempfile
 
 ROOT = Path(__file__).resolve().parent
 PHP = ['php', '-d', 'opcache.enable_cli=0', '-d', 'opcache.jit=off', '-d', 'display_errors=0']
@@ -66,6 +67,10 @@ def request(port, case):
         if (response.status != status or response.getheader('Content-Type') != 'application/json'
                 or wire != json.dumps(data, separators=(',', ':')).encode()):
             raise RuntimeError(f'{name}: unexpected response, status {response.status}')
+        state = response.getheader('X-Bench-OPcache')
+        if 'opcache.enable_cli=1' in PHP and state != 'on':
+            raise RuntimeError('Server OPcache inactive')
+        return state
     finally:
         conn.close()
 
@@ -129,6 +134,8 @@ def main():
     parser.add_argument('out', type=Path)
     parser.add_argument('--clients', type=int, choices=[1,16,64], required=True)
     parser.add_argument('--round', type=int, choices=range(1,6), required=True)
+    parser.add_argument('--opcache', action='store_true')
+    parser.add_argument('--compiled', action='store_true')
     parser.add_argument('--quick', action='store_true')
     parser.add_argument('--workers', action='store_true')
     args = parser.parse_args()
@@ -141,6 +148,16 @@ def main():
     out = args.out.resolve()
     os.chdir(ROOT)
     out.mkdir(parents=True)
+    for key in ('BENCH_TABLE_DIR', 'BENCH_TABLES'):
+        os.environ.pop(key, None)
+    tables = tempfile.TemporaryDirectory()
+    if args.compiled or args.opcache:
+        PHP.extend(['-d', 'opcache.enable=1', '-d', 'opcache.enable_cli=1'])
+    if args.compiled:
+        manifest = subprocess.check_output([*PHP, 'warm.php', tables.name], text=True)
+        os.environ.update(BENCH_TABLES=manifest, BENCH_TABLE_DIR=tables.name)
+        # Allow the normal OPcache file update protection window to expire.
+        time.sleep(3)
     warm, seconds = (1, 2) if args.quick else (30, 60)
     offset = (args.round-1) % 3
     order = ADAPTERS[offset:] + ADAPTERS[:offset]
@@ -156,11 +173,17 @@ def main():
             (new PDO(getenv('BENCH_DSN')))->getAttribute(PDO::ATTR_SERVER_VERSION)]);"""])),
         hashes={p.name:sha(p.read_bytes()) for pattern in ('*.php','*.py','cases.json','composer.lock','setup.sql')
                 for p in ROOT.glob(pattern)})
-    (out/'environment.json').write_text(json.dumps(meta, indent=2))
+    meta['routing'] = 'compiled' if args.compiled else 'dynamic'
+    meta['tables'] = json.loads(manifest) if args.compiled else {}
+    meta['server_opcache'] = {}
     for name in order:
         with server(name, cpus[0]) as (_, port):
             for case in CASES:
-                request(port, case)
+                state = request(port, case)
+                if (args.compiled or args.opcache) and state != 'on':
+                    raise RuntimeError('This profile requires active server OPcache')
+                meta['server_opcache'][name] = state
+    (out/'environment.json').write_text(json.dumps(meta, indent=2))
     for name in order:
         with server(name, cpus[0]) as (pid, port):
             measure(pid, port, args.clients, warm)

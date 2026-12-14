@@ -74,10 +74,19 @@ function work(string $action, ?string $id, string $token, string $body): array
 
 function adapter(string $name): Closure
 {
+    $table = null;
+    if (getenv('BENCH_TABLES') !== false) {
+        require_once __DIR__.'/compiled.php';
+        $table = loadTable($name);
+    }
     if ($name === 'kariricode') {
-        $registry = new RouteRegistry();
-        foreach (routes() as [$verb, $path, $action]) {
-            $registry->route([$verb], $path, $action);
+        if ($table !== null) {
+            $registry = compiledRegistry($table);
+        } else {
+            $registry = new RouteRegistry();
+            foreach (routes() as [$verb, $path, $action]) {
+                $registry->route([$verb], $path, $action);
+            }
         }
         $kernel = new HttpKernel(new class($registry) implements RequestHandlerInterface {
             public function __construct(private RouteRegistry $registry) {}
@@ -98,16 +107,21 @@ function adapter(string $name): Closure
         $container = new Container();
         $container->instance(Illuminate\Routing\Contracts\CallableDispatcher::class, new Illuminate\Routing\CallableDispatcher($container));
         $router = new Router(new Dispatcher($container), $container);
-        foreach (routes() as [$verb, $path, $action]) {
-            $router->addRoute($verb, $path, static function (?string $id = null) use ($action, $container) {
-                $r = $container->make('request');
-                [$code, $data] = work($action, $id, $r->headers->get('Authorization', ''), $r->getContent());
-                return new Illuminate\Http\JsonResponse($data, $code);
-            });
+        if ($table !== null) {
+            $router->setCompiledRoutes($table);
+        } else {
+            foreach (routes() as [$verb, $path, $action]) {
+                $router->addRoute($verb, $path, static function (?string $id = null) use ($action, $container) {
+                    $r = $container->make('request');
+                    [$code, $data] = work($action, $id, $r->headers->get('Authorization', ''), $r->getContent());
+                    return new Illuminate\Http\JsonResponse($data, $code);
+                });
+            }
         }
         return static function ($verb, $uri, $token, $body) use ($container, $router) {
             $request = Illuminate\Http\Request::create($uri, $verb, server:['HTTP_AUTHORIZATION'=>$token], content:$body);
             $container->instance('request', $request);
+            $container->instance(Illuminate\Http\Request::class, $request);
             $r = $router->dispatch($request);
             return [$r->getStatusCode(), $r->getContent()];
         };
@@ -115,17 +129,20 @@ function adapter(string $name): Closure
     if ($name !== 'symfony') {
         throw new InvalidArgumentException('Unknown adapter');
     }
-    $collection = new RouteCollection();
-    foreach (routes() as [$verb, $path, $action]) {
-        $controller = static function (Request $request, ?string $id = null) use ($action) {
-            [$code, $data] = work($action, $id, $request->headers->get('Authorization', ''), $request->getContent());
-            return new JsonResponse($data, $code);
-        };
-        $collection->add($action, new Route($path, ['_controller'=>$controller], methods:[$verb]));
+    if ($table === null) {
+        $collection = new RouteCollection();
+        foreach (routes() as [$verb, $path, $action]) {
+            $controller = static function (Request $request, ?string $id = null) use ($action) {
+                [$code, $data] = work($action, $id, $request->headers->get('Authorization', ''), $request->getContent());
+                return new JsonResponse($data, $code);
+            };
+            $collection->add($action, new Route($path, ['_controller'=>$controller], methods:[$verb]));
+        }
     }
     $stack = new RequestStack();
     $events = new EventDispatcher();
-    $events->addSubscriber(new RouterListener(new UrlMatcher($collection, new RequestContext()), $stack, debug:false));
+    $events->addSubscriber(new RouterListener($table === null ? new UrlMatcher($collection, new RequestContext())
+        : new Symfony\Component\Routing\Matcher\CompiledUrlMatcher($table, new RequestContext()), $stack, debug:false));
     $kernel = new SymfonyKernel($events, new ControllerResolver(), $stack);
     return static function ($verb, $uri, $token, $body) use ($kernel) {
         $request = Request::create($uri, $verb, server:['HTTP_AUTHORIZATION'=>$token], content:$body);

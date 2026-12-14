@@ -13,6 +13,7 @@ import bench
 
 def instrument(path):
     # Keep the published benchmark and its vendor tree unchanged.
+    os.environ.pop('BENCH_TABLES', None)
     source = (bench.ROOT / 'adapters.php').read_text()
     if source.count('for ($i = 0;') != 1 or source.count('$registry = new RouteRegistry();') != 1:
         raise RuntimeError('Review changed adapter instrumentation')
@@ -25,8 +26,9 @@ def instrument(path):
             : null;
         $registry = $cache ? new RouteRegistry($cache) : new RouteRegistry();
         if (!$cache?->isCached()) {
-    """).replace('$kernel = new HttpKernel', """
+    """).replace('        }\n        $kernel = new HttpKernel', """
             $cache?->warm();
+        }
         }
         $kernel = new HttpKernel""")
     router = (bench.ROOT / 'router.php').read_text()

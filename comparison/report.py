@@ -28,7 +28,7 @@ def report(folder):
         key = env['clients'], env['round']
         check(key not in seen, 'duplicate round')
         seen.add(key)
-        identity = (env['hashes'], env['commit'], env['mode'], env['runtime'])
+        identity = (env['hashes'], env['commit'], env['mode'], env['runtime'], env.get('routing', 'dynamic'), env.get('server_opcache'), env.get('tables'))
         if profile is None:
             profile = identity
         check(profile == identity, 'mixed software profiles')
@@ -62,6 +62,7 @@ def report(folder):
                 workers.append([key[1],name,worker['registration_ns'],sum(w['elapsed_ns'] for w in windows[1:])/10000,
                                 windows[1]['rss_kib'],windows[-1]['rss_kib']])
     check(seen == {(c,r) for c in (1,16,64) for r in range(1,6)}, 'need 15 paired rounds')
+    print('Routing:',profile[4], 'server OPcache:',profile[5])
     print('Mode:',profile[2], 'source:',profile[1])
     print('clients adapter rps_median [min,max] median_round_p95_ms cpu_ms/op 4xx failures')
     with (folder/'measurements.csv').open('w',newline='') as out:

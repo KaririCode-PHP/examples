@@ -10,7 +10,7 @@ permissions:
 jobs:
   paired:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
@@ -31,7 +31,7 @@ jobs:
       - uses: shivammathur/setup-php@f3e473d116dcccaddc5834248c87452386958240
         with:
           php-version: '8.4'
-          extensions: mbstring, pdo_pgsql, xml
+          extensions: opcache, mbstring, pdo_pgsql, xml
           coverage: none
           tools: composer:v2
       - working-directory: comparison
@@ -44,9 +44,16 @@ jobs:
           BENCH_DSN: "pgsql:host=127.0.0.1;port=${{ job.services.postgres.ports[5432] }};dbname=postgres;user=postgres"
           PGPASSWORD: disposable
         run: |
-          flags=()
+          python3 comparison/check_tables.py
+          flags=(--opcache)
           if [ "${{ matrix.clients }}" = 1 ]; then flags+=(--workers); fi
-          python3 comparison/bench.py benchmark-output --clients ${{ matrix.clients }} --round ${{ matrix.round }} "${flags[@]}"
+          profiles=(dynamic compiled)
+          if (( ${{ matrix.round }} % 2 == 0 )); then profiles=(compiled dynamic); fi
+          for profile in "${profiles[@]}"; do
+            extra=()
+            if [ "$profile" = compiled ]; then extra+=(--compiled); fi
+            python3 comparison/bench.py "benchmark-output/$profile" --clients ${{ matrix.clients }} --round ${{ matrix.round }} "${flags[@]}" "${extra[@]}"
+          done
           if [ "${{ matrix.clients }}-${{ matrix.round }}" = 1-1 ]; then
             EXPECT_CACHE=off FORCE_OFF=1 python3 comparison/phases.py > "$RUNNER_TEMP/phases.csv"
             python3 comparison/phase_summary.py "$RUNNER_TEMP/phases.csv" > "$RUNNER_TEMP/medians.csv"
@@ -67,7 +74,14 @@ jobs:
         with:
           pattern: paired-*
           path: benchmark-output
-      - run: python3 comparison/report.py benchmark-output | tee benchmark-output/summary.txt
+      - run: |
+          for profile in dynamic compiled; do
+            mkdir "benchmark-output/$profile"
+            for pair in benchmark-output/paired-*; do
+              mv "$pair/$profile" "benchmark-output/$profile/$(basename "$pair")"
+            done
+            python3 comparison/report.py "benchmark-output/$profile" | tee "benchmark-output/$profile/summary.txt"
+          done
         shell: bash
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
