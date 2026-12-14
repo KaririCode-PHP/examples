@@ -11,11 +11,11 @@ function authorizedQuote(string $authorization, string $tenant, array $input): a
     $access = OrderAccess::configured(['buyer', 'manager']);
     $result = $access->transport($authorization, $tenant, static function () use ($input) {
         if (!QuoteRules::valid($input)) {
-            return new Nyholm\Psr7\Response(422);
+            return new KaririCode\Http\Message\Response(422);
         }
         $price = QuoteRules::price($input);
-        return $price === null ? new Nyholm\Psr7\Response(404)
-            : new Nyholm\Psr7\Response(200, [], json_encode($price, JSON_THROW_ON_ERROR));
+        return $price === null ? new KaririCode\Http\Message\Response(404)
+            : new KaririCode\Http\Message\Response(200, '', [], \KaririCode\Http\Message\Stream::fromString(json_encode($price, JSON_THROW_ON_ERROR)));
     });
     return $result->getStatusCode() === 200
         ? json_decode((string) $result->getBody(), true, flags: JSON_THROW_ON_ERROR)

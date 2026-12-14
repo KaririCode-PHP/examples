@@ -191,7 +191,7 @@ require "ReleaseWorker.php";
 $worker = ReleaseWorker::activate();
 try {
     for ($i = 0; $i < 3; ++$i) {
-        $request = new Nyholm\Psr7\ServerRequest("GET", "/health");
+        $request = new KaririCode\Http\Message\ServerRequest("GET", "/health");
         echo $worker->handle($request)->getBody(), PHP_EOL;
     }
 } finally {

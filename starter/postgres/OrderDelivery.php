@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use Nyholm\Psr7\Response;
+use KaririCode\Http\Message\Response;
 
 final readonly class OrderDelivery
 {
@@ -51,7 +51,7 @@ final readonly class OrderDelivery
             });
         } catch (PDOException $error) {
             if ($error->getCode() === '55P03') {
-                return new Response(409, ['Retry-After'=>'1']);
+                return new Response(409, '', ['Retry-After'=>'1']);
             }
             throw $error;
         }
@@ -59,8 +59,8 @@ final readonly class OrderDelivery
             return new Response(409);
         }
         $body = ['id'=>(string) $receipt[0], 'totalCentavos'=>$receipt[1], 'moeda'=>'BRL'];
-        return new Response(201, ['Content-Type'=>'application/json'],
-            $encode ? $encode($body) : json_encode($body, JSON_THROW_ON_ERROR));
+        return new Response(201, '', ['Content-Type'=>'application/json'],
+            \KaririCode\Http\Message\Stream::fromString($encode ? $encode($body) : json_encode($body, JSON_THROW_ON_ERROR)));
     }
 
     public function deliverNext(AuthorizedOrders $scope, ?Closure $beforeAck = null): ?string

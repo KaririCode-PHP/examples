@@ -6,7 +6,7 @@ use KaririCode\Framework\Flow\Flow;
 use KaririCode\Framework\Pipeline\{Stage, StatePipeline};
 use KaririCode\Framework\Preparation\{Preparation, PreparationError};
 use KaririCode\Framework\State\RetentionPolicy;
-use Nyholm\Psr7\Response;
+use KaririCode\Http\Message\Response;
 
 require __DIR__ . '/vendor/autoload.php';
 require __DIR__ . '/QuoteRules.php';
@@ -44,7 +44,7 @@ function quote(string $authorization, string $tenant, array $input, string $chan
             $data = $result->run->state->data;
             $phase = 'encode';
             return isset($data['missing']) ? new Response(404)
-                : new Response(200, [], json_encode($data, JSON_THROW_ON_ERROR));
+                : new Response(200, '', [], \KaririCode\Http\Message\Stream::fromString(json_encode($data, JSON_THROW_ON_ERROR)));
         });
         $status = $response->getStatusCode();
         if ($status !== 200) {

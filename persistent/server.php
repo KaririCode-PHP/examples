@@ -11,7 +11,7 @@ if (in_array($name, ['boot', 'worker'], true)) {
     require 'ReleaseWorker.php';
     $worker = $name === 'worker' ? ReleaseWorker::activate() : null;
     $dispatch = static function ($verb, $uri, $token, $body) use ($worker): array {
-        $request = new Nyholm\Psr7\ServerRequest($verb, $uri, ['Content-Type'=>'application/json'], $body);
+        $request = new KaririCode\Http\Message\ServerRequest($verb, $uri, ['Content-Type'=>'application/json'], \KaririCode\Http\Message\Stream::fromString($body));
         $response = ($worker ?? Starter::boot()->kernel)->handle($request);
         return [$response->getStatusCode(), (string) $response->getBody()];
     };

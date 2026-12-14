@@ -83,5 +83,5 @@ commit anterior com seus locks e reinstale.
 
 ### Lock SHA-256
 
-- [Orders](../framework-orders/composer.lock) · `6fa5e874ce5f10943980e6d32e49eb4895b4d6b5bdd3d719a5d62116ecf25905`
+- [Orders](../framework-orders/composer.lock) · `081cc25e12a97502b6cd5a8e6df2befc7650d80750dfe9230d50ff5d31028400`
 - [Sanitizer](composer.lock) · `aa12ffbba6204d01b6fac93d5f05a545de300d59ffdcba3d060e9bbea92533ca`
