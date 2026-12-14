@@ -16,6 +16,8 @@ See the [optional examples](optional/README.md) for SSE, WebSocket, escaped HTML
 
 See the [paired HTTP benchmark](comparison/README.md) for methodology, limitations and reproducible runs. Review the [measured results and raw histograms](results/kc23/README.md).
 See the [persistent HTTP results](results/kc28e/README.md) for adapter and worker measurements at 1, 16 and 64 clients.
+See the [worker stability study](results/kc28f/README.md) for memory, isolation and latency over 15 minutes.
+
 
 ## Start a local orders project
 
