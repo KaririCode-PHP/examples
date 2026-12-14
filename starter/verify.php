@@ -97,7 +97,7 @@ check((string) $compiled->console('CotarPedido', $body)->getBody() === (string) 
 putenv('APP_LOCALE=en_US');
 rejected(fn() => new Starter($config, build: $id), 'stale');
 putenv('APP_LOCALE');
-foreach (['composer.lock', 'operation-CotarPedido/action.php', 'config.php', "build/$id/services.php", "build/$id/routes.json"] as $path) {
+foreach (['composer.lock', 'operation-CotarPedido/action.php', 'config.php', "build/$id/settings.json", "build/$id/services.php", "build/$id/routes.json"] as $path) {
     $saved = file_get_contents($path);
     try {
         file_put_contents($path, $saved . "\n");

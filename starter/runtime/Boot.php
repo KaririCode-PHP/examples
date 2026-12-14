@@ -6,6 +6,7 @@ use KaririCode\Contract\DI\BindableContainer;
 use KaririCode\DependencyInjection\Compiler\ContainerCompiler;
 use KaririCode\DependencyInjection\Core\Container;
 use KaririCode\Framework\Application\Application;
+use KaririCode\Framework\Application\BootArtifacts;
 use KaririCode\Framework\Enum\Environment;
 use KaririCode\Framework\Http\HttpKernel;
 
@@ -58,8 +59,26 @@ final class Starter
     private Container $container;
     public readonly string $locale;
 
-    public function __construct(private array $config, private ?Closure $sink = null, ?string $build = null)
+    private array $config;
+
+    public static function boot(?Closure $sink = null): self
     {
+        $id = getenv('APP_BUILD');
+        return $id === false
+            ? new self(require __DIR__ . '/config.php', $sink)
+            : new self(null, $sink, $id);
+    }
+
+    public function __construct(?array $config, private ?Closure $sink = null, ?string $build = null)
+    {
+        if ($build !== null) {
+            [$this->map, $file, $cached] = $this->verify($build);
+            if ($config !== null && $this->publicSettings($config) !== $cached) {
+                throw new StarterIssue('build/: stale configuration.');
+            }
+            $config = $cached;
+        }
+        $this->config = $config ?? throw new StarterIssue('Missing configuration');
         $settings = Recipes::settings(Recipes::read());
         $this->access = OrderAccess::configured($settings['auth'] ?? null);
         foreach (['APP_ENV', 'KCODE_ENV'] as $key) {
@@ -82,7 +101,8 @@ final class Starter
             $this->map = self::discover($settings);
             $this->container->singleton(QuoteTransport::class, QuoteTransport::class);
         } else {
-            $this->load($build);
+            require_once $file;
+            $this->container = Container::fromCompiled(new KaririCode\DependencyInjection\Compiled\CompiledServices());
         }
         $registry = new Registration($this->container);
         $providers = [];
@@ -105,10 +125,10 @@ final class Starter
         $this->transport = $this->container->get(QuoteTransport::class);
         $routes = [];
         foreach ($this->map['http'] as $path => $directory) {
-            $routes[$path] = $this->action($directory);
+            $routes[$path] = $this->action($directory, $build !== null);
         }
         foreach ($this->map['console'] as $name => $directory) {
-            $this->actions[$name] = $this->action($directory);
+            $this->actions[$name] = $this->action($directory, $build !== null);
         }
         $this->kernel = new HttpKernel(new OperationRouter($this->container->get(Orders::class), $this->transport, $routes, $this->language(...), $sink, $this->access, $this->map['http']));
     }
@@ -129,12 +149,20 @@ final class Starter
         return $this->access === null ? $run() : $this->access->console($this->map['console'][$name], $run);
     }
 
-    private function action(string $directory): Closure
+    private function action(string $directory, bool $defer): Closure
     {
         if ($directory === 'recipe-quote') {
             return static fn(int $quantity): int => 1250 * $quantity;
         }
-        return require __DIR__ . '/' . $directory . '/action.php';
+        $file = __DIR__ . '/' . $directory . '/action.php';
+        if (!$defer) {
+            return require $file;
+        }
+        return static function (int $quantity) use ($file): int {
+            static $handler;
+            $handler ??= require $file;
+            return $handler($quantity);
+        };
     }
 
     public static function discover(array $settings): array
@@ -174,25 +202,46 @@ final class Starter
                 $files[substr($file, strlen(__DIR__))] = hash_file('sha256', $file);
             }
         }
-        return hash('sha256', serialize([PHP_VERSION, $this->locale, $files]));
+        return hash('sha256', serialize([PHP_VERSION, getenv('APP_LOCALE'), $files]));
     }
 
-    private function digest(string $routes, string $services): string
+    private function publicSettings(array $config): array
     {
-        return hash('sha256', $this->fingerprint() . hash('sha256', $routes) . hash('sha256', $services));
+        return [
+            'environment' => 'local',
+            'locale' => $config['locale'] ?? '',
+            'providers' => array_values($config['providers'] ?? []),
+            'adapters' => ['bindings', 'routes'],
+        ];
+    }
+
+    private function digest(string $routes, string $services, string $settings): string
+    {
+        $fingerprint = $this->fingerprint();
+        if (class_exists(BootArtifacts::class)) {
+            return (new BootArtifacts($fingerprint, $routes, $services, $settings))->id();
+        }
+        // Keep the published 4.4.0 lock compatible with the Framework boot-v1 vector.
+        return hash('sha256', 'boot-v1' . hash('sha256', $fingerprint)
+            . hash('sha256', $routes) . hash('sha256', $services) . hash('sha256', $settings));
     }
 
     public function build(): string
     {
         $services = (new ContainerCompiler())->generate($this->container->freeze());
         $routes = json_encode($this->map, JSON_THROW_ON_ERROR);
-        $id = $this->digest($routes, $services);
+        $settings = json_encode($this->publicSettings($this->config), JSON_THROW_ON_ERROR);
+        $id = $this->digest($routes, $services, $settings);
         $dir = __DIR__ . '/build/' . $id;
+        if (is_link(__DIR__ . '/build') || is_link($dir)) {
+            throw new StarterIssue('build/: use a private release directory.');
+        }
         if (!is_dir($dir)) {
             $temp = __DIR__ . '/build/tmp-' . bin2hex(random_bytes(8));
             if (!mkdir($temp, 0700, true)
                 || file_put_contents("$temp/routes.json", $routes) !== strlen($routes)
                 || file_put_contents("$temp/services.php", $services) !== strlen($services)
+                || file_put_contents("$temp/settings.json", $settings) !== strlen($settings)
                 || !rename($temp, $dir)) {
                 throw new RuntimeException('Build failed');
             }
@@ -204,17 +253,22 @@ final class Starter
     private function verify(string $id): array
     {
         $dir = __DIR__ . '/build/' . $id;
-        if (!preg_match('/^[a-f0-9]{64}$/D', $id) || !is_file("$dir/routes.json") || !is_file("$dir/services.php")
-            || $this->digest($routes = file_get_contents("$dir/routes.json"), file_get_contents("$dir/services.php")) !== $id) {
-            throw new StarterIssue('build/: stale or incomplete. Unset APP_BUILD and rebuild in a clean tree.');
+        $error = 'build/: stale or incomplete. Unset APP_BUILD and rebuild in a clean tree.';
+        if (!preg_match('/^[a-f0-9]{64}$/D', $id) || is_link($dir) || is_link(__DIR__ . '/build')) {
+            throw new StarterIssue($error);
         }
-        return [json_decode($routes, true, flags: JSON_THROW_ON_ERROR), "$dir/services.php"];
-    }
-
-    private function load(string $id): void
-    {
-        [$this->map, $file] = $this->verify($id);
-        require_once $file;
-        $this->container = Container::fromCompiled(new KaririCode\DependencyInjection\Compiled\CompiledServices());
+        $read = static function (string $path) use ($error): string {
+            if (!is_file($path) || is_link($path) || ($bytes = file_get_contents($path)) === false) {
+                throw new StarterIssue($error);
+            }
+            return $bytes;
+        };
+        $routes = $read("$dir/routes.json");
+        $settings = $read("$dir/settings.json");
+        if (!hash_equals($id, $this->digest($routes, $read("$dir/services.php"), $settings))) {
+            throw new StarterIssue($error);
+        }
+        return [json_decode($routes, true, flags: JSON_THROW_ON_ERROR), "$dir/services.php",
+            json_decode($settings, true, flags: JSON_THROW_ON_ERROR)];
     }
 }

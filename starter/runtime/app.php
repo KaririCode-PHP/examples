@@ -21,7 +21,7 @@ try {
         exit;
     }
     $build = getenv('APP_BUILD');
-    $app = new Starter(require __DIR__ . '/config.php', $command === 'trace' ? $trace : null, $build === false ? null : $build);
+    $app = Starter::boot($command === 'trace' ? $trace : null);
     switch ($command) {
         case 'doctor':
             $result = ['ok' => true, 'locale' => $app->locale, 'routes' => $app->access === null ? ['GET /health', 'GET /orders/1'] : ['GET /health'],

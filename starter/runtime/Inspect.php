@@ -42,7 +42,7 @@ final readonly class Inspection implements BindingSource, RouteSource
 }
 
 $container = new Container();
-$adapter = new Inspection(new Starter(require __DIR__ . '/config.php', build: getenv('APP_BUILD') ?: null));
+$adapter = new Inspection(Starter::boot());
 $container->instance(BindingSource::class, $adapter);
 $container->instance(RouteSource::class, $adapter);
 exit(CliServiceProvider::buildApplication($container)->dispatch(new ArgvInput(), new ConsoleOutput()));

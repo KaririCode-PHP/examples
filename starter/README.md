@@ -43,13 +43,27 @@ Doctor reports JSON and exits nonzero for invalid configuration. The local profi
 ## Optional compiled mode
 
 ```sh
-php app.php build
-export APP_BUILD="$(php app.php build)"
+unset APP_BUILD
+APP_BUILD="$(php "$KCLI_ROOT/bin/kcli" cache:build)" || exit 1
+export APP_BUILD
 php app.php doctor
 composer serve
 ```
 
-Use the digest printed by a trusted local build. Compiled mode verifies the route map and DI source against this digest before loading definitions. It checks the PHP version, source, Composer files and locale on each boot. It restores OrdersProvider factories at runtime. Keep build/ private and read-only while serving. Stop the server and unset APP_BUILD to return to dynamic mode. To roll back, restore the matching code, dependencies and build directory together and select the previous digest. Rebuild in a clean tree if files are damaged. No performance improvement is assumed for this small demo.
+Use a CLI checkout with cache:build installed. Without the CLI, use
+`APP_BUILD="$(php app.php build)" || exit 1` before exporting the variable.
+Only build trusted applications. The CLI invokes the project build in a
+separate process and never activates a release automatically.
+
+The boot-v1 identity binds HTTP and console registrations, compiled service
+definitions and the public environment, locale, provider list and required
+adapters. Keep secrets in runtime bindings. Access control reads live
+credentials. Each new process rejects changed inputs until rebuilt. Restart
+workers on release changes. Compiled actions load on first dispatch.
+The published Framework 4.4.0 lock uses the compatible digest calculation
+until the native BootArtifacts class is available.
+
+Use the digest printed by a trusted local build. Compiled mode verifies the route map, settings and DI source against this digest before loading definitions. It checks the PHP version, source, Composer files and locale on each boot. It restores OrdersProvider factories at runtime. Keep build/ private and read-only while serving. Stop the server and unset APP_BUILD to return to dynamic mode. To roll back, restore the matching code, dependencies and build directory together and select the previous digest. Rebuild in a clean tree if files are damaged. No performance improvement is assumed for this small demo.
 
 ## KC-13 · Protected local exercise
 
@@ -110,3 +124,19 @@ For auth, prepare ORDERS_ACCESS_DIR and identities.json as described above. Leav
 Commit recipes.lock and the versioned recipe-*.json files together. The lock records version history and SHA-256 digests. An omitted version keeps the current version or selects v1 on first install. Rollback pops one version. Generated files remain on disk for review and reuse. An edited active file stops boot and blocks changes. Preserve the edit elsewhere and restore the original bytes from version control before retrying. A conflicting operation name must be resolved explicitly.
 
 On a local filesystem supporting locks, hard links and atomic rename, the installer stages a version before replacing recipes.lock. An interrupted run can leave an inactive file. Repeat the command to reuse it after hash verification. Rebuild compiled mode after every activation or rollback. Run starter/smoke.py from the examples checkout to exercise T-18 in a disposable project.
+
+## KC-28B regression check
+
+From the examples repository root, set KCLI_ROOT and FRAMEWORK_ROOT to
+the checkouts pinned in the framework-orders workflow. Install the CLI
+dependencies and run `python3 -B starter/cache-test.py`. It verifies the
+same digest with both the published lock and the native framework class,
+then changes the locale, checks stale release rejection and rolls back.
+
+On PHP 8.4 and 8.5 CI creates 100 HTTP operations and alternates the boot
+order across ten measured pairs after one warmup pair. Each PHP process
+boots one app and handles the same request. The two measurements cover boot
+and cumulative time through the first in-process response. Both exclude
+process startup and network time. The guard flags a compiled median over
+1.5 times the paired dynamic baseline. This tolerance is a regression
+screen for shared runners. Production latency targets are separate.
