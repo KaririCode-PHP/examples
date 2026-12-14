@@ -4,6 +4,8 @@
 
 [Orders evidence review](results/kc26/README.md) covers tested profiles and open acceptance criteria.
 
+[Agent trials and HTTP investigation](results/kc27/README.md) follow up on the open acceptance criteria.
+
 [Start here · Comece aqui](adoption/README.md) — orders, standalone sanitizer and isolated Devkit (EN / PT-BR).
 
 Runnable examples for the KaririCode framework, transformer, sanitizer, validator, dotenv and class-discovery libraries.
@@ -27,6 +29,8 @@ composer serve
 ```
 
 Open http://127.0.0.1:8000/health and http://127.0.0.1:8000/orders/1. The [starter candidate](starter/README.md) copies the tested orders kernel, tests and lock into a new independent Composer project. No global Devkit, Docker, Node or database is needed. Local development only.
+
+For another local port, run `php local.php && php app.php doctor && php -S 127.0.0.1:8080 router.php` from the generated directory and use port 8080 in both URLs. The launcher uses the project root.
 
 ## Contents
 
