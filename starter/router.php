@@ -15,8 +15,7 @@ require __DIR__ . '/local.php';
 require __DIR__ . '/Boot.php';
 
 try {
-    $build = getenv('APP_BUILD');
-    $app = new Starter(require __DIR__ . '/config.php', build: $build === false ? null : $build);
+    $app = Starter::boot();
     $request = new ServerRequest($_SERVER['REQUEST_METHOD'], 'http://localhost' . $_SERVER['REQUEST_URI'],
         getallheaders(), file_get_contents('php://input'));
     $response = $app->kernel->handle($request);
