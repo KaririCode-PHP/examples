@@ -1,0 +1,362 @@
+{
+  "version": 1,
+  "key": "checkout",
+  "meta": {
+    "en": {
+      "category": "Commerce",
+      "tag": "Idempotency",
+      "title": "One purchase, two attempts.",
+      "deck": "The payment went through, but the response never arrived. Follow Ana’s order to see why a retry doesn’t charge her twice.",
+      "scope": "PHP runs the purchase, replay and conflict in SQLite. HTTP, the outbox, connector, broker and worker illustrate a possible extension. Delivery can precede the response."
+    },
+    "pt-BR": {
+      "category": "Comércio",
+      "tag": "Idempotência",
+      "title": "Uma compra, duas tentativas.",
+      "deck": "O pagamento foi confirmado, mas a resposta se perdeu. Acompanhe o pedido de Ana e descubra por que a segunda tentativa não gera outra cobrança.",
+      "scope": "A demonstração PHP executa a compra, o replay e o conflito em SQLite. HTTP, outbox, conector, broker e worker são uma extensão ilustrativa. A entrega assíncrona pode ocorrer antes da resposta."
+    }
+  },
+  "nodes": {
+    "client": {
+      "en": [
+        "Client",
+        "Application",
+        "Reuses the purchase key when a response goes missing."
+      ],
+      "pt-BR": [
+        "Cliente",
+        "Aplicativo",
+        "Reenvia a mesma chave de compra quando não recebe uma resposta."
+      ]
+    },
+    "server": {
+      "en": [
+        "Orders API",
+        "Server",
+        "Validates the input and uses the authenticated buyer and catalog price."
+      ],
+      "pt-BR": [
+        "API de pedidos",
+        "Servidor",
+        "Prepara e valida os campos. Usa o comprador autenticado e o preço do catálogo."
+      ]
+    },
+    "database": {
+      "en": [
+        "Database",
+        "SQLite",
+        "Stores stock, balances and receipts. Only the diagram includes an outbox."
+      ],
+      "pt-BR": [
+        "Banco de dados",
+        "SQLite",
+        "Mantém estoque, saldo e recibos. A outbox só existe no modelo ilustrado."
+      ]
+    },
+    "broker": {
+      "en": [
+        "Broker",
+        "Event queue",
+        "Accepts events from the outbox connector and may redeliver after a lost ACK."
+      ],
+      "pt-BR": [
+        "Broker",
+        "Fila de eventos",
+        "Recebe eventos de um conector de outbox. Pode repetir uma entrega se o ACK se perder."
+      ]
+    },
+    "worker": {
+      "en": [
+        "Worker",
+        "Consumer",
+        "Records the event ID and local effect atomically before acknowledging delivery."
+      ],
+      "pt-BR": [
+        "Worker",
+        "Consumidor",
+        "Registra o identificador e o efeito local de forma atômica antes de confirmar o processamento."
+      ]
+    }
+  },
+  "events": {
+    "submit": {
+      "from": "client",
+      "to": "server",
+      "kind": "request",
+      "en": [
+        "POST /orders",
+        "The client places an order",
+        "Ana orders two books. The key purchase-7 identifies her purchase across connection failures."
+      ],
+      "pt-BR": [
+        "POST /orders",
+        "O cliente envia a compra",
+        "Ana pede dois livros. A chave purchase-7 identifica a tentativa, mesmo se a conexão cair."
+      ]
+    },
+    "commit": {
+      "from": "server",
+      "to": "database",
+      "kind": "request",
+      "en": [
+        "COMMIT",
+        "One transaction",
+        "Reserve two copies, debit BRL 25 and store the receipt. In this extension the transaction also writes an outbox event."
+      ],
+      "pt-BR": [
+        "COMMIT",
+        "Uma única transação",
+        "O serviço reserva duas unidades, debita R$ 25,00 e grava o recibo. Nesta extensão, a mesma transação grava um evento na outbox."
+      ]
+    },
+    "receipt": {
+      "from": "database",
+      "to": "server",
+      "kind": "return",
+      "en": [
+        "paid · 2500",
+        "The database confirms payment",
+        "The receipt exists. The API still needs to reach the client."
+      ],
+      "pt-BR": [
+        "paid · 2500",
+        "O banco confirma a compra",
+        "O recibo já existe. O próximo passo é entregar a resposta ao cliente."
+      ]
+    },
+    "timeout": {
+      "from": "server",
+      "to": "client",
+      "kind": "lost",
+      "en": [
+        "Timeout",
+        "The response gets lost",
+        "The connection drops after commit. Ana doesn’t know the outcome, but the debit stands."
+      ],
+      "pt-BR": [
+        "Timeout",
+        "A resposta se perde",
+        "A conexão é interrompida depois do commit. Ana ainda desconhece o resultado. O débito permanece confirmado."
+      ]
+    },
+    "retry": {
+      "from": "client",
+      "to": "server",
+      "kind": "request",
+      "en": [
+        "Retry",
+        "The client reuses the key",
+        "The retry carries purchase-7, the same normalized SKU and the same quantity."
+      ],
+      "pt-BR": [
+        "Retry",
+        "A mesma chave volta à API",
+        "A nova tentativa traz purchase-7, o mesmo SKU normalizado e a mesma quantidade."
+      ]
+    },
+    "lookup": {
+      "from": "server",
+      "to": "database",
+      "kind": "request",
+      "en": [
+        "SELECT",
+        "The service looks up the receipt",
+        "The buyer and key identify this purchase. No further reservation or debit is needed."
+      ],
+      "pt-BR": [
+        "SELECT",
+        "O serviço consulta o recibo",
+        "O comprador e a chave identificam a compra. Não há nova reserva nem novo débito."
+      ]
+    },
+    "replay": {
+      "from": "database",
+      "to": "server",
+      "kind": "return",
+      "en": [
+        "replayed",
+        "The original amount comes back",
+        "The receipt preserves 2,500 cents even after a price change."
+      ],
+      "pt-BR": [
+        "replayed",
+        "O banco devolve o valor original",
+        "O recibo preserva os 2.500 centavos mesmo que o preço do catálogo tenha mudado."
+      ]
+    },
+    "confirm": {
+      "from": "server",
+      "to": "client",
+      "kind": "return",
+      "en": [
+        "BRL 25.00",
+        "Ana gets confirmation",
+        "Two attempts, one receipt and a single debit."
+      ],
+      "pt-BR": [
+        "R$ 25,00",
+        "Ana recebe a confirmação",
+        "Duas tentativas, um recibo e apenas um débito."
+      ]
+    },
+    "publish": {
+      "from": "database",
+      "to": "broker",
+      "kind": "request",
+      "en": [
+        "order.paid",
+        "The event leaves the outbox",
+        "A connector reads the committed event and publishes it with a stable ID."
+      ],
+      "pt-BR": [
+        "order.paid",
+        "O evento sai da outbox",
+        "Um conector lê o evento confirmado no banco e o publica no broker com um identificador estável."
+      ]
+    },
+    "deliver": {
+      "from": "broker",
+      "to": "worker",
+      "kind": "request",
+      "en": [
+        "DELIVER",
+        "The worker receives the event",
+        "The consumer records the ID and local effect in one transaction so it can recognize a repeat."
+      ],
+      "pt-BR": [
+        "DELIVER",
+        "O consumidor recebe o evento",
+        "O worker grava a identidade do evento e o efeito local na mesma transação. Uma nova entrega poderá ser reconhecida."
+      ]
+    },
+    "ack": {
+      "from": "worker",
+      "to": "broker",
+      "kind": "return",
+      "en": [
+        "ACK",
+        "The broker receives the ACK",
+        "Delivery is complete. The consumer retains the processed ID for future retries."
+      ],
+      "pt-BR": [
+        "ACK",
+        "O broker recebe a confirmação",
+        "A entrega está confirmada. O consumidor mantém a identidade processada para reconhecer repetições."
+      ]
+    },
+    "created": {
+      "from": "server",
+      "to": "client",
+      "kind": "return",
+      "en": [
+        "201 Created",
+        "The client receives the receipt",
+        "The API confirms the BRL 25 payment."
+      ],
+      "pt-BR": [
+        "201 Created",
+        "O cliente recebe o recibo",
+        "A API confirma o valor de R$ 25,00."
+      ]
+    },
+    "complete": {
+      "from": "server",
+      "to": "client",
+      "kind": "return",
+      "en": [
+        "201 Created",
+        "The purchase is complete",
+        "The API can respond before the notification goes out."
+      ],
+      "pt-BR": [
+        "201 Created",
+        "A compra está concluída",
+        "O retorno da API não depende do envio da notificação."
+      ]
+    },
+    "lostAck": {
+      "from": "worker",
+      "to": "broker",
+      "kind": "lost",
+      "en": [
+        "Lost ACK",
+        "The ACK gets lost",
+        "The local effect is durable. The broker still sees a pending delivery."
+      ],
+      "pt-BR": [
+        "ACK perdido",
+        "A confirmação se perde",
+        "O efeito local já foi registrado, mas o broker ainda considera a entrega pendente."
+      ]
+    },
+    "redeliver": {
+      "from": "broker",
+      "to": "worker",
+      "kind": "request",
+      "en": [
+        "REDELIVERY",
+        "The same event returns",
+        "The worker recognizes the ID, skips the effect and acknowledges the delivery again."
+      ],
+      "pt-BR": [
+        "REDELIVERY",
+        "O mesmo evento volta ao consumidor",
+        "O identificador já existe. O worker evita repetir o efeito e confirma a mensagem novamente."
+      ]
+    }
+  },
+  "scenarios": [
+    {
+      "name": {
+        "en": "Lost response",
+        "pt-BR": "Resposta perdida"
+      },
+      "steps": [
+        "submit",
+        "commit",
+        "receipt",
+        "timeout",
+        "retry",
+        "lookup",
+        "replay",
+        "confirm",
+        "publish",
+        "deliver",
+        "ack"
+      ]
+    },
+    {
+      "name": {
+        "en": "Happy path",
+        "pt-BR": "Fluxo normal"
+      },
+      "steps": [
+        "submit",
+        "commit",
+        "receipt",
+        "created",
+        "publish",
+        "deliver",
+        "ack"
+      ]
+    },
+    {
+      "name": {
+        "en": "Lost ACK",
+        "pt-BR": "ACK perdido"
+      },
+      "steps": [
+        "submit",
+        "commit",
+        "receipt",
+        "complete",
+        "publish",
+        "deliver",
+        "lostAck",
+        "redeliver",
+        "ack"
+      ]
+    }
+  ]
+}

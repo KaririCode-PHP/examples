@@ -1,0 +1,398 @@
+{
+  "version": 1,
+  "key": "telemetry",
+  "meta": {
+    "en": {
+      "category": "IoT",
+      "tag": "Events",
+      "title": "The reading that arrived early.",
+      "deck": "The oven sent reading 4 before reading 3. Follow the consumer as it recovers the missing sequence without losing a temperature transition.",
+      "scope": "PHP processes a generator and persists the checkpoint and alerts in SQLite. The sensor connection, broker, acknowledgements and replay protocol are illustrative."
+    },
+    "pt-BR": {
+      "category": "IoT",
+      "tag": "Eventos",
+      "title": "A leitura que chegou cedo.",
+      "deck": "O forno enviou a leitura 4 antes da 3. Veja como o consumidor recupera a sequência sem perder uma transição de temperatura.",
+      "scope": "A aplicação usa um gerador PHP e persiste cursor e alerta em SQLite. O broker e as confirmações de rede ilustram um transporte possível. A reordenação requer suporte da origem."
+    }
+  },
+  "nodes": {
+    "sensor": {
+      "en": [
+        "Sensor",
+        "oven-3",
+        "Publishes tenths of a degree with a per-device sequence number."
+      ],
+      "pt-BR": [
+        "Sensor",
+        "oven-3",
+        "Publica temperatura em décimos de grau com uma sequência crescente por dispositivo."
+      ]
+    },
+    "broker": {
+      "en": [
+        "Broker",
+        "Messages",
+        "Handles delivery. The application checkpoint lives in the database."
+      ],
+      "pt-BR": [
+        "Broker",
+        "Mensagens",
+        "Intermedeia a entrega. O checkpoint de negócio permanece no banco."
+      ]
+    },
+    "server": {
+      "en": [
+        "Consumer",
+        "Server",
+        "Checks sequence continuity and classifies readings of 80 °C or higher as hot."
+      ],
+      "pt-BR": [
+        "Consumidor",
+        "Servidor",
+        "Classifica cada leitura e exige uma sequência contínua por dispositivo."
+      ]
+    },
+    "database": {
+      "en": [
+        "Database",
+        "SQLite",
+        "Commits the alert and checkpoint in one transaction."
+      ],
+      "pt-BR": [
+        "Banco de dados",
+        "SQLite",
+        "Persiste o cursor e o alerta na mesma transação."
+      ]
+    }
+  },
+  "events": {
+    "sample": {
+      "from": "sensor",
+      "to": "broker",
+      "kind": "request",
+      "en": [
+        "seq 2 · 80.1 °C",
+        "The sensor publishes reading 2",
+        "Oven oven-3 reports 801 tenths of a degree. Reading 1 was 79.5 °C."
+      ],
+      "pt-BR": [
+        "seq 2 · 80,1 °C",
+        "O sensor publica a leitura 2",
+        "O forno oven-3 envia 801 décimos de grau. O último registro confirmado é a leitura 1, com 79,5 °C."
+      ]
+    },
+    "deliver": {
+      "from": "broker",
+      "to": "server",
+      "kind": "request",
+      "en": [
+        "DELIVER 2",
+        "The temperature crossed the threshold",
+        "The consumer classifies 80.1 °C as hot. Exactly 80 °C also qualifies."
+      ],
+      "pt-BR": [
+        "DELIVER 2",
+        "A temperatura cruzou o limite",
+        "O consumidor classifica 80,1 °C como quente. O limite inclui exatamente 80 °C."
+      ]
+    },
+    "commit": {
+      "from": "server",
+      "to": "database",
+      "kind": "request",
+      "en": [
+        "COMMIT",
+        "Alert and checkpoint advance together",
+        "The database writes the alert and checkpoint 2. A failure rolls back both."
+      ],
+      "pt-BR": [
+        "COMMIT",
+        "Alerta e cursor avançam juntos",
+        "O banco grava o alerta e o cursor 2 na mesma transação. Se a gravação falhar, nenhum deles avança."
+      ]
+    },
+    "stored": {
+      "from": "database",
+      "to": "server",
+      "kind": "return",
+      "en": [
+        "alert · 2",
+        "Reading 2 is durable",
+        "The database confirms the transition to hot."
+      ],
+      "pt-BR": [
+        "alert · 2",
+        "A leitura está gravada",
+        "O consumidor pode confirmar a mensagem. A decisão de alerta está persistida."
+      ]
+    },
+    "ack": {
+      "from": "server",
+      "to": "broker",
+      "kind": "return",
+      "en": [
+        "ACK 2",
+        "The consumer acknowledges reading 2",
+        "The broker can retire the message after the commit."
+      ],
+      "pt-BR": [
+        "ACK 2",
+        "Mensagem 2 confirmada",
+        "O cursor está em 2."
+      ]
+    },
+    "four": {
+      "from": "sensor",
+      "to": "broker",
+      "kind": "request",
+      "en": [
+        "seq 4",
+        "Reading 4 arrives",
+        "Reading 3 has yet to arrive."
+      ],
+      "pt-BR": [
+        "seq 4",
+        "Chega a leitura 4",
+        "A leitura 3 ainda não foi entregue."
+      ]
+    },
+    "forward": {
+      "from": "broker",
+      "to": "server",
+      "kind": "request",
+      "en": [
+        "DELIVER 4",
+        "The broker delivers reading 4",
+        "The consumer must check continuity before accepting it."
+      ],
+      "pt-BR": [
+        "DELIVER 4",
+        "O consumidor recebe a sequência 4",
+        "O próximo número esperado é 3."
+      ]
+    },
+    "check": {
+      "from": "server",
+      "to": "database",
+      "kind": "request",
+      "en": [
+        "CHECK",
+        "The consumer checks the sequence",
+        "The last committed number for oven-3 is 2."
+      ],
+      "pt-BR": [
+        "CHECK",
+        "O consumidor verifica a continuidade",
+        "O último cursor gravado para oven-3 é 2."
+      ]
+    },
+    "gap": {
+      "from": "database",
+      "to": "server",
+      "kind": "error",
+      "en": [
+        "gap · 2",
+        "The checkpoint stays at 2",
+        "A gap blocks progress. The source needs to replay from reading 3."
+      ],
+      "pt-BR": [
+        "gap · 2",
+        "O cursor fica em 2",
+        "A lacuna impede o avanço. A origem precisa reenviar a partir da leitura 3."
+      ]
+    },
+    "request": {
+      "from": "server",
+      "to": "broker",
+      "kind": "return",
+      "en": [
+        "REPLAY 3",
+        "The consumer requests a replay",
+        "This model assumes the source retains the missing range."
+      ],
+      "pt-BR": [
+        "REPLAY 3",
+        "Recuperação solicitada",
+        "Neste modelo, a origem disponibiliza a faixa ausente para reenvio."
+      ]
+    },
+    "three": {
+      "from": "broker",
+      "to": "server",
+      "kind": "request",
+      "en": [
+        "seq 3",
+        "Reading 3 arrives",
+        "The oven is still hot at 81 °C."
+      ],
+      "pt-BR": [
+        "seq 3",
+        "A leitura 3 chega",
+        "O forno continua quente a 81 °C."
+      ]
+    },
+    "advance": {
+      "from": "server",
+      "to": "database",
+      "kind": "request",
+      "en": [
+        "COMMIT 3",
+        "The checkpoint reaches 3",
+        "There was no new transition to hot."
+      ],
+      "pt-BR": [
+        "COMMIT 3",
+        "O cursor avança para 3",
+        "Não houve nova transição para quente."
+      ]
+    },
+    "repeat": {
+      "from": "broker",
+      "to": "server",
+      "kind": "request",
+      "en": [
+        "seq 4",
+        "Reading 4 returns",
+        "The sequence is now continuous."
+      ],
+      "pt-BR": [
+        "seq 4",
+        "A leitura 4 é reenviada",
+        "Agora a sequência é contínua."
+      ]
+    },
+    "recover": {
+      "from": "server",
+      "to": "database",
+      "kind": "request",
+      "en": [
+        "COMMIT 4",
+        "The sequence recovers",
+        "The checkpoint reaches 4. Only one alert was stored."
+      ],
+      "pt-BR": [
+        "COMMIT 4",
+        "Sequência recuperada",
+        "O cursor chega a 4. Um único alerta foi gravado."
+      ]
+    },
+    "lost": {
+      "from": "server",
+      "to": "broker",
+      "kind": "lost",
+      "en": [
+        "Timeout",
+        "The ACK gets lost",
+        "The database committed reading 2, but the broker never got the ACK."
+      ],
+      "pt-BR": [
+        "Timeout",
+        "Confirmação interrompida",
+        "O banco confirmou a leitura, mas o broker não recebeu o ACK."
+      ]
+    },
+    "duplicate": {
+      "from": "broker",
+      "to": "server",
+      "kind": "request",
+      "en": [
+        "DELIVER 2",
+        "The sample returns",
+        "Device, sequence number and temperature match."
+      ],
+      "pt-BR": [
+        "DELIVER 2",
+        "A mesma amostra retorna",
+        "O dispositivo, a sequência e a temperatura coincidem."
+      ]
+    },
+    "verify": {
+      "from": "server",
+      "to": "database",
+      "kind": "request",
+      "en": [
+        "CHECK",
+        "The consumer checks the checkpoint",
+        "The database already holds reading 2 with the same temperature."
+      ],
+      "pt-BR": [
+        "CHECK",
+        "Conferência do cursor",
+        "O banco já contém a leitura 2 com a mesma temperatura."
+      ]
+    },
+    "skip": {
+      "from": "database",
+      "to": "server",
+      "kind": "return",
+      "en": [
+        "duplicate",
+        "No extra alert",
+        "The checkpoint stays at 2."
+      ],
+      "pt-BR": [
+        "duplicate",
+        "Nenhum alerta extra",
+        "O cursor continua em 2."
+      ]
+    },
+    "finish": {
+      "from": "server",
+      "to": "broker",
+      "kind": "return",
+      "en": [
+        "ACK 2",
+        "Delivery confirmed",
+        "The consumer can move to the next reading."
+      ],
+      "pt-BR": [
+        "ACK 2",
+        "Entrega confirmada",
+        "O consumidor pode avançar para a próxima leitura."
+      ]
+    }
+  },
+  "scenarios": [
+    {
+      "name": {
+        "en": "Out of order",
+        "pt-BR": "Fora de ordem"
+      },
+      "steps": [
+        "sample",
+        "deliver",
+        "commit",
+        "stored",
+        "ack",
+        "four",
+        "forward",
+        "check",
+        "gap",
+        "request",
+        "three",
+        "advance",
+        "repeat",
+        "recover"
+      ]
+    },
+    {
+      "name": {
+        "en": "Duplicate",
+        "pt-BR": "Duplicata"
+      },
+      "steps": [
+        "sample",
+        "deliver",
+        "commit",
+        "stored",
+        "lost",
+        "duplicate",
+        "verify",
+        "skip",
+        "finish"
+      ]
+    }
+  ]
+}
