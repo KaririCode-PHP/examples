@@ -125,6 +125,7 @@ jobs:
           tools: composer:v2
       - run: composer validate --strict
       - run: composer install --no-plugins --no-scripts --no-interaction --prefer-dist
+      - run: php rules-test.php
       - name: Compare CLI, PSR-15, unary gRPC and GraphQL
         run: |
           python3 -m venv "$RUNNER_TEMP/transport-env"

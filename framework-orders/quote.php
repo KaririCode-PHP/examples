@@ -47,28 +47,65 @@ final readonly class Quote
     public function __construct(public string $reference, public int $quantity) {}
 }
 
+final readonly class PrepareQuote
+{
+    public function __construct(
+        private AttributeSanitizer $sanitizer,
+        private AttributeValidator $validator,
+        private AttributeTransformer $transformer,
+    ) {}
+
+    public function sanitize(QuoteInput $input): QuoteInput
+    {
+        return $this->sanitizer->sanitize($input)->object;
+    }
+
+    public function validate(QuoteInput $input): KaririCode\Contract\Result\ValidationResult
+    {
+        return $this->validator->validate($input, 'quote');
+    }
+
+    public function transform(QuoteInput $input): QuoteInput
+    {
+        return $this->transformer->transform($input)->object;
+    }
+
+    public function construct(QuoteInput $input): Quote
+    {
+        return new Quote($input->label, $input->quantity);
+    }
+}
+
+final class PriceQuote
+{
+    public static function handle(Quote $order): array
+    {
+        return [
+            'reference' => $order->reference,
+            'totalCentavos' => 1250 * $order->quantity,
+            'moeda' => 'BRL',
+        ];
+    }
+}
+
 function quoteFlow(): Flow
 {
     $inspector = new ReflectionPropertyInspector();
     $changes = new ReflectionChangeApplier();
-    $sanitizer = new AttributeSanitizer(new SanitizerEngine(), $inspector, $changes);
-    $validator = new AttributeValidator(new ValidatorEngine(), $inspector);
-    $transformer = new AttributeTransformer(new TransformerEngine(), $inspector, $changes);
+    $prepare = new PrepareQuote(
+        new AttributeSanitizer(new SanitizerEngine(), $inspector, $changes),
+        new AttributeValidator(new ValidatorEngine(), $inspector),
+        new AttributeTransformer(new TransformerEngine(), $inspector, $changes),
+    );
 
     return new Flow(
         preparation: new Preparation(
-            sanitize: static fn(QuoteInput $raw) => $sanitizer->sanitize($raw)->object,
-            validate: static fn(QuoteInput $clean) => $validator->validate($clean, 'quote'),
-            transform: static fn(QuoteInput $clean) => $transformer->transform($clean)->object,
-            construct: static fn(QuoteInput $ready) => new Quote($ready->label, $ready->quantity),
+            sanitize: $prepare->sanitize(...),
+            validate: $prepare->validate(...),
+            transform: $prepare->transform(...),
+            construct: $prepare->construct(...),
         ),
-        pipeline: new StatePipeline([
-            Stage::data('quote', static fn(Quote $order): array => [
-                'reference' => $order->reference,
-                'totalCentavos' => 1250 * $order->quantity,
-                'moeda' => 'BRL',
-            ]),
-        ]),
+        pipeline: new StatePipeline([Stage::data('quote', PriceQuote::handle(...))]),
         retention: RetentionPolicy::disabled(),
     );
 }

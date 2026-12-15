@@ -168,7 +168,7 @@ final class Starter
     private static function action(string $directory, bool $defer): Closure
     {
         if ($directory === 'recipe-quote') {
-            return static fn(int $quantity): int => 1250 * $quantity;
+            return CalculatePrice::standard(...);
         }
         $file = __DIR__ . '/' . $directory . '/action.php';
         if (!$defer) {

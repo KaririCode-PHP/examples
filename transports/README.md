@@ -11,6 +11,8 @@ python3 -m venv /tmp/orders-transports
 
 The harness creates synthetic identities in a temporary directory, starts loopback listeners on ephemeral ports and runs a real console process. It prints native outcomes, PHP and gRPC versions, executor and Composer lock digest. No database or production credentials are needed.
 
+QuoteFields declares the SKU pattern and quantity range with KaririCode Validate. The shared Property Inspector and Validator run once per immutable input. Only a checked QuoteRules instance can price it. Run `php rules-test.php` for the boundary cases.
+
 All adapters call quote.php. The KC-13 access gate checks bearer identity, tenant membership, role and quota before the shared KaririCode Flow validates input and executes the price stage. The catalog has one SKU, LIVRO-1, at 1250 cents per unit. Channel, phase, outcome and elapsed nanoseconds go to the error log. Never log credentials or the request.
 
 | Case | CLI exit | HTTP | gRPC | GraphQL |

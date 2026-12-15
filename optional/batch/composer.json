@@ -7,6 +7,8 @@
         "php": "^8.4",
         "kariricode/dataflow": "^6.1",
         "kariricode/processor-pipeline": "^3.1",
-        "ext-pdo_sqlite": "*"
+        "ext-pdo_sqlite": "*",
+        "kariricode/validator": "^3.2",
+        "kariricode/property-inspector": "^3.0"
     }
 }

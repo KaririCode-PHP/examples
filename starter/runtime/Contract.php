@@ -10,6 +10,13 @@ function projection(string $class): array
             $fields[$field->name] = ['type' => match ((string) $field->getType()) {
                 'int' => 'integer', 'string' => 'string',
             }];
+            foreach ($field->getAttributes(KaririCode\Validator\Attribute\Validate::class) as $attribute) {
+                foreach ($attribute->getArguments() as $rule) {
+                    if (is_array($rule) && $rule[0] === 'range') {
+                        $fields[$field->name] += ['minimum'=>$rule[1]['min'], 'maximum'=>$rule[1]['max']];
+                    }
+                }
+            }
         }
     }
     return ['type' => 'object', 'properties' => $fields, 'required' => array_keys($fields), 'additionalProperties' => false];
@@ -18,7 +25,6 @@ function projection(string $class): array
 function contract(array $routes, bool $protected = false): array
 {
     $input = projection(Quantity::class);
-    $input['properties']['quantity'] += ['minimum' => 1, 'maximum' => Quantity::MAX];
     $responses = [200 => ['description' => 'Price in BRL cents', 'content' => [
         'application/json' => ['schema' => projection(Price::class), 'example' => ['totalCentavos' => 2500]],
     ]]];

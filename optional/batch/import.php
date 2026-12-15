@@ -17,7 +17,7 @@ final class CsvQuote implements Processor
             return null;
         }
         $input['quantity'] = (int) $input['quantity'];
-        return QuoteRules::valid($input) ? QuoteRules::price($input) : null;
+        return QuoteRules::decode($input)?->price();
     }
 }
 

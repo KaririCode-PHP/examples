@@ -1,6 +1,6 @@
 # Optional orders exercises (KC-21)
 
-Each subdirectory owns its Composer manifest, lock and test. Keep the repository layout. The examples share the pure quote rules from transports/QuoteRules.php. Streaming also loads the KC-13 access policy from starter/runtime/Access.php. Neither sibling requires a vendor install. None of the optional packages is installed by the basic starter.
+Each subdirectory owns its Composer manifest, lock and test. Keep the repository layout. The examples share the attribute-driven quote rules from transports/QuoteRules.php. Streaming also loads the KC-13 access policy from starter/runtime/Access.php. Neither sibling requires a vendor install. None of the optional packages is installed by the basic starter.
 
 Use Linux, PHP 8.4 or 8.5 with mbstring, Composer 2 and Python 3.12. Batch uses pdo_sqlite. From one example directory run
 
