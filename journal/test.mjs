@@ -53,6 +53,7 @@ try {
           const packet = page.locator('[data-packet=lost]')
           await page.click('#speed')
           await page.click('#speed')
+          assert.equal(await page.getByRole('button', { name: /Change speed 2×|Mudar velocidade 2×/ }).count(), 1)
           await page.click('#play')
           await page.waitForTimeout(1300)
           await page.click('#play')
