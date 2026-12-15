@@ -17,9 +17,7 @@ declare(strict_types=1);
  * 2.0.0 removed PSR11Integration (static factories that only wrapped `new`).
  * Its replacement is a service provider (KaririCode\Contract\DI\ServiceProvider)
  * that binds into a KaririCode\Contract\DI\BindableContainer, whose get()/has()
- * repeat PSR-11's signatures. A real application registers it in its container
- * (e.g. kariricode/dependency-injection); this project has no container
- * dependency, so the smallest BindableContainer is defined right below.
+ * repeat PSR-11's signatures. Use the released KaririCode DI container.
  *
  * !! PARAMETER REFERENCE (confirmed from implementations):
  *
@@ -58,57 +56,7 @@ use KaririCode\ClassDiscovery\Example\Attribute\Route;
 use KaririCode\ClassDiscovery\Integration\ConfiguratorBridge;
 use KaririCode\ClassDiscovery\Provider\ClassDiscoveryServiceProvider;
 use KaririCode\ClassDiscovery\Scanner\ReflectionScanner;
-use KaririCode\Contract\DI\BindableContainer;
-use KaririCode\Contract\Exception\NotFound;
-
-/** get() of an id that was never bound (contract family NotFound). */
-final class ServiceNotFound extends \OutOfBoundsException implements NotFound {}
-
-/**
- * The smallest container honouring the kariricode/contract semantics: a
- * callable factory receives the container, a null concrete builds the id
- * itself, a singleton is built once.
- */
-final class ExampleContainer implements BindableContainer
-{
-    /** @var array<string, array{concrete: callable|string|null, singleton: bool}> */
-    private array $bindings = [];
-
-    /** @var array<string, mixed> */
-    private array $instances = [];
-
-    public function get(string $id): mixed
-    {
-        if (array_key_exists($id, $this->instances)) {
-            return $this->instances[$id];
-        }
-
-        $binding  = $this->bindings[$id] ?? throw new ServiceNotFound("No service bound to '{$id}'");
-        $concrete = $binding['concrete'] ?? $id;
-        $service  = is_callable($concrete) ? $concrete($this) : new $concrete();
-
-        if ($binding['singleton']) {
-            $this->instances[$id] = $service;
-        }
-
-        return $service;
-    }
-
-    public function has(string $id): bool
-    {
-        return isset($this->bindings[$id]) || array_key_exists($id, $this->instances);
-    }
-
-    public function bind(string $abstract, callable|string|null $concrete, bool $singleton = false): void
-    {
-        $this->bindings[$abstract] = ['concrete' => $concrete, 'singleton' => $singleton];
-    }
-
-    public function instance(string $abstract, mixed $value): void
-    {
-        $this->instances[$abstract] = $value;
-    }
-}
+use KaririCode\DependencyInjection\Core\Container;
 
 echo "\n";
 echo "╔══════════════════════════════════════════════════════════╗\n";
@@ -120,7 +68,7 @@ $cacheDir = sys_get_temp_dir() . '/kariricode-configurator-bridge-cache';
 
 // ── ClassDiscoveryServiceProvider: register → boot ──────────────
 echo "── ClassDiscoveryServiceProvider::register() ──────────────\n";
-$container = new ExampleContainer();
+$container = new Container();
 $provider  = new ClassDiscoveryServiceProvider([
     'max_files' => 5000,
     'cache'     => ['dir' => $cacheDir],
@@ -143,6 +91,9 @@ echo "\n── \$container->get(AttributeScanner::class) ───────�
 $attrScanner = $container->get(AttributeScanner::class);
 echo "  Scanner class: " . $attrScanner::class . "\n";
 echo "  Same singleton as Scanner::class: " . ($attrScanner === $scanner ? 'YES' : 'NO') . "\n";
+if ($attrScanner !== $scanner) {
+    throw new LogicException('Expected both scanner contracts to share a singleton');
+}
 $attrResult = $attrScanner->scan($src);
 echo "  Discovered: " . count($attrResult) . " class(es)\n";
 echo "  discover(Route::class): " . implode(', ', $attrScanner->discover(Route::class, $src)) . "\n";

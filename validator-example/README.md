@@ -1,7 +1,7 @@
 # KaririCode Validator — Examples
 
 Real-world examples for [`kariricode/validator`](https://github.com/KaririCode-PHP/validator)
-**3.0.0**: 57 rules, 52 of them registered by alias and 5 built in code.
+**3.2.0**: 57 rules, 52 of them registered by alias and 5 built in code.
 
 ## Requirements
 
@@ -14,10 +14,8 @@ Real-world examples for [`kariricode/validator`](https://github.com/KaririCode-P
 composer install
 ```
 
-> Uses a local path repository (symlink to `../../validator`), so the
-> examples run against the library's `main` branch, which is 3.0.0.
-> kariricode/property-inspector 3 comes from Packagist: `AttributeValidator`
-> needs it to read the `#[Validate]` attributes.
+Run `composer test` to enable assertions for every script. The locked
+Property Inspector reads the `#[Validate]` attributes.
 
 ## Running
 

@@ -2,66 +2,36 @@
 
 declare(strict_types=1);
 
-/**
- * Example 03: Service auto-registration simulation.
- *
- * Demonstrates: scanning for #[Service] and building a DI container map.
- *
- * !! PARAMETER REFERENCE (confirmed from implementations):
- *
- *  AttributeFilter(string ...$attributeClasses):
- *    - Matches classes annotated with the given PHP Attribute (FQCN, e.g. Service::class)
- *    - $meta->getAttribute(Service::class): ?AttributeMetadata
- *      (name = FQCN, target, isRepeated, arguments[], instance)
- *    - AttributeMetadata.arguments[] : EMPTY with FileScanner — token mode never
- *      evaluates attribute arguments. ReflectionScanner fills arguments[] and
- *      builds the attribute object in ->instance (example 06)
- *
- *  Registration pattern:
- *    foreach ($result as $fqcn => $meta) {
- *        $args = $meta->getAttribute(Service::class)?->arguments ?? []; // [] in token mode
- *        $container->bind($args['id'] ?? $fqcn, $fqcn);
- *    }
- */
-
-require_once __DIR__ . '/../vendor/autoload.php';
-
 use KaririCode\ClassDiscovery\Example\Attribute\Service;
 use KaririCode\ClassDiscovery\Filter\AttributeFilter;
-use KaririCode\ClassDiscovery\Scanner\FileScanner;
+use KaririCode\ClassDiscovery\Scanner\ReflectionScanner;
+use KaririCode\DependencyInjection\Core\Container;
 
-echo "\n";
-echo "╔══════════════════════════════════════════════════════════╗\n";
-echo "║  Example 03: Service Auto-Registration (DI Container)    ║\n";
-echo "╚══════════════════════════════════════════════════════════╝\n\n";
+require __DIR__ . '/../vendor/autoload.php';
 
-$scanner = new FileScanner();
+// The lifetime comes from an attribute argument. Token scanning alone cannot
+// tell a transient payment service from a singleton. Reflect trusted code only.
+$scanner = new ReflectionScanner();
 $scanner->addFilter(new AttributeFilter(Service::class));
-
-$result = $scanner->scan([__DIR__ . '/../src/Service']);
-
-/** @var array<string, array{class: string, singleton: bool}> $container */
-$container = [];
-
-echo "⚙  Auto-registered services:\n\n";
-
-foreach ($result as $fqcn => $metadata) {
-    // Token mode records #[Service] by FQCN but never evaluates its arguments,
-    // so 'id' is absent and the service id falls back to the FQCN
-    $attrMeta = $metadata->getAttribute(Service::class);
-    $serviceId = $attrMeta?->arguments['id'] ?? $fqcn;
-
-    // Build the container registration map
-    $container[$serviceId] = [
-        'class'     => $fqcn,
-        'singleton' => true, // default
-    ];
-
-    echo "  🔧 {$fqcn}\n";
-    echo "     → registered as: {$serviceId}\n";
-    echo "     → singleton: yes (default)\n";
+$services = $scanner->scan([__DIR__ . '/../src/Service']);
+if ($services->hasErrors() || count($services) !== 3) {
+    throw new RuntimeException('Expected all three example services');
 }
 
-echo "\n  Container map (JSON):\n";
-echo json_encode($container, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) . "\n";
-echo "\n  ✅ Service auto-registration: OK\n\n";
+$container = new Container();
+foreach ($services as $class => $metadata) {
+    $service = $metadata->getAttribute(Service::class)?->instance;
+    if (!$service instanceof Service || $service->id === '' || $container->has($service->id)) {
+        throw new LogicException("Missing or duplicate service identifier for $class");
+    }
+    $container->bind($service->id, $class, singleton: $service->singleton);
+}
+
+foreach (['cache'=>true, 'mailer'=>true, 'payment'=>false] as $id => $singleton) {
+    $first = $container->get($id);
+    $second = $container->get($id);
+    if (($first === $second) !== $singleton) {
+        throw new LogicException("Incorrect service lifetime for $id");
+    }
+    printf("%s  %s  %s\n", $id, $singleton ? 'singleton' : 'transient', $first::class);
+}

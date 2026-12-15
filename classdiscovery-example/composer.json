@@ -1,26 +1,19 @@
 {
     "name": "kariricode/classdiscovery-example",
-    "description": "Real-world examples for kariricode/classdiscovery — validating the discovery library",
+    "description": "Real-world examples for kariricode/class-discovery — validating the discovery library",
     "type": "project",
     "license": "MIT",
     "require": {
         "php": "^8.4",
-        "kariricode/class-discovery": "*"
+        "kariricode/class-discovery": "^2.1",
+        "kariricode/dependency-injection": "^4.0"
     },
     "autoload": {
         "psr-4": {
             "KaririCode\\ClassDiscovery\\Example\\": "src/"
         }
     },
-    "repositories": [
-        {
-            "type": "path",
-            "url": "../../class-discovery",
-            "options": {
-                "symlink": true
-            }
-        }
-    ],
-    "minimum-stability": "dev",
-    "prefer-stable": true
+    "scripts": {
+        "test": "@php run-all.php"
+    }
 }

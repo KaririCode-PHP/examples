@@ -108,7 +108,8 @@ $b64 = (string) run('base64_encode', 'KaririCode');
 $total = count($engine->registry->aliases());
 
 echo "\n══════════════════════════════════════════════════════════════════════════\n";
-printf("  kariricode/transformer v3.0.0 — All %d Rules (ARFA 1.3 / Spec V4.3.3)\n", $total);
+$version = Composer\InstalledVersions::getPrettyVersion('kariricode/transformer');
+printf("  kariricode/transformer %s — All %d Rules\n", $version, $total);
 echo "══════════════════════════════════════════════════════════════════════════\n";
 printf("    %-20s │ %-28s → Output\n", 'Rule', 'Input');
 echo "  ──────────────────────────────────────────────────────────────────────\n";
@@ -206,5 +207,5 @@ if ($failures !== [] || $missing !== []) {
     echo "══════════════════════════════════════════════════════════════════════════\n\n";
     exit(1);
 }
-printf("  ✅ All %d rules executed correctly — kariricode/transformer v3.0.0\n", $total);
+printf("  ✅ All %d rules executed correctly — kariricode/transformer %s\n", $total, $version);
 echo "══════════════════════════════════════════════════════════════════════════\n\n";

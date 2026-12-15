@@ -4,15 +4,21 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "988a84d54212ce1c9c3e7d49db390fe2",
+    "content-hash": "7b9da95b104f90155b9c683f85eb972a",
     "packages": [
         {
             "name": "kariricode/class-discovery",
-            "version": "dev-main",
+            "version": "v2.1.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/KaririCode-PHP/class-discovery.git",
+                "reference": "aac73217506701e2ca61b57e8b30a6f2b056f190"
+            },
             "dist": {
-                "type": "path",
-                "url": "../../class-discovery",
-                "reference": "6ec55ee882efeac0444e3757ed22918180129f3e"
+                "type": "zip",
+                "url": "https://api.github.com/repos/KaririCode-PHP/class-discovery/zipball/aac73217506701e2ca61b57e8b30a6f2b056f190",
+                "reference": "aac73217506701e2ca61b57e8b30a6f2b056f190",
+                "shasum": ""
             },
             "require": {
                 "kariricode/contract": "^2.11",
@@ -28,16 +34,16 @@
             "type": "library",
             "extra": {
                 "kariricode": {
-                    "component": "class-discovery",
-                    "spec": "4.3.3",
                     "arfa": {
-                        "version": "1.3",
-                        "level": 1
+                        "level": 1,
+                        "version": "1.3"
                     },
                     "asvs": {
-                        "version": "5.0",
-                        "level": 1
+                        "level": 1,
+                        "version": "5.0"
                     },
+                    "spec": "4.3.3",
+                    "component": "class-discovery",
                     "error-code-range": "8700–8799"
                 }
             },
@@ -46,57 +52,7 @@
                     "KaririCode\\ClassDiscovery\\": "src/"
                 }
             },
-            "autoload-dev": {
-                "psr-4": {
-                    "KaririCode\\ClassDiscovery\\Tests\\": "tests/"
-                }
-            },
-            "scripts": {
-                "test": [
-                    "kcode test"
-                ],
-                "test-conformance": [
-                    "kcode test --testsuite=Conformance"
-                ],
-                "phpstan": [
-                    "kcode run phpstan analyse --memory-limit=1G --no-progress"
-                ],
-                "psalm": [
-                    "kcode run psalm --no-cache"
-                ],
-                "cs-check": [
-                    "kcode cs:fix --check"
-                ],
-                "cs-fix": [
-                    "kcode cs:fix"
-                ],
-                "complexity": [
-                    "kcode complexity src tools/complexity-baseline.json"
-                ],
-                "security": [
-                    "@composer validate --strict",
-                    "@composer audit --locked",
-                    "@composer audit --locked --working-dir=.kcode",
-                    "kcode secret:scan",
-                    "kcode secret:scan --self-test"
-                ],
-                "quality": [
-                    "@cs-check",
-                    "@phpstan",
-                    "@psalm",
-                    "@complexity",
-                    "@test",
-                    "@infection",
-                    "@security",
-                    "@sbom"
-                ],
-                "infection": [
-                    "kcode run infection --threads=max"
-                ],
-                "sbom": [
-                    "kcode sbom sbom.cdx.json"
-                ]
-            },
+            "notification-url": "https://packagist.org/downloads/",
             "license": [
                 "MIT"
             ],
@@ -109,10 +65,10 @@
             "description": "PHP 8.4+ class discovery component with attribute scanning, caching, and dependency analysis. Part of the KaririCode Framework ecosystem.",
             "homepage": "https://github.com/KaririCode-PHP/class-discovery",
             "keywords": [
+                "KaririCode",
+                "PSR-4",
                 "attributes",
                 "class-discovery",
-                "kariricode",
-                "psr-4",
                 "reflection",
                 "tokenizer"
             ],
@@ -120,23 +76,21 @@
                 "issues": "https://github.com/KaririCode-PHP/class-discovery/issues",
                 "source": "https://github.com/KaririCode-PHP/class-discovery"
             },
-            "transport-options": {
-                "symlink": true,
-                "relative": true
-            }
+            "time": "2026-12-08T11:33:31+00:00",
+            "published-time": "2026-12-08T11:36:07+00:00"
         },
         {
             "name": "kariricode/contract",
-            "version": "v2.12.2",
+            "version": "v2.16.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/KaririCode-PHP/contract.git",
-                "reference": "de1903f65d512a5d090c7f42dd0cb70f062de99c"
+                "reference": "b6bd6005790a77a810baa8f2f5fef16e311803ea"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/KaririCode-PHP/contract/zipball/de1903f65d512a5d090c7f42dd0cb70f062de99c",
-                "reference": "de1903f65d512a5d090c7f42dd0cb70f062de99c",
+                "url": "https://api.github.com/repos/KaririCode-PHP/contract/zipball/b6bd6005790a77a810baa8f2f5fef16e311803ea",
+                "reference": "b6bd6005790a77a810baa8f2f5fef16e311803ea",
                 "shasum": ""
             },
             "require": {
@@ -144,13 +98,16 @@
             },
             "type": "library",
             "extra": {
-                "arfa": {
-                    "level": 1,
-                    "version": "1.3"
-                },
-                "asvs": {
-                    "level": 1,
-                    "version": "5.0"
+                "kariricode": {
+                    "arfa": {
+                        "level": 1,
+                        "version": "1.3"
+                    },
+                    "asvs": {
+                        "level": 1,
+                        "version": "5.0"
+                    },
+                    "spec": "4.6.0"
                 },
                 "branch-alias": {
                     "dev-main": "2.x-dev"
@@ -187,7 +144,158 @@
                 "issues": "https://github.com/KaririCode-PHP/contract/issues",
                 "source": "https://github.com/KaririCode-PHP/contract"
             },
-            "time": "2026-12-07T20:01:31+00:00"
+            "time": "2026-12-13T11:47:47+00:00",
+            "published-time": "2026-12-13T11:48:23+00:00"
+        },
+        {
+            "name": "kariricode/dependency-injection",
+            "version": "v4.0.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/KaririCode-PHP/dependency-injection.git",
+                "reference": "830ed60439bc225274af5830892f67f8055c4b9d"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/KaririCode-PHP/dependency-injection/zipball/830ed60439bc225274af5830892f67f8055c4b9d",
+                "reference": "830ed60439bc225274af5830892f67f8055c4b9d",
+                "shasum": ""
+            },
+            "require": {
+                "ext-tokenizer": "*",
+                "kariricode/contract": "^2.11",
+                "kariricode/exception": "^2.0.2",
+                "php": "^8.4",
+                "psr/container": "^2.0",
+                "psr/event-dispatcher": "^1.0"
+            },
+            "provide": {
+                "psr/container-implementation": "1.0|2.0"
+            },
+            "suggest": {
+                "kariricode/class-discovery": "Attribute-based registration through ClassDiscoveryBridge"
+            },
+            "type": "library",
+            "extra": {
+                "kariricode": {
+                    "arfa": {
+                        "level": 1,
+                        "version": "1.3"
+                    },
+                    "asvs": {
+                        "level": 2,
+                        "version": "5.0"
+                    },
+                    "spec": "4.3.3",
+                    "error-code-range": "DI 3100–3169"
+                },
+                "branch-alias": {
+                    "dev-main": "4.x-dev"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "KaririCode\\DependencyInjection\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Walmir Silva",
+                    "email": "walmir.silva@kariricode.org"
+                }
+            ],
+            "description": "PSR-11 dependency injection container for PHP 8.4 implementing kariricode/contract's BindableContainer: auto-wiring, contextual bindings, decorators, named scopes, native lazy ghosts and ahead-of-time compiled definitions.",
+            "keywords": [
+                "Autowiring",
+                "KaririCode",
+                "PSR-11",
+                "arfa",
+                "compiled-container",
+                "container",
+                "dependency-injection",
+                "lazy-objects"
+            ],
+            "support": {
+                "issues": "https://github.com/KaririCode-PHP/dependency-injection/issues",
+                "source": "https://github.com/KaririCode-PHP/dependency-injection/tree/v4.0.0"
+            },
+            "time": "2026-12-07T11:03:22+00:00",
+            "published-time": "2026-12-07T12:42:48+00:00"
+        },
+        {
+            "name": "kariricode/exception",
+            "version": "v2.1.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/KaririCode-PHP/exception.git",
+                "reference": "d1bf667c242352235b1378d443dcf2bff66a464a"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/KaririCode-PHP/exception/zipball/d1bf667c242352235b1378d443dcf2bff66a464a",
+                "reference": "d1bf667c242352235b1378d443dcf2bff66a464a",
+                "shasum": ""
+            },
+            "require": {
+                "kariricode/contract": "^2.14.1",
+                "php": "^8.4"
+            },
+            "require-dev": {
+                "psr/container": "^2.0"
+            },
+            "type": "library",
+            "extra": {
+                "kariricode": {
+                    "arfa": {
+                        "level": 1,
+                        "version": "1.3"
+                    },
+                    "asvs": {
+                        "level": 1,
+                        "version": "5.0"
+                    },
+                    "spec": "4.6.0",
+                    "error-code-range": "EX 1500–1599"
+                },
+                "branch-alias": {
+                    "dev-main": "2.x-dev"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "KaririCode\\Exception\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Walmir Silva",
+                    "email": "walmir.silva@kariricode.org"
+                }
+            ],
+            "description": "Optional base classes for the exception families of kariricode/contract: one abstract base per family, error codes as int-backed enums inside registered blocks, and messages that are safe to log.",
+            "homepage": "https://kariricode.org/",
+            "keywords": [
+                "KaririCode",
+                "arfa",
+                "contract",
+                "error-codes",
+                "exception",
+                "php84"
+            ],
+            "support": {
+                "issues": "https://github.com/KaririCode-PHP/exception/issues",
+                "source": "https://github.com/KaririCode-PHP/exception"
+            },
+            "time": "2026-12-12T23:14:15+00:00",
+            "published-time": "2026-12-12T23:21:58+00:00"
         },
         {
             "name": "psr/clock",
@@ -235,18 +343,124 @@
                 "issues": "https://github.com/php-fig/clock/issues",
                 "source": "https://github.com/php-fig/clock/tree/1.0.0"
             },
-            "time": "2022-11-25T14:36:26+00:00"
+            "time": "2022-11-25T14:36:26+00:00",
+            "published-time": "2022-11-25T14:59:22+00:00"
+        },
+        {
+            "name": "psr/container",
+            "version": "2.0.2",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/php-fig/container.git",
+                "reference": "c71ecc56dfe541dbd90c5360474fbc405f8d5963"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/php-fig/container/zipball/c71ecc56dfe541dbd90c5360474fbc405f8d5963",
+                "reference": "c71ecc56dfe541dbd90c5360474fbc405f8d5963",
+                "shasum": ""
+            },
+            "require": {
+                "php": ">=7.4.0"
+            },
+            "type": "library",
+            "extra": {
+                "branch-alias": {
+                    "dev-master": "2.0.x-dev"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Psr\\Container\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "PHP-FIG",
+                    "homepage": "https://www.php-fig.org/"
+                }
+            ],
+            "description": "Common Container Interface (PHP FIG PSR-11)",
+            "homepage": "https://github.com/php-fig/container",
+            "keywords": [
+                "PSR-11",
+                "container",
+                "container-interface",
+                "container-interop",
+                "psr"
+            ],
+            "support": {
+                "issues": "https://github.com/php-fig/container/issues",
+                "source": "https://github.com/php-fig/container/tree/2.0.2"
+            },
+            "time": "2021-11-05T16:47:00+00:00",
+            "published-time": "2021-11-05T16:53:27+00:00"
+        },
+        {
+            "name": "psr/event-dispatcher",
+            "version": "1.0.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/php-fig/event-dispatcher.git",
+                "reference": "dbefd12671e8a14ec7f180cab83036ed26714bb0"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/php-fig/event-dispatcher/zipball/dbefd12671e8a14ec7f180cab83036ed26714bb0",
+                "reference": "dbefd12671e8a14ec7f180cab83036ed26714bb0",
+                "shasum": ""
+            },
+            "require": {
+                "php": ">=7.2.0"
+            },
+            "type": "library",
+            "extra": {
+                "branch-alias": {
+                    "dev-master": "1.0.x-dev"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Psr\\EventDispatcher\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "PHP-FIG",
+                    "homepage": "http://www.php-fig.org/"
+                }
+            ],
+            "description": "Standard interfaces for event handling.",
+            "keywords": [
+                "events",
+                "psr",
+                "psr-14"
+            ],
+            "support": {
+                "issues": "https://github.com/php-fig/event-dispatcher/issues",
+                "source": "https://github.com/php-fig/event-dispatcher/tree/1.0.0"
+            },
+            "time": "2019-01-08T18:20:26+00:00",
+            "published-time": "2019-03-25T15:31:44+00:00"
         }
     ],
     "packages-dev": [],
     "aliases": [],
-    "minimum-stability": "dev",
+    "minimum-stability": "stable",
     "stability-flags": {},
-    "prefer-stable": true,
+    "prefer-stable": false,
     "prefer-lowest": false,
     "platform": {
         "php": "^8.4"
     },
     "platform-dev": {},
-    "plugin-api-version": "2.6.0"
+    "plugin-api-version": "2.11.0"
 }

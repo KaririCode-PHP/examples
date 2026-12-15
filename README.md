@@ -2,25 +2,40 @@
 
 [![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
-[Orders evidence review](results/kc26/README.md) covers tested profiles and open acceptance criteria.
+**Choose a problem, run the example, then break one assumption.** Each
+project has its own Composer lock. Start with [the field guide](field-guide/README.md)
+for three domain workflows or [create an HTTP project](#start-a-local-orders-project).
+[Comece aqui · English and português](adoption/README.md)
 
-[Agent trials and HTTP investigation](results/kc27/README.md) follow up on the open acceptance criteria.
+## Guia de campo · Artigos em português
 
-[Start here · Comece aqui](adoption/README.md) — orders, standalone sanitizer and isolated Devkit (EN / PT-BR).
+| Pergunta | Conceito | Código |
+| --- | --- | --- |
+| [A compra deu certo. Por que a segunda tentativa não pode cobrar de novo?](field-guide/articles/checkout.md) | Idempotência e rollback | [Comércio](field-guide/demo/checkout.php) |
+| [O forno enviou a leitura 4 antes da 3. Qual delas confirmar?](field-guide/articles/telemetry.md) | Fluxos contínuos e recuperação | [IoT](field-guide/demo/telemetry.php) |
+| [Duas empresas têm um projeto 7. Qual delas acabou de ser alterada?](field-guide/articles/workspace.md) | Autorização e controle de versão | [SaaS](field-guide/demo/workspace.php) |
 
-Runnable examples for the KaririCode framework, transformer, sanitizer, validator, dotenv and class-discovery libraries.
+Os trechos de PHP e as saídas dos artigos são conferidos pela suíte.
+Para executar a série a partir da raiz do repositório, use PHP 8.4 ou 8.5
+com mbstring, PDO SQLite e Composer 2.
 
-Try the [four-transport quote](transports/README.md) for CLI, HTTP, unary gRPC and GraphQL mutation parity.
+```sh
+composer -d field-guide install
+php field-guide/demo/checkout.php
+php field-guide/demo/telemetry.php
+php field-guide/demo/workspace.php
+composer -d field-guide test
+```
 
-See the [optional examples](optional/README.md) for SSE, WebSocket, escaped HTML and resumable CSV imports.
+## Explore by task
 
-See the [paired HTTP benchmark](comparison/README.md) for methodology, limitations and reproducible runs. Review the [measured results and raw histograms](results/kc23/README.md).
-See the [persistent HTTP results](results/kc28e/README.md) for adapter and worker measurements at 1, 16 and 64 clients.
-See the [worker stability study](results/kc28f/README.md) for memory, isolation and latency over 15 minutes.
-See the [native HTTP measurements](results/kc28g/README.md) for stream and message construction costs.
-See the [paired native HTTP optimization study](results/kc28h/README.md) for before-and-after measurements and stream parity.
-See the [paired framework and runtime results](results/kc28i/README.md) for the HTTP optimization under concurrent load.
-
+| Goal | Start here |
+| --- | --- |
+| Follow a request through the framework | [Orders and attribute-driven preparation](framework-orders/README.md) |
+| Compare one quote across protocols | [CLI, HTTP, gRPC and GraphQL](transports/README.md) |
+| Stream events or resume a file import | [SSE, WebSocket, escaped HTML and batch](optional/README.md) |
+| Learn individual libraries | [39 scripts across five packages](#overview) |
+| Inspect the evidence behind a claim | [Benchmarks and adoption studies](#evidence) |
 
 ## Start a local orders project
 
@@ -57,12 +72,9 @@ For another local port, run `php local.php && php app.php doctor && php -S 127.0
 
 ## Overview
 
-This monorepo contains runnable example projects for each KaririCode Framework library. The [orders project](framework-orders/README.md) uses released packages from Composer. The standalone library examples below are:
-
-- **Self-contained** — has its own `composer.json` and `vendor/`
-- **Commented** — most scripts document the parameters they use in a `!! PARAMETER REFERENCE` block
-- **Run against `main`** — installs its library from a sibling clone, so it runs the library's current `main`
-- **ARFA 1.3 compliant** — follows KaririCode architectural standards
+The five standalone series below install released packages from Packagist.
+Each project supports `composer test`. The guides distinguish attribute
+processing on typed objects from the lower-level array APIs.
 
 ```
 examples/
@@ -77,52 +89,33 @@ examples/
 
 - PHP 8.4 or newer
 - Composer
-- Git, to clone the libraries next to this repository
+- Enable mbstring, OpenSSL and tokenizer for the standalone series.
+- The field guide also needs PDO SQLite.
 
 ## Installation
 
-Each example is a Composer project of its own. It installs its library from a
-path repository, `../../<library>`, so clone the libraries next to this
-repository, in folders named like their GitHub repositories:
+From the repository root, choose a project and install its locked packages.
 
-```bash
-mkdir kariricode && cd kariricode
-for repo in examples transformer sanitizer validator dotenv class-discovery; do
-    git clone "https://github.com/KaririCode-PHP/$repo.git"
-done
-cd examples/transformer-example
-composer install
+```sh
+composer -d validator-example install
+composer -d validator-example test
 ```
 
-The other dependencies, such as `kariricode/contract` and
-`kariricode/property-inspector`, come from Packagist.
+To work on a library locally, configure a Composer path repository in a
+disposable checkout. Keep the published examples on released packages.
 
 ## Usage
 
 ### Individual projects
 
-Each block starts at the repository root.
+Run one command from the repository root after installing that project.
 
-```bash
-# Transformer
-cd transformer-example && composer install
-php examples/06-all-rules.php            # all 32 rules, exit 1 on a failure
-
-# Sanitizer
-cd sanitizer-example && composer install
-php examples/06-all-rules-coverage.php   # all 33 rules
-
-# Validator
-cd validator-example && composer install
-php run-all.php                          # all 6 examples, assertions enabled
-
-# Dotenv
-cd dotenv-example && composer install
-php run-all.php                          # all 8 examples
-
-# ClassDiscovery
-cd classdiscovery-example && composer install
-php run-all.php                          # all 13 examples
+```sh
+php transformer-example/examples/06-all-rules.php
+php sanitizer-example/examples/06-all-rules-coverage.php
+php validator-example/run-all.php
+php dotenv-example/run-all.php
+php classdiscovery-example/run-all.php
 ```
 
 The validator scripts check their results with `assert()`. A php.ini with
@@ -137,12 +130,10 @@ From the repository root, this runs every script of every example and stops at
 the first failure:
 
 ```bash
+set -e
 for dir in transformer-example sanitizer-example validator-example dotenv-example classdiscovery-example; do
-    (cd "$dir" && composer install -q &&
-        for f in examples/*.php; do
-            php -d zend.assertions=1 -d assert.exception=1 "$f" > /dev/null || { echo "FAIL $dir/$f"; exit 1; }
-            echo "ok   $dir/$f"
-        done) || break
+    composer -d "$dir" install --no-interaction
+    composer -d "$dir" test
 done
 ```
 
@@ -175,7 +166,7 @@ String    (7): camel_case  snake_case  kebab_case  pascal_case  mask  reverse  r
 Structure (5): flatten  unflatten  pluck  group_by  rename_keys
 ```
 
-### Quick API
+### Array API
 
 ```php
 use KaririCode\Transformer\Core\TransformerEngine;
@@ -234,7 +225,7 @@ Filter     (4): digits_only  alpha_only  alphanumeric_only  email_filter
 Brazilian  (3): format_cpf  format_cnpj  format_cep
 ```
 
-### Quick API
+### Array API
 
 ```php
 use KaririCode\Sanitizer\Core\SanitizerEngine;
@@ -299,7 +290,7 @@ Brazilian   (4): cpf  cnpj  cep  pis
 The lower-case names are the 52 aliases `new ValidatorEngine()` registers. The
 five `*Rule` classes wrap closures or other rules, so they are built in code.
 
-### Quick API
+### Array API
 
 ```php
 use KaririCode\Validator\Core\ValidatorEngine;
@@ -370,7 +361,7 @@ cd dotenv-example && composer install && php run-all.php
 
 > **Automatic class discovery** — token-based and reflection scanners, multi-tier caching, attribute filters.
 
-[`classdiscovery-example/`](classdiscovery-example/)
+[Registration and lifetimes](classdiscovery-example/README.md)
 
 ### What it covers
 
@@ -378,7 +369,7 @@ cd dotenv-example && composer install && php run-all.php
 |---|---------|-----------|
 | 01 | [basic-file-scanner.php](classdiscovery-example/examples/01-basic-file-scanner.php) | `FileScanner`, `DiscoveryResult`, scan timing; `ComposerNamespaceResolver` as a PSR-4 cross-check |
 | 02 | [attribute-filter-route.php](classdiscovery-example/examples/02-attribute-filter-route.php) | `AttributeFilter(Route::class)` — classes with `#[Route]` on the class, a method or a property |
-| 03 | [service-auto-registration.php](classdiscovery-example/examples/03-service-auto-registration.php) | DI container auto-registration via `#[Service]` |
+| 03 | [service-auto-registration.php](classdiscovery-example/examples/03-service-auto-registration.php) | Use `#[Service]` with ReflectionScanner and verify DI lifetimes |
 | 04 | [event-listener-discovery.php](classdiscovery-example/examples/04-event-listener-discovery.php) | Event dispatcher map from `#[EventListener]` |
 | 05 | [file-cache-strategy.php](classdiscovery-example/examples/05-file-cache-strategy.php) | `FileCacheStrategy` — cold vs warm performance comparison |
 | 06 | [reflection-scanner.php](classdiscovery-example/examples/06-reflection-scanner.php) | `ReflectionScanner` — full attribute instances, methods, properties |
@@ -418,16 +409,24 @@ cd classdiscovery-example && composer install && php run-all.php
 
 | Library | Tested with | Constraint in the example | Examples | Rules / features |
 |---------|-------------|---------------------------|----------|------------------|
-| [`kariricode/transformer`](https://github.com/KaririCode-PHP/transformer) | 3.0.0 | `@dev` | 6 | 32 rules |
-| [`kariricode/sanitizer`](https://github.com/KaririCode-PHP/sanitizer) | 2.0.0 | `@dev` | 6 | 33 rules |
-| [`kariricode/validator`](https://github.com/KaririCode-PHP/validator) | 3.0.0 | `@dev` | 6 | 57 rules |
-| [`kariricode/dotenv`](https://github.com/KaririCode-PHP/dotenv) | 4.5.0 | `@dev` | 8 | Full feature set |
-| [`kariricode/class-discovery`](https://github.com/KaririCode-PHP/class-discovery) | 2.0.0 | `*` | 13 | All scanners & filters |
+| [`kariricode/transformer`](https://github.com/KaririCode-PHP/transformer) | 3.2.0 | `^3.2` | 6 | 32 rules |
+| [`kariricode/sanitizer`](https://github.com/KaririCode-PHP/sanitizer) | 2.2.0 | `^2.2` | 6 | 33 rules |
+| [`kariricode/validator`](https://github.com/KaririCode-PHP/validator) | 3.2.0 | `^3.2` | 6 | 57 rules |
+| [`kariricode/dotenv`](https://github.com/KaririCode-PHP/dotenv) | 4.5.0 | `^4.5` | 8 | Full feature set |
+| [`kariricode/class-discovery`](https://github.com/KaririCode-PHP/class-discovery) | 2.1.0 | `^2.1` | 13 | All scanners & filters |
 | [`kariricode/property-inspector`](https://github.com/KaririCode-PHP/property-inspector) | 3.0.0 | `^3.0` | — | Attribute API of the transformer, sanitizer and validator examples |
 
-The first five install from their sibling clones, so the examples run each
-library's `main`, which holds the code of the version shown.
-`kariricode/property-inspector` comes from Packagist.
+## Evidence
+
+[Orders evidence review](results/kc26/README.md) documents the open acceptance criteria.
+[Agent trials and HTTP investigation](results/kc27/README.md) follow up on those observations.
+
+See the [paired HTTP benchmark](comparison/README.md) for methodology, limitations and reproducible runs. Review the [measured results and raw histograms](results/kc23/README.md).
+See the [persistent HTTP results](results/kc28e/README.md) for adapter and worker measurements at 1, 16 and 64 clients.
+See the [worker stability study](results/kc28f/README.md) for memory, isolation and latency over 15 minutes.
+See the [native HTTP measurements](results/kc28g/README.md) for stream and message construction costs.
+See the [paired native HTTP optimization study](results/kc28h/README.md) for before-and-after measurements and stream parity.
+See the [paired framework and runtime results](results/kc28i/README.md) for the HTTP optimization under concurrent load.
 
 ---
 
