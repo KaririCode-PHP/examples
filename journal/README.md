@@ -1,5 +1,12 @@
 # KaririCode Engineering Journal
 
+English is the default edition. Use the PT-BR switch to keep the same article. The documentation portal consumes dist/catalog.json and the local assets at a pinned examples revision. Edit the English narrative in english.mjs and the Portuguese source in ../field-guide/articles. Both editions reuse verified code and console output.
+
+## KaririCode Architecture Visualizer v1
+
+Import compile from visualizer/index.mjs and pass a reviewed JSON specification and locale (en or pt-BR). See [checkout.json](checkout.json). Nodes appear in insertion order. Use a unique node ID and an optional type for repeated server roles. Each locale defines a triple of name, role and description. Each event connects neighbors by ID, declares its kind and provides a localized triple of wire label, action and explanation. Scenarios reference ordered event IDs. The compiler validates the topology and produces the nodes and cases consumed by player.js. Use two to five nodes per linear view and one player per page. The renderer needs SVG.js, the controls in build.mjs and style.css.
+
+
 O que precisa ficar gravado antes de responder a uma requisição ou confirmar uma mensagem?
 Os três artigos do [guia de campo](../field-guide/README.md) exploram essa pergunta em escalas diferentes.
 
@@ -19,7 +26,7 @@ npm run build
 python3 -m http.server 8080 --bind 127.0.0.1 --directory dist
 ```
 
-Abra [a compra](http://127.0.0.1:8080/). Pause no timeout. Se o aplicativo abandonasse a
+Abra [a compra](http://127.0.0.1:8080/pt-br/). Pause no timeout. Se o aplicativo abandonasse a
 chave original, como o servidor saberia que o segundo pedido é uma repetição? Agora selecione
 **ACK perdido**. A chave que protege o débito não identifica necessariamente a entrega.
 Inspecione o worker para descobrir onde o consumidor precisa guardar a identidade do evento.
@@ -48,7 +55,7 @@ também percorre caminhos SVG. Aqui o leitor percorre uma topologia editorial fi
    Siga o formato do guia com título, linha em negrito e texto separados por linhas vazias.
 2. Confira o código e as saídas no guia. Ao alterar a demonstração, atualize a revisão
    de referência em build.mjs para o commit que contém a versão verificada.
-3. Em stories.mjs, descreva os componentes na ordem visual. Cada etapa liga vizinhos
+3. No JSON da edição, descreva os componentes na ordem visual. Cada etapa liga vizinhos
    usando origem, destino, mensagem, ação, explicação e tipo opcional.
    Use return para resposta, error para rejeição recebida e lost para perda em trânsito.
    Declare no campo scope toda infraestrutura acrescentada ao exemplo.

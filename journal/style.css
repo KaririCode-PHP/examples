@@ -568,3 +568,16 @@ footer a:last-child {
 select {
   appearance: none;
 }
+@media (max-width: 520px) {
+  header .wrap {
+    flex-wrap: wrap;
+    height: auto;
+    padding: 10px 0;
+  }
+  nav {
+    gap: 10px;
+  }
+  .journal {
+    display: none;
+  }
+}

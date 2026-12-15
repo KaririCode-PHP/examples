@@ -1,7 +1,8 @@
+import "./visualizer/test.mjs"
 import assert from 'node:assert/strict'
 import { resolve } from 'node:path'
 import { chromium } from 'playwright'
-import { stories } from './stories.mjs'
+import { editions } from './stories.mjs'
 
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH })
 try {
@@ -21,55 +22,58 @@ try {
       assert.equal(url.origin, 'https://journal.test')
       return route.fulfill({ path: resolve('dist', '.' + url.pathname) })
     })
-    for (const story of stories) {
-      await page.goto('https://journal.test/' + story.file)
-      await page.evaluate(() => document.fonts.ready)
-      assert.deepEqual(errors, [])
-      if (process.env.CAPTURE && story.key === 'checkout')
-        await page.screenshot({ path: '/tmp/journal' + width + '.png' })
-      assert.equal(await page.locator('#targets button').count(), story.nodes.length)
-      for (const [name, steps] of Object.entries(story.cases)) {
-        await page.selectOption('#scenario', name)
-        for (const [i, step] of steps.entries()) {
-          if (i) await page.click('#next')
-          assert.equal(await page.textContent('#action'), step[3])
-          assert.equal(await page.textContent('#event'), step[2])
-          assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width)
+    for (const locale of ['en', 'pt-BR'])
+      for (const story of editions(locale)) {
+        const prefix = locale === 'en' ? '' : 'pt-br/'
+        await page.goto('https://journal.test/' + prefix + story.file)
+        await page.evaluate(() => document.fonts.ready)
+        assert.equal(await page.getAttribute('html', 'lang'), locale)
+        assert.deepEqual(errors, [])
+        if (process.env.CAPTURE && story.key === 'checkout')
+          await page.screenshot({ path: '/tmp/journal' + width + '.png' })
+        assert.equal(await page.locator('#targets button').count(), story.nodes.length)
+        for (const [name, steps] of Object.entries(story.cases)) {
+          await page.selectOption('#scenario', name)
+          for (const [i, step] of steps.entries()) {
+            if (i) await page.click('#next')
+            assert.equal(await page.textContent('#action'), step[3])
+            assert.equal(await page.textContent('#event'), step[2])
+            assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width)
+          }
+          await page.click('#prev')
+          await page.locator('#steps button').first().click()
+          await page.click('#play')
+          await page.waitForTimeout(120)
+          await page.click('#play')
+          assert.equal(await page.getAttribute('#play', 'data-mode'), 'play')
         }
-        await page.click('#prev')
-        await page.locator('#steps button').first().click()
-        await page.click('#play')
-        await page.waitForTimeout(120)
-        await page.click('#play')
-        assert.equal(await page.getAttribute('#play', 'data-mode'), 'play')
+        if (width === 1280 && story.key === 'checkout') {
+          await page.selectOption('#scenario', Object.keys(story.cases)[0])
+          await page.locator('#steps button').nth(3).click()
+          const packet = page.locator('[data-packet=lost]')
+          await page.click('#speed')
+          await page.click('#speed')
+          await page.click('#play')
+          await page.waitForTimeout(1300)
+          await page.click('#play')
+          const progress = await packet.evaluate((el) => el.getCTM().e / el.ownerSVGElement.getCTM().a)
+          assert.ok(progress > 218 && progress < 282)
+          await page.locator('#steps button').last().click()
+          await page.click('#play')
+          await page.waitForSelector('[data-mode=replay]')
+          await page.click('#play')
+          assert.equal(await page.textContent('#event'), 'POST /orders')
+          await page.click('#play')
+        }
+        await page.click('#expand')
+        await page.locator('#targets button').first().click()
+        assert.equal(await page.textContent('#detail p'), story.nodes[0][3])
+        await page.keyboard.press('Escape')
+        await page.keyboard.press('Escape')
+        assert.equal(await page.isVisible('#detail'), false)
+        assert.deepEqual(errors, [])
+        console.log(story.key, width, 'OK')
       }
-      if (width === 1280 && story.key === 'checkout') {
-        await page.selectOption('#scenario', 'Resposta perdida')
-        await page.locator('#steps button').nth(3).click()
-        const packet = page.locator('[data-packet=lost]')
-        await page.click('#speed')
-        await page.click('#speed')
-        await page.click('#play')
-        await page.waitForTimeout(1300)
-        await page.click('#play')
-        const progress = await packet.evaluate((el) => el.getCTM().e / el.ownerSVGElement.getCTM().a)
-        assert.ok(progress > 218 && progress < 282)
-        await page.locator('#steps button').last().click()
-        await page.click('#play')
-        await page.waitForSelector('[data-mode=replay]')
-        await page.click('#play')
-        assert.equal(await page.textContent('#event'), 'POST /orders')
-        await page.click('#play')
-      }
-      await page.click('#expand')
-      await page.locator('#targets button').first().click()
-      assert.equal(await page.textContent('#detail p'), story.nodes[0][3])
-      await page.keyboard.press('Escape')
-      await page.keyboard.press('Escape')
-      assert.equal(await page.isVisible('#detail'), false)
-      assert.deepEqual(errors, [])
-      console.log(story.key, width, 'OK')
-    }
     await page.close()
   }
 } finally {

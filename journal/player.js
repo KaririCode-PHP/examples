@@ -1,4 +1,5 @@
 'use strict'
+const t = (en, pt) => (document.documentElement.lang.toLowerCase() === 'pt-br' ? pt : en)
 const byId = (id) => document.getElementById(id)
 const { nodes, cases } = JSON.parse(byId('story').textContent)
 const canvas = SVG().addTo('#board').size('100%', '100%')
@@ -147,7 +148,7 @@ function draw() {
         .fill(fill)
     }
     const target = document.createElement('button')
-    target.ariaLabel = 'Inspecionar ' + name
+    target.ariaLabel = t('Inspect ', 'Inspecionar ') + name
     target.style.cssText = mobile
       ? 'left:4%;width:92%;top:' + (i * 100) / nodes.length + '%;height:' + 100 / nodes.length + '%'
       : 'left:' + (x - 86) / 11 + '%;width:15.64%;top:14%;height:77%'
@@ -175,7 +176,11 @@ function move() {
 }
 function state() {
   byId('play').dataset.mode = frame ? 'pause' : finished ? 'replay' : 'play'
-  byId('play').ariaLabel = frame ? 'Pausar' : finished ? 'Repetir' : 'Reproduzir'
+  byId('play').ariaLabel = frame
+    ? t('Pause', 'Pausar')
+    : finished
+      ? t('Replay', 'Repetir')
+      : t('Play', 'Reproduzir')
 }
 function pause() {
   cancelAnimationFrame(frame)
@@ -258,9 +263,22 @@ byId('scenario').onchange = () => {
 }
 byId('expand').onclick = () => {
   const expanded = diagram.classList.toggle('expanded')
-  byId('expand').title = byId('expand').ariaLabel = expanded ? 'Restaurar diagrama' : 'Ampliar diagrama'
-  for (const el of document.querySelectorAll('header,main > :not(#diagram),footer,.skip'))
-    el.inert = expanded
+  byId('expand').title = byId('expand').ariaLabel = expanded
+    ? t('Restore diagram', 'Restaurar diagrama')
+    : t('Expand diagram', 'Ampliar diagrama')
+  for (let root = diagram; root.parentElement && root !== document.body; root = root.parentElement) {
+    for (const sibling of root.parentElement.children) {
+      if (sibling === root) continue
+      if (expanded && !sibling.inert) {
+        sibling.inert = true
+        sibling.dataset.visualizerInert = ''
+      }
+      if (!expanded && sibling.hasAttribute('data-visualizer-inert')) {
+        sibling.inert = false
+        delete sibling.dataset.visualizerInert
+      }
+    }
+  }
 }
 document.addEventListener('keydown', (event) => {
   if (event.key === 'Escape') {
@@ -278,11 +296,11 @@ for (const button of document.querySelectorAll('.copy')) {
     const code = button.closest('.snippet').querySelector('code')
     try {
       await navigator.clipboard.writeText(code.textContent)
-      button.textContent = 'Copiado'
+      button.textContent = t('Copied', 'Copiado')
     } catch {
       window.getSelection().selectAllChildren(code)
-      button.textContent = 'Selecionado'
+      button.textContent = t('Selected', 'Selecionado')
     }
-    setTimeout(() => (button.textContent = 'Copiar'), 2200)
+    setTimeout(() => (button.textContent = t('Copy', 'Copiar')), 2200)
   }
 }

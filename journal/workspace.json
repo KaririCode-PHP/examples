@@ -1,0 +1,273 @@
+{
+  "version": 1,
+  "key": "workspace",
+  "meta": {
+    "en": {
+      "category": "SaaS",
+      "tag": "Multitenancy",
+      "title": "Two companies, one project ID.",
+      "deck": "Ana opens two tabs. Another company uses the same project number. What keeps an edit from landing in the wrong workspace?",
+      "scope": "PHP enforces version and authorization checks in SQLite. The browser, gateway, session and HTTP traffic illustrate the surrounding system."
+    },
+    "pt-BR": {
+      "category": "SaaS",
+      "tag": "Multitenancy",
+      "title": "Duas empresas, um projeto 7.",
+      "deck": "Uma pessoa abre duas abas. Outra empresa usa o mesmo número de projeto. Explore o que impede uma atualização no lugar errado.",
+      "scope": "A demonstração PHP executa o controle de versão e a autorização no SQLite. O navegador, o gateway, a sessão e a comunicação HTTP são ilustrativos."
+    }
+  },
+  "nodes": {
+    "client": {
+      "en": [
+        "Browser",
+        "Client",
+        "Sends the version it read. It cannot choose the editor’s identity."
+      ],
+      "pt-BR": [
+        "Navegador",
+        "Cliente",
+        "Envia a versão lida. Não escolhe a identidade do editor."
+      ]
+    },
+    "server": {
+      "en": [
+        "Gateway",
+        "HTTP server",
+        "Forwards authenticated identity as trusted context."
+      ],
+      "pt-BR": [
+        "Gateway",
+        "Servidor HTTP",
+        "Obtém a identidade autenticada e encaminha o contexto confiável."
+      ]
+    },
+    "worker": {
+      "en": [
+        "Projects",
+        "Service",
+        "Validates the request, normalizes the name and applies tenant scope."
+      ],
+      "pt-BR": [
+        "Projetos",
+        "Serviço",
+        "Valida o pedido, normaliza o nome e usa o escopo da organização."
+      ]
+    },
+    "database": {
+      "en": [
+        "Database",
+        "SQLite",
+        "Checks permission and version in the same write."
+      ],
+      "pt-BR": [
+        "Banco de dados",
+        "SQLite",
+        "Verifica versão e permissão na mesma escrita."
+      ]
+    }
+  },
+  "events": {
+    "edit": {
+      "from": "client",
+      "to": "server",
+      "kind": "request",
+      "en": [
+        "PATCH /7",
+        "Ana submits an edit",
+        "The first tab sends project 7, version 1 and the proposed name."
+      ],
+      "pt-BR": [
+        "PATCH /7",
+        "Ana envia uma edição",
+        "O cliente informa projeto, versão 1 e o novo nome. A identidade da pessoa vem da sessão autenticada."
+      ]
+    },
+    "route": {
+      "from": "server",
+      "to": "worker",
+      "kind": "request",
+      "en": [
+        "north · ana",
+        "The gateway passes trusted context",
+        "The authenticated session identifies Ana in north."
+      ],
+      "pt-BR": [
+        "north · ana",
+        "O gateway encaminha o contexto",
+        "O servidor vincula a solicitação ao escopo confiável de Ana em north. Um campo extra no corpo não pode selecionar outra empresa."
+      ]
+    },
+    "update": {
+      "from": "worker",
+      "to": "database",
+      "kind": "request",
+      "en": [
+        "UPDATE",
+        "The write checks authorization",
+        "The update requires a matching tenant, project, version and permission."
+      ],
+      "pt-BR": [
+        "UPDATE",
+        "A permissão é conferida na escrita",
+        "A atualização exige organização, projeto, versão e permissão atual de edição no mesmo comando SQL."
+      ]
+    },
+    "stored": {
+      "from": "database",
+      "to": "worker",
+      "kind": "return",
+      "en": [
+        "version 2",
+        "The database stores solar-lab",
+        "The version advances to 2. Project 7 in south keeps its name."
+      ],
+      "pt-BR": [
+        "version 2",
+        "O banco grava solar-lab",
+        "A versão sobe para 2. O projeto 7 em south mantém o nome anterior."
+      ]
+    },
+    "renamed": {
+      "from": "worker",
+      "to": "server",
+      "kind": "return",
+      "en": [
+        "renamed",
+        "The service confirms the change",
+        "The response carries the new version."
+      ],
+      "pt-BR": [
+        "renamed",
+        "A gravação foi confirmada",
+        "O serviço devolve a nova versão."
+      ]
+    },
+    "response": {
+      "from": "server",
+      "to": "client",
+      "kind": "return",
+      "en": [
+        "Response",
+        "The first tab gets version 2",
+        "The other tab still holds version 1."
+      ],
+      "pt-BR": [
+        "Resposta",
+        "A primeira aba recebe a versão 2",
+        "A segunda aba ainda tem uma cópia da versão 1."
+      ]
+    },
+    "retry": {
+      "from": "client",
+      "to": "server",
+      "kind": "request",
+      "en": [
+        "PATCH /7",
+        "The second tab tries to save",
+        "Version 1 is out of date."
+      ],
+      "pt-BR": [
+        "PATCH /7",
+        "A segunda aba tenta gravar",
+        "A versão 1 está desatualizada."
+      ]
+    },
+    "refuse": {
+      "from": "database",
+      "to": "worker",
+      "kind": "error",
+      "en": [
+        "0 rows",
+        "No rows changed",
+        "The application sees unchanged for missing projects, revoked access and stale versions."
+      ],
+      "pt-BR": [
+        "0 linhas",
+        "Nenhuma alteração foi aplicada",
+        "A aplicação recebe unchanged. O mesmo resultado cobre projeto ausente, permissão revogada e versão desatualizada."
+      ]
+    },
+    "isolate": {
+      "from": "worker",
+      "to": "server",
+      "kind": "return",
+      "en": [
+        "unchanged",
+        "The service protects tenant isolation",
+        "The response reveals no details about another organization."
+      ],
+      "pt-BR": [
+        "unchanged",
+        "O serviço preserva o isolamento",
+        "A resposta evita revelar dados de outra organização."
+      ]
+    },
+    "read": {
+      "from": "server",
+      "to": "client",
+      "kind": "return",
+      "en": [
+        "Response",
+        "The client requests a fresh read",
+        "Only an authorized read can show the current version and help reconcile edits."
+      ],
+      "pt-BR": [
+        "Resposta",
+        "A interface solicita nova leitura",
+        "Só uma leitura autorizada pode mostrar a versão atual ou permitir que a pessoa reconcilie as alterações."
+      ]
+    },
+    "revoke": {
+      "from": "worker",
+      "to": "database",
+      "kind": "request",
+      "en": [
+        "UPDATE",
+        "Access was revoked",
+        "Permission disappeared before the write. Even a matching version cannot authorize it."
+      ],
+      "pt-BR": [
+        "UPDATE",
+        "O acesso foi revogado",
+        "A permissão foi removida antes da escrita. Mesmo com a versão correta, o banco recusa a alteração."
+      ]
+    }
+  },
+  "scenarios": [
+    {
+      "name": {
+        "en": "Two tabs",
+        "pt-BR": "Duas abas"
+      },
+      "steps": [
+        "edit",
+        "route",
+        "update",
+        "stored",
+        "renamed",
+        "response",
+        "retry",
+        "route",
+        "update",
+        "refuse",
+        "isolate",
+        "read"
+      ]
+    },
+    {
+      "name": {
+        "en": "Access revoked",
+        "pt-BR": "Acesso revogado"
+      },
+      "steps": [
+        "edit",
+        "route",
+        "revoke",
+        "refuse",
+        "isolate",
+        "read"
+      ]
+    }
+  ]
+}
