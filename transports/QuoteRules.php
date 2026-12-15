@@ -2,19 +2,53 @@
 
 declare(strict_types=1);
 
-final class QuoteRules
+use KaririCode\PropertyInspector\Core\ReflectionPropertyInspector;
+use KaririCode\Validator\Attribute\Validate;
+use KaririCode\Validator\Core\{AttributeValidator, ValidatorEngine};
+
+final readonly class QuoteFields
 {
-    public static function valid(array $v): bool
+    private function __construct(
+        #[Validate('required', ['pattern', ['pattern'=>'/\A[A-Z0-9-]{1,32}\z/']])]
+        public string $sku,
+        #[Validate(['range', ['min'=>1, 'max'=>100]])]
+        public int $quantity,
+    ) {}
+
+    public static function fromWire(array $input): ?self
     {
-        return count($v) === 2 && is_string($v['sku'] ?? null)
-            && preg_match('/^[A-Z0-9-]{1,32}$/D', $v['sku'])
-            && is_int($v['quantity'] ?? null) && $v['quantity'] >= 1 && $v['quantity'] <= 100;
+        if (count($input) !== 2 || !is_string($input['sku'] ?? null) || !is_int($input['quantity'] ?? null)) {
+            return null;
+        }
+        return new self($input['sku'], $input['quantity']);
     }
 
-    /** Call only after validation. */
-    public static function price(array $v): ?array
+    private bool $valid;
+
+    public function valid(): bool
     {
-        $price = ['LIVRO-1'=>1250][$v['sku']] ?? null;
-        return $price === null ? null : ['totalCentavos'=>$price * $v['quantity']];
+        static $validator = new AttributeValidator(new ValidatorEngine(), new ReflectionPropertyInspector());
+        return $this->valid ??= $validator->validate($this)->isValid();
+    }
+}
+
+final readonly class QuoteRules
+{
+    private function __construct(private QuoteFields $fields) {}
+
+    public static function checked(?QuoteFields $fields): ?self
+    {
+        return $fields?->valid() ? new self($fields) : null;
+    }
+
+    public static function decode(array $input): ?self
+    {
+        return self::checked(QuoteFields::fromWire($input));
+    }
+
+    public function price(): ?array
+    {
+        $price = ['LIVRO-1'=>1250][$this->fields->sku] ?? null;
+        return $price === null ? null : ['totalCentavos'=>$price * $this->fields->quantity];
     }
 }

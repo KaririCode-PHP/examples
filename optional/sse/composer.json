@@ -6,6 +6,8 @@
     "require": {
         "php": "^8.4",
         "kariricode/sse": "^4.1",
-        "kariricode/http": "^4.2"
+        "kariricode/http": "^4.2",
+        "kariricode/validator": "^3.2",
+        "kariricode/property-inspector": "^3.0"
     }
 }

@@ -36,6 +36,8 @@ curl -i -H 'Content-Type: application/json' -d '{"quantity":2}' http://127.0.0.1
 
 Expect 2500 cents. Change 1250 to 1500 in operation-CotarPedido/action.php. Both channels should return 3000. Update the test expectation and the example in Contract.php when intentionally changing the price. Repeating generation refuses an existing directory. Use version control to review and undo only unmodified generated files. Omit any combination of --http, --console and --test for a smaller operation. Only registrations in operation-*/http.php and console.php are read. Do not put untrusted PHP files in the project.
 
+Quantity declares its range with KaririCode Validate. The runtime uses AttributeValidator and derives the OpenAPI bounds from the same property. The decoder checks the wire type before validation.
+
 The v1 template accepts only quantity as an integer token from 1 through 100. The output is a Price projection. The repository checks the original v1 contract against starter/quotation-v1.json. Keep that baseline immutable. Breaking changes require a separate versioned endpoint, a migration guide and parallel consumer tests before retiring v1. The current generator targets v1 only.
 
 Doctor reports JSON and exits nonzero for invalid configuration. The local profile accepts APP_ENV and KCODE_ENV unset or local. APP_LOCALE can be pt_BR or en_US. The demo selects a language per request without changing process locale. Inspect.php loads the optional CLI adapters from KCLI_ROOT. Trace prints one event on stderr per invocation, with nanosecond durations. Pipeline time is part of run time. No payloads, identifiers or exception details are exported.

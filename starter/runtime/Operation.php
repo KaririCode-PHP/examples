@@ -2,6 +2,9 @@
 
 declare(strict_types=1);
 
+use KaririCode\PropertyInspector\Core\ReflectionPropertyInspector;
+use KaririCode\Validator\Attribute\Validate;
+use KaririCode\Validator\Core\{AttributeValidator, ValidatorEngine};
 use KaririCode\Framework\Pipeline\Stage;
 use KaririCode\Framework\Pipeline\StatePipeline;
 use KaririCode\Framework\State\PayloadState;
@@ -15,12 +18,37 @@ final readonly class Quantity
 {
     public const int MAX = 100;
 
-    public function __construct(public int $quantity) {}
+    private function __construct(
+        #[Validate(['range', ['min'=>1, 'max'=>self::MAX]])]
+        public int $quantity,
+    ) {}
+
+    public static function decode(int $value): ?self
+    {
+        static $validator = new AttributeValidator(new ValidatorEngine(), new ReflectionPropertyInspector());
+        $quantity = new self($value);
+        return $validator->validate($quantity)->isValid() ? $quantity : null;
+    }
 }
 
 final readonly class Price
 {
     public function __construct(public int $totalCentavos) {}
+}
+
+final readonly class CalculatePrice
+{
+    public function __construct(private Closure $action) {}
+
+    public static function standard(int $quantity): int
+    {
+        return 1250 * $quantity;
+    }
+
+    public function handle(Quantity $input): Price
+    {
+        return new Price(($this->action)($input->quantity));
+    }
 }
 
 final class QuoteTransport
@@ -46,7 +74,7 @@ final class QuoteTransport
             }
             $times['decode'] = hrtime(true) - $start;
             $phase = 'run';
-            $pipeline = new StatePipeline([Stage::data('price', static fn(Quantity $q) => new Price($action($q->quantity)))]);
+            $pipeline = new StatePipeline([Stage::data('price', (new CalculatePrice($action))->handle(...))]);
             $run = $pipeline->run(PayloadState::create($input, RetentionPolicy::disabled()));
             $times['pipeline'] = $run->durationNs;
             $times['run'] = hrtime(true) - $start - $times['decode'];
@@ -86,10 +114,10 @@ final class QuoteTransport
             return 400;
         }
         if (!$data instanceof stdClass || array_keys((array) $data) !== ['quantity']
-            || !is_int($data->quantity) || $data->quantity < 1 || $data->quantity > Quantity::MAX) {
+            || !is_int($data->quantity)) {
             return 422;
         }
-        return new Quantity($data->quantity);
+        return Quantity::decode($data->quantity) ?? 422;
     }
 
     private function acceptsJson(string $accept): bool

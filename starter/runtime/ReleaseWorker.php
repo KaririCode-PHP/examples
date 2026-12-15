@@ -83,7 +83,7 @@ final class ReleaseWorker
             return null;
         }
         if ($directory === 'recipe-quote') {
-            return static fn(int $quantity): int => 1250 * $quantity;
+            return CalculatePrice::standard(...);
         }
         $expected = $this->hashes[$directory];
         return function (int $quantity) use ($directory, $expected): int {

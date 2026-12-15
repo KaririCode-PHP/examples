@@ -13,7 +13,7 @@ if (strlen($label) > 256) {
     exit(2);
 }
 $engine = new TemplateEngine(new FileLoader([__DIR__ . '/templates']));
-$price = QuoteRules::price(['sku'=>'LIVRO-1', 'quantity'=>2]);
+$price = QuoteRules::decode(['sku'=>'LIVRO-1', 'quantity'=>2])?->price();
 foreach ($engine->stream('price', ['label'=>$label] + $price, 1024) as $chunk) {
     echo $chunk;
 }

@@ -9,6 +9,16 @@ use KaririCode\GraphQL\Language\{Field, Operation, Variable, VariableDefinition}
 use KaririCode\GraphQL\Schema\Schema;
 use KaririCode\GraphQL\Type\{NonNullType, ObjectType};
 
+final readonly class QuoteResolver
+{
+    public function __construct(private string $authorization, private string $tenant) {}
+
+    public function resolve(mixed $root, array $args): array
+    {
+        return quote($this->authorization, $this->tenant, $args, 'graphql');
+    }
+}
+
 function mutation(array $input, string $auth, string $tenant): array
 {
     if (($input['query'] ?? null) !== trim(file_get_contents(__DIR__ . '/quote.graphql'))
@@ -21,7 +31,7 @@ function mutation(array $input, string $auth, string $tenant): array
         query: new ObjectType('Query', [new FieldDefinition('health', 'String')]),
         mutation: new ObjectType('Mutation', [
             new FieldDefinition('quote', 'Price', [new Argument('sku', $sku), new Argument('quantity', $quantity)],
-                resolver: static fn($root, array $args) => quote($auth, $tenant, $args, 'graphql')),
+                resolver: (new QuoteResolver($auth, $tenant))->resolve(...)),
         ]),
         types: [new ObjectType('Price', [new FieldDefinition('totalCentavos', 'Int')])],
     );

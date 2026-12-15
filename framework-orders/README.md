@@ -25,6 +25,8 @@ $result = quoteFlow()->run($input);
 assert($result->run?->state->data['totalCentavos'] === 2500);
 ```
 
+The attributes on QuoteInput own the field rules. PrepareQuote adapts the ecosystem engines to each ARFA phase with first-class method references. PriceQuote handles the typed command.
+
 Decode checks types and selects only the two allowed fields. Preparation trims once, validates the cleaned object in the quote group and gives that same object to the transformer. The command contains only the normalized reference and quantity. The price comes from the application. Invalid fields stop the flow before transformation, construction or pricing. This example performs no write.
 
 ## Failure policy before persistence

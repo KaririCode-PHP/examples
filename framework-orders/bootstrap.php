@@ -45,7 +45,7 @@ final class OrdersProvider implements ServiceProvider
     public function register(BindableContainer $container): void
     {
         ++$this->registrations;
-        $container->bind(Orders::class, static fn(): Orders => new Orders(), singleton: true);
+        $container->bind(Orders::class, Orders::class, singleton: true);
     }
 
     public function boot(): void
