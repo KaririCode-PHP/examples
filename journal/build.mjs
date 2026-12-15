@@ -127,7 +127,8 @@ ${button('expand', t('Expand diagram', 'Ampliar diagrama'), 'expand')}</div>
 <button id="play" aria-label="${t('Play', 'Reproduzir')}">${icon('play')}${icon('pause')}${icon('replay')}</button>
 ${button('prev', t('Previous step', 'Etapa anterior'), 'prev')}${button('next', t('Next step', 'Próxima etapa'), 'next')}
 <output id="count"></output><div id="steps" role="group" aria-label="${t('Jump to step', 'Ir para uma etapa')}"></div>
-<button id="speed" title="${t('Change speed', 'Mudar velocidade')}" aria-label="${t('Change speed', 'Mudar velocidade')}">1×</button>
+<span hidden id="speed-label">${t('Change speed', 'Mudar velocidade')}</span>
+<button id="speed" title="${t('Change speed', 'Mudar velocidade')}" aria-labelledby="speed-label speed">1×</button>
 </div>
 <div class="caption" aria-live="polite" aria-atomic="true"><span id="event"></span><div><strong id="action"></strong><p id="explanation"></p></div></div>
 <noscript><p>${t('Enable JavaScript to animate the paths. The full sequence is available below.', 'Ative o JavaScript para animar os caminhos. A sequência completa está disponível abaixo.')}</p></noscript>
