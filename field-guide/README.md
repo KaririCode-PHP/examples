@@ -71,8 +71,37 @@ strings with validation attributes. It verifies the structure of the
 declarations. Rule semantics belong to the installed engines. Only the
 terminal handler should write. The compiler cannot prove absence of side
 effects in PHP. Each demo uses one process and a trusted identity set by
-the caller. Concurrent writers, network delivery, external payment providers,
-authentication and operational recovery need their own integration tests.
+the caller. The following experiment covers specific lock interleavings.
+
+### What survives a failed commit?
+
+Run `composer test` and look for `SQLite contention and recovery passed`.
+The [contention test](tests/contention.php) uses the generated flows, the
+demo schema and two independent connections to one temporary database.
+The test selects SQLite rollback journaling and zero busy timeout so a
+held lock produces a deterministic failure without sleeps.
+
+| Operation | Failure point | State after release | Explicit retry on the same flow |
+| --- | --- | --- | --- |
+| Checkout | Reader blocks commit after three writes | Five books, 5,000 cents, zero receipts | Paid then replayed, one receipt |
+| Telemetry | Reader blocks commit after two writes | Checkpoint 1, no alerts | One alert at 2 then duplicate |
+| Rename | Revocation holds the writer lock | Revocation commits before retry | Unchanged, both tenants keep version 1 |
+
+The test observes the original PDO error through the ARFA flow exception.
+SQLite’s connection-local `total_changes()` counts completed writes even
+after rollback. A second connection reads a fresh snapshot to verify what
+actually persisted. A lock failure must stay distinguishable from a rejected
+input or a business refusal. Retrying a rename must recheck permission.
+
+This schedule covers a known rollback in a single process. Production retry
+budgets, ambiguous remote commits, WAL mode, crash recovery, network delivery
+and contention under load require separate evidence. No retry policy is
+added to the domain or the framework.
+
+**Em português.** Execute `composer test`. Um leitor impede a confirmação
+da compra e da telemetria. Após a reversão, outra conexão confere os dados
+antes da nova tentativa. Na edição, um segundo escritor revoga a permissão.
+A mesma operação reavalia o acesso e preserva os dois projetos.
 
 ### Timing the telemetry flow
 

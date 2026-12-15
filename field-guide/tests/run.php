@@ -191,3 +191,5 @@ try {
     unlink($file);
 }
 echo "Compiler passed\n";
+
+require __DIR__ . '/contention.php';
