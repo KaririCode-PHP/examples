@@ -9,6 +9,8 @@ for three domain workflows or [create an HTTP project](#start-a-local-orders-pro
 
 ## Guia de campo · Artigos em português
 
+Explore os fluxos no [Engineering Journal](journal/README.md). Compare uma resposta perdida com um ACK perdido e acompanhe cada etapa da recuperação.
+
 | Pergunta | Conceito | Código |
 | --- | --- | --- |
 | [A compra deu certo. Por que a segunda tentativa não pode cobrar de novo?](field-guide/articles/checkout.md) | Idempotência e rollback | [Comércio](field-guide/demo/checkout.php) |

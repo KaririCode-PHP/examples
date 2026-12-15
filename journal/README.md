@@ -1,0 +1,71 @@
+# KaririCode Engineering Journal
+
+O que precisa ficar gravado antes de responder a uma requisição ou confirmar uma mensagem?
+Os três artigos do [guia de campo](../field-guide/README.md) exploram essa pergunta em escalas diferentes.
+
+| Abra em dist | Compare | O que conferir no exemplo PHP |
+| --- | --- | --- |
+| index.html | Fluxo normal, resposta perdida e ACK perdido | [Um único débito e o preço original](../field-guide/demo/checkout.php) |
+| telemetry.html | Lacuna de sequência e duplicata | [Um alerta na transição para quente](../field-guide/demo/telemetry.php) |
+| workspace.html | Edição concorrente e revogação de acesso | [Versão e autorização na mesma escrita](../field-guide/demo/workspace.php) |
+
+## Como explorar
+
+Com Node.js 24 e npm, execute nesta pasta
+
+```sh
+npm ci --ignore-scripts
+npm run build
+python3 -m http.server 8080 --bind 127.0.0.1 --directory dist
+```
+
+Abra [a compra](http://127.0.0.1:8080/). Pause no timeout. Se o aplicativo abandonasse a
+chave original, como o servidor saberia que o segundo pedido é uma repetição? Agora selecione
+**ACK perdido**. A chave que protege o débito não identifica necessariamente a entrega.
+Inspecione o worker para descobrir onde o consumidor precisa guardar a identidade do evento.
+
+Use Tab e Enter para selecionar componentes ou etapas. Escape fecha os detalhes e a ampliação.
+O reprodutor começa parado e respeita a preferência de redução de movimento. A seção
+**Simulação arquitetural** contém todas as etapas mesmo com JavaScript desativado.
+
+## Limites e decisões
+
+O PHP executa os casos de domínio com SQLite. Os caminhos de rede, falhas de transporte,
+outbox e confirmações do broker são modelos didáticos. Os intervalos de reprodução são
+tempos de leitura. Para avaliar desempenho ou entrega real, faça medições independentes
+com os adaptadores de produção e registre versões, carga, percentis e erros.
+
+A [SVG.js](https://svgjs.dev/) fornece formas vetoriais e posições ao longo de caminhos.
+Escolhemos essa biblioteca MIT para incluir apenas um script gráfico local e manter
+os controles em HTML. [React Flow](https://reactflow.dev/examples/edges/animating-edges)
+é uma opção para um editor de grafos com React. [Anime.js](https://animejs.com/documentation/svg/createmotionpath/)
+também percorre caminhos SVG. Aqui o leitor percorre uma topologia editorial fixa.
+
+## Como preparar uma edição
+
+1. Escreva a pergunta de negócio em [articles](../field-guide/articles). Mostre a entrada,
+   o ponto em que o estado muda, a responsabilidade de cada camada ARFA e uma falha reproduzível.
+   Siga o formato do guia com título, linha em negrito e texto separados por linhas vazias.
+2. Confira o código e as saídas no guia. Ao alterar a demonstração, atualize a revisão
+   de referência em build.mjs para o commit que contém a versão verificada.
+3. Em stories.mjs, descreva os componentes na ordem visual. Cada etapa liga vizinhos
+   usando origem, destino, mensagem, ação, explicação e tipo opcional.
+   Use return para resposta, error para rejeição recebida e lost para perda em trânsito.
+   Declare no campo scope toda infraestrutura acrescentada ao exemplo.
+4. Execute os testes abaixo. Revise a ordem dos eventos, o estado após a falha,
+   a possibilidade de repetição e as limitações. O teste de interface não valida
+   a semântica do protocolo nem executa o PHP.
+
+```sh
+npx playwright install chromium
+npm test
+```
+
+Para usar um navegador já instalado, execute por exemplo
+`CHROMIUM_PATH=/usr/bin/chromium npm test`. O Playwright fornece os arquivos locais em memória.
+A integração contínua verifica os artigos em dois tamanhos de tela.
+
+Para integrar ao kariricode.org, gere em diretório limpo e sirva o conteúdo de dist
+sob o mesmo prefixo, incluindo fontes e licenses.txt. Os caminhos são relativos.
+A compilação recebe apenas Markdown e roteiros revisados do repositório.
+O workflow não publica o site.
