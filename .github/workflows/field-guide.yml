@@ -1,0 +1,36 @@
+name: Field guide and libraries
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  examples:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['8.4', '8.5']
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@f3e473d116dcccaddc5834248c87452386958240
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: mbstring, intl, openssl, pdo_sqlite
+          coverage: none
+          tools: composer:v2
+      - name: Run the domain studies and all five library series
+        run: |
+          for dir in field-guide classdiscovery-example dotenv-example sanitizer-example transformer-example validator-example; do
+            echo "::group::$dir"
+            composer -d "$dir" validate --strict
+            composer -d "$dir" install --no-interaction --no-plugins --no-scripts --prefer-dist
+            composer -d "$dir" test
+            echo "::endgroup::"
+          done

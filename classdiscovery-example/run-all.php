@@ -39,8 +39,8 @@ foreach ($examples as $number => $name) {
     $file = "{$examplesDir}/{$number}-*.php";
     $files = glob($file);
 
-    if (empty($files)) {
-        echo "\n  ⚠  [{$number}] {$name} — file not found\n";
+    if ($files === false || count($files) !== 1) {
+        echo "\n  ⚠  [{$number}] {$name} — expected one matching script\n";
         ++$failed;
         continue;
     }
@@ -49,7 +49,7 @@ foreach ($examples as $number => $name) {
     $output = null;
     $exitCode = null;
 
-    exec(escapeshellarg(PHP_BINARY) . " -f " . escapeshellarg($script) . " 2>&1", $output, $exitCode);
+    exec(escapeshellarg(PHP_BINARY) . " -d zend.assertions=1 -f " . escapeshellarg($script) . " 2>&1", $output, $exitCode);
 
     if ($exitCode === 0) {
         echo implode("\n", $output) . "\n";

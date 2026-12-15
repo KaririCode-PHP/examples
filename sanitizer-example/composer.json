@@ -2,28 +2,28 @@
     "name": "kariricode/sanitizer-example",
     "description": "Real-world examples for the kariricode/sanitizer library",
     "type": "project",
+    "license": "MIT",
     "require": {
         "php": "^8.4",
         "kariricode/property-inspector": "^3.0",
-        "kariricode/sanitizer": "@dev"
+        "kariricode/sanitizer": "^2.2"
     },
-    "repositories": [
-        {
-            "type": "path",
-            "url": "../../sanitizer",
-            "options": {
-                "symlink": true
-            }
-        }
-    ],
     "autoload": {
         "psr-4": {
             "App\\": "src/"
         }
     },
-    "minimum-stability": "dev",
-    "prefer-stable": true,
     "config": {
         "sort-packages": true
+    },
+    "scripts": {
+        "test": [
+            "@php -d zend.assertions=1 examples/01-user-registration.php",
+            "@php -d zend.assertions=1 examples/02-blog-post.php",
+            "@php -d zend.assertions=1 examples/03-brazilian-documents.php",
+            "@php -d zend.assertions=1 examples/04-product-import.php",
+            "@php -d zend.assertions=1 examples/05-engine-api.php",
+            "@php -d zend.assertions=1 examples/06-all-rules-coverage.php"
+        ]
     }
 }

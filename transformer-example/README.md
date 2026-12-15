@@ -1,6 +1,6 @@
 # KaririCode Transformer — Examples
 
-Real-world examples for [`kariricode/transformer`](https://github.com/KaririCode-PHP/transformer) **v3.0.0** — ARFA 1.3 / KaririCode Specification V4.3.3.
+Real-world examples for [`kariricode/transformer`](https://github.com/KaririCode-PHP/transformer) **v3.2.0**.
 
 ## Requirements
 
@@ -13,7 +13,7 @@ Real-world examples for [`kariricode/transformer`](https://github.com/KaririCode
 composer install
 ```
 
-> Uses a local path repository (symlink to `../../transformer`). Run against v3.0.0.
+Run `composer test` to execute all six scripts with the locked release.
 
 `#[Transform]` on objects goes through two kariricode/contract ports: a
 `PropertyInspector` reads the attributes and a `PropertyChangeApplier` writes

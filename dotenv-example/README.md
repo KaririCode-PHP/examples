@@ -3,7 +3,7 @@
 # KaririCode Dotenv — Examples
 
 [![PHP 8.4+](https://img.shields.io/badge/PHP-8.4%2B-777BB4?logo=php&logoColor=white)](https://www.php.net/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-22c55e.svg)](../../LICENSE)
+[![License: MIT](https://img.shields.io/badge/License-MIT-22c55e.svg)](../LICENSE)
 [![PHPStan Level 9](https://img.shields.io/badge/PHPStan-Level%209-4F46E5)](https://phpstan.org/)
 [![kariricode/dotenv](https://img.shields.io/badge/kariricode%2Fdotenv-v4.x-orange)](https://github.com/KaririCode-PHP/dotenv)
 [![ARFA 1.3](https://img.shields.io/badge/ARFA-1.3-blue)](https://kariricode.org)
@@ -67,8 +67,7 @@ cd examples/dotenv-example
 composer install
 ```
 
-> Uses a local path repository pointing to `../../dotenv` (v4.x).  
-> To use the released package: `composer require kariricode/dotenv`.
+Run `composer test` to execute all eight examples with the locked release.
 
 ---
 

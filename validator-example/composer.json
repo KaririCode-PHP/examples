@@ -2,28 +2,21 @@
     "name": "kariricode/validator-example",
     "description": "Real-world examples for the kariricode/validator library — 57 rules (52 aliases + 5 built in code), all usage patterns",
     "type": "project",
+    "license": "MIT",
     "require": {
         "php": "^8.4",
         "kariricode/property-inspector": "^3.0",
-        "kariricode/validator": "@dev"
+        "kariricode/validator": "^3.2"
     },
-    "repositories": [
-        {
-            "type": "path",
-            "url": "../../validator",
-            "options": {
-                "symlink": true
-            }
-        }
-    ],
     "autoload": {
         "psr-4": {
             "App\\": "src/"
         }
     },
-    "minimum-stability": "dev",
-    "prefer-stable": true,
     "config": {
         "sort-packages": true
+    },
+    "scripts": {
+        "test": "@php run-all.php"
     }
 }

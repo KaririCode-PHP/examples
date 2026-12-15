@@ -24,7 +24,7 @@ $examples = [
     'examples/06-all-rules-coverage.php',
 ];
 
-$php   = PHP_BINARY;
+$php   = escapeshellarg(PHP_BINARY);
 $root  = __DIR__;
 $ok    = 0;
 $fail  = 0;

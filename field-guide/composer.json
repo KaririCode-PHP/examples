@@ -1,0 +1,23 @@
+{
+    "name": "kariricode-examples/field-guide",
+    "description": "Three executable ARFA field studies in PHP",
+    "license": "MIT",
+    "type": "project",
+    "require": {
+        "php": "^8.4",
+        "ext-mbstring": "*",
+        "ext-pdo_sqlite": "*",
+        "kariricode/framework": "^4.4",
+        "kariricode/property-inspector": "^3.0",
+        "kariricode/sanitizer": "^2.2",
+        "kariricode/transformer": "^3.2",
+        "kariricode/validator": "^3.2"
+    },
+    "autoload": {
+        "psr-4": {"FieldGuide\\": "src/"}
+    },
+    "scripts": {
+        "build": "@php build.php",
+        "test": ["@php build.php --check", "@php tests/run.php", "@php tests/articles.php"]
+    }
+}
