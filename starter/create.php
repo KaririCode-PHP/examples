@@ -2,8 +2,13 @@
 
 declare(strict_types=1);
 
-if (PHP_SAPI !== 'cli' || $argc !== 2 || $argv[1] === '') {
-    fwrite(STDERR, "Usage: php starter/create.php NEW_DIRECTORY\n");
+$profile = match ($argv[2] ?? '--profile=minimal') {
+    '--profile=minimal' => 'minimal',
+    '--profile=quote' => 'quote',
+    default => null,
+};
+if (PHP_SAPI !== 'cli' || !in_array($argc, [2, 3], true) || $argv[1] === '' || $profile === null) {
+    fwrite(STDERR, "Usage: php starter/create.php NEW_DIRECTORY [--profile=minimal|--profile=quote]\n");
     exit(1);
 }
 require __DIR__ . '/local.php';
@@ -18,6 +23,7 @@ $source = dirname(__DIR__) . '/framework-orders';
 $manifest = json_decode(file_get_contents($source . '/composer.json'), true, flags: JSON_THROW_ON_ERROR);
 $manifest['scripts'] = [
     'test' => ['@php tests.php', '@php test-operations.php'],
+    'kariri' => '@php app.php',
     'serve' => ['Composer\\Config::disableProcessTimeout', '@php local.php', '@php app.php doctor', '@php -S 127.0.0.1:8000 router.php'],
 ];
 $json = json_encode($manifest, JSON_THROW_ON_ERROR | JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) . PHP_EOL;
@@ -34,6 +40,17 @@ foreach ([
     foreach ($files as $file) {
         if (!copy($directory . '/' . $file, $target . '/' . $file)) {
             throw new RuntimeException("Failed to copy $file");
+        }
+    }
+}
+if ($profile === 'quote') {
+    $operation = $target . '/operation-CotarPedido';
+    if (!mkdir($operation, 0755)) {
+        throw new RuntimeException('Cannot initialize the quote operation.');
+    }
+    foreach (['action.php', 'http.php', 'console.php', 'test.php'] as $file) {
+        if (!copy(__DIR__ . '/profiles/quote/' . $file, $operation . '/' . $file)) {
+            throw new RuntimeException('Cannot copy quote profile file ' . $file);
         }
     }
 }

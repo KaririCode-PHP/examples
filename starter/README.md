@@ -11,9 +11,39 @@ Open http://127.0.0.1:8000/health for HTTP 200 and `{"status":"ok"}`. Try http:/
 
 This read-only demo has no persistent storage. Use only the supplied loopback launcher and numeric address. Leave APP_ENV unset or set it to local. The launcher reads process variables and does not load .env files. Never deploy this directory to a web server. If port 8000 is busy, stop the conflicting service or use `php -S 127.0.0.1:8080 router.php` and adjust the URL. For extension errors check `php --ini` and `php -m` for the CLI binary, then run `composer check-platform-reqs --lock`.
 
-## One operation, two entry points
+## First change without a global CLI
 
-Use the M1 KaririCode CLI checkout with its own Composer dependencies installed. Set KCLI_ROOT to its absolute directory. Run these commands from the generated application root.
+From the root of the Examples checkout, generate the quote profile in a
+new directory. Omitting the profile creates the minimal read-only demo.
+
+```sh
+php starter/create.php my-quote --profile=quote
+cd my-quote
+composer install
+composer kariri -- doctor --declared
+composer kariri -- doctor
+composer kariri -- inspect:router
+composer kariri -- inspect:container
+composer kariri -- run CotarPedido '{"quantity":2}'
+composer test
+```
+
+The declared check reports prerequisites without loading the app. The
+effective check boots the trusted local project. The inspect commands show
+that project's routes and bindings. The quote starts at 2500 cents for two
+items. Change 1250 to 1500 in `operation-CotarPedido/action.php`: the CLI
+and HTTP route both return 3000, and the old test fails until its expected
+result is updated. No external CLI checkout, `KCLI_ROOT` or global DevKit
+is needed for this path. Use `composer serve` and only the loopback URL
+if you want to call the HTTP route from a second terminal.
+
+The command alias runs the existing local application script. It is not
+a new global distribution of `kcli`. Its inspection reflects the Orders
+starter; the Framework's portable boot/inspection contract is separate.
+
+## Generate a different operation with the CLI checkout
+
+Use the [CLI snapshot for the starter](https://github.com/KaririCode-PHP/cli/tree/3c0a3bd068192ec9129a94cffbcd655e89277a00) with its own Composer dependencies installed. Set KCLI_ROOT to its absolute directory. Run these commands from the generated application root.
 
 ```sh
 php "$KCLI_ROOT/bin/kcli" make:operation CotarPedido --http --console --test --dry-run
