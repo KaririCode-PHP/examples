@@ -48,7 +48,7 @@ jobs:
         if: matrix.dependencies == 'locked'
         with:
           repository: KaririCode-PHP/cli
-          ref: 3c0a3bd068192ec9129a94cffbcd655e89277a00
+          ref: 87d1a2202f853f8920a219227c5050c1f1845128
           path: tools/cli
           persist-credentials: false
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -63,6 +63,7 @@ jobs:
         run: |
           export KCLI_ROOT="$GITHUB_WORKSPACE/tools/cli"
           composer install --working-dir="$KCLI_ROOT" --no-interaction --no-plugins --no-scripts
+          php ../starter/kcli-project-test.php "$KCLI_ROOT/bin/kcli" "$(mktemp -d "$RUNNER_TEMP/kcli-project.XXXXXX")"
           export FRAMEWORK_ROOT="$GITHUB_WORKSPACE/tools/framework"
           python3 -B ../starter/cache-test.py
           python3 -B ../starter/release-test.py
@@ -184,8 +185,13 @@ jobs:
           tools: composer:v2
       - name: Check local trace filtering and window expiry on a virtual display
         run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y python3-tk xvfb xauth fonts-dejavu-core
+          # These test tools come from Ubuntu; do not query unrelated image repositories.
+          ubuntu_sources=/etc/apt/sources.list.d/ubuntu.sources
+          test -r "$ubuntu_sources"
+          empty_sources="$(mktemp -d "$RUNNER_TEMP/panel-apt.XXXXXX")"
+          apt_options=(-o "Dir::Etc::sourcelist=$ubuntu_sources" -o "Dir::Etc::sourceparts=$empty_sources" -o 'Acquire::Retries=3')
+          sudo apt-get "${apt_options[@]}" -o APT::Update::Error-Mode=any update -qq
+          sudo apt-get "${apt_options[@]}" install -y python3-tk xvfb xauth fonts-dejavu-core
           export APP_ENV=local
           app="$RUNNER_TEMP/panel-starter"
           php starter/create.php "$app"
