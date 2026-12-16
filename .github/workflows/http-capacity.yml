@@ -1,0 +1,47 @@
+name: HTTP capacity smoke
+on:
+  pull_request:
+    paths: ['benchmarks/http-capacity/**', '.github/workflows/http-capacity.yml']
+  push:
+    branches: [main]
+    paths: ['benchmarks/http-capacity/**', '.github/workflows/http-capacity.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  contract:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['8.4', '8.5']
+    defaults:
+      run:
+        working-directory: benchmarks/http-capacity
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@f3e473d116dcccaddc5834248c87452386958240
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: mbstring, pdo_sqlite
+          coverage: none
+          tools: composer:v2
+      - name: Install checksum-pinned k6
+        run: |
+          tmp=$(mktemp -d)
+          cd "$tmp"
+          curl --fail --silent --show-error --location --retry 3 --max-time 90 \
+            https://github.com/grafana/k6/releases/download/v1.0.0/k6-v1.0.0-linux-amd64.tar.gz \
+            -o k6-v1.0.0-linux-amd64.tar.gz
+          echo '5eb2236bc76a3c5cced12aaf0fd76c4b1ceac5ea040c70388a3d272b46595b59  k6-v1.0.0-linux-amd64.tar.gz' | sha256sum -c -
+          tar -xzf k6-v1.0.0-linux-amd64.tar.gz --strip-components=1 k6-v1.0.0-linux-amd64/k6
+          echo "$tmp" >>"$GITHUB_PATH"
+      - run: make lint
+      - run: composer -d kariricode install --no-dev --no-interaction --no-plugins --no-scripts --prefer-dist
+      - run: OUT="$RUNNER_TEMP/capacity-reference" make smoke-reference
+      - run: OUT="$RUNNER_TEMP/capacity-kariricode" make smoke-kariricode
+      - run: php test-verdict.php "$RUNNER_TEMP/capacity-kariricode/mixed.summary.json" "$RUNNER_TEMP/capacity-negative"
