@@ -1,10 +1,27 @@
 # KaririCode Engineering Journal
 
-Each article pairs a runnable PHP example with an interactive model.
+A tutorial can pair a runnable PHP example with an interactive model.
 The PHP demos verify domain behavior in SQLite; the model illustrates
 the surrounding transport. English opens by default, and the PT-BR
 switch preserves the article you are reading. The Documentation portal
 renders the catalog and assets from a pinned Examples revision.
+
+## Add an edition
+
+1. Add a stable key to [editions.json](editions.json) and a JSON file with the same key.
+   Define `meta.en` and `meta.pt-BR` with title, deck, category and tag.
+   Use no more than three related keys; use `featured` only for home highlights.
+2. Set `lab: true` only when the Field Guide has a Portuguese article, runnable demo
+   and assertions. In `articles/en/KEY.md`, insert `<!-- verified-sample -->` once.
+   The builder inserts the same PHP and expected output as the Portuguese guide.
+   The run command and source links use the exact Examples revision of the build.
+3. Set `interactive: true` only when following a sequence aids understanding.
+   Supply the localized scope note, nodes, events and scenarios, and distinguish
+   simulated infrastructure from what the runnable example proves. A text-only
+   edition uses `interactive: false` and loads no visualizer; if also `lab: false`,
+   provide bodies in `articles/en/` and `articles/pt-br/`.
+4. Run `npm test` here and `composer test` in Field Guide for labs.
+   Browser coverage is driven by the editions catalog.
 
 ## KaririCode Architecture Visualizer v1
 

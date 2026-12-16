@@ -3,17 +3,35 @@ import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { chromium } from 'playwright'
-import { editions } from './stories.mjs'
+import { editions, validateEditions } from './stories.mjs'
 import { english } from './english.mjs'
 
-const labs = ['checkout', 'telemetry', 'workspace']
+const allEditions = editions()
+for (const locale of ['en', 'pt-BR']) {
+  for (const { key, deck } of editions(locale)) {
+    assert.ok(deck.length >= 120 && deck.length <= 155, `${locale} ${key}: description length`)
+    const words = deck.trim().split(/\s+/).length
+    assert.ok(words >= 20 && words <= 70, `${locale} ${key}: visible introduction length`)
+  }
+}
+
+const labs = allEditions.filter(({ lab }) => lab).map(({ key }) => key)
+const plainEdition = { key: 'plain', interactive: false, featured: false, lab: false, difficulty: 'introductory', related: [] }
+const plainMeta = { title: 'A short note', deck: 'No animation needed.', category: 'Notes', tag: 'Read' }
+const [plain] = editions('en', [plainEdition], (key) => ({ key, meta: { en: plainMeta } }))
+assert.equal(plain.interactive, false)
+assert.equal(plain.nodes, undefined)
+assert.throws(() => validateEditions([plainEdition, plainEdition]), /duplicate/)
+assert.throws(() => validateEditions([{ ...plainEdition, related: ['missing'] }]), /related/)
+assert.throws(() => editions('pt-BR', [plainEdition], (key) => ({ key, meta: { en: plainMeta } })), /metadata/)
 const verifiedBlocks = (article) => [...article.matchAll(/^```(?:php|text)\n[\s\S]*?^```$/gm)]
   .map(([block]) => block)
 for (const key of labs) {
   const source = await readFile(`../field-guide/articles/${key}.md`, 'utf8')
   const blocks = verifiedBlocks(source)
   assert.equal(blocks.length, 2, key)
-  assert.deepEqual(verifiedBlocks(english(key, source)), blocks, key)
+  const translation = await readFile(`articles/en/${key}.md`, 'utf8')
+  assert.deepEqual(verifiedBlocks(english(key, source, translation)), blocks, key)
   for (const locale of ['en', 'pt-BR']) {
     const file = editions(locale).find((story) => story.key === key).file
     const rendered = await readFile(`dist/${locale === 'en' ? '' : 'pt-br/'}${file}`, 'utf8')
@@ -48,6 +66,23 @@ try {
         assert.deepEqual(errors, [])
         if (process.env.CAPTURE && story.key === 'checkout')
           await page.screenshot({ path: '/tmp/journal' + width + '.png' })
+        if (story.lab) {
+          const runLink = page.locator('a.run-link')
+          assert.equal(await runLink.getAttribute('href'), '#executar-exemplo')
+          await runLink.click()
+          const lab = page.locator('#executar-exemplo')
+          assert.match(await lab.locator('code').textContent(), /git checkout --detach [a-f0-9]{40}/)
+          assert.match(await lab.locator('code').textContent(), new RegExp('php demo/' + story.key))
+          await lab.locator('button.copy').click()
+          await page.waitForFunction(() => /^(Copied|Copiado|Selected|Selecionado)$/.test(document.querySelector('#executar-exemplo button.copy').textContent))
+        }
+        assert.ok(await page.locator('#edicoes .cards a').count() <= 3)
+        if (!story.interactive) {
+          assert.equal(await page.locator('#diagram').count(), 0)
+          assert.equal(await page.locator('script[src$="svg.min.js"]').count(), 0)
+          assert.deepEqual(errors, [])
+          continue
+        }
         assert.equal(await page.locator('#targets button').count(), story.nodes.length)
         for (const [name, steps] of Object.entries(story.cases)) {
           await page.selectOption('#scenario', name)
