@@ -7,7 +7,7 @@ import { editions } from './stories.mjs'
 
 hljs.registerLanguage('php', php)
 const repo = 'https://github.com/KaririCode-PHP/examples'
-const guide = repo + '/blob/b3897358a8dd33b965db7d6a16357ad845cce268/field-guide/'
+const guide = repo + '/blob/cf755d20280e813f97f7f0379c4dbbd2da21a07e/field-guide/'
 const output = 'dist/'
 await mkdir(output, { recursive: true })
 const files = {

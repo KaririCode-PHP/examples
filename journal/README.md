@@ -1,6 +1,10 @@
 # KaririCode Engineering Journal
 
-English is the default edition. Use the PT-BR switch to keep the same article. The documentation portal consumes dist/catalog.json and the local assets at a pinned examples revision. Edit the English narrative in english.mjs and the Portuguese source in ../field-guide/articles. Both editions reuse verified code and console output.
+Each article pairs a runnable PHP example with an interactive model.
+The PHP demos verify domain behavior in SQLite; the model illustrates
+the surrounding transport. English opens by default, and the PT-BR
+switch preserves the article you are reading. The Documentation portal
+renders the catalog and assets from a pinned Examples revision.
 
 ## KaririCode Architecture Visualizer v1
 
@@ -18,12 +22,12 @@ Os três artigos do [guia de campo](../field-guide/README.md) exploram essa perg
 
 ## Como explorar
 
-Com Node.js 24 e npm, execute nesta pasta
+Com Node.js 24, npm e PHP CLI, execute no diretório `journal`:
 
 ```sh
 npm ci --ignore-scripts
 npm run build
-python3 -m http.server 8080 --bind 127.0.0.1 --directory dist
+php -S 127.0.0.1:8080 -t dist
 ```
 
 Abra [a compra](http://127.0.0.1:8080/pt-br/). Pause no timeout. Se o aplicativo abandonasse a
@@ -50,9 +54,11 @@ também percorre caminhos SVG. Aqui o leitor percorre uma topologia editorial fi
 
 ## Como preparar uma edição
 
-1. Escreva a pergunta de negócio em [articles](../field-guide/articles). Mostre a entrada,
-   o ponto em que o estado muda, a responsabilidade de cada camada ARFA e uma falha reproduzível.
-   Siga o formato do guia com título, linha em negrito e texto separados por linhas vazias.
+1. Siga o [checklist editorial](../field-guide/README.md#editorial-checklist).
+   Edite os [artigos em português](../field-guide/articles) e o
+   [texto em inglês](english.mjs) juntos. As duas versões devem expor o
+   mesmo comportamento, os mesmos limites e uma falha conferível.
+   Mantenha título, linha em negrito e texto separados por linhas vazias.
 2. Confira o código e as saídas no guia. Ao alterar a demonstração, atualize a revisão
    de referência em build.mjs para o commit que contém a versão verificada.
 3. No JSON da edição, descreva os componentes na ordem visual. Cada etapa liga vizinhos

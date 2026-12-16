@@ -6,14 +6,14 @@
       "category": "SaaS",
       "tag": "Multitenancy",
       "title": "Two companies, one project ID.",
-      "deck": "Ana opens two tabs. Another company uses the same project number. What keeps an edit from landing in the wrong workspace?",
+      "deck": "Only the authorized edit at the current version changes project 7 in north. The stale tab and the attempt to supply another tenant leave both projects unchanged.",
       "scope": "PHP enforces version and authorization checks in SQLite. The browser, gateway, session and HTTP traffic illustrate the surrounding system."
     },
     "pt-BR": {
       "category": "SaaS",
       "tag": "Multitenancy",
       "title": "Duas empresas, um projeto 7.",
-      "deck": "Uma pessoa abre duas abas. Outra empresa usa o mesmo número de projeto. Explore o que impede uma atualização no lugar errado.",
+      "deck": "Só a edição autorizada na versão atual altera o projeto 7 de north. A aba desatualizada e a tentativa de informar outra organização não alteram os projetos.",
       "scope": "A demonstração PHP executa o controle de versão e a autorização no SQLite. O navegador, o gateway, a sessão e a comunicação HTTP são ilustrativos."
     }
   },
