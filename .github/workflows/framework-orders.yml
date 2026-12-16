@@ -48,7 +48,7 @@ jobs:
         if: matrix.dependencies == 'locked'
         with:
           repository: KaririCode-PHP/cli
-          ref: 3c0a3bd068192ec9129a94cffbcd655e89277a00
+          ref: 80f10f427abcaae9293d6c069244019b94451dc5
           path: tools/cli
           persist-credentials: false
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -63,6 +63,7 @@ jobs:
         run: |
           export KCLI_ROOT="$GITHUB_WORKSPACE/tools/cli"
           composer install --working-dir="$KCLI_ROOT" --no-interaction --no-plugins --no-scripts
+          php ../starter/kcli-project-test.php "$KCLI_ROOT/bin/kcli" "$(mktemp -d "$RUNNER_TEMP/kcli-project.XXXXXX")"
           export FRAMEWORK_ROOT="$GITHUB_WORKSPACE/tools/framework"
           python3 -B ../starter/cache-test.py
           python3 -B ../starter/release-test.py
