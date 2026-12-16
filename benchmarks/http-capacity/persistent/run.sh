@@ -16,8 +16,11 @@ vus=${VUS:-760}
 mode=${MODE:-smoke}
 order=${ORDER:-kariricode,symfony}
 wal_mode=${WAL_MODE:-inline}
+write_mode=${WRITE_MODE:-inline}
 requested_arm=${ARM:-all}
 [[ $wal_mode =~ ^(inline|sidecar)$ && $requested_arm =~ ^(all|kariricode|symfony)$ ]] || exit 2
+[[ $write_mode =~ ^(inline|worker)$ ]] || exit 2
+[[ $write_mode == inline || ( $requested_arm == kariricode && $wal_mode == inline ) ]] || exit 2
 for num in "$rate" "$port" "$seconds" "$warm" "$vus" "$generator_procs"; do
     [[ $num =~ ^[1-9][0-9]*$ ]] || exit 2
 done
@@ -42,6 +45,7 @@ umask 077
         "$rate" "$seconds" "$warm" "$server_cpu" "$generator_cpus" "$vus" "$mode" "$order" "$pick"
     php -v
     printf 'wal_mode=%s wal_max_bytes=%s\n' "$wal_mode" "${WAL_LIMIT:-33554432}"
+    printf 'write_mode=%s write_queue=%s\n' "$write_mode" "${WRITE_QUEUE:-128}"
     php -r '$p = new PDO("sqlite::memory:"); echo "SQLite ", implode(" ", $p->query("SELECT sqlite_version(), sqlite_source_id()")->fetch(PDO::FETCH_NUM)), PHP_EOL;'
     php -r 'require "persistent/vendor/autoload.php"; foreach(["kariricode/framework", "symfony/framework-bundle", "react/http", "react/event-loop"] as $p) echo $p, " ", Composer\InstalledVersions::getPrettyVersion($p), PHP_EOL; echo "Loop ", get_class(React\EventLoop\Loop::get()), PHP_EOL;'
     k6 version
@@ -49,17 +53,18 @@ umask 077
     grep -m1 'model name' /proc/cpuinfo || :
     grep -E '^(MemTotal|SwapTotal)' /proc/meminfo || :
     getconf CLK_TCK
-    sha256sum catalog.php fixture.php preflight.php persistent/{composer.lock,worker.php,kariricode.php,symfony.php,run.sh,load.js,verdict.php,checkpoint.php,WalCheckpoint.php}
+    sha256sum catalog.php fixture.php preflight.php persistent/{composer.lock,worker.php,kariricode.php,symfony.php,run.sh,load.js,verdict.php,checkpoint.php,WalCheckpoint.php,DurableWriter.php,writer-child.php}
 } >"$OUT/manifest.txt"
 pid=
 maintainer=
 stop() {
     if [[ -n "$pid" ]]; then kill -TERM "$pid" 2>/dev/null || :; wait "$pid" 2>/dev/null || :; pid=; fi
     if [[ -n "$maintainer" ]]; then kill -TERM "$maintainer" 2>/dev/null || :; wait "$maintainer" 2>/dev/null || :; maintainer=; fi
-    unset CAPACITY_DB CAPACITY_CACHE_DIR CAPACITY_WAL_MODE CAPACITY_WAL_HEARTBEAT CAPACITY_WAL_LIMIT CAPACITY_WAL_TOKEN
+    unset CAPACITY_DB CAPACITY_CACHE_DIR CAPACITY_WRITE_MODE CAPACITY_WRITE_QUEUE CAPACITY_WAL_MODE CAPACITY_WAL_HEARTBEAT CAPACITY_WAL_LIMIT CAPACITY_WAL_TOKEN
 }
 trap stop EXIT
 start() {
+    export CAPACITY_WRITE_MODE="$write_mode" CAPACITY_WRITE_QUEUE="${WRITE_QUEUE:-128}"
     export CAPACITY_DB="$1" CAPACITY_CACHE_DIR="$dir/cache" CAPACITY_WAL_MODE="$wal_mode"
     if [[ $wal_mode == sidecar ]]; then
         export CAPACITY_WAL_HEARTBEAT="$dir/checkpoint.heartbeat" CAPACITY_WAL_LIMIT="${WAL_LIMIT:-33554432}"

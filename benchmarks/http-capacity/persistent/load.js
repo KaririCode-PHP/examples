@@ -1,6 +1,6 @@
 import http from 'k6/http';
 import exec from 'k6/execution';
-import { Counter, Rate } from 'k6/metrics';
+import { Counter, Rate, Trend } from 'k6/metrics';
 
 const rate = integer('RATE', 40);
 const seconds = integer('SECONDS', 300);
@@ -30,6 +30,8 @@ const committed = new Counter('reservation_ack');
 const attempts = new Counter('attempts');
 const outsideBudget = new Counter('outside_budget');
 const expectedWrites = new Counter('expected_writes');
+const readDuration = new Trend('read_http_duration', true);
+const writeDuration = new Trend('write_http_duration', true);
 
 export const options = {
     discardResponseBodies: false,
@@ -67,6 +69,7 @@ export default function () {
             ...params, headers: { 'Content-Type': 'application/json', 'Idempotency-Key': key },
         })
         : http.get(origin + (detail ? '/products/' + id : '/products?after=' + after), params);
+    (write ? writeDuration : readDuration).add(res.timings.duration);
     let ok = false;
     try {
         const obj = res.json();

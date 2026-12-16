@@ -6,7 +6,7 @@ final class Catalog
 {
     public const int PRODUCTS = 10000;
     public const int STOCK = 1000000;
-    public function __construct(private readonly ?Closure $admitWrite = null) {}
+    public function __construct(private readonly ?Closure $admitWrite = null, private readonly ?Closure $offloadWrite = null) {}
 
 
     public static function connect(string $path): PDO
@@ -64,6 +64,9 @@ final class Catalog
             return $item ? [200, $item] : [404, ['error' => 'not_found']];
         }
         if ($method === 'POST' && $path === '/reservations') {
+            if ($this->offloadWrite !== null) {
+                return ($this->offloadWrite)($key, $body);
+            }
             return $this->reserve($db, $key, $body);
         }
         return [404, ['error' => 'not_found']];

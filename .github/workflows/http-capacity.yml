@@ -65,3 +65,15 @@ jobs:
           OUT="$RUNNER_TEMP/capacity-sqlite-runtime" bash persistent/build-sqlite-test-runtime.sh
           export LD_LIBRARY_PATH="$RUNNER_TEMP/capacity-sqlite-runtime${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
           OUT="$RUNNER_TEMP/capacity-checkpoint-faults" bash persistent/test-checkpoint.sh
+      - name: Check dedicated writer acknowledgement and replay on patched SQLite
+        run: |
+          export LD_LIBRARY_PATH="$RUNNER_TEMP/capacity-sqlite-runtime${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+          OUT="$RUNNER_TEMP/capacity-writer-faults" bash persistent/test-durable-writer.sh
+          cpus=$(taskset -pc $$ | awk '{print $NF}')
+          first=${cpus%%[-,]*}
+          last=${cpus##*[-,]}
+          test "$first" != "$last"
+          OUT="$RUNNER_TEMP/capacity-writer-smoke" ARM=kariricode WRITE_MODE=worker PROFILES=mixed \
+            RATE=40 SECONDS_WARM=5 SECONDS_MEASURE=5 VUS=16 CHECK_CONTRACT=1 \
+            SERVER_CPU="$first" GENERATOR_CPUS="$last" GENERATOR_PROCS=1 bash persistent/run.sh
+          test "$(cat "$RUNNER_TEMP/capacity-writer-smoke/mixed-kariricode/verdict.exit")" = 0

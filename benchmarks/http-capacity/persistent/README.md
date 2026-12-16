@@ -36,3 +36,20 @@ OUT="$PWD/out-checkpoint-load" WAL_MODE=sidecar ARM=kariricode PROFILES=mixed RA
 ```
 
 The fault tests verify loss of the sidecar, missing or alternate heartbeat, duplicate maintainer, a long-lived reader pinning WAL, automatic recovery, idempotence and exact integrity/accounting after recovery. This does not certify durability under power loss or a fleet deployment. Run load tests only on authorized test infrastructure and keep externally publishable scores on a separate generator/target topology.
+
+## Dedicated SQLite writer (experimental KaririCode arm)
+
+`WRITE_MODE=worker ARM=kariricode` keeps the existing KaririCode HTTP kernel and the same catalog, but the HTTP process opens SQLite **read-only**. A single PHP child owns all reservation writes and uses its own inline SQLite checkpointing. The HTTP process and writer share **one server CPU budget**. This mode uses local inherited pipes, not a TCP listener or a service exposed to clients.
+
+The private IPC queue admits at most 128 jobs by default (`WRITE_QUEUE=1..512`, including the in-flight write). Jobs have a 1.5 s deadline; an indeterminate in-flight write fails the writer closed and never generates a success response. Readers continue. A failure may happen after a durable COMMIT and before the HTTP response; retry the exact same reservation with the original idempotency key. Starting a new writer requires restarting the benchmark worker. Child stdout is the bounded protocol; stderr contains diagnostics.
+
+The benchmark's stateless, request-local PSR-15 pipeline uses a Fiber per POST to suspend only while the dedicated writer handles the durable operation. This is **not a general recommendation to suspend arbitrary middleware or share request state**, and does not change the KaririCode Framework. Symfony and the inline default remain synchronous. The writer option is not combined with the external checkpoint mode. Same fixed SQLite floor (3.51.3+) and `synchronous=FULL`; no sharing the file with other benchmark instances.
+
+```sh
+# After installing dependencies and building the corrected SQLite runtime above:
+OUT="$PWD/out-writer-faults" bash persistent/test-durable-writer.sh
+OUT="$PWD/out-writer-mixed" WRITE_MODE=worker ARM=kariricode PROFILES=mixed RATE=2946 \
+  MODE=trial SECONDS_WARM=60 SECONDS_MEASURE=300 PORT=8194 bash persistent/run.sh
+```
+
+The fault test explicitly withholds the child's response after a successful COMMIT, checks that reads remain responsive and the queue refuses excess work, kills the child, and checks replay without duplication after restart. It separately checks timeout and replay. The fault-injection environment settings are for the disposable fixture only. k6 summaries retain read and reservation latency separately as observational metrics, alongside the existing combined verdict. A local single-host experiment is not an isolated capacity claim.

@@ -20,7 +20,7 @@ use Psr\Http\Server\RequestHandlerInterface;
 
 final readonly class CatalogProvider implements ServiceProvider
 {
-    public function __construct(private PDO $db) {}
+    public function __construct(private PDO $db, private Catalog $catalog) {}
 
     public function register(BindableContainer $container): void
     {
@@ -32,7 +32,7 @@ final readonly class CatalogProvider implements ServiceProvider
 
     private function routes(): RouterRequestHandler
     {
-        $catalog = WalCheckpoint::catalog();
+        $catalog = $this->catalog;
         $db = $this->db;
         $action = static function (ServerRequestInterface $request) use ($catalog, $db): ResponseInterface {
             [$status, $data] = $catalog->respond($db,
@@ -71,10 +71,10 @@ final readonly class ApplicationErrors implements MiddlewareInterface
     }
 }
 
-function bootKaririCode(PDO $pdo): Closure
+function bootKaririCode(PDO $pdo, ?Catalog $catalog = null): Closure
 {
     $container = new Container();
-    Application::create(__DIR__, Environment::Production, $container, [new CatalogProvider($pdo)])->boot();
+    Application::create(__DIR__, Environment::Production, $container, [new CatalogProvider($pdo, $catalog ?? WalCheckpoint::catalog())])->boot();
     $kernel = HttpKernel::fromContainer($container, RouterRequestHandler::class, [ApplicationErrors::class]);
     return $kernel->handle(...);
 }
