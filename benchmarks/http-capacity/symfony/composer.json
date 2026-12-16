@@ -1,0 +1,8 @@
+{
+    "name": "kariricode-examples/capacity-symfony",
+    "description": "Version-pinned HTTP capacity comparison adapter",
+    "type": "project",
+    "license": "MIT",
+    "require": { "php": "^8.4", "ext-pdo_sqlite": "*", "symfony/framework-bundle": "^8.2", "symfony/http-kernel": "^8.2", "symfony/routing": "^8.2" },
+    "config": { "platform": { "php": "8.4.28" }, "sort-packages": true }
+}

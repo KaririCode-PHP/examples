@@ -12,28 +12,28 @@ if not __debug__:
     raise SystemExit('Assertions required')
 app = Path(sys.argv[1]).resolve()
 os.environ['APP_ENV'] = 'local'
-secret = 'patient-private-token@example.invalid'
+redaction_fixture = 'patient-private-token@example.invalid'
 
 
 def trace(payload):
     result = subprocess.run(['php', 'app.php', 'trace', 'Quote', payload], cwd=app,
                             capture_output=True, timeout=5)
-    assert secret.encode() not in result.stderr
+    assert redaction_fixture.encode() not in result.stderr
     return panel.parse(result.stderr)
 
 
 success = trace('{"quantity":2}')
 assert success.status == 200 and success.pipeline is not None
-rejection = trace(json.dumps({'quantity': 2, 'token': secret}))
+rejection = trace(json.dumps({'quantity': 2, 'token': redaction_fixture}))
 assert rejection.status == 422 and rejection.durations[1:] == (None, None)
 sample = study.fixture(1, 0)[0]
 event = json.loads(sample)
-bad = [sample[:-1] + ',"status":200}', secret, 'x'*1025, '[]', '{}', 'null']
-for patch in [dict(payload=secret), dict(transport=secret), dict(phase=secret), dict(status=True),
+bad = [sample[:-1] + ',"status":200}', redaction_fixture, 'x'*1025, '[]', '{}', 'null']
+for patch in [dict(payload=redaction_fixture), dict(transport=redaction_fixture), dict(phase=redaction_fixture), dict(status=True),
               dict(elapsedNs=-1), dict(phasesNs={'run':1}), dict(elapsedNs=1),
-              dict(phasesNs=dict(event['phasesNs'], pipeline=secret)),
+              dict(phasesNs=dict(event['phasesNs'], pipeline=redaction_fixture)),
               dict(phasesNs=dict(event['phasesNs'], pipeline=100_000_000)),
-              dict(phasesNs=dict(event['phasesNs'], token=secret))]:
+              dict(phasesNs=dict(event['phasesNs'], token=redaction_fixture))]:
     bad.append(json.dumps(event | patch))
 for line in bad:
     result = subprocess.run([sys.executable, '-B', 'panel.py'], input=line, capture_output=True,
@@ -52,7 +52,7 @@ for data in [success, rejection]:
     canvas = root.winfo_children()[0]
     labels = [canvas.itemcget(item, 'text') for item in canvas.find_all() if canvas.type(item) == 'text']
     assert all(canvas.bbox(item)[0] >= 0 and canvas.bbox(item)[2] <= 720 for item in canvas.find_all())
-    assert str(data.status) in ''.join(labels) and secret not in ''.join(labels)
+    assert str(data.status) in ''.join(labels) and redaction_fixture not in ''.join(labels)
     root.destroy()
 panel.TTL_SECONDS = 1
 root = panel.window(success)

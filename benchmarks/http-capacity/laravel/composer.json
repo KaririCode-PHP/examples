@@ -1,0 +1,8 @@
+{
+    "name": "kariricode-examples/capacity-laravel",
+    "description": "Version-pinned HTTP capacity comparison adapter",
+    "type": "project",
+    "license": "MIT",
+    "require": { "php": "^8.4", "ext-pdo_sqlite": "*", "laravel/framework": "13.47.0" },
+    "config": { "platform": { "php": "8.4.28" }, "sort-packages": true }
+}

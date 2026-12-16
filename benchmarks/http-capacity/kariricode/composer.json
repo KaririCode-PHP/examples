@@ -1,0 +1,17 @@
+{
+    "name": "kariricode-examples/http-capacity",
+    "description": "KaririCode application adapter for the independent HTTP Capacity Benchmark",
+    "type": "project",
+    "license": "MIT",
+    "require": {
+        "php": "^8.4",
+        "ext-pdo_sqlite": "*",
+        "kariricode/dependency-injection": "4.0.0",
+        "kariricode/framework": "4.4.0",
+        "kariricode/http": "4.2.0",
+        "kariricode/router": "4.2.0"
+    },
+    "config": {
+        "sort-packages": true
+    }
+}

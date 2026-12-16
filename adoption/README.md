@@ -25,7 +25,7 @@ Para testar HTTP, execute `composer -d my-orders serve`, abra o endereço acima 
 
 ```bash
 php starter/create.php my-orders
-composer install -d my-orders --no-interaction
+composer install -d my-orders --no-interaction --no-plugins --no-scripts
 composer -d my-orders test
 ```
 
@@ -38,7 +38,7 @@ Use o Sanitizer sem o framework. O exemplo remove espaços e verifica a alteraç
 A saída deve ser Ana. Em um projeto existente, teste o comando de instalação acima em uma branch.
 
 ```bash
-composer install -d adoption --no-interaction
+composer install -d adoption --no-interaction --no-plugins --no-scripts
 php adoption/trim.php
 ```
 
@@ -59,10 +59,18 @@ cd kit
 curl -fsSLo kcode.phar https://github.com/KaririCode-PHP/devkit/releases/download/v1.8.0/kcode.phar
 echo 'ceb1ad0875cf3ddeea85d073d5339d8b768903a0b3b40a8b9b3ce059338d025d  kcode.phar' | sha256sum -c -
 php kcode.phar --version
-php kcode.phar init --skip-install
+php kcode.phar --no-docker init --skip-install
 test -d .kcode
 )
 ```
+
+The CI check `php adoption/check.php` runs the documented blocks in a temporary
+checkout copy. It does not leave generated applications, PHARs or DevKit configuration
+in the working tree.
+
+O comando de CI `php adoption/check.php` executa os blocos documentados em uma
+cópia temporária. Ele não deixa aplicações geradas, PHARs nem configuração do
+DevKit na árvore de trabalho.
 
 ## Status and upgrades · Estado e atualização
 

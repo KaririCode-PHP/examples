@@ -1,0 +1,10 @@
+/kariricode/vendor/
+/out/
+/laravel/vendor/
+/laravel/bootstrap/cache/*.php
+/laravel/storage/
+/symfony/vendor/
+/symfony/var/
+
+/persistent/vendor/
+/persistent/var/

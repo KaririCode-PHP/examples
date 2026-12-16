@@ -1,0 +1,79 @@
+name: HTTP capacity smoke
+on:
+  pull_request:
+    paths: ['benchmarks/http-capacity/**', '.github/workflows/http-capacity.yml']
+  push:
+    branches: [main]
+    paths: ['benchmarks/http-capacity/**', '.github/workflows/http-capacity.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  contract:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['8.4', '8.5']
+    defaults:
+      run:
+        working-directory: benchmarks/http-capacity
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@f3e473d116dcccaddc5834248c87452386958240
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: mbstring, pdo_sqlite, xml
+          coverage: none
+          tools: composer:v2
+      - name: Install checksum-pinned k6
+        run: |
+          tmp=$(mktemp -d)
+          cd "$tmp"
+          curl --fail --silent --show-error --location --retry 3 --max-time 90 \
+            https://github.com/grafana/k6/releases/download/v1.0.0/k6-v1.0.0-linux-amd64.tar.gz \
+            -o k6-v1.0.0-linux-amd64.tar.gz
+          echo '5eb2236bc76a3c5cced12aaf0fd76c4b1ceac5ea040c70388a3d272b46595b59  k6-v1.0.0-linux-amd64.tar.gz' | sha256sum -c -
+          tar -xzf k6-v1.0.0-linux-amd64.tar.gz --strip-components=1 k6-v1.0.0-linux-amd64/k6
+          echo "$tmp" >>"$GITHUB_PATH"
+      - run: make lint
+      - run: make verify-locks
+      - run: php persistent/test-ledger.php "$RUNNER_TEMP/capacity-ledger-test"
+      - run: composer -d kariricode install --no-dev --no-interaction --no-plugins --no-scripts --prefer-dist
+      - run: OUT="$RUNNER_TEMP/capacity-reference" make smoke-reference
+      - run: OUT="$RUNNER_TEMP/capacity-kariricode" make smoke-kariricode
+      - run: composer -d laravel install --no-dev --no-interaction --no-plugins --no-scripts --prefer-dist
+      - run: composer -d symfony install --no-dev --no-interaction --no-plugins --no-scripts --prefer-dist
+      - run: OUT="$RUNNER_TEMP/capacity-laravel" make smoke-laravel
+      - run: OUT="$RUNNER_TEMP/capacity-symfony" make smoke-symfony
+      - run: php test-verdict.php "$RUNNER_TEMP/capacity-kariricode/mixed.summary.json" "$RUNNER_TEMP/capacity-negative"
+      - run: composer -d persistent install --no-dev --no-interaction --no-plugins --no-scripts --prefer-dist
+      - name: Check persistent ReactPHP adapters
+        run: |
+          cpus=$(taskset -pc $$ | awk '{print $NF}')
+          first=${cpus%%[-,]*}
+          last=${cpus##*[-,]}
+          test "$first" != "$last"
+          OUT="$RUNNER_TEMP/capacity-persistent" RATE=40 SECONDS_WARM=5 SECONDS_MEASURE=5 VUS=16 CHECK_CONTRACT=1 STRICT_VERDICT=1 \
+            SERVER_CPU="$first" GENERATOR_CPUS="$last" GENERATOR_PROCS=1 bash persistent/run.sh
+          php persistent/test-verdict.php "$RUNNER_TEMP/capacity-persistent/mixed-kariricode/measure.summary.json" "$RUNNER_TEMP/persistent-verdict"
+      - name: Verify checkpoint sidecar safety on patched SQLite
+        run: |
+          OUT="$RUNNER_TEMP/capacity-sqlite-runtime" bash persistent/build-sqlite-test-runtime.sh
+          export LD_LIBRARY_PATH="$RUNNER_TEMP/capacity-sqlite-runtime${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+          OUT="$RUNNER_TEMP/capacity-checkpoint-faults" bash persistent/test-checkpoint.sh
+      - name: Check dedicated writer acknowledgement and replay on patched SQLite
+        run: |
+          export LD_LIBRARY_PATH="$RUNNER_TEMP/capacity-sqlite-runtime${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+          OUT="$RUNNER_TEMP/capacity-writer-faults" bash persistent/test-durable-writer.sh
+          cpus=$(taskset -pc $$ | awk '{print $NF}')
+          first=${cpus%%[-,]*}
+          last=${cpus##*[-,]}
+          test "$first" != "$last"
+          OUT="$RUNNER_TEMP/capacity-writer-smoke" ARM=kariricode WRITE_MODE=worker PROFILES=mixed \
+            RATE=40 SECONDS_WARM=5 SECONDS_MEASURE=5 VUS=16 CHECK_CONTRACT=1 STRICT_VERDICT=1 \
+            SERVER_CPU="$first" GENERATOR_CPUS="$last" GENERATOR_PROCS=1 bash persistent/run.sh

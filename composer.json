@@ -1,0 +1,12 @@
+{
+    "name": "kariricode-examples/workspace",
+    "description": "Non-published workspace anchor for repository-wide KaririCode DevKit checks",
+    "type": "project",
+    "license": "MIT",
+    "require": {
+        "php": "^8.4"
+    },
+    "config": {
+        "allow-plugins": false
+    }
+}
