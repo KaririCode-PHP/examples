@@ -10,7 +10,7 @@ require __DIR__ . '/Project.php';
 $command = $argv[1] ?? 'doctor';
 $declared = $command === 'doctor' && ($argv[2] ?? '') === '--declared';
 if ($command === 'help' || $command === '--help') {
-    echo "Commands: doctor [--declared], inspect:router, inspect:container, build, openapi, run, trace, add, rollback.\n";
+    echo "Commands: doctor [--declared], inspect:router, inspect:container, build, build:verify ID, openapi, contract:check, run, trace, add, rollback.\n";
     exit;
 }
 $prerequisite = starterPreflight();
@@ -34,6 +34,15 @@ try {
             throw new StarterIssue('Use add NAME[@VERSION] or rollback NAME with optional --apply.');
         }
         echo json_encode(Recipes::change($command, $argv[2], $argc === 4), JSON_THROW_ON_ERROR | JSON_PRETTY_PRINT), PHP_EOL;
+        exit;
+    }
+    if ($command === 'build:verify') {
+        if ($argc !== 3) {
+            throw new StarterIssue('Use build:verify ID with a build digest from this project.');
+        }
+        $candidate = new Starter(null, build: $argv[2]);
+        echo json_encode(['ok' => true, 'id' => $argv[2], 'boot' => 'verified',
+            'providers' => $candidate->bootReport->providers, 'activated' => false], JSON_THROW_ON_ERROR), PHP_EOL;
         exit;
     }
     $build = getenv('APP_BUILD');
@@ -61,6 +70,11 @@ try {
             require __DIR__ . '/Contract.php';
             $result = contract($app->map['http'], $app->access !== null);
             break;
+        case 'contract:check':
+            require __DIR__ . '/Contract.php';
+            $comparison = checkContract(contract($app->map['http'], $app->access !== null));
+            echo json_encode($comparison, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES), PHP_EOL;
+            exit($comparison['ok'] ? 0 : 1);
         case 'run':
         case 'trace':
             $response = $app->console($argv[2] ?? '', $argv[3] ?? '');
