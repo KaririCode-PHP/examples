@@ -14,6 +14,8 @@ generator_cpus=${GENERATOR_CPUS:-2,3,4}
 generator_procs=${GENERATOR_PROCS:-3}
 vus=${VUS:-760}
 mode=${MODE:-smoke}
+strict_verdict=${STRICT_VERDICT:-0}
+[[ $strict_verdict == 0 || $strict_verdict == 1 ]] || exit 2
 order=${ORDER:-kariricode,symfony}
 wal_mode=${WAL_MODE:-inline}
 write_mode=${WRITE_MODE:-inline}
@@ -53,7 +55,7 @@ umask 077
     grep -m1 'model name' /proc/cpuinfo || :
     grep -E '^(MemTotal|SwapTotal)' /proc/meminfo || :
     getconf CLK_TCK
-    sha256sum catalog.php fixture.php preflight.php persistent/{composer.lock,worker.php,kariricode.php,symfony.php,run.sh,load.js,verdict.php,checkpoint.php,WalCheckpoint.php,DurableWriter.php,writer-child.php}
+    sha256sum catalog.php fixture.php preflight.php persistent/{composer.lock,worker.php,kariricode.php,symfony.php,run.sh,load.js,verdict.php,verify-ledger.php,checkpoint.php,WalCheckpoint.php,DurableWriter.php,writer-child.php}
 } >"$OUT/manifest.txt"
 pid=
 maintainer=
@@ -123,6 +125,7 @@ if [[ ${CHECK_CONTRACT:-0} == 1 ]]; then
         audit contract
     done
 fi
+overall=0
 for profile in "${profiles[@]}"; do
     for arm in "${arms[@]}"; do
         dir="$OUT/$profile-$arm"
@@ -131,14 +134,32 @@ for profile in "${profiles[@]}"; do
         sha256sum "$dir/catalog.db" >"$dir/seed.sha256"
         start "$dir/catalog.db"
         phase warm "$warm"
+        warm_status=$rc
         audit before
         before=$count
+        warm_gate=0
+        php persistent/verdict.php "$dir/warm.summary.json" "$warm_status" "$before" >"$dir/warm.verdict.json" || warm_gate=$?
+        printf '%s\n' "$warm_gate" >"$dir/warm.verdict.exit"
         phase measure "$seconds"
         stop
         audit after
-        verdict=0
-        php persistent/verdict.php "$dir/measure.summary.json" "$rc" "$((count-before))" >"$dir/verdict.json" || verdict=$?
-        printf '%s\n' "$verdict" >"$dir/verdict.exit"
-        printf '%s %s %s => verdict=%s\n' "$rate" "$profile" "$arm" "$verdict"
+        measure_gate=0
+        php persistent/verdict.php "$dir/measure.summary.json" "$rc" "$((count-before))" >"$dir/verdict.json" || measure_gate=$?
+        printf '%s\n' "$measure_gate" >"$dir/measure.verdict.exit"
+        qualified=0
+        if [[ $warm_gate -ge 2 || $measure_gate -ge 2 ]]; then
+            qualified=2
+        elif [[ $warm_gate -ne 0 || $measure_gate -ne 0 ]]; then
+            qualified=1
+        else
+            php persistent/verify-ledger.php "$dir/catalog.db" "$dir/warm.summary.json" "$dir/measure.summary.json" \
+                >"$dir/ledger.json" 2>"$dir/ledger.log" || qualified=$?
+        fi
+        printf '%s\n' "$qualified" >"$dir/verdict.exit"
+        printf '%s %s %s => warm=%s measurement=%s qualified=%s\n' "$rate" "$profile" "$arm" "$warm_gate" "$measure_gate" "$qualified"
+        if [[ $qualified -gt $overall ]]; then overall=$qualified; fi
     done
 done
+# Exploratory callers keep all failed/ranked arms. Infra errors are never silently successful.
+if [[ $overall -ge 2 ]]; then exit 2; fi
+if [[ $strict_verdict == 1 ]]; then exit "$overall"; fi

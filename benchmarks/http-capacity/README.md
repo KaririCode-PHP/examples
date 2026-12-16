@@ -22,7 +22,7 @@ The seed contains IDs 1–10,000, price in integer cents = 1,000 + ID, opening s
 | Health | `GET /health`: 200 with `{"ok":true}` after a DB query. Health is only a readiness probe, never part of scored load. |
 | List | `GET /products?after=ID`: 200 with `items` containing up to 20 rows ordered by ID, strictly after the cursor. Default cursor 0, valid 0–10,000. |
 | Detail | `GET /products/{id}`: 200 with current integer `id`, `price_cents` and `stock`, or 404 for a missing positive ID. The list uses the same fields. |
-| Reserve | `POST /reservations`, JSON with integer `product_id` (1–10,000) and `qty` (1–10), `Idempotency-Key` restricted to 1–80 alphanumeric/underscore/hyphen characters. On durable success return 201 with `key`, `product_id`, `qty`. An identical replay returns 200 with the same body and no new subtraction. Reuse with different input returns 409. Invalid input returns 400; insufficient stock returns 409. |
+| Reserve | `POST /reservations`, JSON body up to 4096 bytes with integer `product_id` (1–10,000) and `qty` (1–10), `Idempotency-Key` restricted to 1–80 alphanumeric/underscore/hyphen characters. On durable success return 201 with `key`, `product_id`, `qty`. An identical replay returns 200 with the same body and no new subtraction. Reuse with different input returns 409. Invalid input returns 400; insufficient stock returns 409. |
 
 For every product after every run: `opening_stock = current_stock + sum(committed reservation quantities)`; no orphan reservation. Compare the change in database row count with acknowledged writes. Every response is JSON, and exact field values and types used by the workload must match; whitespace or object-key ordering is not the benchmark.
 
@@ -89,3 +89,9 @@ OUT="$PWD/out-pilot" SERVER_CPU=0 LOAD_CPU=2 bash pilot.sh
 `pilot.sh` runs Nginx plus four PHP-FPM workers on one logical CPU, PHP OPcache enabled and JIT off, and k6 on another logical CPU. It binds HTTP and FastCGI to loopback only, uses fresh SQLite databases and rotates the three application arms for each workload. It stores dataset hashes, environment and order, k6 summaries, status, audit logs and verdicts. Default: three blocks, one offered rate of 200 operations/s, 5-second warm-up and 10-second measured windows. For production use, never deploy these small fixtures or expose FastCGI directly. The pilot has no isolated generator, enforced RAM limit, or boundary sweep. At a fixed offered rate, identical valid throughput means all accepted the same load, not that they have equal maximum capacity. Treat latency numbers as exploratory, not as a ranking or marketing claim.
 
 See the [common persistent-runtime experiment](persistent/README.md) for the ReactPHP comparison.
+
+## Engineering and measurement gates
+
+Use `make lint verify-locks` for the PHP and Bash sources and the four independent Composer locks. Advisory checks use the locks, not floating dependency resolution; exact framework pins are intentional. The Examples workspace uses a checksum-pinned [KaririCode DevKit 1.8.0](https://github.com/KaririCode-PHP/devkit/releases/tag/v1.8.0) credential scan in CI. The workspace manifest anchors project discovery; it is not a fifth benchmark adapter. Run the same command from the repository root with a verified PHAR: `php /path/to/kcode.phar --no-docker secret:scan`. Do not substitute the component-library assurance profiles for the fixture-specific contract, recovery and load checks.
+
+The persistent runner distinguishes the warm-up, measured request gate and exact durable ledger. Inspect all three before reporting a result. See [methodology and interpretation](METHODOLOGY.md).

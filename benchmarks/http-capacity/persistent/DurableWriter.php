@@ -10,7 +10,6 @@ use React\Stream\WritableResourceStream;
 final class DurableWriter
 {
     public const int MAX_FRAME = 8192;
-    public const int MAX_BODY = 4096;
     private const int DEADLINE_NS = 1_500_000_000;
 
     private mixed $process;
@@ -54,7 +53,7 @@ final class DurableWriter
         if ($fiber === null) {
             throw new LogicException('Writer reservations require per-request coroutine isolation.');
         }
-        if (strlen($body) > self::MAX_BODY || strlen($key) > 80) {
+        if (strlen($body) > Catalog::MAX_RESERVATION_BODY || strlen($key) > 80) {
             return [400, ['error' => 'invalid_request']];
         }
 

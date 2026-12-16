@@ -8,6 +8,10 @@ try {
     $m = $s['data']['metrics'];
     $required = fn (string $metric, string $field): float => is_numeric($m[$metric]['values'][$field] ?? null)
         ? (float) $m[$metric]['values'][$field] : throw new RuntimeException("missing metric $metric.$field");
+    if (!is_int($s['rate'] ?? null) || $s['rate'] < 1 || $s['rate'] > 100000 || !is_int($s['seconds'] ?? null)
+        || $s['seconds'] < 1 || $s['seconds'] > 3600 || !in_array($s['profile'] ?? null, ['read', 'mixed'], true)) {
+        throw new RuntimeException('Invalid arrival-rate schedule.');
+    }
     $n = $s['rate'] * $s['seconds'];
     $outside = $required('outside_budget', 'count');
     $attempted = $required('attempts', 'count');
@@ -20,8 +24,9 @@ try {
     $p99 = $required('http_req_duration', 'p(99)');
     $gate = $exit === '0' && ctype_digit($newReservations) && $drops === 0.0 && $attempted === (float) $n
         && $required('http_reqs', 'count') === $attempted && $required('iterations', 'count') === $attempted + $outside
-        && $accepted <= $attempted && $accepted / $attempted > 0.99 && $errors < 0.01
-        && $p95 < 100 && $p99 < 250 && $writes === $expectedWrites
+        && $accepted <= $attempted && $accepted / $attempted > 0.99 && $errors >= 0 && $errors < 0.01
+        && $p95 >= 0 && $p95 <= $p99 && $p95 < 100 && $p99 < 250 && $writes === $expectedWrites
+        && $expectedWrites === (float) ($s['profile'] === 'mixed' ? intdiv($n, 20) : 0)
         && (float) $newReservations === $writes;
     echo json_encode([
         'mode' => $s['mode'], 'phase' => $s['phase'], 'profile' => $s['profile'], 'run' => $s['run'],

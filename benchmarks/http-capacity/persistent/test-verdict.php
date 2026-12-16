@@ -20,6 +20,7 @@ $cases = [
     'extra-http-request' => [false, $writes, 'http_reqs', 'count', 1],
     'write-not-acknowledged' => [false, $writes - 1, 'reservation_ack', 'count', -1],
     'write-not-persisted' => [false, $writes - 1, null, null, null],
+    'incorrect-declared-write-count' => [false, $writes - 1, 'expected_writes', 'count', -1],
     'dropped' => [false, $writes, 'dropped_iterations', 'count', 1],
 ];
 foreach ($cases as $name => [$expected, $rows, $metric, $field, $delta]) {
@@ -27,6 +28,9 @@ foreach ($cases as $name => [$expected, $rows, $metric, $field, $delta]) {
     $m = &$s['data']['metrics'];
     if ($metric !== null) {
         $m[$metric]['values'][$field] = ($m[$metric]['values'][$field] ?? 0) + $delta;
+    }
+    if ($name === 'incorrect-declared-write-count') {
+        --$m['reservation_ack']['values']['count'];
     }
     if ($name === 'extra-arrival-not-sent') {
         ++$m['iterations']['values']['count'];

@@ -6,6 +6,7 @@ final class Catalog
 {
     public const int PRODUCTS = 10000;
     public const int STOCK = 1000000;
+    public const int MAX_RESERVATION_BODY = 4096;
     public function __construct(private readonly ?Closure $admitWrite = null, private readonly ?Closure $offloadWrite = null) {}
 
 
@@ -64,6 +65,9 @@ final class Catalog
             return $item ? [200, $item] : [404, ['error' => 'not_found']];
         }
         if ($method === 'POST' && $path === '/reservations') {
+            if (strlen($body) > self::MAX_RESERVATION_BODY) {
+                return [400, ['error' => 'invalid_request']];
+            }
             if ($this->offloadWrite !== null) {
                 return ($this->offloadWrite)($key, $body);
             }

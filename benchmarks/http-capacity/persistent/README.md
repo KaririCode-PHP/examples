@@ -53,3 +53,11 @@ OUT="$PWD/out-writer-mixed" WRITE_MODE=worker ARM=kariricode PROFILES=mixed RATE
 ```
 
 The fault test explicitly withholds the child's response after a successful COMMIT, checks that reads remain responsive and the queue refuses excess work, kills the child, and checks replay without duplication after restart. It separately checks timeout and replay. The fault-injection environment settings are for the disposable fixture only. k6 summaries retain read and reservation latency separately as observational metrics, alongside the existing combined verdict. A local single-host experiment is not an isolated capacity claim.
+
+## Exit status and durable ledger
+
+`verdict.json` and `measure.verdict.exit` report the **measurement** only; `warm.verdict.json` and `warm.verdict.exit` report warm-up. The arm's **combined** decision is `verdict.exit`: both phases must pass, then the deterministic reservation ledger is checked against the intact SQLite database. `ledger.json` records the expected and observed sets' sizes once membership checks pass, and `ledger.log` keeps verifier errors. This explicitly requires a qualifying warm-up; intentionally overloaded warm-ups belong in a diagnostic run, not a qualifying arm.
+
+The runner saves all attempted arm results. A shell exit of 2 means that a reducer, input or other evidence step failed to complete; an arm exit of 1 means that a measured or durability gate failed. With `STRICT_VERDICT=1`, used by CI, the script also returns 1 for any rejected arm. Without strict mode, a completed exploratory run with rejected measurements still emits exit 0, so read each arm's `verdict.exit` rather than inferring success from the process status.
+
+For an already captured trial using the persistent load script, after the target stops and both summaries are available: `php persistent/verify-ledger.php /path/to/catalog.db warm.json measure.json`. The check matches every durable key, product and quantity, not only a row total. Keep the fixture audit of stock sums and foreign keys as well. This does not certify a power-loss recovery scenario.
