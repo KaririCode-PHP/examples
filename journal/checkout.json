@@ -13,7 +13,7 @@
       "category": "Comércio",
       "tag": "Idempotência",
       "title": "Uma compra, duas tentativas.",
-      "deck": "Uma compra confirmada devolve o recibo original quando a tentativa é repetida. A chave da compra permite conferir por que o segundo pedido não debita a carteira.",
+      "deck": "Se a resposta se perder, a compra pode ser repetida com a mesma chave. Rode o checkout em PHP e confira por que o segundo pedido não cobra de novo.",
       "scope": "A demonstração PHP executa a compra, o replay e o conflito em SQLite. HTTP, outbox, conector, broker e worker são uma extensão ilustrativa. A entrega assíncrona pode ocorrer antes da resposta."
     }
   },

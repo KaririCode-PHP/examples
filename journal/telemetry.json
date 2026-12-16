@@ -6,14 +6,14 @@
       "category": "IoT",
       "tag": "Events",
       "title": "The reading that arrived early.",
-      "deck": "Reading 4 arrives before 3, so the checkpoint stays at 2. Follow the two arrivals that restore the sequence.",
+      "deck": "Reading 4 arrives before 3, so the checkpoint stays at 2. Run the PHP example and see how two later arrivals restore the original sequence.",
       "scope": "PHP processes a generator and persists the checkpoint and alerts in SQLite. The sensor connection, broker, acknowledgements and replay protocol are illustrative."
     },
     "pt-BR": {
       "category": "IoT",
       "tag": "Eventos",
       "title": "A leitura que chegou cedo.",
-      "deck": "A leitura 4 chega antes da 3, e o cursor permanece em 2. Acompanhe as duas entregas que recompõem a sequência.",
+      "deck": "A leitura 4 chega antes da 3 e o cursor fica em 2. Rode o exemplo em PHP e veja como duas novas entregas recuperam a sequência na ordem certa.",
       "scope": "A aplicação usa um gerador PHP e persiste cursor e alerta em SQLite. O broker e as confirmações de rede ilustram um transporte possível. A reordenação requer suporte da origem."
     }
   },

@@ -7,6 +7,14 @@ import { editions, validateEditions } from './stories.mjs'
 import { english } from './english.mjs'
 
 const allEditions = editions()
+for (const locale of ['en', 'pt-BR']) {
+  for (const { key, deck } of editions(locale)) {
+    assert.ok(deck.length >= 120 && deck.length <= 155, `${locale} ${key}: description length`)
+    const words = deck.trim().split(/\s+/).length
+    assert.ok(words >= 20 && words <= 70, `${locale} ${key}: visible introduction length`)
+  }
+}
+
 const labs = allEditions.filter(({ lab }) => lab).map(({ key }) => key)
 const plainEdition = { key: 'plain', interactive: false, featured: false, lab: false, difficulty: 'introductory', related: [] }
 const plainMeta = { title: 'A short note', deck: 'No animation needed.', category: 'Notes', tag: 'Read' }
