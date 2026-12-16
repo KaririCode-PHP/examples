@@ -28,6 +28,8 @@ ${sample}
 | \`replayed 2500\` | Buyer, purchase key, normalized SKU and quantity match. | Return the receipt without another write. |
 | \`conflict -\` | The third attempt changes the quantity under the same key. | Keep the receipt and leave the ledger unchanged. |
 
+[Checkout](../src/Commerce/Checkout.php) returns \`null\` for invalid input or a purchase decision. A conflict is a decision, not invalid input. The demo reads the status and amount without reaching into pipeline state.
+
 [Basket](../src/Commerce/Basket.php) accepts the purchase key, SKU and units. Input preparation turns \`" book "\` into \`"BOOK"\`. The buyer comes from trusted context, and the catalog supplies the price in cents. [Wallet](../src/Sqlite/Wallet.php) checks the receipt before changing stock.
 
 The demo uses one catalog. The [suite](../tests/run.php) repeats the purchase at a changed unit price and verifies that the original 2,500 cents are returned.
