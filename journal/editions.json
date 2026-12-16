@@ -1,0 +1,5 @@
+[
+  {"key":"checkout","featured":true,"interactive":true,"lab":true,"difficulty":"introductory","related":["telemetry","workspace"]},
+  {"key":"telemetry","featured":false,"interactive":true,"lab":true,"difficulty":"intermediate","related":["workspace","checkout"]},
+  {"key":"workspace","featured":false,"interactive":true,"lab":true,"difficulty":"intermediate","related":["checkout","telemetry"]}
+]

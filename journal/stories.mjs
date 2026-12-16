@@ -1,13 +1,43 @@
 import { readFileSync } from 'node:fs'
 import { compile } from './visualizer/index.mjs'
-export function editions(locale = 'en') {
-  return ['checkout', 'telemetry', 'workspace'].map((key, i) => {
-    const spec = JSON.parse(readFileSync(new URL(key + '.json', import.meta.url)))
+
+const readJson = (file) => JSON.parse(readFileSync(new URL(file, import.meta.url), 'utf8'))
+const difficulties = new Set(['introductory', 'intermediate', 'advanced'])
+const slug = /^[a-z][a-z0-9-]*$/
+
+export function validateEditions(entries) {
+  if (!Array.isArray(entries) || !entries.length) throw Error('Empty Journal editions')
+  const keys = new Set()
+  for (const entry of entries) {
+    if (!entry || typeof entry.key !== 'string' || !slug.test(entry.key) || keys.has(entry.key) ||
+      ['featured', 'interactive', 'lab'].some((flag) => typeof entry[flag] !== 'boolean') ||
+      !difficulties.has(entry.difficulty) || !Array.isArray(entry.related) || entry.related.length > 3 ||
+      new Set(entry.related).size !== entry.related.length) {
+      throw Error('Invalid or duplicate Journal edition: ' + entry?.key)
+    }
+    keys.add(entry.key)
+  }
+  for (const { key, related } of entries) {
+    if (related.some((other) => other === key || !keys.has(other))) throw Error('Invalid related edition: ' + key)
+  }
+  return entries
+}
+
+export function editions(locale = 'en', entries = readJson('editions.json'), loadSpec = (key) => readJson(key + '.json')) {
+  if (!['en', 'pt-BR'].includes(locale)) throw Error('Unsupported Journal locale: ' + locale)
+  return validateEditions(entries).map((entry, i) => {
+    const spec = loadSpec(entry.key)
+    const meta = spec?.meta?.[locale]
+    if (spec?.key !== entry.key || !meta ||
+      ['title', 'deck', 'category', 'tag'].some((name) => typeof meta[name] !== 'string' || !meta[name].trim()) ||
+      (entry.interactive && (typeof meta.scope !== 'string' || !meta.scope.trim()))) {
+      throw Error('Incomplete Journal metadata: ' + entry.key + ' (' + locale + ')')
+    }
+    const { title, deck, category, tag, scope } = meta
     return {
-      key,
-      file: i ? key + '.html' : 'index.html',
-      ...spec.meta[locale],
-      ...compile(spec, locale),
+      ...entry, title, deck, category, tag, scope,
+      file: i ? entry.key + '.html' : 'index.html',
+      ...(entry.interactive ? compile(spec, locale) : {}),
     }
   })
 }
