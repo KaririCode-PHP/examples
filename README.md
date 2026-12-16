@@ -9,7 +9,10 @@ for three domain workflows or [create an HTTP project](#start-a-local-orders-pro
 
 ## Guia de campo · Artigos em português
 
-Explore os fluxos no [Engineering Journal](journal/README.md). Compare uma resposta perdida com um ACK perdido e acompanhe cada etapa da recuperação.
+Explore os fluxos no [Engineering Journal](journal/README.md). Os exemplos PHP
+executam as operações em SQLite; as simulações do Journal explicam a interação
+com clientes e brokers. Cada artigo liga a saída aos testes e explicita o que
+o cenário não comprova.
 
 | Pergunta | Conceito | Código |
 | --- | --- | --- |

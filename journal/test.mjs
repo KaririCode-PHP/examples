@@ -1,8 +1,25 @@
 import "./visualizer/test.mjs"
 import assert from 'node:assert/strict'
+import { readFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { chromium } from 'playwright'
 import { editions } from './stories.mjs'
+import { english } from './english.mjs'
+
+const labs = ['checkout', 'telemetry', 'workspace']
+const verifiedBlocks = (article) => [...article.matchAll(/^```(?:php|text)\n[\s\S]*?^```$/gm)]
+  .map(([block]) => block)
+for (const key of labs) {
+  const source = await readFile(`../field-guide/articles/${key}.md`, 'utf8')
+  const blocks = verifiedBlocks(source)
+  assert.equal(blocks.length, 2, key)
+  assert.deepEqual(verifiedBlocks(english(key, source)), blocks, key)
+  for (const locale of ['en', 'pt-BR']) {
+    const file = editions(locale).find((story) => story.key === key).file
+    const rendered = await readFile(`dist/${locale === 'en' ? '' : 'pt-br/'}${file}`, 'utf8')
+    assert.equal((rendered.match(/<h1[\s>]/g) ?? []).length, 1, `${locale}: ${key}`)
+  }
+}
 
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH })
 try {

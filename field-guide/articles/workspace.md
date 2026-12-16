@@ -2,12 +2,13 @@
 
 **SaaS · Isolamento entre organizações, autorização e escrita concorrente**
 
-Ana edita o projeto 7 da organização `north`. Leo tem um projeto 7 em
-`south`. Ana abre duas abas. Na primeira, renomeia o projeto. Na segunda,
-tenta gravar uma versão que já perdeu a validade.
+A primeira edição altera apenas o projeto 7 de `north`. A segunda aba
+envia a versão antiga e não grava. Um pedido com `tenant: south` é
+rejeitado na entrada porque a organização não é um campo editável.
 
-São duas perguntas independentes. A pessoa ainda pode editar esse
-projeto? E o conteúdo que ela leu ainda é o atual?
+A escrita depende de duas condições independentes: Ana ainda tem
+permissão para editar o projeto e a versão enviada ainda é a atual.
+O projeto 7 da outra organização fica intacto.
 
 ## Execute as três tentativas
 
@@ -50,6 +51,14 @@ unchanged version=-
 invalid
 ```
 
+## Confira o resultado de cada tentativa
+
+| Saída | Interpretação |
+| --- | --- |
+| `renamed version=2` | O projeto 7 de `north` passa de versão 1 para 2 e recebe o slug `solar-lab`. |
+| `unchanged version=-` | A segunda tentativa ainda exige a versão 1; nenhuma linha é alterada. |
+| `invalid` | A entrada extra `tenant` é rejeitada antes da execução do fluxo. |
+
 ## O que o cliente pode decidir
 
 [Rename](../src/Workspace/Rename.php) declara três campos. O identificador
@@ -75,7 +84,7 @@ projeto inexistente. A escolha evita confirmar a existência de um projeto
 fora do escopo. Uma interface que precise explicar conflitos pode oferecer
 uma nova leitura autorizada antes de mostrar as diferenças.
 
-## Faça a permissão desaparecer
+## Confira a revogação na suíte
 
 Em [tests/run.php](../tests/run.php), a suíte remove a permissão de Ana
 depois da primeira gravação e reutiliza a mesma instância do fluxo. Mesmo

@@ -10,9 +10,9 @@ export function english(key, source) {
     '\n\n**Expected output**\n\n' +
     output
   return {
-    checkout: `Ana orders two books at BRL 12.50 each. The database commits, but the response gets lost. By the time she retries, the price is BRL 20. Which amount should the shop return?
+    checkout: `A repeated purchase returns the original receipt without charging the buyer again. A different quantity under the same purchase key returns \`conflict\` and leaves the ledger unchanged.
 
-BRL 25. The receipt records the original purchase. Its identity combines the trusted buyer with the purchase key.
+Ana buys two books at BRL 12.50 each. If the commit succeeds but the response goes missing, the replay returns BRL 25 even if the books later cost BRL 20 each. The trusted buyer and purchase key identify the receipt.
 
 ## Start with a disposable database
 
@@ -20,11 +20,17 @@ Ana starts with BRL 50 and the store has five books. All three calls share one d
 
 ${sample}
 
-## Read the operation backwards
+## Check all three decisions
 
-Start with the receipt. A retry needs the original amount, even if the catalog changed. A different quantity under the same key conflicts with the recorded intent. Compare the normalized SKU and quantity before returning a previous result.
+| Output | Meaning | Ledger effect |
+| --- | --- | --- |
+| \`paid 2500\` | The first attempt records a BRL 25 receipt. | Debit BRL 25 and reserve two books. |
+| \`replayed 2500\` | Buyer, purchase key, normalized SKU and quantity match. | Return the receipt without another write. |
+| \`conflict -\` | The third attempt changes the quantity under the same key. | Keep the receipt and leave the ledger unchanged. |
 
-The input attributes keep preparation close to the fields. The ARFA flow carries prepared values between stages. Buyer identity comes from trusted context and the store supplies prices in cents.
+[Basket](../src/Commerce/Basket.php) accepts the purchase key, SKU and units. Input preparation turns \`" book "\` into \`"BOOK"\`. The buyer comes from trusted context, and the catalog supplies the price in cents. [Wallet](../src/Sqlite/Wallet.php) checks the receipt before changing stock.
+
+The demo uses one catalog. The [suite](../tests/run.php) repeats the purchase at a changed unit price and verifies that the original 2,500 cents are returned.
 
 ## Break the debit
 
@@ -32,14 +38,14 @@ Open [Wallet](../src/Sqlite/Wallet.php). Stock must be available before the rese
 
 Replace Ana’s identifier with \`leo\`. Leo has BRL 1. No attempt should consume stock. The [tests](../tests/run.php) also force a receipt failure after the debit and inspect all three tables before retrying.
 
-## Where the guarantee ends
+## What this example does not cover
 
-Only successful purchases leave receipts. A declined purchase can succeed after a top-up. The wallet, stock and receipts share a SQLite connection. An external payment provider needs its own payment identity and reconciliation for uncertain outcomes. A local rollback cannot reverse a remote charge.
+Only successful purchases leave receipts. A declined purchase can succeed after a top-up. The wallet, stock and receipts share a SQLite transaction. An external payment provider needs its own payment identity and reconciliation for uncertain outcomes. A local rollback cannot reverse a remote charge.
 
 [Next · A missing sensor reading](telemetry.md)`,
-    telemetry: `An oven sends a sample at each interval. One packet repeats and another arrives late. Acknowledging the highest number seen could hide the moment when the oven cooled and heated up again.
+    telemetry: `Reading 4 arrives before reading 3, so the consumer leaves the checkpoint at 2. It accepts reading 4 when the source resends it after reading 3 is stored. The checkpoint is the last consecutive stored reading, not the largest number seen.
 
-Advance only through consecutive stored readings. Device identity comes from the trusted connection. Sequence numbers are local to that device.
+Sequence numbers belong to one device. This demo supplies the identity \`oven-3\` outside the payload. It does not authenticate sensors or send network acknowledgements.
 
 ## Follow the checkpoint
 
@@ -47,7 +53,7 @@ The protocol counts tenths of a degree Celsius. A reading of 795 means 79.5 °C.
 
 ${sample}
 
-## The fourth line explains the decision
+## Check the checkpoint after each attempt
 
 | Input | Decision | Reason |
 | --- | --- | --- |
@@ -55,27 +61,35 @@ ${sample}
 | 2, 801 | alert | The temperature crossed the threshold. |
 | 2, 801 | duplicate | The sample is already durable. |
 | 4, 812 | gap | Reading 3 is missing. The checkpoint stays at 2. |
-| 3, 810 | recorded | Continuity is restored. |
+| 3, 810 | recorded | The consumer stores the missing reading. The oven stays hot, so there is no new alert. |
 | 4, 812 | recorded | The replay arrives while the oven is still hot. |
 
 [Checkpoint](../src/Telemetry/Checkpoint.php) decides without opening a connection. [SensorLog](../src/Sqlite/SensorLog.php) commits the cursor and alert together. If the alert insert fails, the retry finds the previous cursor.
 
 Change reading 3 to 790. The last line now emits a second alert. Without recovering the gap the consumer would never have seen the cooldown.
 
-## Bound memory during continuous consumption
+## Incremental consumption and limits
 
-[Stream](../src/Telemetry/Stream.php) pulls from an iterable only as the consumer advances. The ARFA flow carries \`FlowResult::next\` with payload history disabled. The [tests](../tests/run.php) stop an infinite source after 10,000 items using a second adapter and check the count.
+[Stream](../src/Telemetry/Stream.php) pulls from an iterable only as the consumer advances. The ARFA flow carries \`FlowResult::next\` with payload history disabled. The [tests](../tests/run.php) stop an infinite source after 10,000 items and check the count. This does not measure system memory bounds or broker throughput.
 
 The store remembers the latest sample per device. A different temperature at the current sequence conflicts. Older samples return \`stale\` without historical comparison. Recovery requires replay support. A counter reset requires a new device epoch. The application owns transport, alert dispatch and retention.
 
 [Next · Two companies, one project ID](workspace.md)`,
-    workspace: `Ana edits project 7 in north. Leo has a project 7 in south. Ana opens two tabs, renames the project in one and submits an obsolete version in the other.
+    workspace: `The first edit changes only project 7 in \`north\`. The second tab submits an outdated version and writes nothing. A request containing \`tenant: south\` is rejected because the tenant is not a writable input.
 
-Two questions matter at write time. Can Ana still edit the project? Is she editing the version she actually read?
+Two conditions must hold when the database writes: Ana still has permission and the version she submitted is current. The other organization's project 7 stays unchanged.
 
 ## Run the three attempts
 
 ${sample}
+
+## Check the result of each attempt
+
+| Output | Meaning |
+| --- | --- |
+| \`renamed version=2\` | Project 7 in \`north\` advances from version 1 to 2 and stores the slug \`solar-lab\`. |
+| \`unchanged version=-\` | The second attempt still asks for version 1. No row changes. |
+| \`invalid\` | The extra \`tenant\` field is rejected before the flow runs. |
 
 ## What can the client decide?
 
@@ -89,9 +103,11 @@ The input excludes actor and tenant. The third request adds an extra field and f
 
 The public result \`unchanged\` covers a missing permission, stale version or absent project. This avoids disclosing projects outside the caller’s scope. Offer a fresh authorized read before showing differences.
 
-## Revoke permission
+## Check revocation in the suite
 
 The [tests](../tests/run.php) revoke Ana’s permission after the first write and reuse the same flow instance. Even the correct version cannot authorize the next attempt. Check that Leo’s project in the other organization keeps its name.
+
+The database is disposable. Production authentication, durable auditing and shared-database access policy require separate validation.
 
 [Next · A purchase retry](checkout.md)`,
   }[key]

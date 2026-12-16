@@ -2,13 +2,14 @@
 
 **Comércio · Idempotência, estoque e pagamento com saldo pré-pago**
 
-Ana compra dois livros de R$ 12,50. O saldo é debitado e o banco confirma a
-transação. A resposta se perde. Quando o aplicativo envia o pedido de novo,
-qual valor a loja deve devolver se o livro agora custa R$ 20,00?
+Ao repetir uma compra concluída com a mesma chave e os mesmos itens, a
+loja devolve o recibo original sem cobrar de novo. Se a quantidade mudar
+sob a mesma chave, a operação retorna `conflict` sem gravar.
 
-Neste exemplo, R$ 25,00. O preço da primeira compra está no recibo. Para
-encontrá-lo, a loja usa a identidade de Ana e a chave da tentativa, mesmo
-que o catálogo tenha mudado.
+Ana compra dois livros de R$ 12,50. Se a transação for confirmada e a
+resposta se perder, o valor continua sendo R$ 25,00, mesmo que cada livro
+passe a custar R$ 20,00. O recibo guarda o valor pago. A identidade de Ana
+e a chave da compra localizam o recibo.
 
 ## Execute em uma base descartável
 
@@ -53,22 +54,22 @@ replayed 2500
 conflict -
 ```
 
-## Leia a operação de trás para frente
+## Confira as três decisões
 
-Na terceira linha, a quantidade passou de dois para três com a mesma
-chave. Retornar o recibo antigo esconderia a alteração. Criar outro débito
-permitiria cobrar duas vezes. A decisão `conflict` exige que o cliente
-resolva a divergência.
+| Saída | O que aconteceu | Efeito no saldo e no estoque |
+| --- | --- | --- |
+| `paid 2500` | A primeira tentativa gravou o recibo de R$ 25,00. | Debitou R$ 25,00 e retirou dois livros. |
+| `replayed 2500` | A segunda encontrou o mesmo comprador, chave, SKU normalizado e quantidade. | Devolveu o recibo, sem nova alteração. |
+| `conflict -` | A terceira tentou comprar três livros usando a mesma chave. | Manteve o recibo e não gravou. |
 
-Na segunda linha, comprador, chave, SKU e quantidade coincidem. A leitura
-do recibo precede qualquer alteração em estoque ou saldo. O preço calculado
-para esta tentativa pode até ser diferente. A resposta usa os centavos do
-recibo original.
+[Basket](../src/Commerce/Basket.php) aceita a chave, o SKU e as unidades.
+A preparação normaliza `" book "` para `"BOOK"`. O comprador vem do
+contexto, e o catálogo fornece o preço. Antes de alterar o estoque,
+[Wallet](../src/Sqlite/Wallet.php) verifica se já existe recibo.
 
-Na primeira linha, [Basket](../src/Commerce/Basket.php) aceita apenas
-chave, SKU e unidades. O SKU recebe `trim` e `upper_case` antes da validação.
-Por isso `" book "` e `"BOOK"` identificam o mesmo produto. O comprador
-vem do contexto confiável. O preço em centavos vem do catálogo da loja.
+O comando acima usa um catálogo fixo. A [suíte](../tests/run.php) executa
+a repetição com o preço unitário alterado e confere que o valor devolvido
+continua sendo 2.500 centavos.
 
 ## A falha que vale a pena provocar
 
@@ -82,11 +83,11 @@ pode consumir estoque. A [suíte](../tests/run.php) vai além e força uma
 falha na gravação do recibo, depois do débito. Ela confere as três tabelas
 antes de repetir a compra.
 
-## Onde termina a garantia
+## O que o exemplo não cobre
 
 O exemplo guarda recibos de compras concluídas. Uma recusa por saldo
 insuficiente pode virar aprovação após uma recarga. A carteira, o estoque
-e os recibos usam a mesma conexão SQLite. Uma adquirente externa exigiria
+e os recibos usam a mesma transação SQLite. Uma adquirente externa exigiria
 identidade de pagamento no provedor, reconciliação e recuperação de
 respostas incertas. Um rollback local não desfaz uma cobrança remota.
 

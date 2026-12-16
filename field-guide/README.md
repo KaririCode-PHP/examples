@@ -1,9 +1,10 @@
 # ARFA field guide · FL-11
 
-A purchase can be retried, a sensor can skip an event and a project can
-change while an editor has two tabs open. These examples use the released
-KaririCode framework and a small **experimental** compiler in this project.
-The compiler is local example code. It introduces no framework API.
+Run three ARFA workflows and check what the application actually commits:
+one debit for repeated checkout, no checkpoint advance across a gap,
+and no write from a stale or unauthorized edit. The workflows use the
+released KaririCode Framework and an experimental compiler scoped to this
+guide. The compiler does not add a public framework API.
 
 | Read in Portuguese | Run | Check |
 | --- | --- | --- |
@@ -136,9 +137,28 @@ tasks. Automated parity tests alone cannot establish readability.
 
 ### Publishing
 
-The Portuguese articles are source drafts for kariricode.org. Each has
+The Portuguese articles feed the Engineering Journal. The version shown
+on kariricode.org comes from the revision pinned by the Documentation portal. Each has
 a runnable source block and its exact output. [The article checks](tests/articles.php)
 compare these with the demos, execute the PHP in separate processes and
 verify local paths. Before publication, pin source links to the reviewed
 commit and repeat the tests. Keep the failure case and the limits with
 each example.
+
+### Editorial checklist
+
+Use the KaririCode Documentation standard: put the behavior first and
+give readers a way to verify it. Each study should make these distinctions
+explicit:
+
+- **Setup:** name the working directory, dependencies and disposable data.
+- **Observation:** show the real output and explain what each relevant
+  line means for stored state.
+- **Counterexample:** identify the test or give a small change that exercises
+  failure, then say what must remain unchanged.
+- **Scope:** separate the runnable PHP, controlled tests and illustrative
+  transport steps. Link the evidence; do not generalize a fixture into a
+  production guarantee.
+- **English and Portuguese:** keep contracts, results and limitations
+  equivalent. Keep executable snippets and their output identical to the
+  verified PHP source.
