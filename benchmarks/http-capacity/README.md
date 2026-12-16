@@ -87,3 +87,5 @@ OUT="$PWD/out-pilot" SERVER_CPU=0 LOAD_CPU=2 bash pilot.sh
 ```
 
 `pilot.sh` runs Nginx plus four PHP-FPM workers on one logical CPU, PHP OPcache enabled and JIT off, and k6 on another logical CPU. It binds HTTP and FastCGI to loopback only, uses fresh SQLite databases and rotates the three application arms for each workload. It stores dataset hashes, environment and order, k6 summaries, status, audit logs and verdicts. Default: three blocks, one offered rate of 200 operations/s, 5-second warm-up and 10-second measured windows. For production use, never deploy these small fixtures or expose FastCGI directly. The pilot has no isolated generator, enforced RAM limit, or boundary sweep. At a fixed offered rate, identical valid throughput means all accepted the same load, not that they have equal maximum capacity. Treat latency numbers as exploratory, not as a ranking or marketing claim.
+
+See the [common persistent-runtime experiment](persistent/README.md) for the ReactPHP comparison.

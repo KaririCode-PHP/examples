@@ -5,3 +5,6 @@
 /laravel/storage/
 /symfony/vendor/
 /symfony/var/
+
+/persistent/vendor/
+/persistent/var/

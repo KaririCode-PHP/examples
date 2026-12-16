@@ -49,3 +49,14 @@ jobs:
       - run: OUT="$RUNNER_TEMP/capacity-laravel" make smoke-laravel
       - run: OUT="$RUNNER_TEMP/capacity-symfony" make smoke-symfony
       - run: php test-verdict.php "$RUNNER_TEMP/capacity-kariricode/mixed.summary.json" "$RUNNER_TEMP/capacity-negative"
+      - run: composer -d persistent install --no-dev --no-interaction --no-plugins --no-scripts --prefer-dist
+      - name: Check persistent ReactPHP adapters
+        run: |
+          cpus=$(taskset -pc $$ | awk '{print $NF}')
+          first=${cpus%%[-,]*}
+          last=${cpus##*[-,]}
+          test "$first" != "$last"
+          OUT="$RUNNER_TEMP/capacity-persistent" RATE=40 SECONDS_WARM=5 SECONDS_MEASURE=5 VUS=16 CHECK_CONTRACT=1 \
+            SERVER_CPU="$first" GENERATOR_CPUS="$last" GENERATOR_PROCS=1 bash persistent/run.sh
+          for dir in "$RUNNER_TEMP"/capacity-persistent/{read,mixed}-{kariricode,symfony}; do test "$(cat "$dir/verdict.exit")" = 0; done
+          php persistent/test-verdict.php "$RUNNER_TEMP/capacity-persistent/mixed-kariricode/measure.summary.json" "$RUNNER_TEMP/persistent-verdict"
