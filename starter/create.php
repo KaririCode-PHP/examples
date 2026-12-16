@@ -44,6 +44,9 @@ foreach ([
     }
 }
 if ($profile === 'quote') {
+    if (!copy(__DIR__ . '/quotation-v1.json', $target . '/quotation-v1.json')) {
+        throw new RuntimeException('Cannot copy the quote contract baseline.');
+    }
     $operation = $target . '/operation-CotarPedido';
     if (!mkdir($operation, 0755)) {
         throw new RuntimeException('Cannot initialize the quote operation.');

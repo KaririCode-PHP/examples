@@ -67,3 +67,50 @@ function contract(array $routes, bool $protected = false): array
     }
     return $document;
 }
+
+/** Sort object keys only. Lists, JSON types, and endpoint policy remain observable. */
+function stableContract(mixed $value): mixed
+{
+    if ($value instanceof stdClass) {
+        $entries = get_object_vars($value);
+        ksort($entries, SORT_STRING);
+        return (object) array_map(stableContract(...), $entries);
+    }
+
+    return is_array($value) ? array_map(stableContract(...), $value) : $value;
+}
+
+/** @return array{ok: bool, policy: string, checked: int, differences: list<string>} */
+function checkContract(array $current): array
+{
+    $path = __DIR__ . '/quotation-v1.json';
+    if (!is_file($path) || is_link($path) || ($bytes = file_get_contents($path, false, null, 0, 262145)) === false
+        || strlen($bytes) > 262144) {
+        throw new StarterIssue('No local quote baseline. Generate the starter with --profile=quote.');
+    }
+    $baseline = json_decode($bytes, false, 64, JSON_THROW_ON_ERROR);
+    if (!(($baseline->paths ?? null) instanceof stdClass) || get_object_vars($baseline->paths) === []) {
+        throw new StarterIssue('The baseline must describe at least one existing route.');
+    }
+
+    $document = json_decode(json_encode($current, JSON_THROW_ON_ERROR), false, 64, JSON_THROW_ON_ERROR);
+    $equal = static fn(mixed $left, mixed $right): bool => json_encode(stableContract($left), JSON_THROW_ON_ERROR)
+        === json_encode(stableContract($right), JSON_THROW_ON_ERROR);
+    $differences = [];
+    foreach ($baseline->paths as $route => $expected) {
+        if (!$expected instanceof stdClass || get_object_vars($expected) === []) {
+            throw new StarterIssue('The baseline contains an empty or invalid route.');
+        }
+        if (!$equal($document->paths->{$route} ?? null, $expected)) {
+            $differences[] = 'paths:' . $route;
+        }
+    }
+    foreach (['openapi', 'security', 'components'] as $section) {
+        if (!$equal($document->{$section} ?? null, $baseline->{$section} ?? null)) {
+            $differences[] = $section;
+        }
+    }
+
+    return ['ok' => $differences === [], 'policy' => 'existing-routes-exact',
+        'checked' => count(get_object_vars($baseline->paths)), 'differences' => $differences];
+}

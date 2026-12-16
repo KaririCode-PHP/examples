@@ -77,6 +77,27 @@ The v1 template accepts only quantity as an integer token from 1 through 100. Th
 
 Doctor reports JSON and exits nonzero for invalid configuration. The local profile accepts APP_ENV and KCODE_ENV unset or local. APP_LOCALE can be pt_BR or en_US. The demo selects a language per request without changing process locale. Inspect.php loads the optional CLI adapters from KCLI_ROOT. Trace prints one event on stderr per invocation, with nanosecond durations. Pipeline time is part of run time. No payloads, identifiers or exception details are exported.
 
+## Check the quote contract and a candidate build
+
+In a project created with the quote profile, run:
+
+```sh
+composer kariri -- contract:check
+BUILD_ID="$(php app.php build)"
+composer kariri -- build:verify "$BUILD_ID"
+```
+
+The contract check compares the existing v1 routes with the shipped JSON
+baseline and reports the affected paths. It is an exact check of those
+documented routes and shared security declarations, not a general OpenAPI
+compatibility analyzer or proof of business behavior. Keep the baseline
+unchanged when evolving an existing app. Test behavior separately.
+
+Build verification checks integrity and boots the candidate in the CLI
+process. It does not set APP_BUILD, switch a server, log secrets or deploy.
+Two local builds of identical inputs converge on the same verified ID;
+incomplete staged files do not become the active build.
+
 ## Optional compiled mode
 
 ```sh

@@ -239,17 +239,40 @@ final class Starter
             throw new StarterIssue('build/: use a private release directory.');
         }
         if (!is_dir($dir)) {
-            $temp = __DIR__ . '/build/tmp-' . bin2hex(random_bytes(8));
-            if (!mkdir($temp, 0700, true)
-                || file_put_contents("$temp/routes.json", $routes) !== strlen($routes)
-                || file_put_contents("$temp/services.php", $services) !== strlen($services)
-                || file_put_contents("$temp/settings.json", $settings) !== strlen($settings)
-                || !rename($temp, $dir)) {
-                throw new RuntimeException('Build failed');
-            }
+            $this->publishBuild($dir, ['routes.json' => $routes, 'services.php' => $services, 'settings.json' => $settings]);
         }
         $this->verify($id);
         return $id;
+    }
+
+    /** @param array<string, string> $files */
+    private function publishBuild(string $destination, array $files): void
+    {
+        $temp = __DIR__ . '/build/tmp-' . bin2hex(random_bytes(8));
+        if (!mkdir($temp, 0700, true)) {
+            throw new StarterIssue('build/: cannot stage the candidate. Check directory permissions.');
+        }
+
+        try {
+            foreach ($files as $name => $bytes) {
+                if (file_put_contents("$temp/$name", $bytes) !== strlen($bytes)) {
+                    throw new StarterIssue('build/: cannot write the candidate. Check storage.');
+                }
+            }
+            if (!@rename($temp, $destination) && !is_dir($destination)) {
+                throw new StarterIssue('build/: cannot publish the candidate.');
+            }
+            // A concurrent builder may have published this ID. The caller verifies it.
+        } finally {
+            if (is_dir($temp)) {
+                foreach (array_keys($files) as $name) {
+                    if (is_file("$temp/$name")) {
+                        unlink("$temp/$name");
+                    }
+                }
+                rmdir($temp);
+            }
+        }
     }
 
     private function verify(string $id, ?array &$verifiedFiles = null): array
