@@ -7,6 +7,7 @@
         "php": "^8.4",
         "ext-mbstring": "*",
         "ext-pdo_sqlite": "*",
+        "kariricode/dependency-injection": "^4.0",
         "kariricode/framework": "^4.4",
         "kariricode/property-inspector": "^3.0",
         "kariricode/sanitizer": "^2.2",
@@ -18,6 +19,7 @@
     },
     "scripts": {
         "build": "@php build.php",
-        "test": ["@php build.php --check", "@php tests/run.php", "@php tests/articles.php"]
+        "kariri": "@php telemetry-cli.php",
+        "test": ["@php build.php --check", "@php tests/run.php", "@php tests/articles.php", "@php tests/telemetry-cli.php"]
     }
 }

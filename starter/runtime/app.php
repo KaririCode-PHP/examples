@@ -87,7 +87,7 @@ try {
 } catch (Throwable $error) {
     $providerFailure = $error instanceof \KaririCode\Framework\Exception\ProviderException;
     $cause = $providerFailure ? $error->getPrevious() : $error;
-    $reason = $cause !== null && $cause::class === StarterIssue::class ? $cause->getMessage() : 'config.php: boot failed. Verify providers and registrations.';
+    $reason = $cause !== null && in_array($cause::class, [StarterIssue::class, BootInventoryIssue::class], true) ? $cause->getMessage() : 'config.php: boot failed. Verify providers and registrations.';
     $failure = ['ok' => false, 'reason' => $reason];
     if ($providerFailure) {
         $failure['phase'] = $error->getCode() === 9312 ? 'register' : 'boot';

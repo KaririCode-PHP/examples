@@ -162,3 +162,32 @@ explicit:
 - **English and Portuguese:** keep contracts, results and limitations
   equivalent. Keep executable snippets and their output identical to the
   verified PHP source.
+
+## Inspect and run the telemetry application
+
+Use the repository checkout and run these commands from `field-guide/`
+after `composer install`. Use a private local SQLite file and synthetic
+readings; this is not a production listener.
+
+```sh
+composer kariri -- doctor --declared
+composer kariri -- doctor
+composer kariri -- inspect:container
+work="$(mktemp -d)"
+composer kariri -- init "$work/telemetry.sqlite"
+composer kariri -- run RecordReading '{"sequence":1,"tenthsC":801}' "$work/telemetry.sqlite"
+composer kariri -- run RecordReading '{"sequence":1,"tenthsC":801}' "$work/telemetry.sqlite"
+```
+
+The declared check does not load the application. The effective check boots
+the telemetry provider but does not open SQLite. The bindings report shows
+registered factories, not storage paths or values. The two run commands
+return `alert` and then `duplicate`, both at checkpoint 1. The checkpoint
+and one alert survive process exit; a conflicting reading or a sequence gap
+does not advance them. An invalid reading exits nonzero. Initialization uses
+the field-guide fixture schema and refuses to replace an existing file.
+
+Telemetry shares the Orders starter's registration observer but is
+console-only. Asking for the router, OpenAPI contract check or build
+verification returns a nonzero unsupported-capability result. It does not
+create an HTTP layer, use Orders' build format or change the global `kcli`.

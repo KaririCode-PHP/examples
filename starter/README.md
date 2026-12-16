@@ -43,8 +43,9 @@ if you want to call the HTTP route from a second terminal.
 The command alias runs the existing local application script. It is not
 a new global distribution of `kcli`. Its inspection reflects the Orders
 starter and observes declarations through the existing Framework boot.
-The test reuses the adapter with a separate telemetry provider pair; it
-does not establish a new public boot/inspection API or inspect worker state.
+The telemetry field study in the Examples repository (`field-guide/README.md`)
+uses the same observer with real SQLite-backed ingestion, without an HTTP
+router. This does not establish a public boot API or inspect worker state.
 
 ## Generate a different operation with the CLI checkout
 

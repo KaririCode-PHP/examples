@@ -7,6 +7,8 @@ use KaririCode\Framework\Application\Application;
 use KaririCode\Framework\Application\BootReport;
 use KaririCode\Framework\Enum\Environment;
 
+final class BootInventoryIssue extends LogicException {}
+
 /** Observes successful bindings without resolving services or recording their values. */
 final class BootInventory implements BindableContainer
 {
@@ -31,7 +33,7 @@ final class BootInventory implements BindableContainer
     public function bind(string $abstract, callable|string|null $concrete, bool $singleton = false): void
     {
         if (isset($this->bindings[$abstract]) || self::frameworkValue($abstract)) {
-            throw new StarterIssue('config.php: duplicate or reserved binding. Keep one registration.');
+            throw new BootInventoryIssue('Duplicate or reserved binding. Keep one registration.');
         }
         $this->container->bind($abstract, $concrete, $singleton);
         $this->bindings[$abstract] = [is_string($concrete) ? $concrete : 'factory', $singleton];
@@ -41,7 +43,7 @@ final class BootInventory implements BindableContainer
     {
         if (!self::frameworkValue($abstract) || !is_object($value) || $value::class !== $abstract
             || isset($this->instances[$abstract])) {
-            throw new StarterIssue('config.php: dynamic value. Use a runtime factory.');
+            throw new BootInventoryIssue('Unsupported instance registration. Use a runtime factory.');
         }
         $this->container->instance($abstract, $value);
         $this->instances[$abstract] = true;
