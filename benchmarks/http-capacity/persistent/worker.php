@@ -10,6 +10,7 @@ use React\Socket\SocketServer;
 
 require __DIR__ . '/vendor/autoload.php';
 require dirname(__DIR__) . '/catalog.php';
+require __DIR__ . '/WalCheckpoint.php';
 
 $arm = $argv[1] ?? '';
 $port = filter_var($argv[2] ?? '', FILTER_VALIDATE_INT, ['options' => ['min_range' => 1024, 'max_range' => 65535]]);
@@ -20,7 +21,7 @@ if (!in_array($arm, ['kariricode', 'symfony'], true) || $port === false || !is_f
 }
 
 require __DIR__ . '/' . $arm . '.php';
-$dispatch = $arm === 'kariricode' ? bootKaririCode(Catalog::connect($dbPath)) : bootSymfony();
+$dispatch = $arm === 'kariricode' ? bootKaririCode(WalCheckpoint::writerConnection()) : bootSymfony();
 $server = new HttpServer(static function (ServerRequestInterface $request) use ($dispatch): ResponseInterface {
     try {
         return $dispatch($request);

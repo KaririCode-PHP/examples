@@ -6,6 +6,8 @@ final class Catalog
 {
     public const int PRODUCTS = 10000;
     public const int STOCK = 1000000;
+    public function __construct(private readonly ?Closure $admitWrite = null) {}
+
 
     public static function connect(string $path): PDO
     {
@@ -75,6 +77,9 @@ final class Catalog
         if (!preg_match('/^[a-zA-Z0-9_-]{1,80}$/D', $key) || !is_int($id) || $id < 1 || $id > self::PRODUCTS
             || !is_int($qty) || $qty < 1 || $qty > 10) {
             return [400, ['error' => 'invalid_request']];
+        }
+        if ($this->admitWrite !== null && !($this->admitWrite)()) {
+            return [503, ['error' => 'storage_temporarily_unavailable']];
         }
         $db->exec('BEGIN IMMEDIATE');
         try {

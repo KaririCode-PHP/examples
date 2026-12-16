@@ -32,7 +32,7 @@ final readonly class CatalogProvider implements ServiceProvider
 
     private function routes(): RouterRequestHandler
     {
-        $catalog = new Catalog();
+        $catalog = WalCheckpoint::catalog();
         $db = $this->db;
         $action = static function (ServerRequestInterface $request) use ($catalog, $db): ResponseInterface {
             [$status, $data] = $catalog->respond($db,

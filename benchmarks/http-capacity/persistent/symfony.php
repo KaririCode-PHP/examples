@@ -36,8 +36,12 @@ final class CapacityKernel extends Kernel
     {
         $container->extension('framework', ['handle_all_throwables' => true, 'router' => ['utf8' => true]]);
         $container->services()->set(CapacityController::class, CapacityController::class)->public();
-        $container->services()->set(PDO::class, PDO::class)->factory([Catalog::class, 'connect'])->args(['%env(CAPACITY_DB)%']);
-        $container->services()->get(CapacityController::class)->args([new \Symfony\Component\DependencyInjection\Reference(PDO::class)]);
+        $container->services()->set(PDO::class, PDO::class)->factory([WalCheckpoint::class, 'writerConnection']);
+        $container->services()->set(Catalog::class, Catalog::class)->factory([WalCheckpoint::class, 'catalog']);
+        $container->services()->get(CapacityController::class)->args([
+            new \Symfony\Component\DependencyInjection\Reference(PDO::class),
+            new \Symfony\Component\DependencyInjection\Reference(Catalog::class),
+        ]);
         $container->services()->set(CapacityErrors::class, CapacityErrors::class)->tag('kernel.event_listener', ['priority' => 32]);
     }
 
@@ -57,11 +61,11 @@ final class CapacityKernel extends Kernel
 
 final class CapacityController
 {
-    public function __construct(private readonly PDO $db) {}
+    public function __construct(private readonly PDO $db, private readonly Catalog $catalog) {}
 
     public function handle(Request $request): JsonResponse
     {
-        [$status, $data] = (new Catalog())->respond(
+        [$status, $data] = $this->catalog->respond(
             $this->db,
             $request->getMethod(), $request->getRequestUri(),
             $request->headers->get('Idempotency-Key', ''), $request->getContent(),
