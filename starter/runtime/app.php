@@ -5,13 +5,29 @@ declare(strict_types=1);
 if (PHP_SAPI !== 'cli') {
     exit(1);
 }
-require __DIR__ . '/Boot.php';
+require __DIR__ . '/Project.php';
 
 $command = $argv[1] ?? 'doctor';
+$declared = $command === 'doctor' && ($argv[2] ?? '') === '--declared';
+if ($command === 'help' || $command === '--help') {
+    echo "Commands: doctor [--declared], inspect:router, inspect:container, build, openapi, run, trace, add, rollback.\n";
+    exit;
+}
+$prerequisite = starterPreflight();
+if ($declared || $prerequisite !== null) {
+    echo json_encode([
+        'ok' => $prerequisite === null,
+        'mode' => 'declared',
+        'boot' => 'not-run',
+        'reason' => $prerequisite,
+    ], JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES), PHP_EOL;
+    exit($prerequisite === null ? 0 : 1);
+}
 $trace = static function (array $event): void {
     fwrite(STDERR, json_encode($event, JSON_THROW_ON_ERROR) . PHP_EOL);
 };
 try {
+    require __DIR__ . '/Boot.php';
     if (in_array($command, ['add', 'rollback'], true)) {
         require __DIR__ . "/local.php";
         if ($argc < 3 || $argc > 4 || ($argc === 4 && $argv[3] !== '--apply')) {
@@ -24,8 +40,15 @@ try {
     $app = Starter::boot($command === 'trace' ? $trace : null);
     switch ($command) {
         case 'doctor':
-            $result = ['ok' => true, 'locale' => $app->locale, 'routes' => $app->access === null ? ['GET /health', 'GET /orders/1'] : ['GET /health'],
+            $result = ['ok' => true, 'mode' => 'effective', 'locale' => $app->locale,
+                'routes' => array_map(static fn(array $route): string => $route['method'] . ' ' . $route['path'], starterProjectRoutes($app)),
                 'operations' => $app->map, 'bindings' => $app->bindings, 'compiled' => $build !== false];
+            break;
+        case 'inspect:router':
+            $result = ['ok' => true, 'mode' => 'effective', 'rows' => starterProjectRoutes($app)];
+            break;
+        case 'inspect:container':
+            $result = ['ok' => true, 'mode' => 'effective', 'bindings' => $app->bindings];
             break;
         case 'build':
             if ($build !== false) {
@@ -43,7 +66,7 @@ try {
             echo $response->getBody(), PHP_EOL;
             exit($response->getStatusCode() === 200 ? 0 : 1);
         default:
-            throw new StarterIssue('app.php: use doctor, build, openapi, run, trace, add or rollback.');
+            throw new StarterIssue('Unknown command. Run composer kariri -- help.');
     }
     echo json_encode($result, JSON_THROW_ON_ERROR | JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES), PHP_EOL;
 } catch (Throwable $error) {

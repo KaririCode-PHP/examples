@@ -12,6 +12,7 @@ use KaririCode\Console\Output\ConsoleOutput;
 use KaririCode\DependencyInjection\Core\Container;
 
 require __DIR__ . '/Boot.php';
+require __DIR__ . '/Project.php';
 
 if (PHP_SAPI !== 'cli' || !getenv('KCLI_ROOT')) {
     exit(1);
@@ -31,12 +32,8 @@ final readonly class Inspection implements BindingSource, RouteSource
 
     public function routes(): iterable
     {
-        yield new RouteEntry('GET', '/health', Orders::class);
-        if ($this->starter->access === null) {
-            yield new RouteEntry('GET', '/orders/1', Orders::class);
-        }
-        foreach ($this->starter->map['http'] as $route => $dir) {
-            yield new RouteEntry('POST', $route, $dir === 'recipe-quote' ? 'Boot.php' : $dir . '/action.php');
+        foreach (starterProjectRoutes($this->starter) as $route) {
+            yield new RouteEntry($route['method'], $route['path'], $route['handler']);
         }
     }
 }

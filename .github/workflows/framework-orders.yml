@@ -41,6 +41,9 @@ jobs:
       - name: Generate and serve an independent local project
         if: matrix.dependencies == 'locked'
         run: python3 ../starter/smoke.py
+      - name: Verify the project-local entry point in a clean starter
+        if: matrix.dependencies == 'locked'
+        run: php ../starter/journey-test.php "$(mktemp -d "$RUNNER_TEMP/starter-journey.XXXXXX")"
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         if: matrix.dependencies == 'locked'
         with:
