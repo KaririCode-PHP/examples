@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 use FieldGuide\Arfa\{Compiler, Decision};
-use FieldGuide\Commerce\{PriceBasket, Settle};
+use FieldGuide\Commerce\{Checkout, PriceBasket, Settle};
 use FieldGuide\Flows;
 use FieldGuide\Sqlite\{Database, ProjectDirectory, SensorLog, Wallet};
 use FieldGuide\Telemetry\{Classify, Journal, Record, Sample, Stream};
@@ -84,6 +84,23 @@ same(2500, $db->query("SELECT cents FROM wallets WHERE buyer = 'ana'")->fetchCol
 same(1, $db->query('SELECT COUNT(*) FROM receipts')->fetchColumn());
 $db->query('DROP TRIGGER fail_receipt');
 decision($shop, ['request'=>'r2'] + $basket, ['paid', 2500]);
+// Exercise the same public checkout boundary used by the demo.
+$demoDb = Database::demo();
+$checkout = new Checkout(Flows::checkout($catalog, new Settle(new Wallet($demoDb), 'ana')));
+same(null, $checkout->run(['units'=>0] + $basket));
+same(0, $demoDb->query('SELECT COUNT(*) FROM receipts')->fetchColumn());
+foreach ([
+    [$basket, ['paid', 2500]],
+    [$basket, ['replayed', 2500]],
+    [['units'=>1] + $basket, ['conflict', null]],
+] as [$input, $expected]) {
+    $output = $checkout->run($input);
+    same(true, $output instanceof Decision);
+    same($expected, [$output->status, $output->value]);
+}
+same(3, $demoDb->query('SELECT units FROM inventory')->fetchColumn());
+same(2500, $demoDb->query("SELECT cents FROM wallets WHERE buyer = 'ana'")->fetchColumn());
+same(1, $demoDb->query('SELECT COUNT(*) FROM receipts')->fetchColumn());
 echo "Commerce passed\n";
 
 $log = new SensorLog($db);
