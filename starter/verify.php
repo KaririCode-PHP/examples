@@ -2,6 +2,9 @@
 
 declare(strict_types=1);
 
+use KaririCode\Contract\DI\BindableContainer;
+use KaririCode\Contract\DI\ServiceProvider;
+use KaririCode\Framework\Exception\ProviderException;
 use KaririCode\Http\Message\ServerRequest;
 
 require getcwd() . '/Boot.php';
@@ -25,23 +28,36 @@ function rejected(Closure $probe, string $reason): void
 }
 
 $config = require 'config.php';
-class EarlyProvider
+final class EarlyProvider implements ServiceProvider
 {
-    public function register($container): void
+    public function register(BindableContainer $container): void
     {
         $container->get(Orders::class);
     }
+
+    public function boot(): void {}
 }
 foreach ([
     [['environment' => 'production'], 'conflicting environment'],
-    [['providers' => []], 'missing binding'],
     [['providers' => [OrdersProvider::class, OrdersProvider::class]], 'duplicate provider'],
-    [['providers' => [EarlyProvider::class]], 'premature get'],
     [['adapters' => []], 'not collected'],
     [['locale' => 'unknown'], 'unsupported locale'],
 ] as [$changes, $reason]) {
     rejected(fn() => new Starter($changes + $config), $reason);
 }
+foreach ([[[], 'missing binding', null], [[EarlyProvider::class], '', 9311]] as [$providers, $reason, $previousCode]) {
+    try {
+        new Starter(['providers' => $providers] + $config);
+        throw new RuntimeException('Missing failed registration.');
+    } catch (ProviderException $error) {
+        check($error->getCode() === 9312, 'wrong stage');
+        $previous = $error->getPrevious();
+        check($previous !== null && ($previousCode !== null
+            ? $previous->getCode() === $previousCode
+            : str_contains($previous->getMessage(), $reason)), 'wrong registration failure');
+    }
+}
+
 foreach (['APP_ENV', 'KCODE_ENV'] as $key) {
     putenv("$key=private-token");
     rejected(fn() => new Starter($config), 'invalid mode');

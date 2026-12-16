@@ -42,7 +42,8 @@ try {
         case 'doctor':
             $result = ['ok' => true, 'mode' => 'effective', 'locale' => $app->locale,
                 'routes' => array_map(static fn(array $route): string => $route['method'] . ' ' . $route['path'], starterProjectRoutes($app)),
-                'operations' => $app->map, 'bindings' => $app->bindings, 'compiled' => $build !== false];
+                'operations' => $app->map, 'bindings' => $app->bindings, 'compiled' => $build !== false,
+                'boot' => ['environment' => $app->bootReport->environment->value, 'providers' => $app->bootReport->providers]];
             break;
         case 'inspect:router':
             $result = ['ok' => true, 'mode' => 'effective', 'rows' => starterProjectRoutes($app)];
@@ -70,7 +71,14 @@ try {
     }
     echo json_encode($result, JSON_THROW_ON_ERROR | JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES), PHP_EOL;
 } catch (Throwable $error) {
-    $reason = $error::class === StarterIssue::class ? $error->getMessage() : 'config.php: boot failed. Verify providers and registrations.';
-    echo json_encode(['ok' => false, 'reason' => $reason], JSON_THROW_ON_ERROR), PHP_EOL;
+    $providerFailure = $error instanceof \KaririCode\Framework\Exception\ProviderException;
+    $cause = $providerFailure ? $error->getPrevious() : $error;
+    $reason = $cause !== null && $cause::class === StarterIssue::class ? $cause->getMessage() : 'config.php: boot failed. Verify providers and registrations.';
+    $failure = ['ok' => false, 'reason' => $reason];
+    if ($providerFailure) {
+        $failure['phase'] = $error->getCode() === 9312 ? 'register' : 'boot';
+        $failure['code'] = $error->getCode();
+    }
+    echo json_encode($failure, JSON_THROW_ON_ERROR), PHP_EOL;
     exit(1);
 }
