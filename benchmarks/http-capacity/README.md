@@ -72,3 +72,18 @@ php verdict.php measure.json "$status" "${DELTA:?Set to the measured audited row
 - Sweep a shared, predeclared rate ladder; refine in declared increments rather than reporting a best-looking transient. Preliminary runs may locate the boundary but never count as confirmatory. Run at least 3 paired blocks in counterbalanced AB/BA order at the last qualifying rate and report all passes/failures, median and range by block. Confirm the next higher rate or report a lower bound, not a maximum. Use independently repeated runs and paired run-level uncertainty for inferential claims, never treat requests in one run as independent replicates. If publishing confidence intervals across several rates or metrics, predeclare the primary comparison and correct multiplicity; a small pilot is descriptive only.
 - Publish raw k6 output, test and lock hashes, dataset/hash and database audit, effective CPU/RAM limits, resource traces, trial order, per-arm failures, sustained rates and per-route tail latency. Keep user sessions and privileged production systems out of the trial. For each scored row disclose whether a third party independently reproduced it. The verdict deliberately sets `publishable: false`: local checks cannot verify external hardware isolation, generator headroom, campaign fairness or an independent reproduction.
 - Evidence from this experiment does not replace the existing HTTP component comparison. It does not yet measure auth/TLS cost, multi-node behavior, paid checkouts, real traffic, full recovery after power loss, or a durability claim beyond the configured SQLite behavior and observed process restart.
+
+## PHP peers and local common-runtime pilot
+
+The Laravel 13.47.0 arm uses the real [Laravel application bootstrap and HTTP lifecycle](https://laravel.com/docs/13.x/lifecycle) with registered routes. The Symfony 8.2.2 arm uses [FrameworkBundle and MicroKernelTrait](https://symfony.com/doc/current/configuration/micro_kernel_trait.html) with a non-debug kernel. Both execute the same PDO catalog and persistence logic as KaririCode. These are minimal production-mode applications for this specific API, not full starter distributions with unrelated features enabled. The earlier comparison of components used different dependencies and a different workload; those results do not transfer here. Composer locks record all concrete versions; no advisory exclusion is needed for the new adapters.
+
+```sh
+composer -d laravel install --no-dev --no-interaction --no-plugins --no-scripts --prefer-dist
+composer -d symfony install --no-dev --no-interaction --no-plugins --no-scripts --prefer-dist
+OUT="$PWD/out-laravel" make smoke-laravel
+OUT="$PWD/out-symfony" make smoke-symfony
+# Use different allowed CPUs; set NGINX_BIN and FPM_BIN when not on PATH.
+OUT="$PWD/out-pilot" SERVER_CPU=0 LOAD_CPU=2 bash pilot.sh
+```
+
+`pilot.sh` runs Nginx plus four PHP-FPM workers on one logical CPU, PHP OPcache enabled and JIT off, and k6 on another logical CPU. It binds HTTP and FastCGI to loopback only, uses fresh SQLite databases and rotates the three application arms for each workload. It stores dataset hashes, environment and order, k6 summaries, status, audit logs and verdicts. Default: three blocks, one offered rate of 200 operations/s, 5-second warm-up and 10-second measured windows. For production use, never deploy these small fixtures or expose FastCGI directly. The pilot has no isolated generator, enforced RAM limit, or boundary sweep. At a fixed offered rate, identical valid throughput means all accepted the same load, not that they have equal maximum capacity. Treat latency numbers as exploratory, not as a ranking or marketing claim.

@@ -4,8 +4,8 @@ cd "$(dirname "$0")"
 adapter=${1:-reference}
 case "$adapter" in
   reference) entry=reference.php ;;
-  kariricode) entry=kariricode/index.php ;;
-  *) echo 'Use reference or kariricode' >&2; exit 2 ;;
+  kariricode|laravel|symfony) entry=$adapter/index.php ;;
+  *) echo 'Use reference, kariricode, laravel or symfony' >&2; exit 2 ;;
 esac
 : "${OUT:?Set OUT to a new absolute evidence directory}"
 [[ $OUT == /* ]] || exit 2
@@ -22,7 +22,7 @@ start() {
         echo "Refusing to use an existing server on $origin" >&2
         return 1
     fi
-    CAPACITY_DB=$1 php -S "127.0.0.1:$port" "$entry" >>"$OUT/server.log" 2>&1 &
+    APP_ENV=production APP_DEBUG=false CAPACITY_CACHE_DIR="$OUT/symfony-cache" CAPACITY_DB=$1 php -d display_errors=0 -S "127.0.0.1:$port" "$entry" >>"$OUT/server.log" 2>&1 &
     pid=$!
     for ((i=0; i<50; ++i)); do
         kill -0 "$pid" 2>/dev/null || return 1

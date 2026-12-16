@@ -1,10 +1,8 @@
-.PHONY: lint smoke-reference smoke-kariricode
+.PHONY: lint smoke-reference smoke-kariricode smoke-laravel smoke-symfony
 lint:
-	@find . -path './kariricode/vendor' -prune -o -name '*.php' -type f -print0 | xargs -0 -n1 php -l
+	@find . \( -name vendor -o -name var -o -name storage -o -path './laravel/bootstrap/cache' \) -prune -o -name '*.php' -type f -print0 | xargs -0 -n1 php -l
 	@bash -n smoke.sh
+	@bash -n pilot.sh
 
-smoke-reference:
-	bash smoke.sh reference
-
-smoke-kariricode:
-	bash smoke.sh kariricode
+smoke-reference smoke-kariricode smoke-laravel smoke-symfony:
+	bash smoke.sh $(patsubst smoke-%,%,$@)

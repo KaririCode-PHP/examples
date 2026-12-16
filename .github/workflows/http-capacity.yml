@@ -27,7 +27,7 @@ jobs:
       - uses: shivammathur/setup-php@f3e473d116dcccaddc5834248c87452386958240
         with:
           php-version: ${{ matrix.php }}
-          extensions: mbstring, pdo_sqlite
+          extensions: mbstring, pdo_sqlite, xml
           coverage: none
           tools: composer:v2
       - name: Install checksum-pinned k6
@@ -44,4 +44,8 @@ jobs:
       - run: composer -d kariricode install --no-dev --no-interaction --no-plugins --no-scripts --prefer-dist
       - run: OUT="$RUNNER_TEMP/capacity-reference" make smoke-reference
       - run: OUT="$RUNNER_TEMP/capacity-kariricode" make smoke-kariricode
+      - run: composer -d laravel install --no-dev --no-interaction --no-plugins --no-scripts --prefer-dist
+      - run: composer -d symfony install --no-dev --no-interaction --no-plugins --no-scripts --prefer-dist
+      - run: OUT="$RUNNER_TEMP/capacity-laravel" make smoke-laravel
+      - run: OUT="$RUNNER_TEMP/capacity-symfony" make smoke-symfony
       - run: php test-verdict.php "$RUNNER_TEMP/capacity-kariricode/mixed.summary.json" "$RUNNER_TEMP/capacity-negative"
