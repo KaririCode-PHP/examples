@@ -1,0 +1,16 @@
+{
+    "name": "kariricode-examples/current-php-peers",
+    "description": "Version-pinned comparative HTTP component fixture",
+    "license": "MIT",
+    "type": "project",
+    "require": {
+        "php": "^8.4",
+        "ext-pdo_pgsql": "*",
+        "kariricode/framework": "4.3.2",
+        "kariricode/router": "4.2.0",
+        "kariricode/http": "4.2.0",
+        "laravel/framework": "13.47.0",
+        "symfony/http-kernel": "8.2.1",
+        "symfony/routing": "8.2.1"
+    }
+}
