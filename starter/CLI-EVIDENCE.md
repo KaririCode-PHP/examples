@@ -61,3 +61,18 @@ provide a neutral boot/binding projection beyond the existing BootReport.
 No new public route type, project discovery or build API is required by
 these two examples. Validate another container or a real consumer of a
 shared report before promoting the observer from example code.
+
+### Resolution boundary
+
+The binary resolves only the requested inspection source, once. The
+cross-project check also supplies a non-shared binding source that refuses
+a second lookup and a route source that must never be resolved by container
+inspection. A whole CLI built from the application's container fails that
+check, even when the report does not need the router.
+
+Keep the Framework's existing provider boot report and the application's
+route and binding projections separate. Do not pass the application's
+runtime container into the CLI dispatcher or make the Framework depend on
+CLI types. A shared projection should be reconsidered only when an
+additional consumer needs stable, transport-neutral boot facts that
+cannot be expressed with the current report.

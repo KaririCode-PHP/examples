@@ -72,6 +72,30 @@ $unsupported = $tool($fieldGuide, 'inspect:router', '--format=json');
 verify($unsupported['code'] === 2 && $unsupported['stdout'] === ''
     && str_contains($unsupported['stderr'], 'capability'), 'Telemetry must not present a fake empty router.');
 
+$isolated = $work . '/isolated';
+mkdir($isolated);
+$autoload = var_export($fieldGuide . '/vendor/autoload.php', true);
+file_put_contents($isolated . '/kariri.inspect.php', "<?php require_once $autoload;\n" . <<<'ADAPTER'
+$container = new \KaririCode\DependencyInjection\Core\Container();
+$calls = 0;
+$container->bind(\KaririCode\Cli\Contract\BindingSource::class, static function () use (&$calls) {
+    if (++$calls !== 1) {
+        throw new LogicException('Inspection resolved the same source more than once.');
+    }
+    return new class implements \KaririCode\Cli\Contract\BindingSource {
+        public function bindings(): iterable
+        {
+            return [new \KaririCode\Cli\ValueObject\BindingEntry('demo', 'declaration')];
+        }
+    };
+});
+$container->bind(\KaririCode\Cli\Contract\RouteSource::class,
+    static fn() => throw new LogicException('Container inspection looked up the router.'));
+return $container;
+ADAPTER);
+$single = $decode($tool($isolated, 'inspect:container', '--format=json'));
+verify(array_column($single['rows'], 'abstract') === ['demo'], 'Inspection did not isolate the selected capability.');
+
 $fixture = $work . '/fixture';
 mkdir($fixture);
 $marker = $fixture . '/executed';
