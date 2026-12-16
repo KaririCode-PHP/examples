@@ -29,7 +29,10 @@ composer test
 ```
 
 The declared check reports prerequisites without loading the app. The
-effective check boots the trusted local project. The inspect commands show
+effective check boots the trusted local project and reports the providers
+that the Framework registered and booted. An incomplete Orders assembly
+fails in registration before any provider boots, with a phase and code.
+The inspect commands show
 that project's routes and bindings. The quote starts at 2500 cents for two
 items. Change 1250 to 1500 in `operation-CotarPedido/action.php`: the CLI
 and HTTP route both return 3000, and the old test fails until its expected
@@ -39,7 +42,9 @@ if you want to call the HTTP route from a second terminal.
 
 The command alias runs the existing local application script. It is not
 a new global distribution of `kcli`. Its inspection reflects the Orders
-starter; the Framework's portable boot/inspection contract is separate.
+starter and observes declarations through the existing Framework boot.
+The test reuses the adapter with a separate telemetry provider pair; it
+does not establish a new public boot/inspection API or inspect worker state.
 
 ## Generate a different operation with the CLI checkout
 

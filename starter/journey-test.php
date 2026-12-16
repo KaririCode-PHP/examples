@@ -67,7 +67,9 @@ checkJourney($install === 0, 'Installing the pinned project failed.');
 [$code, $stdout] = journeyCommand(['composer', 'kariri', '--', 'doctor', '--declared'], $target);
 checkJourney($code === 0 && journeyJson($stdout)['boot'] === 'not-run', 'Declared mode must not boot an installed project.');
 [$code, $stdout] = journeyCommand(['composer', 'kariri', '--', 'doctor'], $target);
-checkJourney($code === 0 && journeyJson($stdout)['mode'] === 'effective', 'Effective mode must actually boot.');
+$effective = journeyJson($stdout);
+checkJourney($code === 0 && $effective['mode'] === 'effective', 'Effective mode must actually boot.');
+checkJourney($effective['boot']['providers'] === ['OrdersProvider', 'OrdersRequirements'], 'Actual Framework report must list the Orders providers.');
 [$code, $stdout] = journeyCommand(['composer', 'kariri', '--', 'inspect:router'], $target);
 checkJourney($code === 0 && in_array('/v1/CotarPedido', array_column(journeyJson($stdout)['rows'], 'path'), true), 'The project entry point must see its quote route.');
 [$code, $stdout] = journeyCommand(['composer', 'kariri', '--', 'inspect:container'], $target);
@@ -79,6 +81,8 @@ checkJourney($code === 0 && journeyJson($stdout)['totalCentavos'] === 2500, 'Ini
 checkJourney($code === 0, 'The generated project tests did not pass.');
 
 require $target . '/Boot.php';
+require __DIR__ . '/boot-inventory-test.php';
+verifyBootInventory($target);
 $request = new KaririCode\Http\Message\ServerRequest('POST', 'http://localhost/v1/CotarPedido',
     ['Content-Type' => 'application/json'], KaririCode\Http\Message\Stream::fromString('{"quantity":2}'));
 $response = Starter::boot()->kernel->handle($request);
@@ -94,6 +98,13 @@ checkJourney($code === 1, 'A stale assertion must fail after the price edit.');
 checkJourney($code === 0 && journeyJson($stdout)['totalCentavos'] === 3000, 'One code edit must update the console.');
 $response = Starter::boot()->kernel->handle($request);
 checkJourney($response->getStatusCode() === 200 && journeyJson((string) $response->getBody())['totalCentavos'] === 3000, 'One code edit must update HTTP.');
+
+$config = $target . '/config.php';
+checkJourney(file_put_contents($config, "<?php return ['environment'=>'local', 'providers'=>[], 'locale'=>'pt_BR', 'adapters'=>['routes', 'bindings']];") !== false, 'Could not write a disposable config.');
+[$code, $stdout] = journeyCommand(['composer', 'kariri', '--', 'doctor'], $target);
+$failure = journeyJson($stdout);
+checkJourney($code === 1 && $failure['phase'] === 'register' && $failure['code'] === 9312
+    && str_contains($failure['reason'], 'missing binding'), 'Incomplete Orders wiring must fail before provider boot.');
 
 putenv('APP_ENV=testing');
 [$code, $stdout] = journeyCommand(['composer', 'kariri', '--', 'doctor'], $target);

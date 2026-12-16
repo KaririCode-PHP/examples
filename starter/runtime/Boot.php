@@ -3,10 +3,12 @@
 declare(strict_types=1);
 
 use KaririCode\Contract\DI\BindableContainer;
+use KaririCode\Contract\DI\ServiceProvider;
 use KaririCode\DependencyInjection\Compiler\ContainerCompiler;
 use KaririCode\DependencyInjection\Core\Container;
 use KaririCode\Framework\Application\Application;
 use KaririCode\Framework\Application\BootArtifacts;
+use KaririCode\Framework\Application\BootReport;
 use KaririCode\Framework\Enum\Environment;
 use KaririCode\Framework\Http\HttpKernel;
 
@@ -14,42 +16,28 @@ require_once __DIR__ . '/bootstrap.php';
 require_once __DIR__ . '/Operation.php';
 require_once __DIR__ . '/Access.php';
 require_once __DIR__ . '/Recipes.php';
+require_once __DIR__ . '/BootInventory.php';
 
 final class StarterIssue extends LogicException {}
 
-final class Registration implements BindableContainer
+/** Last registration step: reject an incomplete Orders assembly before any provider boots. */
+final readonly class OrdersRequirements implements ServiceProvider
 {
-    public array $bindings = [];
+    public function __construct(private BootInventory $inventory, private Container $container) {}
 
-    public function __construct(private Container $container) {}
-
-    public function get(string $id): mixed
+    public function register(BindableContainer $container): void
     {
-        throw new StarterIssue('config.php: premature get. Resolve services after registration.');
-    }
-
-    public function has(string $id): bool
-    {
-        return isset($this->bindings[$id]);
-    }
-
-    public function bind(string $abstract, callable|string|null $concrete, bool $singleton = false): void
-    {
-        if ($this->has($abstract)) {
-            throw new StarterIssue('config.php: duplicate binding. Keep one registration.');
+        if (!isset($this->inventory->bindings()[Orders::class]) || $this->container->missingRuntimeBindings() !== []) {
+            throw new StarterIssue('config.php: missing binding. Restore OrdersProvider and runtime factories.');
         }
-        $this->bindings[$abstract] = [is_string($concrete) ? $concrete : 'factory', $singleton];
-        $this->container->bind($abstract, $concrete, $singleton);
     }
 
-    public function instance(string $abstract, mixed $value): void
-    {
-        throw new StarterIssue('config.php: dynamic value. Use a runtime factory.');
-    }
+    public function boot(): void {}
 }
 
 final class Starter
 {
+    public readonly BootReport $bootReport;
     public readonly ?OrderAccess $access;
     public array $bindings;
     public array $map;
@@ -106,24 +94,17 @@ final class Starter
             require_once $file;
             $this->container = Container::fromCompiled(new KaririCode\DependencyInjection\Compiled\CompiledServices());
         }
-        $registry = new Registration($this->container);
+        $inventory = new BootInventory($this->container);
         $providers = [];
         foreach ($config['providers'] ?? [] as $class) {
             if (isset($providers[$class])) {
                 throw new StarterIssue('config.php: duplicate provider. Remove the second registration.');
             }
-            $provider = new $class();
-            $provider->register($registry);
-            $providers[$class] = $provider;
+            $providers[$class] = new $class();
         }
-        if (!$registry->has(Orders::class) || $this->container->missingRuntimeBindings() !== []) {
-            throw new StarterIssue('config.php: missing binding. Restore OrdersProvider and runtime factories.');
-        }
-        $this->bindings = $registry->bindings + [QuoteTransport::class => [QuoteTransport::class, true]];
-        Application::create(__DIR__, Environment::Local, $this->container, [])->boot();
-        foreach ($providers as $provider) {
-            $provider->boot();
-        }
+        $providers[] = new OrdersRequirements($inventory, $this->container);
+        $this->bootReport = Application::create(__DIR__, Environment::Local, $inventory, array_values($providers))->boot();
+        $this->bindings = $inventory->bindings() + [QuoteTransport::class => [QuoteTransport::class, true]];
         $this->transport = $this->container->get(QuoteTransport::class);
         $httpAction = self::resolver($this->map['http'], $build !== null);
         $this->consoleMap = $this->map['console'];
