@@ -85,6 +85,12 @@ The scanner rules of priorities 1, 2 and 5 already follow Devkit's scope rules
 reset in the body are skipped), and each fires on its flagged fixture and on
 none of the clean ones.
 
+Conditions (SE-22, SE-23) ask for no check: hard conditions are 2.2% of the
+ecosystem's, under the 3% that would justify one. The scanner
+`SE-22-compound-conditions/conditions.php` reads the same syntax tree as the
+naming checks and is ready to become a `conditions` rule (new hard conditions
+fail, existing ones in a baseline) if a later measurement passes 3%.
+
 ## Making the specification more binding for the ecosystem
 
 The checks above bind a component only when it runs them. Three steps close

@@ -240,7 +240,7 @@ loop-invariant `array_keys()`) can be proved or rejected with the same protocol
 | O19 | One concept, one name across the ecosystem | §15, §16 | SE-19 |
 | O20 | An allow-list of abbreviations grounded in use | §31 | SE-20 |
 | O21 | A naming rule for tests | §19 | SE-21 |
-| O22 | A rule for the shape of one condition | §13, §14 | SE-22 |
+| O22 | A rule for the shape of one condition | §13, §14, §25 | SE-22 |
 | O23 | The cost of each way to name a condition | §13.4, §14 | SE-23 |
 
 ## References

@@ -36,8 +36,8 @@ check that would enforce it ([DEVKIT.md](DEVKIT.md)).
 | [SE-19](SE-19-one-concept-one-name/README.md) | Does one type keep one name across the ecosystem? | §15, §16 | 74% named after their type; 98% one name per type | glossary per component |
 | [SE-20](SE-20-abbreviations/README.md) | Which abbreviations does the ecosystem use? | §31 | §31 lists 3.6% of the forms in use | amend the norm |
 | [SE-21](SE-21-test-names/README.md) | How are tests named? | §19 | two styles mixed in 53 of 58 repositories | propose a norm |
-| [SE-22](SE-22-compound-conditions/README.md) | How many conditions are hard to read, and do the budgets see them? | §13, §14 | preregistered | – |
-| [SE-23](SE-23-naming-a-condition/README.md) | What does it cost to give a condition a name? | §13.4, §14 | preregistered | – |
+| [SE-22](SE-22-compound-conditions/README.md) | How many conditions are hard to read, and do the budgets see them? | §13, §14 | 2.2% hard (refuted ≥ 3%); 98% of their methods within the budgets | propose an advisory |
+| [SE-23](SE-23-naming-a-condition/README.md) | What does it cost to give a condition a name? | §13.4, §14 | calls and specifications supported; one variable, eager parts, `in_array` refuted as stated | propose an advisory |
 
 ## What the results say
 
@@ -85,6 +85,18 @@ names use verbs in the third person and adjectives that §16.1 does not list;
 §31's abbreviations are not the ones in use; tests mix two styles. Three kinds
 of names that contradict their declared types can be found by a tool with no
 false alarm in this corpus (SE-17 to SE-21, summarised in [NAMING.md](NAMING.md)).
+
+**Hard conditions are rare, invisible to the budgets, and can be named for
+free in most cases.** 2.2% of the ecosystem's 13,901 conditions join four or
+more tests, mix `&&` with `||`, or negate a group; 98% of the methods holding one
+are within both budgets, because cognitive complexity charges a chain of eight
+tests one point (SE-22). Naming such a condition has no single price (SE-23):
+guard clauses cost nothing, and a constant set or table costs less than the
+chain it names (0.61–0.82 of the time of six comparisons; 0.14–0.17 of the
+lexer's eight-operand character test); a predicate method costs a call (10–20 ns), one
+variable for the whole about 8 ns with OPcache and nothing under the JIT;
+computing the parts before the `if` loses the short-circuit (up to 3×), and a
+specification object costs 4.5–7× (summarised in [CONDITIONS.md](CONDITIONS.md)).
 
 ## Status of the proposals
 
