@@ -1,0 +1,196 @@
+{
+ "8.4": {
+  "jit": {
+   "passes": 2400,
+   "rounds": [
+    {
+     "match-enum": 88097.0,
+     "polymorphic": 90177.1,
+     "switch": 42995.6,
+     "table": 43535.6
+    },
+    {
+     "match-enum": 78936.4,
+     "polymorphic": 95025.2,
+     "switch": 38022.2,
+     "table": 37092.2
+    },
+    {
+     "match-enum": 80107.5,
+     "polymorphic": 89132.0,
+     "switch": 37098.4,
+     "table": 36860.5
+    },
+    {
+     "match-enum": 83168.3,
+     "polymorphic": 87278.6,
+     "switch": 36797.8,
+     "table": 35747.4
+    },
+    {
+     "match-enum": 89167.7,
+     "polymorphic": 86640.4,
+     "switch": 37354.4,
+     "table": 39273.8
+    },
+    {
+     "match-enum": 82929.7,
+     "polymorphic": 101386.1,
+     "switch": 37615.0,
+     "table": 40762.6
+    },
+    {
+     "match-enum": 83161.3,
+     "polymorphic": 90035.9,
+     "switch": 42779.0,
+     "table": 37156.1
+    },
+    {
+     "match-enum": 79105.9,
+     "polymorphic": 88530.9,
+     "switch": 42516.1,
+     "table": 37206.2
+    },
+    {
+     "match-enum": 83501.4,
+     "polymorphic": 90824.4,
+     "switch": 36535.3,
+     "table": 35584.9
+    },
+    {
+     "match-enum": 85147.3,
+     "polymorphic": 91807.7,
+     "switch": 35647.5,
+     "table": 36166.7
+    },
+    {
+     "match-enum": 84241.4,
+     "polymorphic": 94603.8,
+     "switch": 35457.8,
+     "table": 35928.1
+    },
+    {
+     "match-enum": 85967.2,
+     "polymorphic": 89080.9,
+     "switch": 43051.3,
+     "table": 37104.5
+    },
+    {
+     "match-enum": 79144.0,
+     "polymorphic": 93945.8,
+     "switch": 37389.6,
+     "table": 37046.7
+    },
+    {
+     "match-enum": 89005.0,
+     "polymorphic": 94726.4,
+     "switch": 37905.0,
+     "table": 36813.9
+    },
+    {
+     "match-enum": 90537.3,
+     "polymorphic": 90116.6,
+     "switch": 36745.6,
+     "table": 36763.8
+    }
+   ],
+   "warmup": 5
+  },
+  "opcache": {
+   "passes": 1624,
+   "rounds": [
+    {
+     "match-enum": 178934.8,
+     "polymorphic": 154344.9,
+     "switch": 128043.6,
+     "table": 115038.7
+    },
+    {
+     "match-enum": 152824.4,
+     "polymorphic": 162257.5,
+     "switch": 125624.2,
+     "table": 116670.6
+    },
+    {
+     "match-enum": 165061.4,
+     "polymorphic": 151286.7,
+     "switch": 123075.1,
+     "table": 112041.1
+    },
+    {
+     "match-enum": 173337.4,
+     "polymorphic": 159987.1,
+     "switch": 134868.4,
+     "table": 137036.6
+    },
+    {
+     "match-enum": 163878.6,
+     "polymorphic": 160207.3,
+     "switch": 145600.8,
+     "table": 115304.5
+    },
+    {
+     "match-enum": 205943.6,
+     "polymorphic": 158413.3,
+     "switch": 141549.9,
+     "table": 130122.2
+    },
+    {
+     "match-enum": 176799.4,
+     "polymorphic": 151923.2,
+     "switch": 123169.5,
+     "table": 113731.2
+    },
+    {
+     "match-enum": 188927.3,
+     "polymorphic": 167281.3,
+     "switch": 121386.9,
+     "table": 121219.4
+    },
+    {
+     "match-enum": 181004.7,
+     "polymorphic": 163705.3,
+     "switch": 196799.5,
+     "table": 115021.1
+    },
+    {
+     "match-enum": 180498.8,
+     "polymorphic": 163180.5,
+     "switch": 140325.2,
+     "table": 207022.9
+    },
+    {
+     "match-enum": 154965.8,
+     "polymorphic": 171038.4,
+     "switch": 148992.4,
+     "table": 148750.3
+    },
+    {
+     "match-enum": 172653.4,
+     "polymorphic": 180406.1,
+     "switch": 126360.1,
+     "table": 123963.4
+    },
+    {
+     "match-enum": 193808.1,
+     "polymorphic": 183936.2,
+     "switch": 139197.6,
+     "table": 118180.8
+    },
+    {
+     "match-enum": 165916.4,
+     "polymorphic": 157907.1,
+     "switch": 132259.4,
+     "table": 130694.5
+    },
+    {
+     "match-enum": 156035.1,
+     "polymorphic": 158362.3,
+     "switch": 131505.6,
+     "table": 123201.7
+    }
+   ],
+   "warmup": 5
+  }
+ }
+}

@@ -1,0 +1,8 @@
+{
+ "kind": "custom",
+ "organisation": "KaririCode-PHP",
+ "repositories": ["async", "async-primitives", "authenticator", "authorization", "autoload", "cache", "circuit-breaker", "class-discovery", "cli", "configurator", "console", "container", "contract", "data-structure", "database", "dataflow", "dependency-injection", "devkit", "dotenv", "email", "error-handling", "event-dispatcher", "eventloop", "exception", "framework", "graphql", "grpc", "hateoas", "http", "i18n", "logging", "mapper", "normalizer", "nosql", "notification", "observability", "openapi", "orm", "parser", "processor-pipeline", "property-inspector", "query-filter", "queue", "rate-limiter", "redis", "rest-api", "router", "runtime", "saml", "sanitizer", "serializer", "service-client", "sse", "template", "tenancy", "transformer", "validation", "validator", "webhook", "websocket"],
+ "excluded": {"examples": "benchmarks and examples, not a component", "specification": "no PHP source", "documentation": "no PHP source", ".github": "organisation profile", "query": "archived"},
+ "candidates": ["C1", "C2", "C3", "C4", "C5", "C6", "C7"],
+ "devkit_scanner": "devkit/resources/quality/perf-audit.php"
+}

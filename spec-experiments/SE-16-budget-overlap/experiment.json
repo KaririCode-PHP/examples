@@ -1,0 +1,6 @@
+{
+ "kind": "custom",
+ "corpus_from": "SE-15-ecosystem-prevalence",
+ "budgets": {"cyclomatic": 10, "cognitive": 15},
+ "top_share": 0.05
+}

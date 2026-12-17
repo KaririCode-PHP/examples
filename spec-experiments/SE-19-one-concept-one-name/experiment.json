@@ -1,0 +1,6 @@
+{
+ "kind": "custom",
+ "practice": 0.90,
+ "threshold": 0.80,
+ "min_uses": 10
+}

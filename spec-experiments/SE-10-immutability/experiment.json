@@ -1,0 +1,11 @@
+{
+ "kind": "pairs",
+ "size": 100,
+ "unit": "update",
+ "variants": ["setter3", "wither3", "wither3-named", "setter10", "wither10", "wither10-named",
+  {"name": "clone-with3", "versions": ["8.5"]}, {"name": "clone-with10", "versions": ["8.5"]}],
+ "comparisons": [["wither3", "setter3"], ["wither10", "setter10"], ["wither3-named", "setter3"], ["wither10-named", "setter10"], ["clone-with3", "wither3"], ["clone-with10", "wither10"], ["clone-with3", "setter3"], ["clone-with10", "setter10"]],
+ "equivalent": [["setter3", "wither3", "wither3-named", "clone-with3"], ["setter10", "wither10", "wither10-named", "clone-with10"]],
+ "instructions": {"versions": ["8.4", "8.5"], "modes": ["plain", "opcache", "jit"]},
+ "times": {"versions": ["8.4", "8.5"], "modes": ["opcache", "jit"], "rounds": 15, "target_ms": 250, "warmup": 5, "calibrate": "setter3"}
+}

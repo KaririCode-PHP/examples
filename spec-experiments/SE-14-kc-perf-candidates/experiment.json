@@ -1,0 +1,298 @@
+{
+ "kind": "growth",
+ "versions": [
+  "8.4",
+  "8.5"
+ ],
+ "replicate": "proved",
+ "modes": [
+  "plain",
+  "opcache",
+  "jit"
+ ],
+ "equivalence_size": 777,
+ "series": [
+  {
+   "name": "C1 flagged",
+   "script": "C1-array-unshift/flagged.php",
+   "variant": "local",
+   "sizes": [
+    1000,
+    2000,
+    4000
+   ],
+   "candidate": "C1",
+   "role": "flagged"
+  },
+  {
+   "name": "C1 clean",
+   "script": "C1-array-unshift/clean.php",
+   "variant": "local",
+   "sizes": [
+    8000,
+    16000,
+    32000
+   ],
+   "candidate": "C1",
+   "role": "clean"
+  },
+  {
+   "name": "C2 flagged",
+   "script": "C2-substr-consume/flagged.php",
+   "variant": "local",
+   "sizes": [
+    1000,
+    2000,
+    4000
+   ],
+   "candidate": "C2",
+   "role": "flagged"
+  },
+  {
+   "name": "C2 clean",
+   "script": "C2-substr-consume/clean.php",
+   "variant": "local",
+   "sizes": [
+    8000,
+    16000,
+    32000
+   ],
+   "candidate": "C2",
+   "role": "clean"
+  },
+  {
+   "name": "C3 flagged",
+   "script": "C3-in-array-keys/flagged.php",
+   "variant": "local",
+   "sizes": [
+    1000,
+    2000,
+    4000
+   ],
+   "candidate": "C3",
+   "role": "flagged"
+  },
+  {
+   "name": "C3 clean",
+   "script": "C3-in-array-keys/clean.php",
+   "variant": "local",
+   "sizes": [
+    8000,
+    16000,
+    32000
+   ],
+   "candidate": "C3",
+   "role": "clean"
+  },
+  {
+   "name": "C4 flagged",
+   "script": "C4-array-splice-head/flagged.php",
+   "variant": "local",
+   "sizes": [
+    1000,
+    2000,
+    4000
+   ],
+   "candidate": "C4",
+   "role": "flagged"
+  },
+  {
+   "name": "C4 clean",
+   "script": "C4-array-splice-head/clean.php",
+   "variant": "local",
+   "sizes": [
+    8000,
+    16000,
+    32000
+   ],
+   "candidate": "C4",
+   "role": "clean"
+  },
+  {
+   "name": "C5 flagged",
+   "script": "C5-spread-append/flagged.php",
+   "variant": "local",
+   "sizes": [
+    1000,
+    2000,
+    4000
+   ],
+   "candidate": "C5",
+   "role": "flagged"
+  },
+  {
+   "name": "C5 clean",
+   "script": "C5-spread-append/clean.php",
+   "variant": "local",
+   "sizes": [
+    8000,
+    16000,
+    32000
+   ],
+   "candidate": "C5",
+   "role": "clean"
+  },
+  {
+   "name": "C6 flagged",
+   "script": "C6-union-append/flagged.php",
+   "variant": "local",
+   "sizes": [
+    1000,
+    2000,
+    4000
+   ],
+   "candidate": "C6",
+   "role": "flagged"
+  },
+  {
+   "name": "C6 clean",
+   "script": "C6-union-append/clean.php",
+   "variant": "local",
+   "sizes": [
+    8000,
+    16000,
+    32000
+   ],
+   "candidate": "C6",
+   "role": "clean"
+  },
+  {
+   "name": "C7 flagged",
+   "script": "C7-concat-assign/flagged.php",
+   "variant": "local",
+   "sizes": [
+    1000,
+    2000,
+    4000
+   ],
+   "candidate": "C7",
+   "role": "flagged"
+  },
+  {
+   "name": "C7 clean",
+   "script": "C7-concat-assign/clean.php",
+   "variant": "local",
+   "sizes": [
+    8000,
+    16000,
+    32000
+   ],
+   "candidate": "C7",
+   "role": "clean"
+  },
+  {
+   "name": "K3 flagged",
+   "script": "K3-array-shift-drain/flagged.php",
+   "variant": "local",
+   "sizes": [
+    1000,
+    2000,
+    4000
+   ],
+   "candidate": "K3",
+   "role": "flagged"
+  },
+  {
+   "name": "K3 clean",
+   "script": "K3-array-shift-drain/clean.php",
+   "variant": "local",
+   "sizes": [
+    8000,
+    16000,
+    32000
+   ],
+   "candidate": "K3",
+   "role": "clean"
+  },
+  {
+   "name": "K1 flagged",
+   "script": "K1-count-in-condition/flagged.php",
+   "variant": "local",
+   "sizes": [
+    1000,
+    2000,
+    4000
+   ],
+   "candidate": "K1",
+   "role": "flagged"
+  },
+  {
+   "name": "K1 clean",
+   "script": "K1-count-in-condition/clean.php",
+   "variant": "local",
+   "sizes": [
+    8000,
+    16000,
+    32000
+   ],
+   "candidate": "K1",
+   "role": "clean"
+  },
+  {
+   "name": "K2 flagged",
+   "script": "K2-array-merge-accumulate/flagged.php",
+   "variant": "local",
+   "sizes": [
+    1000,
+    2000,
+    4000
+   ],
+   "candidate": "K2",
+   "role": "flagged"
+  },
+  {
+   "name": "K2 clean",
+   "script": "K2-array-merge-accumulate/clean.php",
+   "variant": "local",
+   "sizes": [
+    8000,
+    16000,
+    32000
+   ],
+   "candidate": "K2",
+   "role": "clean"
+  }
+ ],
+ "equivalent": [
+  [
+   "C1 flagged",
+   "C1 clean"
+  ],
+  [
+   "C2 flagged",
+   "C2 clean"
+  ],
+  [
+   "C3 flagged",
+   "C3 clean"
+  ],
+  [
+   "C4 flagged",
+   "C4 clean"
+  ],
+  [
+   "C5 flagged",
+   "C5 clean"
+  ],
+  [
+   "C6 flagged",
+   "C6 clean"
+  ],
+  [
+   "C7 flagged",
+   "C7 clean"
+  ],
+  [
+   "K3 flagged",
+   "K3 clean"
+  ],
+  [
+   "K1 flagged",
+   "K1 clean"
+  ],
+  [
+   "K2 flagged",
+   "K2 clean"
+  ]
+ ]
+}

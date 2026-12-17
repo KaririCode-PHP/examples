@@ -1,0 +1,7 @@
+{
+ "kind": "custom",
+ "thresholds": {"compound": 0.15, "hard": 0.03, "within_budgets": 0.80},
+ "hard": {"operands": 4},
+ "budgets_from": "SE-16-budget-overlap",
+ "budgets": {"cyclomatic": 10, "cognitive": 15}
+}

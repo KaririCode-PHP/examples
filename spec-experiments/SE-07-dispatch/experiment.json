@@ -1,0 +1,10 @@
+{
+ "kind": "pairs",
+ "size": 4096,
+ "unit": "shape",
+ "variants": ["polymorphic", "match-enum", "switch", "table"],
+ "comparisons": [["match-enum", "polymorphic"], ["switch", "polymorphic"], ["table", "polymorphic"]],
+ "equivalent": [["polymorphic", "match-enum", "switch", "table"]],
+ "instructions": {"versions": ["8.4", "8.5"], "modes": ["plain", "opcache", "jit"]},
+ "times": {"versions": ["8.4"], "modes": ["opcache", "jit"], "rounds": 15, "target_ms": 250, "warmup": 5, "calibrate": "polymorphic"}
+}

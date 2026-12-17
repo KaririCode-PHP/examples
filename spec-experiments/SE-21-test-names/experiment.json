@@ -1,0 +1,7 @@
+{
+ "kind": "custom",
+ "max_style_share": 0.80,
+ "min_mixed_repos": 0.25,
+ "min_without_outcome": 0.30,
+ "outcome_words": ["should", "must", "cannot", "never", "always", "fails", "passes", "throws"]
+}

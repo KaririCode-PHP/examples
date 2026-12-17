@@ -1,0 +1,2116 @@
+{
+ "commits": {
+  "async": "e799257034c24b14be4a974228dfe739db297a70",
+  "async-primitives": "40850bfc8cb215e28cf61d1f4c18000c2667256a",
+  "authenticator": "ec8df01749e1a67fd31e05f7532c9857d1d95cb6",
+  "authorization": "99361b259311c2cebfa5b70089ade701538012e4",
+  "autoload": "ce549bf1c38a3095e13f19b178407233a3399f18",
+  "cache": "273bdcb5939e542a85c32d6d4a70974f188ac27a",
+  "circuit-breaker": "c6ac1c2202a9a206b4a92600a4bc51980194a400",
+  "class-discovery": "60a0a6dcda274152d57378d0ecb219858dfaae9c",
+  "cli": "9ee01ab874c430c21af289c93fefb1464469edeb",
+  "configurator": "bc4a6727bf48a935ae1e2d1709c3b8b7e3f984b4",
+  "console": "e33d8b279d449e6cd3cc91d234373754fea3e6fe",
+  "container": "e7e90582bd86bd71584e2a9978cc647093cb5478",
+  "contract": "021b13589816d1875a963b749d2b0559704b9015",
+  "data-structure": "f6496acc3f510a053dcfc060998a50b637c289d6",
+  "database": "3f729b1ce4c6afc64f1632861681199565f39943",
+  "dataflow": "1b678d95a65507cb600d12cddc73dba60d0c2b29",
+  "dependency-injection": "554c3d8e0579db5a917495510704ed971263e479",
+  "devkit": "b9e8c91ba23dcb33ed1430a465944e64e4cb267e",
+  "dotenv": "d0c4362044e174f2e7f02437004fc18612a42dfa",
+  "email": "b5accb9636d4acdc4882e7a51ac752969dac6d49",
+  "error-handling": "1d0aecdf4136db99053f428a7e1f9fa8768d4747",
+  "event-dispatcher": "9a4f3ffda8567ebae8dc0f105fe97a59074c3ee4",
+  "eventloop": "00bf2d852f4aba9332124fb76887398a02f69bbf",
+  "exception": "ffe90234ba5249b50e2b855aa0cd46edb169c203",
+  "framework": "3ff15d8c5b427312e6cf8d762667f033bbcbcd37",
+  "graphql": "ed2010728aa902de025dba1642af381c84e1dcc9",
+  "grpc": "be35bfdf89e47d6ab19729e05f983994334f8c2c",
+  "hateoas": "cb1559b7a9897367ef65bf868ad49c63a4acb0ea",
+  "http": "a662ccc74c29fedeed896c1514555d80288069d0",
+  "i18n": "99fd1d65ab2f132dc06d4cb1745cbc078fdee4ac",
+  "logging": "ca676b83d31f75e4493bd7801c01795ba49f9416",
+  "mapper": "beb2d49121211c6aad4d9ae0e13fa1e04667afe2",
+  "normalizer": "be4accf0904cc6e24aeeb261b6361d056c0db519",
+  "nosql": "caf3802ece64016c4ce6d2a64b8029363ab59822",
+  "notification": "96699792aa84a5f44930cde1c07a9eac156a54c7",
+  "observability": "50cd2464a2234756539a3234238d916e826d0e1c",
+  "openapi": "43e84a3d545ba1d4214ad2a977df10b42e568937",
+  "orm": "4bc2ec89819fca479600435edfab2d01d3f0450f",
+  "parser": "43cf4a200c8ea56d5c8e40b2ecc6d887c29d0d85",
+  "processor-pipeline": "2f6cae2e1c54ca1f630ce0ea911eb5dd25c07366",
+  "property-inspector": "5d2afc4df72d7c93d729906e32f0bf41ba2d284e",
+  "query-filter": "9781996a69745787eac2f35600e84bcaf9ec9851",
+  "queue": "a5c62e3487d8ce636a2a7af607f51249a0ea6215",
+  "rate-limiter": "28da7f81a3aafbf13bf0249c03c8c80a0eeee507",
+  "redis": "eea4ba6f072ed72685f11b989cb916f711dcf0d8",
+  "rest-api": "cead642a7958d91cf45ac8a4a90e4e51bed0e9d7",
+  "router": "45729476ce795d8b82d87ccf2e7434a73d1df71e",
+  "runtime": "e5ca80b5b04630f78eb990ff71966502fb1a9912",
+  "saml": "7e587165de35440ddca5969cf3e3301e08156eeb",
+  "sanitizer": "1547838fbc9498b68d2259172adf8e16e24980bc",
+  "serializer": "e17335952825b8201376273473d015e8f4941cdc",
+  "service-client": "d6c6a0d1e9a3fa559ef51b534ddc01c3b16b36d1",
+  "sse": "65aa6d64d004057128b4b5e5bca5940c2032f37b",
+  "template": "6ce301a410edd3de74e41e648cbdd2481cba7b73",
+  "tenancy": "5f4f98799a745535afa7873eeac6a235bfbcef39",
+  "transformer": "e76c3e44d328243062949969c9adb32f2ad623e2",
+  "validation": "40ebd858f79b925f02b875dd48ec00f21d3f2bd8",
+  "validator": "5a085151f1d0874c559413cc4865ed176b1e8c5b",
+  "webhook": "5aed7243f2a7e270790da3260483b883232f58c4",
+  "websocket": "805f847bdc4b11edca87ee15f64ebd926343d7d0"
+ },
+ "detectors": {
+  "L1": {
+   "findings": [
+    {
+     "file": "Core/Query/ExpressionBuilder.php",
+     "line": 75,
+     "name": "isNull",
+     "owner": "KaririCode\\Database\\Core\\Query\\ExpressionBuilder",
+     "repo": "database",
+     "type": "string"
+    },
+    {
+     "file": "Core/Query/ExpressionBuilder.php",
+     "line": 80,
+     "name": "isNotNull",
+     "owner": "KaririCode\\Database\\Core\\Query\\ExpressionBuilder",
+     "repo": "database",
+     "type": "string"
+    },
+    {
+     "file": "Core/Validation/EnvironmentValidator.php",
+     "line": 113,
+     "name": "isInteger",
+     "owner": "KaririCode\\Dotenv\\Core\\Validation\\EnvironmentValidator",
+     "repo": "dotenv",
+     "type": "self"
+    },
+    {
+     "file": "Core/Validation/EnvironmentValidator.php",
+     "line": 118,
+     "name": "isBoolean",
+     "owner": "KaririCode\\Dotenv\\Core\\Validation\\EnvironmentValidator",
+     "repo": "dotenv",
+     "type": "self"
+    },
+    {
+     "file": "Core/Validation/EnvironmentValidator.php",
+     "line": 123,
+     "name": "isNumeric",
+     "owner": "KaririCode\\Dotenv\\Core\\Validation\\EnvironmentValidator",
+     "repo": "dotenv",
+     "type": "self"
+    },
+    {
+     "file": "Contract/Sampler.php",
+     "line": 37,
+     "name": "shouldSample",
+     "owner": "KaririCode\\Observability\\Contract\\Sampler",
+     "repo": "observability",
+     "type": "KaririCode\\Observability\\Core\\Sampling\\SamplingResult"
+    },
+    {
+     "file": "Core/Sampling/AlwaysOffSampler.php",
+     "line": 32,
+     "name": "shouldSample",
+     "owner": "KaririCode\\Observability\\Core\\Sampling\\AlwaysOffSampler",
+     "repo": "observability",
+     "type": "KaririCode\\Observability\\Core\\Sampling\\SamplingResult"
+    },
+    {
+     "file": "Core/Sampling/AlwaysOnSampler.php",
+     "line": 30,
+     "name": "shouldSample",
+     "owner": "KaririCode\\Observability\\Core\\Sampling\\AlwaysOnSampler",
+     "repo": "observability",
+     "type": "KaririCode\\Observability\\Core\\Sampling\\SamplingResult"
+    },
+    {
+     "file": "Core/Sampling/ParentBasedSampler.php",
+     "line": 42,
+     "name": "shouldSample",
+     "owner": "KaririCode\\Observability\\Core\\Sampling\\ParentBasedSampler",
+     "repo": "observability",
+     "type": "KaririCode\\Observability\\Core\\Sampling\\SamplingResult"
+    },
+    {
+     "file": "Core/Sampling/TraceIdRatioSampler.php",
+     "line": 49,
+     "name": "shouldSample",
+     "owner": "KaririCode\\Observability\\Core\\Sampling\\TraceIdRatioSampler",
+     "repo": "observability",
+     "type": "KaririCode\\Observability\\Core\\Sampling\\SamplingResult"
+    },
+    {
+     "file": "Semantic/Inheritance/CompileTimeLinker.php",
+     "line": 304,
+     "name": "canEarlyBind",
+     "owner": "KaririCode\\Parser\\Semantic\\Inheritance\\CompileTimeLinker",
+     "repo": "parser",
+     "type": "KaririCode\\Parser\\Semantic\\Inheritance\\InheritanceStatus"
+    },
+    {
+     "file": "Semantic/Inheritance/CompileTimeLinker.php",
+     "line": 332,
+     "name": "canEarlyBindMethods",
+     "owner": "KaririCode\\Parser\\Semantic\\Inheritance\\CompileTimeLinker",
+     "repo": "parser",
+     "type": "KaririCode\\Parser\\Semantic\\Inheritance\\InheritanceStatus"
+    }
+   ],
+   "population": 730
+  },
+  "L2": {
+   "findings": [],
+   "population": 730
+  },
+  "L3": {
+   "findings": [],
+   "population": 231
+  },
+  "L4": {
+   "findings": [
+    {
+     "file": "Cache.php",
+     "line": 138,
+     "name": "setMultiple",
+     "owner": "KaririCode\\Cache\\Cache",
+     "repo": "cache",
+     "type": "bool"
+    },
+    {
+     "file": "Contract/Cache.php",
+     "line": 71,
+     "name": "setMultiple",
+     "owner": "KaririCode\\Cache\\Contract\\Cache",
+     "repo": "cache",
+     "type": "bool"
+    },
+    {
+     "file": "Contract/TagAwareCache.php",
+     "line": 31,
+     "name": "setTagged",
+     "owner": "KaririCode\\Cache\\Contract\\TagAwareCache",
+     "repo": "cache",
+     "type": "bool"
+    },
+    {
+     "file": "Core/Layered/LayeredCache.php",
+     "line": 157,
+     "name": "setMultiple",
+     "owner": "KaririCode\\Cache\\Core\\Layered\\LayeredCache",
+     "repo": "cache",
+     "type": "bool"
+    },
+    {
+     "file": "Core/Scope/ScopedCache.php",
+     "line": 95,
+     "name": "setMultiple",
+     "owner": "KaririCode\\Cache\\Core\\Scope\\ScopedCache",
+     "repo": "cache",
+     "type": "bool"
+    },
+    {
+     "file": "Core/Tag/TagAwareCache.php",
+     "line": 63,
+     "name": "setTagged",
+     "owner": "KaririCode\\Cache\\Core\\Tag\\TagAwareCache",
+     "repo": "cache",
+     "type": "bool"
+    },
+    {
+     "file": "Core/Tag/TagAwareCache.php",
+     "line": 158,
+     "name": "setMultiple",
+     "owner": "KaririCode\\Cache\\Core\\Tag\\TagAwareCache",
+     "repo": "cache",
+     "type": "bool"
+    },
+    {
+     "file": "Integration/Psr16Bridge.php",
+     "line": 97,
+     "name": "setMultiple",
+     "owner": "KaririCode\\Cache\\Integration\\Psr16Bridge",
+     "repo": "cache",
+     "type": "bool"
+    },
+    {
+     "file": "Contract/Platform.php",
+     "line": 60,
+     "name": "setTransactionIsolationSql",
+     "owner": "KaririCode\\Database\\Contract\\Platform",
+     "repo": "database",
+     "type": "string"
+    },
+    {
+     "file": "Core/Platform/MySqlPlatform.php",
+     "line": 126,
+     "name": "setTransactionIsolationSql",
+     "owner": "KaririCode\\Database\\Core\\Platform\\MySqlPlatform",
+     "repo": "database",
+     "type": "string"
+    },
+    {
+     "file": "Core/Platform/PostgreSqlPlatform.php",
+     "line": 117,
+     "name": "setTransactionIsolationSql",
+     "owner": "KaririCode\\Database\\Core\\Platform\\PostgreSqlPlatform",
+     "repo": "database",
+     "type": "string"
+    },
+    {
+     "file": "Core/Platform/SqlitePlatform.php",
+     "line": 119,
+     "name": "setTransactionIsolationSql",
+     "owner": "KaririCode\\Database\\Core\\Platform\\SqlitePlatform",
+     "repo": "database",
+     "type": "string"
+    },
+    {
+     "file": "Contract/KeyValue/StringCommands.php",
+     "line": 44,
+     "name": "setNx",
+     "owner": "KaririCode\\NoSql\\Contract\\KeyValue\\StringCommands",
+     "repo": "nosql",
+     "type": "bool"
+    },
+    {
+     "file": "Contract/KeyValue/StringCommands.php",
+     "line": 72,
+     "name": "setRange",
+     "owner": "KaririCode\\NoSql\\Contract\\KeyValue\\StringCommands",
+     "repo": "nosql",
+     "type": "int"
+    },
+    {
+     "file": "Core/KeyValue/RedisKeyValueClient.php",
+     "line": 130,
+     "name": "setNx",
+     "owner": "KaririCode\\NoSql\\Core\\KeyValue\\RedisKeyValueClient",
+     "repo": "nosql",
+     "type": "bool"
+    },
+    {
+     "file": "Core/KeyValue/RedisKeyValueClient.php",
+     "line": 210,
+     "name": "setRange",
+     "owner": "KaririCode\\NoSql\\Core\\KeyValue\\RedisKeyValueClient",
+     "repo": "nosql",
+     "type": "int"
+    },
+    {
+     "file": "Semantic/Inheritance/Inheritance.php",
+     "line": 429,
+     "name": "setAccessError",
+     "owner": "KaririCode\\Parser\\Semantic\\Inheritance\\Inheritance",
+     "repo": "parser",
+     "type": "?string"
+    },
+    {
+     "file": "Semantic/Inheritance/UserClasses.php",
+     "line": 151,
+     "name": "setTypeError",
+     "owner": "KaririCode\\Parser\\Semantic\\Inheritance\\UserClasses",
+     "repo": "parser",
+     "type": "?array"
+    },
+    {
+     "file": "Semantic/Inheritance/UserClasses.php",
+     "line": 463,
+     "name": "setType",
+     "owner": "KaririCode\\Parser\\Semantic\\Inheritance\\UserClasses",
+     "repo": "parser",
+     "type": "?array"
+    },
+    {
+     "file": "Integration/CacheTenantBridge.php",
+     "line": 128,
+     "name": "setMultiple",
+     "owner": "KaririCode\\Tenancy\\Integration\\CacheTenantBridge",
+     "repo": "tenancy",
+     "type": "bool"
+    }
+   ],
+   "population": 68
+  },
+  "L5": {
+   "findings": [],
+   "population": 111
+  },
+  "L6": {
+   "findings": [
+    {
+     "file": "Core/Retry/RetryConfiguration.php",
+     "line": 55,
+     "name": "isRetriable",
+     "owner": "KaririCode\\AsyncPrimitives\\Core\\Retry\\RetryConfiguration",
+     "repo": "async-primitives",
+     "type": "Closure"
+    },
+    {
+     "file": "Core/Retry/RetryExecutor.php",
+     "line": 54,
+     "name": "isRetriable",
+     "owner": "KaririCode\\AsyncPrimitives\\Core\\Retry\\RetryExecutor",
+     "repo": "async-primitives",
+     "type": "Closure"
+    },
+    {
+     "file": "Core/Type/ObjectType.php",
+     "line": 54,
+     "name": "isTypeOf",
+     "owner": "KaririCode\\GraphQL\\Core\\Type\\ObjectType",
+     "repo": "graphql",
+     "type": "?Closure"
+    },
+    {
+     "file": "ValueObject/ResourceLimits.php",
+     "line": 37,
+     "name": "isCancelled",
+     "owner": "KaririCode\\Parser\\ValueObject\\ResourceLimits",
+     "repo": "parser",
+     "type": "?Closure"
+    },
+    {
+     "file": "Core/Middleware/RetryMiddleware.php",
+     "line": 62,
+     "name": "isRetriable",
+     "owner": "KaririCode\\Queue\\Core\\Middleware\\RetryMiddleware",
+     "repo": "queue",
+     "type": "?Closure"
+    }
+   ],
+   "population": 88
+  },
+  "L7": {
+   "findings": [
+    {
+     "file": "Core/Scheduler/CronScheduler.php",
+     "line": 66,
+     "name": "pollIntervalSeconds",
+     "owner": "KaririCode\\Async\\Core\\Scheduler\\CronScheduler",
+     "repo": "async",
+     "type": "float"
+    },
+    {
+     "file": "Core/Scheduler/TaskScheduler.php",
+     "line": 62,
+     "name": "descriptors",
+     "owner": "KaririCode\\Async\\Core\\Scheduler\\TaskScheduler",
+     "repo": "async",
+     "type": "int"
+    },
+    {
+     "file": "Core/Worker/FiberWorker.php",
+     "line": 60,
+     "name": "maxConcurrentFibers",
+     "owner": "KaririCode\\Async\\Core\\Worker\\FiberWorker",
+     "repo": "async",
+     "type": "int"
+    },
+    {
+     "file": "Core/Worker/FiberWorker.php",
+     "line": 55,
+     "name": "activeFibers",
+     "owner": "KaririCode\\Async\\Core\\Worker\\FiberWorker",
+     "repo": "async",
+     "type": "int"
+    },
+    {
+     "file": "Integration/CircuitBreakerBridge.php",
+     "line": 62,
+     "name": "defaultTimeoutSeconds",
+     "owner": "KaririCode\\Async\\Integration\\CircuitBreakerBridge",
+     "repo": "async",
+     "type": "float"
+    },
+    {
+     "file": "ValueObject/AsyncConfiguration.php",
+     "line": 39,
+     "name": "maxWorkers",
+     "owner": "KaririCode\\Async\\ValueObject\\AsyncConfiguration",
+     "repo": "async",
+     "type": "int"
+    },
+    {
+     "file": "ValueObject/TaskDescriptor.php",
+     "line": 43,
+     "name": "intervalSeconds",
+     "owner": "KaririCode\\Async\\ValueObject\\TaskDescriptor",
+     "repo": "async",
+     "type": "?float"
+    },
+    {
+     "file": "Core/Monitor/ThroughputCalculator.php",
+     "line": 51,
+     "name": "windowSeconds",
+     "owner": "KaririCode\\AsyncPrimitives\\Core\\Monitor\\ThroughputCalculator",
+     "repo": "async-primitives",
+     "type": "float"
+    },
+    {
+     "file": "Core/Pool/PoolStatistics.php",
+     "line": 39,
+     "name": "totalAcquisitions",
+     "owner": "KaririCode\\AsyncPrimitives\\Core\\Pool\\PoolStatistics",
+     "repo": "async-primitives",
+     "type": "int"
+    },
+    {
+     "file": "Core/Pool/PoolStatistics.php",
+     "line": 40,
+     "name": "totalReleases",
+     "owner": "KaririCode\\AsyncPrimitives\\Core\\Pool\\PoolStatistics",
+     "repo": "async-primitives",
+     "type": "int"
+    },
+    {
+     "file": "Core/Pool/PoolStatistics.php",
+     "line": 43,
+     "name": "healthCheckFailures",
+     "owner": "KaririCode\\AsyncPrimitives\\Core\\Pool\\PoolStatistics",
+     "repo": "async-primitives",
+     "type": "int"
+    },
+    {
+     "file": "Core/Pool/PoolStatistics.php",
+     "line": 44,
+     "name": "idleEvictions",
+     "owner": "KaririCode\\AsyncPrimitives\\Core\\Pool\\PoolStatistics",
+     "repo": "async-primitives",
+     "type": "int"
+    },
+    {
+     "file": "Core/Pool/PoolStatistics.php",
+     "line": 45,
+     "name": "exhaustionEvents",
+     "owner": "KaririCode\\AsyncPrimitives\\Core\\Pool\\PoolStatistics",
+     "repo": "async-primitives",
+     "type": "int"
+    },
+    {
+     "file": "Core/Process/WorkerRunner.php",
+     "line": 62,
+     "name": "maxIterations",
+     "owner": "KaririCode\\AsyncPrimitives\\Core\\Process\\WorkerRunner",
+     "repo": "async-primitives",
+     "type": "int"
+    },
+    {
+     "file": "Core/Process/WorkerRunner.php",
+     "line": 58,
+     "name": "iterations",
+     "owner": "KaririCode\\AsyncPrimitives\\Core\\Process\\WorkerRunner",
+     "repo": "async-primitives",
+     "type": "int"
+    },
+    {
+     "file": "Core/Retry/RetryConfiguration.php",
+     "line": 64,
+     "name": "maxAttempts",
+     "owner": "KaririCode\\AsyncPrimitives\\Core\\Retry\\RetryConfiguration",
+     "repo": "async-primitives",
+     "type": "int"
+    },
+    {
+     "file": "Core/Timeout/TimeoutConfiguration.php",
+     "line": 41,
+     "name": "defaultSeconds",
+     "owner": "KaririCode\\AsyncPrimitives\\Core\\Timeout\\TimeoutConfiguration",
+     "repo": "async-primitives",
+     "type": "float"
+    },
+    {
+     "file": "Exception/RetryFailedException.php",
+     "line": 42,
+     "name": "attempts",
+     "owner": "KaririCode\\AsyncPrimitives\\Exception\\RetryFailedException",
+     "repo": "async-primitives",
+     "type": "int"
+    },
+    {
+     "file": "Exception/TimeoutException.php",
+     "line": 45,
+     "name": "limitSeconds",
+     "owner": "KaririCode\\AsyncPrimitives\\Exception\\TimeoutException",
+     "repo": "async-primitives",
+     "type": "float"
+    },
+    {
+     "file": "Core/Mfa/MfaChallenges.php",
+     "line": 51,
+     "name": "lifetimeSeconds",
+     "owner": "KaririCode\\Authenticator\\Core\\Mfa\\MfaChallenges",
+     "repo": "authenticator",
+     "type": "int"
+    },
+    {
+     "file": "Core/Mfa/TotpVerifier.php",
+     "line": 58,
+     "name": "driftSteps",
+     "owner": "KaririCode\\Authenticator\\Core\\Mfa\\TotpVerifier",
+     "repo": "authenticator",
+     "type": "int"
+    },
+    {
+     "file": "Core/Observability/AuthenticationMetrics.php",
+     "line": 47,
+     "name": "attempts",
+     "owner": "KaririCode\\Authenticator\\Core\\Observability\\AuthenticationMetrics",
+     "repo": "authenticator",
+     "type": "int"
+    },
+    {
+     "file": "Core/Observability/AuthenticationMetrics.php",
+     "line": 57,
+     "name": "totalDurationSeconds",
+     "owner": "KaririCode\\Authenticator\\Core\\Observability\\AuthenticationMetrics",
+     "repo": "authenticator",
+     "type": "float"
+    },
+    {
+     "file": "Core/Session/TrustedDevices.php",
+     "line": 57,
+     "name": "lifetimeSeconds",
+     "owner": "KaririCode\\Authenticator\\Core\\Session\\TrustedDevices",
+     "repo": "authenticator",
+     "type": "int"
+    },
+    {
+     "file": "Exception/RateLimitExceededException.php",
+     "line": 41,
+     "name": "retryAfterSeconds",
+     "owner": "KaririCode\\Authenticator\\Exception\\RateLimitExceededException",
+     "repo": "authenticator",
+     "type": "int"
+    },
+    {
+     "file": "ValueObject/LockoutPolicy.php",
+     "line": 42,
+     "name": "maxLockSeconds",
+     "owner": "KaririCode\\Authenticator\\ValueObject\\LockoutPolicy",
+     "repo": "authenticator",
+     "type": "int"
+    },
+    {
+     "file": "ValueObject/LockoutPolicy.php",
+     "line": 43,
+     "name": "windowSeconds",
+     "owner": "KaririCode\\Authenticator\\ValueObject\\LockoutPolicy",
+     "repo": "authenticator",
+     "type": "int"
+    },
+    {
+     "file": "ValueObject/RememberMePolicy.php",
+     "line": 42,
+     "name": "lifetimeSeconds",
+     "owner": "KaririCode\\Authenticator\\ValueObject\\RememberMePolicy",
+     "repo": "authenticator",
+     "type": "int"
+    },
+    {
+     "file": "ValueObject/RememberMePolicy.php",
+     "line": 43,
+     "name": "graceSeconds",
+     "owner": "KaririCode\\Authenticator\\ValueObject\\RememberMePolicy",
+     "repo": "authenticator",
+     "type": "int"
+    },
+    {
+     "file": "ValueObject/SessionPolicy.php",
+     "line": 38,
+     "name": "idleSeconds",
+     "owner": "KaririCode\\Authenticator\\ValueObject\\SessionPolicy",
+     "repo": "authenticator",
+     "type": "int"
+    },
+    {
+     "file": "ValueObject/SessionPolicy.php",
+     "line": 39,
+     "name": "absoluteSeconds",
+     "owner": "KaririCode\\Authenticator\\ValueObject\\SessionPolicy",
+     "repo": "authenticator",
+     "type": "int"
+    },
+    {
+     "file": "ValueObject/TokenPolicy.php",
+     "line": 47,
+     "name": "accessSeconds",
+     "owner": "KaririCode\\Authenticator\\ValueObject\\TokenPolicy",
+     "repo": "authenticator",
+     "type": "int"
+    },
+    {
+     "file": "ValueObject/TokenPolicy.php",
+     "line": 48,
+     "name": "refreshSeconds",
+     "owner": "KaririCode\\Authenticator\\ValueObject\\TokenPolicy",
+     "repo": "authenticator",
+     "type": "int"
+    },
+    {
+     "file": "Configuration/FilesystemOptions.php",
+     "line": 40,
+     "name": "directoryPermissions",
+     "owner": "KaririCode\\Cache\\Configuration\\FilesystemOptions",
+     "repo": "cache",
+     "type": "int"
+    },
+    {
+     "file": "Configuration/FilesystemOptions.php",
+     "line": 41,
+     "name": "filePermissions",
+     "owner": "KaririCode\\Cache\\Configuration\\FilesystemOptions",
+     "repo": "cache",
+     "type": "int"
+    },
+    {
+     "file": "Configuration/FilesystemOptions.php",
+     "line": 42,
+     "name": "shardingLevels",
+     "owner": "KaririCode\\Cache\\Configuration\\FilesystemOptions",
+     "repo": "cache",
+     "type": "int"
+    },
+    {
+     "file": "Core/Adapter/ApcuAdapter.php",
+     "line": 40,
+     "name": "hits",
+     "owner": "KaririCode\\Cache\\Core\\Adapter\\ApcuAdapter",
+     "repo": "cache",
+     "type": "int"
+    },
+    {
+     "file": "Core/Adapter/ApcuAdapter.php",
+     "line": 41,
+     "name": "misses",
+     "owner": "KaririCode\\Cache\\Core\\Adapter\\ApcuAdapter",
+     "repo": "cache",
+     "type": "int"
+    },
+    {
+     "file": "Core/Adapter/ArrayAdapter.php",
+     "line": 57,
+     "name": "maxItems",
+     "owner": "KaririCode\\Cache\\Core\\Adapter\\ArrayAdapter",
+     "repo": "cache",
+     "type": "int"
+    },
+    {
+     "file": "Core/Adapter/ArrayAdapter.php",
+     "line": 48,
+     "name": "hits",
+     "owner": "KaririCode\\Cache\\Core\\Adapter\\ArrayAdapter",
+     "repo": "cache",
+     "type": "int"
+    },
+    {
+     "file": "Core/Adapter/ArrayAdapter.php",
+     "line": 49,
+     "name": "misses",
+     "owner": "KaririCode\\Cache\\Core\\Adapter\\ArrayAdapter",
+     "repo": "cache",
+     "type": "int"
+    },
+    {
+     "file": "Core/Adapter/FilesystemAdapter.php",
+     "line": 54,
+     "name": "hits",
+     "owner": "KaririCode\\Cache\\Core\\Adapter\\FilesystemAdapter",
+     "repo": "cache",
+     "type": "int"
+    },
+    {
+     "file": "Core/Adapter/FilesystemAdapter.php",
+     "line": 55,
+     "name": "misses",
+     "owner": "KaririCode\\Cache\\Core\\Adapter\\FilesystemAdapter",
+     "repo": "cache",
+     "type": "int"
+    },
+    {
+     "file": "Core/Adapter/RedisAdapter.php",
+     "line": 47,
+     "name": "hits",
+     "owner": "KaririCode\\Cache\\Core\\Adapter\\RedisAdapter",
+     "repo": "cache",
+     "type": "int"
+    },
+    {
+     "file": "Core/Adapter/RedisAdapter.php",
+     "line": 48,
+     "name": "misses",
+     "owner": "KaririCode\\Cache\\Core\\Adapter\\RedisAdapter",
+     "repo": "cache",
+     "type": "int"
+    },
+    {
+     "file": "ValueObject/AdapterStats.php",
+     "line": 33,
+     "name": "hits",
+     "owner": "KaririCode\\Cache\\ValueObject\\AdapterStats",
+     "repo": "cache",
+     "type": "int"
+    },
+    {
+     "file": "ValueObject/AdapterStats.php",
+     "line": 34,
+     "name": "misses",
+     "owner": "KaririCode\\Cache\\ValueObject\\AdapterStats",
+     "repo": "cache",
+     "type": "int"
+    },
+    {
+     "file": "ValueObject/AdapterStats.php",
+     "line": 38,
+     "name": "memoryBytes",
+     "owner": "KaririCode\\Cache\\ValueObject\\AdapterStats",
+     "repo": "cache",
+     "type": "int"
+    },
+    {
+     "file": "Configuration/CircuitBreakerConfig.php",
+     "line": 65,
+     "name": "halfOpenMaxAttempts",
+     "owner": "KaririCode\\CircuitBreaker\\Configuration\\CircuitBreakerConfig",
+     "repo": "circuit-breaker",
+     "type": "int"
+    },
+    {
+     "file": "Configuration/CircuitBreakerConfig.php",
+     "line": 68,
+     "name": "ignoreClientFaults",
+     "owner": "KaririCode\\CircuitBreaker\\Configuration\\CircuitBreakerConfig",
+     "repo": "circuit-breaker",
+     "type": "bool"
+    },
+    {
+     "file": "Core/Storage/RedisStateStore.php",
+     "line": 86,
+     "name": "ttlSeconds",
+     "owner": "KaririCode\\CircuitBreaker\\Core\\Storage\\RedisStateStore",
+     "repo": "circuit-breaker",
+     "type": "int"
+    },
+    {
+     "file": "Event/CallFailed.php",
+     "line": 36,
+     "name": "durationSeconds",
+     "owner": "KaririCode\\CircuitBreaker\\Event\\CallFailed",
+     "repo": "circuit-breaker",
+     "type": "float"
+    },
+    {
+     "file": "Event/CallRejected.php",
+     "line": 34,
+     "name": "retryAfterSeconds",
+     "owner": "KaririCode\\CircuitBreaker\\Event\\CallRejected",
+     "repo": "circuit-breaker",
+     "type": "?int"
+    },
+    {
+     "file": "Event/CallSucceeded.php",
+     "line": 31,
+     "name": "durationSeconds",
+     "owner": "KaririCode\\CircuitBreaker\\Event\\CallSucceeded",
+     "repo": "circuit-breaker",
+     "type": "float"
+    },
+    {
+     "file": "Exception/CircuitOpenException.php",
+     "line": 48,
+     "name": "retryAfterSeconds",
+     "owner": "KaririCode\\CircuitBreaker\\Exception\\CircuitOpenException",
+     "repo": "circuit-breaker",
+     "type": "?int"
+    },
+    {
+     "file": "ValueObject/Admission.php",
+     "line": 30,
+     "name": "retryAfterSeconds",
+     "owner": "KaririCode\\CircuitBreaker\\ValueObject\\Admission",
+     "repo": "circuit-breaker",
+     "type": "?int"
+    },
+    {
+     "file": "ValueObject/CircuitSnapshot.php",
+     "line": 37,
+     "name": "consecutiveFailures",
+     "owner": "KaririCode\\CircuitBreaker\\ValueObject\\CircuitSnapshot",
+     "repo": "circuit-breaker",
+     "type": "int"
+    },
+    {
+     "file": "ValueObject/CircuitSnapshot.php",
+     "line": 38,
+     "name": "trialPermits",
+     "owner": "KaririCode\\CircuitBreaker\\ValueObject\\CircuitSnapshot",
+     "repo": "circuit-breaker",
+     "type": "int"
+    },
+    {
+     "file": "ValueObject/CircuitSnapshot.php",
+     "line": 39,
+     "name": "trialSuccesses",
+     "owner": "KaririCode\\CircuitBreaker\\ValueObject\\CircuitSnapshot",
+     "repo": "circuit-breaker",
+     "type": "int"
+    },
+    {
+     "file": "Core/Scanner/AttributeScanner.php",
+     "line": 31,
+     "name": "maxFiles",
+     "owner": "KaririCode\\ClassDiscovery\\Core\\Scanner\\AttributeScanner",
+     "repo": "class-discovery",
+     "type": "int"
+    },
+    {
+     "file": "Core/Scanner/FileScanner.php",
+     "line": 72,
+     "name": "maxFiles",
+     "owner": "KaririCode\\ClassDiscovery\\Core\\Scanner\\FileScanner",
+     "repo": "class-discovery",
+     "type": "int"
+    },
+    {
+     "file": "Exception/ResourceExhausted.php",
+     "line": 36,
+     "name": "retryAfterSeconds",
+     "owner": "KaririCode\\Contract\\Exception\\ResourceExhausted",
+     "repo": "contract",
+     "type": "?int"
+    },
+    {
+     "file": "Resilience/CallNotPermittedException.php",
+     "line": 36,
+     "name": "retryAfterSeconds",
+     "owner": "KaririCode\\Contract\\Resilience\\CallNotPermittedException",
+     "repo": "contract",
+     "type": "?int"
+    },
+    {
+     "file": "Core/Query/SqlQueryBuilder.php",
+     "line": 70,
+     "name": "maxResults",
+     "owner": "KaririCode\\Database\\Core\\Query\\SqlQueryBuilder",
+     "repo": "database",
+     "type": "?int"
+    },
+    {
+     "file": "Core/Resilience/TransientFailureRetryPolicy.php",
+     "line": 42,
+     "name": "maxAttempts",
+     "owner": "KaririCode\\Database\\Core\\Resilience\\TransientFailureRetryPolicy",
+     "repo": "database",
+     "type": "int"
+    },
+    {
+     "file": "Core/Resilience/TransientFailureRetryPolicy.php",
+     "line": 43,
+     "name": "baseDelayMilliseconds",
+     "owner": "KaririCode\\Database\\Core\\Resilience\\TransientFailureRetryPolicy",
+     "repo": "database",
+     "type": "int"
+    },
+    {
+     "file": "Core/Resilience/TransientFailureRetryPolicy.php",
+     "line": 44,
+     "name": "maxDelayMilliseconds",
+     "owner": "KaririCode\\Database\\Core\\Resilience\\TransientFailureRetryPolicy",
+     "repo": "database",
+     "type": "int"
+    },
+    {
+     "file": "Configuration/HttpOptions.php",
+     "line": 47,
+     "name": "timeoutSeconds",
+     "owner": "KaririCode\\DataFlow\\Configuration\\HttpOptions",
+     "repo": "dataflow",
+     "type": "int"
+    },
+    {
+     "file": "Configuration/HttpPagination.php",
+     "line": 47,
+     "name": "maxPages",
+     "owner": "KaririCode\\DataFlow\\Configuration\\HttpPagination",
+     "repo": "dataflow",
+     "type": "?int"
+    },
+    {
+     "file": "Configuration/ThrottlePolicy.php",
+     "line": 37,
+     "name": "maxWaitSeconds",
+     "owner": "KaririCode\\DataFlow\\Configuration\\ThrottlePolicy",
+     "repo": "dataflow",
+     "type": "int"
+    },
+    {
+     "file": "Core/PipelineResult.php",
+     "line": 57,
+     "name": "elapsedSeconds",
+     "owner": "KaririCode\\DataFlow\\Core\\PipelineResult",
+     "repo": "dataflow",
+     "type": "float"
+    },
+    {
+     "file": "Core/Sink/CsvSink.php",
+     "line": 84,
+     "name": "escapeFormulas",
+     "owner": "KaririCode\\DataFlow\\Core\\Sink\\CsvSink",
+     "repo": "dataflow",
+     "type": "bool"
+    },
+    {
+     "file": "Core/Sink/JsonSink.php",
+     "line": 63,
+     "name": "jsonFlags",
+     "owner": "KaririCode\\DataFlow\\Core\\Sink\\JsonSink",
+     "repo": "dataflow",
+     "type": "int"
+    },
+    {
+     "file": "Core/Source/CsvSource.php",
+     "line": 63,
+     "name": "skipRows",
+     "owner": "KaririCode\\DataFlow\\Core\\Source\\CsvSource",
+     "repo": "dataflow",
+     "type": "int"
+    },
+    {
+     "file": "Core/Stage/EnrichStage.php",
+     "line": 57,
+     "name": "mergeArrays",
+     "owner": "KaririCode\\DataFlow\\Core\\Stage\\EnrichStage",
+     "repo": "dataflow",
+     "type": "bool"
+    },
+    {
+     "file": "Event/StageExecuted.php",
+     "line": 41,
+     "name": "elapsedMicroseconds",
+     "owner": "KaririCode\\DataFlow\\Event\\StageExecuted",
+     "repo": "dataflow",
+     "type": "int"
+    },
+    {
+     "file": "Integration/LoggingBridge.php",
+     "line": 61,
+     "name": "exposeExceptionMessages",
+     "owner": "KaririCode\\DataFlow\\Integration\\LoggingBridge",
+     "repo": "dataflow",
+     "type": "bool"
+    },
+    {
+     "file": "Event/ServiceResolved.php",
+     "line": 38,
+     "name": "nanoseconds",
+     "owner": "KaririCode\\DependencyInjection\\Event\\ServiceResolved",
+     "repo": "dependency-injection",
+     "type": "int"
+    },
+    {
+     "file": "Command/DocumentationExtractCommand.php",
+     "line": 15,
+     "name": "examples",
+     "owner": "KaririCode\\Devkit\\Command\\DocumentationExtractCommand",
+     "repo": "devkit",
+     "type": "bool"
+    },
+    {
+     "file": "Command/DocumentationQualityCommand.php",
+     "line": 14,
+     "name": "examples",
+     "owner": "KaririCode\\Devkit\\Command\\DocumentationQualityCommand",
+     "repo": "devkit",
+     "type": "bool"
+    },
+    {
+     "file": "Core/DocumentationDeclarationDetails.php",
+     "line": 20,
+     "name": "bytes",
+     "owner": "KaririCode\\Devkit\\Core\\DocumentationDeclarationDetails",
+     "repo": "devkit",
+     "type": "string"
+    },
+    {
+     "file": "Core/DocumentationExampleRun.php",
+     "line": 39,
+     "name": "timeoutSeconds",
+     "owner": "KaririCode\\Devkit\\Core\\DocumentationExampleRun",
+     "repo": "devkit",
+     "type": "int"
+    },
+    {
+     "file": "Core/DocumentationMembers.php",
+     "line": 19,
+     "name": "bytes",
+     "owner": "KaririCode\\Devkit\\Core\\DocumentationMembers",
+     "repo": "devkit",
+     "type": "string"
+    },
+    {
+     "file": "Core/DocumentationParameters.php",
+     "line": 18,
+     "name": "bytes",
+     "owner": "KaririCode\\Devkit\\Core\\DocumentationParameters",
+     "repo": "devkit",
+     "type": "string"
+    },
+    {
+     "file": "Core/DocumentationRelationships.php",
+     "line": 19,
+     "name": "bytes",
+     "owner": "KaririCode\\Devkit\\Core\\DocumentationRelationships",
+     "repo": "devkit",
+     "type": "string"
+    },
+    {
+     "file": "Mcp/McpProtocol.php",
+     "line": 64,
+     "name": "instructions",
+     "owner": "KaririCode\\Devkit\\Mcp\\McpProtocol",
+     "repo": "devkit",
+     "type": "string"
+    },
+    {
+     "file": "Performance/InstructionRun.php",
+     "line": 11,
+     "name": "instructions",
+     "owner": "KaririCode\\Devkit\\Performance\\InstructionRun",
+     "repo": "devkit",
+     "type": "int"
+    },
+    {
+     "file": "Performance/RuntimeRecord.php",
+     "line": 43,
+     "name": "gcRuns",
+     "owner": "KaririCode\\Devkit\\Performance\\RuntimeRecord",
+     "repo": "devkit",
+     "type": "int"
+    },
+    {
+     "file": "Performance/SteadyPass.php",
+     "line": 16,
+     "name": "instructions",
+     "owner": "KaririCode\\Devkit\\Performance\\SteadyPass",
+     "repo": "devkit",
+     "type": "int"
+    },
+    {
+     "file": "Security/ExecutionBudget.php",
+     "line": 15,
+     "name": "outputBytes",
+     "owner": "KaririCode\\Devkit\\Security\\ExecutionBudget",
+     "repo": "devkit",
+     "type": "int"
+    },
+    {
+     "file": "ValueObject/MigrationReport.php",
+     "line": 18,
+     "name": "hasRedundancies",
+     "owner": "KaririCode\\Devkit\\ValueObject\\MigrationReport",
+     "repo": "devkit",
+     "type": "bool"
+    },
+    {
+     "file": "ValueObject/MigrationReport.php",
+     "line": 19,
+     "name": "totalItems",
+     "owner": "KaririCode\\Devkit\\ValueObject\\MigrationReport",
+     "repo": "devkit",
+     "type": "int"
+    },
+    {
+     "file": "ValueObject/QualityReport.php",
+     "line": 15,
+     "name": "totalSeconds",
+     "owner": "KaririCode\\Devkit\\ValueObject\\QualityReport",
+     "repo": "devkit",
+     "type": "float"
+    },
+    {
+     "file": "ValueObject/ToolResult.php",
+     "line": 25,
+     "name": "elapsedSeconds",
+     "owner": "KaririCode\\Devkit\\ValueObject\\ToolResult",
+     "repo": "devkit",
+     "type": "float"
+    },
+    {
+     "file": "Core/Processor/TrimProcessor.php",
+     "line": 30,
+     "name": "characters",
+     "owner": "KaririCode\\Dotenv\\Core\\Processor\\TrimProcessor",
+     "repo": "dotenv",
+     "type": "string"
+    },
+    {
+     "file": "ValueObject/DotenvConfiguration.php",
+     "line": 51,
+     "name": "strictNames",
+     "owner": "KaririCode\\Dotenv\\ValueObject\\DotenvConfiguration",
+     "repo": "dotenv",
+     "type": "bool"
+    },
+    {
+     "file": "Core/Mime/MimeWriter.php",
+     "line": 65,
+     "name": "maxBytes",
+     "owner": "KaririCode\\Email\\Core\\Mime\\MimeWriter",
+     "repo": "email",
+     "type": "int"
+    },
+    {
+     "file": "Core/Smtp/SmtpSettings.php",
+     "line": 56,
+     "name": "timeoutSeconds",
+     "owner": "KaririCode\\Email\\Core\\Smtp\\SmtpSettings",
+     "repo": "email",
+     "type": "float"
+    },
+    {
+     "file": "Exception/AllTransportsFailedException.php",
+     "line": 34,
+     "name": "attempts",
+     "owner": "KaririCode\\Email\\Exception\\AllTransportsFailedException",
+     "repo": "email",
+     "type": "int"
+    },
+    {
+     "file": "SentMessage.php",
+     "line": 43,
+     "name": "bytes",
+     "owner": "KaririCode\\Email\\SentMessage",
+     "repo": "email",
+     "type": "int"
+    },
+    {
+     "file": "Core/Middleware/RetryMiddleware.php",
+     "line": 52,
+     "name": "maxAttempts",
+     "owner": "KaririCode\\EventDispatcher\\Core\\Middleware\\RetryMiddleware",
+     "repo": "event-dispatcher",
+     "type": "int"
+    },
+    {
+     "file": "LoopDriver.php",
+     "line": 110,
+     "name": "activations",
+     "owner": "KaririCode\\EventLoop\\LoopDriver",
+     "repo": "eventloop",
+     "type": "int"
+    },
+    {
+     "file": "Failure.php",
+     "line": 80,
+     "name": "retryAfterSeconds",
+     "owner": "KaririCode\\Exception\\Failure",
+     "repo": "exception",
+     "type": "?int"
+    },
+    {
+     "file": "ResourceExhaustedException.php",
+     "line": 62,
+     "name": "retryAfterSeconds",
+     "owner": "KaririCode\\Exception\\ResourceExhaustedException",
+     "repo": "exception",
+     "type": "?int"
+    },
+    {
+     "file": "Core/Application/BootArtifacts.php",
+     "line": 27,
+     "name": "routes",
+     "owner": "KaririCode\\Framework\\Core\\Application\\BootArtifacts",
+     "repo": "framework",
+     "type": "string"
+    },
+    {
+     "file": "Core/Application/BootArtifacts.php",
+     "line": 28,
+     "name": "services",
+     "owner": "KaririCode\\Framework\\Core\\Application\\BootArtifacts",
+     "repo": "framework",
+     "type": "string"
+    },
+    {
+     "file": "Core/Application/BootArtifacts.php",
+     "line": 29,
+     "name": "settings",
+     "owner": "KaririCode\\Framework\\Core\\Application\\BootArtifacts",
+     "repo": "framework",
+     "type": "string"
+    },
+    {
+     "file": "Core/Execution/ExecutionLimits.php",
+     "line": 41,
+     "name": "maxFields",
+     "owner": "KaririCode\\GraphQL\\Core\\Execution\\ExecutionLimits",
+     "repo": "graphql",
+     "type": "int"
+    },
+    {
+     "file": "Core/Middleware/CorsConfiguration.php",
+     "line": 59,
+     "name": "allowCredentials",
+     "owner": "KaririCode\\Http\\Core\\Middleware\\CorsConfiguration",
+     "repo": "http",
+     "type": "bool"
+    },
+    {
+     "file": "Core/Security/TlsConfiguration.php",
+     "line": 58,
+     "name": "cipherSuites",
+     "owner": "KaririCode\\Http\\Core\\Security\\TlsConfiguration",
+     "repo": "http",
+     "type": "?string"
+    },
+    {
+     "file": "ValueObject/CatalogStats.php",
+     "line": 40,
+     "name": "memorySizeBytes",
+     "owner": "KaririCode\\I18n\\ValueObject\\CatalogStats",
+     "repo": "i18n",
+     "type": "int"
+    },
+    {
+     "file": "ValueObject/CoverageReport.php",
+     "line": 47,
+     "name": "totalReferenceKeys",
+     "owner": "KaririCode\\I18n\\ValueObject\\CoverageReport",
+     "repo": "i18n",
+     "type": "int"
+    },
+    {
+     "file": "Core/Formatter/JsonFormatter.php",
+     "line": 50,
+     "name": "includeTraceFields",
+     "owner": "KaririCode\\Logging\\Core\\Formatter\\JsonFormatter",
+     "repo": "logging",
+     "type": "bool"
+    },
+    {
+     "file": "Core/Sampler/AdaptiveSampler.php",
+     "line": 59,
+     "name": "windowSeconds",
+     "owner": "KaririCode\\Logging\\Core\\Sampler\\AdaptiveSampler",
+     "repo": "logging",
+     "type": "int"
+    },
+    {
+     "file": "Core/Sink/SocketSink.php",
+     "line": 44,
+     "name": "failures",
+     "owner": "KaririCode\\Logging\\Core\\Sink\\SocketSink",
+     "repo": "logging",
+     "type": "int"
+    },
+    {
+     "file": "Core/Sink/StreamSink.php",
+     "line": 52,
+     "name": "directoryPermissions",
+     "owner": "KaririCode\\Logging\\Core\\Sink\\StreamSink",
+     "repo": "logging",
+     "type": "?int"
+    },
+    {
+     "file": "Core/Sink/StreamSink.php",
+     "line": 47,
+     "name": "failures",
+     "owner": "KaririCode\\Logging\\Core\\Sink\\StreamSink",
+     "repo": "logging",
+     "type": "int"
+    },
+    {
+     "file": "ValueObject/RotationPolicy.php",
+     "line": 52,
+     "name": "maxFiles",
+     "owner": "KaririCode\\Logging\\ValueObject\\RotationPolicy",
+     "repo": "logging",
+     "type": "int"
+    },
+    {
+     "file": "Configuration/MapperConfiguration.php",
+     "line": 37,
+     "name": "trackMappings",
+     "owner": "KaririCode\\Mapper\\Configuration\\MapperConfiguration",
+     "repo": "mapper",
+     "type": "bool"
+    },
+    {
+     "file": "Configuration/NormalizerConfiguration.php",
+     "line": 33,
+     "name": "trackChanges",
+     "owner": "KaririCode\\Normalizer\\Configuration\\NormalizerConfiguration",
+     "repo": "normalizer",
+     "type": "bool"
+    },
+    {
+     "file": "ValueObject/IndexOptions.php",
+     "line": 47,
+     "name": "expireAfterSeconds",
+     "owner": "KaririCode\\NoSql\\ValueObject\\IndexOptions",
+     "repo": "nosql",
+     "type": "?int"
+    },
+    {
+     "file": "ValueObject/PendingEntry.php",
+     "line": 41,
+     "name": "deliveries",
+     "owner": "KaririCode\\NoSql\\ValueObject\\PendingEntry",
+     "repo": "nosql",
+     "type": "int"
+    },
+    {
+     "file": "ValueObject/SearchResponse.php",
+     "line": 37,
+     "name": "retryAfterSeconds",
+     "owner": "KaririCode\\NoSql\\ValueObject\\SearchResponse",
+     "repo": "nosql",
+     "type": "?int"
+    },
+    {
+     "file": "ValueObject/StreamInfo.php",
+     "line": 37,
+     "name": "groups",
+     "owner": "KaririCode\\NoSql\\ValueObject\\StreamInfo",
+     "repo": "nosql",
+     "type": "int"
+    },
+    {
+     "file": "Attribute/Metered.php",
+     "line": 45,
+     "name": "recordErrors",
+     "owner": "KaririCode\\Observability\\Attribute\\Metered",
+     "repo": "observability",
+     "type": "bool"
+    },
+    {
+     "file": "Configuration/BreakerThresholds.php",
+     "line": 33,
+     "name": "cooldownSeconds",
+     "owner": "KaririCode\\Observability\\Configuration\\BreakerThresholds",
+     "repo": "observability",
+     "type": "int"
+    },
+    {
+     "file": "Configuration/SpanLimits.php",
+     "line": 32,
+     "name": "maxAttributes",
+     "owner": "KaririCode\\Observability\\Configuration\\SpanLimits",
+     "repo": "observability",
+     "type": "int"
+    },
+    {
+     "file": "Configuration/SpanLimits.php",
+     "line": 33,
+     "name": "maxEvents",
+     "owner": "KaririCode\\Observability\\Configuration\\SpanLimits",
+     "repo": "observability",
+     "type": "int"
+    },
+    {
+     "file": "Configuration/SpanLimits.php",
+     "line": 35,
+     "name": "maxLinks",
+     "owner": "KaririCode\\Observability\\Configuration\\SpanLimits",
+     "repo": "observability",
+     "type": "int"
+    },
+    {
+     "file": "Core/Exporter/ExpositionWriter.php",
+     "line": 43,
+     "name": "openMetrics",
+     "owner": "KaririCode\\Observability\\Core\\Exporter\\ExpositionWriter",
+     "repo": "observability",
+     "type": "bool"
+    },
+    {
+     "file": "Core/Exporter/PrometheusExporter.php",
+     "line": 59,
+     "name": "openMetrics",
+     "owner": "KaririCode\\Observability\\Core\\Exporter\\PrometheusExporter",
+     "repo": "observability",
+     "type": "bool"
+    },
+    {
+     "file": "Core/HealthCheck/Check/DatabaseCheck.php",
+     "line": 38,
+     "name": "timeoutSeconds",
+     "owner": "KaririCode\\Observability\\Core\\HealthCheck\\Check\\DatabaseCheck",
+     "repo": "observability",
+     "type": "int"
+    },
+    {
+     "file": "Core/Logging/Handler/FileHandler.php",
+     "line": 46,
+     "name": "maxDays",
+     "owner": "KaririCode\\Observability\\Core\\Logging\\Handler\\FileHandler",
+     "repo": "observability",
+     "type": "int"
+    },
+    {
+     "file": "Core/Logging/Processor/SamplingProcessor.php",
+     "line": 43,
+     "name": "maxTrackedMessages",
+     "owner": "KaririCode\\Observability\\Core\\Logging\\Processor\\SamplingProcessor",
+     "repo": "observability",
+     "type": "int"
+    },
+    {
+     "file": "Core/Tracing/SpanContext.php",
+     "line": 44,
+     "name": "traceFlags",
+     "owner": "KaririCode\\Observability\\Core\\Tracing\\SpanContext",
+     "repo": "observability",
+     "type": "int"
+    },
+    {
+     "file": "Integration/CircuitBreakingExporter.php",
+     "line": 46,
+     "name": "consecutiveFailures",
+     "owner": "KaririCode\\Observability\\Integration\\CircuitBreakingExporter",
+     "repo": "observability",
+     "type": "int"
+    },
+    {
+     "file": "Integration/RateLimitedLogger.php",
+     "line": 47,
+     "name": "tokens",
+     "owner": "KaririCode\\Observability\\Integration\\RateLimitedLogger",
+     "repo": "observability",
+     "type": "float"
+    },
+    {
+     "file": "Core/Cache/CacheRegion.php",
+     "line": 41,
+     "name": "maxItems",
+     "owner": "KaririCode\\ORM\\Core\\Cache\\CacheRegion",
+     "repo": "orm",
+     "type": "int"
+    },
+    {
+     "file": "Core/Connection/ConnectionConfig.php",
+     "line": 41,
+     "name": "connectTimeoutSeconds",
+     "owner": "KaririCode\\ORM\\Core\\Connection\\ConnectionConfig",
+     "repo": "orm",
+     "type": "int"
+    },
+    {
+     "file": "Core/Connection/Strategy/MySqlTenantStrategy.php",
+     "line": 48,
+     "name": "lockTimeoutSeconds",
+     "owner": "KaririCode\\ORM\\Core\\Connection\\Strategy\\MySqlTenantStrategy",
+     "repo": "orm",
+     "type": "int"
+    },
+    {
+     "file": "Core/Connection/TransientFailureRetryPolicy.php",
+     "line": 61,
+     "name": "maxAttempts",
+     "owner": "KaririCode\\ORM\\Core\\Connection\\TransientFailureRetryPolicy",
+     "repo": "orm",
+     "type": "int"
+    },
+    {
+     "file": "Core/Migration/MigrationExecutor.php",
+     "line": 59,
+     "name": "lockTimeoutSeconds",
+     "owner": "KaririCode\\ORM\\Core\\Migration\\MigrationExecutor",
+     "repo": "orm",
+     "type": "int"
+    },
+    {
+     "file": "Diagnostic/DiagnosticBag.php",
+     "line": 64,
+     "name": "maxNonErrors",
+     "owner": "KaririCode\\Parser\\Diagnostic\\DiagnosticBag",
+     "repo": "parser",
+     "type": "int"
+    },
+    {
+     "file": "Parser/Pratt/ExpressionParser.php",
+     "line": 180,
+     "name": "allowHoles",
+     "owner": "KaririCode\\Parser\\Parser\\Pratt\\ExpressionParser",
+     "repo": "parser",
+     "type": "bool"
+    },
+    {
+     "file": "Parser/Pratt/ExpressionParser.php",
+     "line": 200,
+     "name": "placeholders",
+     "owner": "KaririCode\\Parser\\Parser\\Pratt\\ExpressionParser",
+     "repo": "parser",
+     "type": "int"
+    },
+    {
+     "file": "Semantic/CallGraphBuilder.php",
+     "line": 33,
+     "name": "remainingNodes",
+     "owner": "KaririCode\\Parser\\Semantic\\CallGraphBuilder",
+     "repo": "parser",
+     "type": "int"
+    },
+    {
+     "file": "Semantic/CallGraphBuilder.php",
+     "line": 34,
+     "name": "remainingSites",
+     "owner": "KaririCode\\Parser\\Semantic\\CallGraphBuilder",
+     "repo": "parser",
+     "type": "int"
+    },
+    {
+     "file": "Semantic/DataFlowOptions.php",
+     "line": 23,
+     "name": "maxSteps",
+     "owner": "KaririCode\\Parser\\Semantic\\DataFlowOptions",
+     "repo": "parser",
+     "type": "int"
+    },
+    {
+     "file": "Semantic/DataFlowWorklist.php",
+     "line": 37,
+     "name": "steps",
+     "owner": "KaririCode\\Parser\\Semantic\\DataFlowWorklist",
+     "repo": "parser",
+     "type": "int"
+    },
+    {
+     "file": "Semantic/FlowRegion.php",
+     "line": 23,
+     "name": "implicitExceptions",
+     "owner": "KaririCode\\Parser\\Semantic\\FlowRegion",
+     "repo": "parser",
+     "type": "bool"
+    },
+    {
+     "file": "Semantic/FunctionParameterEffect.php",
+     "line": 26,
+     "name": "exposes",
+     "owner": "KaririCode\\Parser\\Semantic\\FunctionParameterEffect",
+     "repo": "parser",
+     "type": "bool"
+    },
+    {
+     "file": "Semantic/Inheritance/ClassShape.php",
+     "line": 86,
+     "name": "flags",
+     "owner": "KaririCode\\Parser\\Semantic\\Inheritance\\ClassShape",
+     "repo": "parser",
+     "type": "int"
+    },
+    {
+     "file": "Semantic/Inheritance/MemberShape.php",
+     "line": 62,
+     "name": "flags",
+     "owner": "KaririCode\\Parser\\Semantic\\Inheritance\\MemberShape",
+     "repo": "parser",
+     "type": "int"
+    },
+    {
+     "file": "Semantic/Inheritance/MethodShape.php",
+     "line": 51,
+     "name": "flags",
+     "owner": "KaririCode\\Parser\\Semantic\\Inheritance\\MethodShape",
+     "repo": "parser",
+     "type": "int"
+    },
+    {
+     "file": "Semantic/Inheritance/Variance.php",
+     "line": 34,
+     "name": "closures",
+     "owner": "KaririCode\\Parser\\Semantic\\Inheritance\\Variance",
+     "repo": "parser",
+     "type": "bool"
+    },
+    {
+     "file": "Semantic/LocalDeclarationScope.php",
+     "line": 29,
+     "name": "flags",
+     "owner": "KaririCode\\Parser\\Semantic\\LocalDeclarationScope",
+     "repo": "parser",
+     "type": "int"
+    },
+    {
+     "file": "Semantic/OverrideLookupCache.php",
+     "line": 33,
+     "name": "memberEntries",
+     "owner": "KaririCode\\Parser\\Semantic\\OverrideLookupCache",
+     "repo": "parser",
+     "type": "int"
+    },
+    {
+     "file": "Semantic/OverrideLookupCache.php",
+     "line": 34,
+     "name": "compositionEntries",
+     "owner": "KaririCode\\Parser\\Semantic\\OverrideLookupCache",
+     "repo": "parser",
+     "type": "int"
+    },
+    {
+     "file": "Semantic/PhpHeapTransfer.php",
+     "line": 40,
+     "name": "trackLocalReferences",
+     "owner": "KaririCode\\Parser\\Semantic\\PhpHeapTransfer",
+     "repo": "parser",
+     "type": "bool"
+    },
+    {
+     "file": "Semantic/PhpTypeChecker.php",
+     "line": 211,
+     "name": "classFlags",
+     "owner": "KaririCode\\Parser\\Semantic\\PhpTypeChecker",
+     "repo": "parser",
+     "type": "int"
+    },
+    {
+     "file": "Semantic/PhpTypeTransfer.php",
+     "line": 32,
+     "name": "trackLocalReferences",
+     "owner": "KaririCode\\Parser\\Semantic\\PhpTypeTransfer",
+     "repo": "parser",
+     "type": "bool"
+    },
+    {
+     "file": "Semantic/TypeEnvironment.php",
+     "line": 33,
+     "name": "hasUnknownAliases",
+     "owner": "KaririCode\\Parser\\Semantic\\TypeEnvironment",
+     "repo": "parser",
+     "type": "bool"
+    },
+    {
+     "file": "ValueObject/ResourceLimits.php",
+     "line": 31,
+     "name": "maxSourceBytes",
+     "owner": "KaririCode\\Parser\\ValueObject\\ResourceLimits",
+     "repo": "parser",
+     "type": "int"
+    },
+    {
+     "file": "ValueObject/ResourceLimits.php",
+     "line": 32,
+     "name": "maxTokens",
+     "owner": "KaririCode\\Parser\\ValueObject\\ResourceLimits",
+     "repo": "parser",
+     "type": "int"
+    },
+    {
+     "file": "ValueObject/ResourceLimits.php",
+     "line": 33,
+     "name": "maxNodes",
+     "owner": "KaririCode\\Parser\\ValueObject\\ResourceLimits",
+     "repo": "parser",
+     "type": "int"
+    },
+    {
+     "file": "Core/Result/ProcessingResultCollection.php",
+     "line": 747,
+     "name": "hasErrors",
+     "owner": "KaririCode\\ProcessorPipeline\\Core\\Result\\ProcessingResultCollection",
+     "repo": "processor-pipeline",
+     "type": "bool"
+    },
+    {
+     "file": "Core/Result/ProcessingResultCollection.php",
+     "line": 752,
+     "name": "hasWarnings",
+     "owner": "KaririCode\\ProcessorPipeline\\Core\\Result\\ProcessingResultCollection",
+     "repo": "processor-pipeline",
+     "type": "bool"
+    },
+    {
+     "file": "Exception/RateLimitExceededException.php",
+     "line": 37,
+     "name": "retryAfterSeconds",
+     "owner": "KaririCode\\ProcessorPipeline\\Exception\\RateLimitExceededException",
+     "repo": "processor-pipeline",
+     "type": "?int"
+    },
+    {
+     "file": "Core/Policy/Limits.php",
+     "line": 41,
+     "name": "maxConditions",
+     "owner": "KaririCode\\QueryFilter\\Core\\Policy\\Limits",
+     "repo": "query-filter",
+     "type": "int"
+    },
+    {
+     "file": "Core/Policy/Limits.php",
+     "line": 45,
+     "name": "maxSorts",
+     "owner": "KaririCode\\QueryFilter\\Core\\Policy\\Limits",
+     "repo": "query-filter",
+     "type": "int"
+    },
+    {
+     "file": "Core/Driver/RedisDriver.php",
+     "line": 251,
+     "name": "leaseSeconds",
+     "owner": "KaririCode\\Queue\\Core\\Driver\\RedisDriver",
+     "repo": "queue",
+     "type": "int"
+    },
+    {
+     "file": "Core/Driver/RedisDriver.php",
+     "line": 253,
+     "name": "batchTtlSeconds",
+     "owner": "KaririCode\\Queue\\Core\\Driver\\RedisDriver",
+     "repo": "queue",
+     "type": "int"
+    },
+    {
+     "file": "Core/Driver/RedisDriverOptions.php",
+     "line": 43,
+     "name": "leaseSeconds",
+     "owner": "KaririCode\\Queue\\Core\\Driver\\RedisDriverOptions",
+     "repo": "queue",
+     "type": "int"
+    },
+    {
+     "file": "Core/Driver/RedisDriverOptions.php",
+     "line": 44,
+     "name": "batchTtlSeconds",
+     "owner": "KaririCode\\Queue\\Core\\Driver\\RedisDriverOptions",
+     "repo": "queue",
+     "type": "int"
+    },
+    {
+     "file": "Core/JobEnvelope.php",
+     "line": 59,
+     "name": "attempts",
+     "owner": "KaririCode\\Queue\\Core\\JobEnvelope",
+     "repo": "queue",
+     "type": "int"
+    },
+    {
+     "file": "Core/JobEnvelope.php",
+     "line": 61,
+     "name": "delaySeconds",
+     "owner": "KaririCode\\Queue\\Core\\JobEnvelope",
+     "repo": "queue",
+     "type": "int"
+    },
+    {
+     "file": "Core/Middleware/DeduplicationMiddleware.php",
+     "line": 65,
+     "name": "ttlSeconds",
+     "owner": "KaririCode\\Queue\\Core\\Middleware\\DeduplicationMiddleware",
+     "repo": "queue",
+     "type": "float"
+    },
+    {
+     "file": "Core/Middleware/TimeoutMiddleware.php",
+     "line": 64,
+     "name": "timeoutSeconds",
+     "owner": "KaririCode\\Queue\\Core\\Middleware\\TimeoutMiddleware",
+     "repo": "queue",
+     "type": "float"
+    },
+    {
+     "file": "Core/Worker/FiberQueueWorker.php",
+     "line": 105,
+     "name": "drainTimeoutSeconds",
+     "owner": "KaririCode\\Queue\\Core\\Worker\\FiberQueueWorker",
+     "repo": "queue",
+     "type": "float"
+    },
+    {
+     "file": "Event/JobRetried.php",
+     "line": 39,
+     "name": "delaySeconds",
+     "owner": "KaririCode\\Queue\\Event\\JobRetried",
+     "repo": "queue",
+     "type": "int"
+    },
+    {
+     "file": "Integration/EventLoopWorker.php",
+     "line": 85,
+     "name": "maxJobs",
+     "owner": "KaririCode\\Queue\\Integration\\EventLoopWorker",
+     "repo": "queue",
+     "type": "int"
+    },
+    {
+     "file": "ValueObject/DispatchOptions.php",
+     "line": 46,
+     "name": "delaySeconds",
+     "owner": "KaririCode\\Queue\\ValueObject\\DispatchOptions",
+     "repo": "queue",
+     "type": "int"
+    },
+    {
+     "file": "ValueObject/QueueConfiguration.php",
+     "line": 48,
+     "name": "jobTimeoutSeconds",
+     "owner": "KaririCode\\Queue\\ValueObject\\QueueConfiguration",
+     "repo": "queue",
+     "type": "float"
+    },
+    {
+     "file": "ValueObject/QueueConfiguration.php",
+     "line": 51,
+     "name": "workerDrainTimeoutSeconds",
+     "owner": "KaririCode\\Queue\\ValueObject\\QueueConfiguration",
+     "repo": "queue",
+     "type": "float"
+    },
+    {
+     "file": "Integration/Http/RateLimitHeaders.php",
+     "line": 44,
+     "name": "windowSeconds",
+     "owner": "KaririCode\\RateLimiter\\Integration\\Http\\RateLimitHeaders",
+     "repo": "rate-limiter",
+     "type": "int"
+    },
+    {
+     "file": "Configuration/ParserLimits.php",
+     "line": 32,
+     "name": "bulkBytes",
+     "owner": "KaririCode\\Redis\\Configuration\\ParserLimits",
+     "repo": "redis",
+     "type": "int"
+    },
+    {
+     "file": "Configuration/ParserLimits.php",
+     "line": 33,
+     "name": "lineBytes",
+     "owner": "KaririCode\\Redis\\Configuration\\ParserLimits",
+     "repo": "redis",
+     "type": "int"
+    },
+    {
+     "file": "Configuration/ParserLimits.php",
+     "line": 34,
+     "name": "aggregateElements",
+     "owner": "KaririCode\\Redis\\Configuration\\ParserLimits",
+     "repo": "redis",
+     "type": "int"
+    },
+    {
+     "file": "ValueObject/Reply/BigNumber.php",
+     "line": 26,
+     "name": "digits",
+     "owner": "KaririCode\\Redis\\ValueObject\\Reply\\BigNumber",
+     "repo": "redis",
+     "type": "string"
+    },
+    {
+     "file": "Core/JsonBody.php",
+     "line": 59,
+     "name": "maxBytes",
+     "owner": "KaririCode\\RestApi\\Core\\JsonBody",
+     "repo": "rest-api",
+     "type": "int"
+    },
+    {
+     "file": "Core/MatchStatistics.php",
+     "line": 40,
+     "name": "matches",
+     "owner": "KaririCode\\Router\\Core\\MatchStatistics",
+     "repo": "router",
+     "type": "int"
+    },
+    {
+     "file": "ValueObject/RuntimeResult.php",
+     "line": 46,
+     "name": "uptimeSeconds",
+     "owner": "KaririCode\\Runtime\\ValueObject\\RuntimeResult",
+     "repo": "runtime",
+     "type": "float"
+    },
+    {
+     "file": "ValueObject/RuntimeResult.php",
+     "line": 47,
+     "name": "memoryPeakBytes",
+     "owner": "KaririCode\\Runtime\\ValueObject\\RuntimeResult",
+     "repo": "runtime",
+     "type": "int"
+    },
+    {
+     "file": "ValueObject/WorkerConfig.php",
+     "line": 68,
+     "name": "workers",
+     "owner": "KaririCode\\Runtime\\ValueObject\\WorkerConfig",
+     "repo": "runtime",
+     "type": "int"
+    },
+    {
+     "file": "ValueObject/WorkerConfig.php",
+     "line": 69,
+     "name": "maxRequests",
+     "owner": "KaririCode\\Runtime\\ValueObject\\WorkerConfig",
+     "repo": "runtime",
+     "type": "int"
+    },
+    {
+     "file": "Configuration/SanitizerConfiguration.php",
+     "line": 34,
+     "name": "trackModifications",
+     "owner": "KaririCode\\Sanitizer\\Configuration\\SanitizerConfiguration",
+     "repo": "sanitizer",
+     "type": "bool"
+    },
+    {
+     "file": "Core/Interceptor/CircuitBreakerInterceptor.php",
+     "line": 67,
+     "name": "openDurationSeconds",
+     "owner": "KaririCode\\ServiceClient\\Core\\Interceptor\\CircuitBreakerInterceptor",
+     "repo": "service-client",
+     "type": "float"
+    },
+    {
+     "file": "Core/Interceptor/RateLimitInterceptor.php",
+     "line": 61,
+     "name": "maxTokens",
+     "owner": "KaririCode\\ServiceClient\\Core\\Interceptor\\RateLimitInterceptor",
+     "repo": "service-client",
+     "type": "float"
+    },
+    {
+     "file": "Core/Interceptor/RateLimitInterceptor.php",
+     "line": 44,
+     "name": "tokens",
+     "owner": "KaririCode\\ServiceClient\\Core\\Interceptor\\RateLimitInterceptor",
+     "repo": "service-client",
+     "type": "float"
+    },
+    {
+     "file": "Core/Interceptor/RetryInterceptor.php",
+     "line": 78,
+     "name": "maxAttempts",
+     "owner": "KaririCode\\ServiceClient\\Core\\Interceptor\\RetryInterceptor",
+     "repo": "service-client",
+     "type": "int"
+    },
+    {
+     "file": "Core/Interceptor/TimeoutInterceptor.php",
+     "line": 41,
+     "name": "defaultTimeoutSeconds",
+     "owner": "KaririCode\\ServiceClient\\Core\\Interceptor\\TimeoutInterceptor",
+     "repo": "service-client",
+     "type": "float"
+    },
+    {
+     "file": "Core/ServiceConfiguration.php",
+     "line": 53,
+     "name": "defaultTimeoutSeconds",
+     "owner": "KaririCode\\ServiceClient\\Core\\ServiceConfiguration",
+     "repo": "service-client",
+     "type": "?float"
+    },
+    {
+     "file": "Core/Transport/HttpTransport.php",
+     "line": 49,
+     "name": "defaultTimeoutSeconds",
+     "owner": "KaririCode\\ServiceClient\\Core\\Transport\\HttpTransport",
+     "repo": "service-client",
+     "type": "float"
+    },
+    {
+     "file": "Core/Transport/HttpTransport.php",
+     "line": 50,
+     "name": "maxResponseBytes",
+     "owner": "KaririCode\\ServiceClient\\Core\\Transport\\HttpTransport",
+     "repo": "service-client",
+     "type": "int"
+    },
+    {
+     "file": "Exception/CircuitOpenException.php",
+     "line": 47,
+     "name": "retryAfterSeconds",
+     "owner": "KaririCode\\ServiceClient\\Exception\\CircuitOpenException",
+     "repo": "service-client",
+     "type": "?int"
+    },
+    {
+     "file": "ValueObject/ServiceRequest.php",
+     "line": 68,
+     "name": "timeoutSeconds",
+     "owner": "KaririCode\\ServiceClient\\ValueObject\\ServiceRequest",
+     "repo": "service-client",
+     "type": "?float"
+    },
+    {
+     "file": "Core/Emitter/SseEmitter.php",
+     "line": 75,
+     "name": "retryMilliseconds",
+     "owner": "KaririCode\\Sse\\Core\\Emitter\\SseEmitter",
+     "repo": "sse",
+     "type": "int"
+    },
+    {
+     "file": "Core/Loader/CachedLoader.php",
+     "line": 53,
+     "name": "ttlSeconds",
+     "owner": "KaririCode\\Template\\Core\\Loader\\CachedLoader",
+     "repo": "template",
+     "type": "?int"
+    },
+    {
+     "file": "ValueObject/RenderResult.php",
+     "line": 53,
+     "name": "peakMemoryBytes",
+     "owner": "KaririCode\\Template\\ValueObject\\RenderResult",
+     "repo": "template",
+     "type": "int"
+    },
+    {
+     "file": "Configuration/TenancyConfiguration.php",
+     "line": 69,
+     "name": "subdomainBaseParts",
+     "owner": "KaririCode\\Tenancy\\Configuration\\TenancyConfiguration",
+     "repo": "tenancy",
+     "type": "int"
+    },
+    {
+     "file": "Core/Resolver/SubdomainTenantResolver.php",
+     "line": 44,
+     "name": "baseDomainParts",
+     "owner": "KaririCode\\Tenancy\\Core\\Resolver\\SubdomainTenantResolver",
+     "repo": "tenancy",
+     "type": "int"
+    },
+    {
+     "file": "Configuration/TransformerConfiguration.php",
+     "line": 34,
+     "name": "trackTransformations",
+     "owner": "KaririCode\\Transformer\\Configuration\\TransformerConfiguration",
+     "repo": "transformer",
+     "type": "bool"
+    },
+    {
+     "file": "Core/Delivery/RetrySchedule.php",
+     "line": 62,
+     "name": "attempts",
+     "owner": "KaririCode\\Webhook\\Core\\Delivery\\RetrySchedule",
+     "repo": "webhook",
+     "type": "int"
+    },
+    {
+     "file": "Core/Delivery/StreamSender.php",
+     "line": 59,
+     "name": "timeoutSeconds",
+     "owner": "KaririCode\\Webhook\\Core\\Delivery\\StreamSender",
+     "repo": "webhook",
+     "type": "float"
+    },
+    {
+     "file": "Verifier.php",
+     "line": 70,
+     "name": "toleranceSeconds",
+     "owner": "KaririCode\\Webhook\\Verifier",
+     "repo": "webhook",
+     "type": "int"
+    }
+   ],
+   "population": 1342
+  }
+ },
+ "fluent_setters": 27,
+ "setters_with_type": 68
+}

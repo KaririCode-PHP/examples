@@ -1,0 +1,316 @@
+{
+ "8.4": {
+  "jit": {
+   "passes": 44,
+   "rounds": [
+    {
+     "coalesce": 1465530.9,
+     "compare": 460151.4,
+     "finally": 8056905.0,
+     "isset": 1798520.1,
+     "max-call": 1192900.3,
+     "null-check": 1395388.0,
+     "nullsafe": 1499480.5,
+     "restore": 6145881.1
+    },
+    {
+     "coalesce": 1435543.3,
+     "compare": 341292.9,
+     "finally": 9315912.4,
+     "isset": 1373558.7,
+     "max-call": 829877.8,
+     "null-check": 1243702.6,
+     "nullsafe": 1448181.5,
+     "restore": 6769643.1
+    },
+    {
+     "coalesce": 1584507.8,
+     "compare": 601088.2,
+     "finally": 8031749.4,
+     "isset": 1356996.0,
+     "max-call": 822686.6,
+     "null-check": 1390718.6,
+     "nullsafe": 1380923.6,
+     "restore": 5832032.5
+    },
+    {
+     "coalesce": 1453968.4,
+     "compare": 378183.6,
+     "finally": 7477678.8,
+     "isset": 1410383.5,
+     "max-call": 925646.9,
+     "null-check": 1336034.2,
+     "nullsafe": 1466666.5,
+     "restore": 5606176.2
+    },
+    {
+     "coalesce": 1421395.4,
+     "compare": 348502.8,
+     "finally": 7283400.1,
+     "isset": 1573859.9,
+     "max-call": 844305.3,
+     "null-check": 1324315.9,
+     "nullsafe": 1537678.9,
+     "restore": 5530181.2
+    },
+    {
+     "coalesce": 1489773.4,
+     "compare": 373378.6,
+     "finally": 8034017.5,
+     "isset": 1427502.0,
+     "max-call": 1130570.8,
+     "null-check": 1391283.9,
+     "nullsafe": 1489226.2,
+     "restore": 5660855.4
+    },
+    {
+     "coalesce": 1455030.2,
+     "compare": 365492.1,
+     "finally": 7908540.7,
+     "isset": 1508816.9,
+     "max-call": 910549.2,
+     "null-check": 1517410.7,
+     "nullsafe": 1659132.3,
+     "restore": 5822043.1
+    },
+    {
+     "coalesce": 1421286.7,
+     "compare": 448515.6,
+     "finally": 7540195.7,
+     "isset": 1388334.0,
+     "max-call": 1308163.0,
+     "null-check": 1314192.2,
+     "nullsafe": 1587964.9,
+     "restore": 5636142.7
+    },
+    {
+     "coalesce": 1389409.4,
+     "compare": 357746.1,
+     "finally": 7706925.5,
+     "isset": 1449229.1,
+     "max-call": 840887.5,
+     "null-check": 1335201.7,
+     "nullsafe": 1553754.7,
+     "restore": 5975691.7
+    },
+    {
+     "coalesce": 1446803.6,
+     "compare": 600317.3,
+     "finally": 7918724.5,
+     "isset": 1357855.7,
+     "max-call": 818026.4,
+     "null-check": 1205780.0,
+     "nullsafe": 1491241.2,
+     "restore": 5632054.7
+    },
+    {
+     "coalesce": 1473292.5,
+     "compare": 378466.5,
+     "finally": 7281681.7,
+     "isset": 1377142.1,
+     "max-call": 825131.7,
+     "null-check": 1286460.4,
+     "nullsafe": 1421597.5,
+     "restore": 5500959.6
+    },
+    {
+     "coalesce": 1407195.7,
+     "compare": 342188.7,
+     "finally": 7642591.9,
+     "isset": 1398927.9,
+     "max-call": 963076.8,
+     "null-check": 1223200.9,
+     "nullsafe": 1481488.8,
+     "restore": 5724231.5
+    },
+    {
+     "coalesce": 1487064.9,
+     "compare": 357177.7,
+     "finally": 7158649.3,
+     "isset": 1363407.6,
+     "max-call": 827671.9,
+     "null-check": 1262361.8,
+     "nullsafe": 1484664.5,
+     "restore": 5778144.8
+    },
+    {
+     "coalesce": 1429352.2,
+     "compare": 348704.1,
+     "finally": 7277622.8,
+     "isset": 1464209.9,
+     "max-call": 830793.4,
+     "null-check": 1303197.2,
+     "nullsafe": 1512538.6,
+     "restore": 5526546.5
+    },
+    {
+     "coalesce": 1360925.8,
+     "compare": 355829.4,
+     "finally": 7279896.2,
+     "isset": 1339483.2,
+     "max-call": 822410.2,
+     "null-check": 1527860.4,
+     "nullsafe": 1510581.2,
+     "restore": 5476521.0
+    }
+   ],
+   "warmup": 5
+  },
+  "opcache": {
+   "passes": 35,
+   "rounds": [
+    {
+     "coalesce": 3369588.6,
+     "compare": 2288093.5,
+     "finally": 8538975.7,
+     "isset": 3508395.4,
+     "max-call": 3816623.5,
+     "null-check": 6745775.3,
+     "nullsafe": 5906282.4,
+     "restore": 7485075.5
+    },
+    {
+     "coalesce": 3868472.0,
+     "compare": 2284047.0,
+     "finally": 7920528.0,
+     "isset": 3435174.3,
+     "max-call": 3741568.7,
+     "null-check": 4803271.9,
+     "nullsafe": 3792422.6,
+     "restore": 10095369.8
+    },
+    {
+     "coalesce": 3580074.7,
+     "compare": 2363411.4,
+     "finally": 11877472.4,
+     "isset": 3430008.6,
+     "max-call": 3956517.2,
+     "null-check": 6280723.5,
+     "nullsafe": 4839819.9,
+     "restore": 6572052.1
+    },
+    {
+     "coalesce": 3384692.6,
+     "compare": 2634157.1,
+     "finally": 8938448.3,
+     "isset": 3388020.3,
+     "max-call": 3648485.2,
+     "null-check": 4863127.5,
+     "nullsafe": 3952889.6,
+     "restore": 9765052.0
+    },
+    {
+     "coalesce": 3757640.5,
+     "compare": 2437730.2,
+     "finally": 7975770.0,
+     "isset": 3426562.8,
+     "max-call": 4178772.4,
+     "null-check": 4792348.4,
+     "nullsafe": 4978316.7,
+     "restore": 6504220.0
+    },
+    {
+     "coalesce": 3810419.0,
+     "compare": 2654754.4,
+     "finally": 8245999.1,
+     "isset": 3930090.5,
+     "max-call": 3778180.9,
+     "null-check": 5073695.8,
+     "nullsafe": 3902967.7,
+     "restore": 7360940.9
+    },
+    {
+     "coalesce": 4497274.4,
+     "compare": 2916253.1,
+     "finally": 8720202.5,
+     "isset": 4848712.7,
+     "max-call": 4135231.6,
+     "null-check": 5819058.8,
+     "nullsafe": 4204774.2,
+     "restore": 10456452.3
+    },
+    {
+     "coalesce": 4041009.1,
+     "compare": 2743341.7,
+     "finally": 9265366.2,
+     "isset": 3607074.9,
+     "max-call": 4108034.7,
+     "null-check": 4711554.3,
+     "nullsafe": 5370674.7,
+     "restore": 7406620.4
+    },
+    {
+     "coalesce": 3990464.5,
+     "compare": 2939780.5,
+     "finally": 8749517.5,
+     "isset": 3965688.1,
+     "max-call": 3653371.7,
+     "null-check": 5223923.7,
+     "nullsafe": 4743134.9,
+     "restore": 10343869.0
+    },
+    {
+     "coalesce": 3690830.1,
+     "compare": 2495057.5,
+     "finally": 8273126.9,
+     "isset": 3862966.4,
+     "max-call": 4176942.2,
+     "null-check": 5242986.5,
+     "nullsafe": 4451932.1,
+     "restore": 6855863.6
+    },
+    {
+     "coalesce": 3393244.1,
+     "compare": 2310362.9,
+     "finally": 7959874.6,
+     "isset": 3402455.0,
+     "max-call": 3933571.1,
+     "null-check": 4663587.4,
+     "nullsafe": 3968117.7,
+     "restore": 6923611.7
+    },
+    {
+     "coalesce": 3344403.8,
+     "compare": 2197404.0,
+     "finally": 8037807.9,
+     "isset": 3558789.6,
+     "max-call": 3759723.1,
+     "null-check": 4822619.8,
+     "nullsafe": 3846467.1,
+     "restore": 7029472.6
+    },
+    {
+     "coalesce": 3338295.4,
+     "compare": 2398081.3,
+     "finally": 7733131.6,
+     "isset": 3348338.6,
+     "max-call": 3666077.9,
+     "null-check": 4655304.1,
+     "nullsafe": 3780118.3,
+     "restore": 6386571.5
+    },
+    {
+     "coalesce": 3453241.6,
+     "compare": 2227264.8,
+     "finally": 9095154.5,
+     "isset": 3338770.7,
+     "max-call": 3744294.8,
+     "null-check": 5420390.2,
+     "nullsafe": 5356761.4,
+     "restore": 6500398.2
+    },
+    {
+     "coalesce": 3423585.7,
+     "compare": 2209730.1,
+     "finally": 7685709.3,
+     "isset": 3379967.3,
+     "max-call": 4244687.9,
+     "null-check": 4702087.4,
+     "nullsafe": 3737891.9,
+     "restore": 7072602.3
+    }
+   ],
+   "warmup": 5
+  }
+ }
+}

@@ -1,0 +1,18 @@
+{
+    "name": "kariricode/spec-experiments-tools",
+    "description": "Static-analysis tools of the specification experiments SE-15 and SE-16; setup.sh installs them, and neither vendor/ nor cognitive-complexity/ is committed.",
+    "type": "project",
+    "license": "MIT",
+    "require": {
+        "php": "^8.4",
+        "nikic/php-parser": "5.10.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "TomasVotruba\\CognitiveComplexity\\": "cognitive-complexity/src/"
+        }
+    },
+    "config": {
+        "allow-plugins": false
+    }
+}

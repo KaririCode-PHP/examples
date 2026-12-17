@@ -1,0 +1,2 @@
+pyspellchecker==0.8.3
+lemminflect==0.2.3

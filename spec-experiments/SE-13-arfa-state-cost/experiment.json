@@ -1,0 +1,11 @@
+{
+ "kind": "growth",
+ "versions": ["8.4"],
+ "modes": ["plain", "opcache", "jit"],
+ "series": [
+  {"name": "size-disabled", "script": "case.php", "variant": "size-disabled", "sizes": [256, 512, 1024, 2048, 4096]},
+  {"name": "history-full", "script": "case.php", "variant": "history-full", "sizes": [256, 512, 1024, 2048, 4096]},
+  {"name": "history-bounded", "script": "case.php", "variant": "history-bounded", "sizes": [256, 512, 1024, 2048, 4096]},
+  {"name": "history-disabled", "script": "case.php", "variant": "history-disabled", "sizes": [256, 512, 1024, 2048, 4096]}
+ ]
+}

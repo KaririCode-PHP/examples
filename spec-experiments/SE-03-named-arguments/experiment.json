@@ -1,0 +1,10 @@
+{
+ "kind": "pairs",
+ "size": 100000,
+ "unit": "call",
+ "variants": ["positional3", "named3", "named3-reordered", "positional5", "named5", "fn-positional3", "fn-named3", "internal-positional", "internal-named"],
+ "comparisons": [["named3", "positional3"], ["named3-reordered", "positional3"], ["named5", "positional5"], ["fn-named3", "fn-positional3"], ["fn-positional3", "positional3"], ["internal-named", "internal-positional"]],
+ "equivalent": [["positional3", "named3", "named3-reordered", "fn-positional3", "fn-named3"], ["positional5", "named5"], ["internal-positional", "internal-named"]],
+ "instructions": {"versions": ["8.4", "8.5"], "modes": ["plain", "opcache", "jit"]},
+ "times": {"versions": ["8.4"], "modes": ["opcache", "jit"], "rounds": 15, "target_ms": 250, "warmup": 5, "calibrate": "positional3"}
+}

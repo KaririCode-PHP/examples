@@ -1,0 +1,13 @@
+{
+ "kind": "custom",
+ "size": 5000,
+ "version": "8.4",
+ "modes": ["opcache", "jit"],
+ "targets": {"plus05": 1.005, "plus2": 1.02, "plus5": 1.05},
+ "pilot_extra": 200000,
+ "tolerance": 0.01,
+ "decisions": 40,
+ "runs_per_side": 5,
+ "target_ms": 100,
+ "warmup": 3
+}
