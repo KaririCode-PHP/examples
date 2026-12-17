@@ -1,0 +1,10 @@
+{
+ "kind": "pairs",
+ "size": 200000,
+ "unit": "iteration",
+ "variants": ["inline", "method1", "method2", "method4", "static1", "closure1", "fcc1"],
+ "comparisons": [["method1", "inline"], ["method2", "inline"], ["method4", "inline"], ["static1", "inline"], ["closure1", "inline"], ["fcc1", "inline"], ["method2", "method1"], ["method4", "method2"]],
+ "equivalent": [["inline", "method1", "method2", "method4", "static1", "closure1", "fcc1"]],
+ "instructions": {"versions": ["8.4", "8.5"], "modes": ["plain", "opcache", "jit"]},
+ "times": {"versions": ["8.4"], "modes": ["opcache", "jit"], "rounds": 15, "target_ms": 250, "warmup": 5, "calibrate": "inline"}
+}

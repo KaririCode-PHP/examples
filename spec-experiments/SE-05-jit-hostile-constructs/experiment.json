@@ -1,0 +1,10 @@
+{
+ "kind": "pairs",
+ "size": 200000,
+ "unit": "iteration",
+ "variants": ["finally", "restore", "max-call", "compare", "coalesce", "isset", "nullsafe", "null-check"],
+ "comparisons": [["finally", "restore"], ["max-call", "compare"], ["coalesce", "isset"], ["nullsafe", "null-check"]],
+ "equivalent": [["finally", "restore"], ["max-call", "compare"], ["coalesce", "isset"], ["nullsafe", "null-check"]],
+ "instructions": {"versions": ["8.4", "8.5"], "modes": ["plain", "opcache", "jit"]},
+ "times": {"versions": ["8.4"], "modes": ["opcache", "jit"], "rounds": 15, "target_ms": 250, "warmup": 5, "calibrate": "restore"}
+}

@@ -1,0 +1,10 @@
+{
+ "kind": "pairs",
+ "size": 500000,
+ "unit": "read",
+ "variants": ["readonly-property", "private-set", "plain-property", "getter-method", "virtual-hook", "query-method"],
+ "comparisons": [["private-set", "readonly-property"], ["plain-property", "readonly-property"], ["getter-method", "readonly-property"], ["virtual-hook", "query-method"], ["virtual-hook", "readonly-property"]],
+ "equivalent": [["readonly-property", "private-set", "plain-property", "getter-method"], ["virtual-hook", "query-method"]],
+ "instructions": {"versions": ["8.4", "8.5"], "modes": ["plain", "opcache", "jit"]},
+ "times": {"versions": ["8.4"], "modes": ["opcache", "jit"], "rounds": 15, "target_ms": 250, "warmup": 5, "calibrate": "readonly-property"}
+}

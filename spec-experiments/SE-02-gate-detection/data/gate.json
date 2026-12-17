@@ -1,0 +1,64 @@
+{
+ "instructions": {
+  "jit": {
+   "base": 60276781,
+   "lanes": {
+    "identical": {
+     "extra": 0,
+     "flagged": false,
+     "ratio": 1.0,
+     "steady": 60276781
+    },
+    "plus05": {
+     "extra": 25112,
+     "flagged": false,
+     "ratio": 1.0050051776985238,
+     "steady": 60578477
+    },
+    "plus2": {
+     "extra": 100447,
+     "flagged": true,
+     "ratio": 1.0200029925287484,
+     "steady": 61482497
+    },
+    "plus5": {
+     "extra": 251118,
+     "flagged": true,
+     "ratio": 1.0499988212708307,
+     "steady": 63290549
+    }
+   },
+   "per_iteration": 12.00168
+  },
+  "opcache": {
+   "base": 64452911,
+   "lanes": {
+    "identical": {
+     "extra": 0,
+     "flagged": false,
+     "ratio": 1.0,
+     "steady": 64452911
+    },
+    "plus05": {
+     "extra": 3883,
+     "flagged": false,
+     "ratio": 1.0050006275123866,
+     "steady": 64775216
+    },
+    "plus2": {
+     "extra": 15531,
+     "flagged": true,
+     "ratio": 1.0200004775579492,
+     "steady": 65742000
+    },
+    "plus5": {
+     "extra": 38827,
+     "flagged": true,
+     "ratio": 1.0500001776490746,
+     "steady": 67675568
+    }
+   },
+   "per_iteration": 83.0
+  }
+ }
+}

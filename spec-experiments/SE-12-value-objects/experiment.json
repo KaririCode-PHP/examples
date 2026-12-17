@@ -1,0 +1,10 @@
+{
+ "kind": "pairs",
+ "size": 10000,
+ "unit": "address",
+ "variants": ["primitive", "value-object"],
+ "comparisons": [["value-object", "primitive"]],
+ "equivalent": [["primitive", "value-object"]],
+ "instructions": {"versions": ["8.4", "8.5"], "modes": ["plain", "opcache", "jit"]},
+ "times": {"versions": ["8.4"], "modes": ["opcache", "jit"], "rounds": 15, "target_ms": 250, "warmup": 5, "calibrate": "primitive"}
+}

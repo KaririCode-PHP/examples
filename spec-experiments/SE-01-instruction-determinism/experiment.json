@@ -1,0 +1,7 @@
+{
+ "kind": "custom",
+ "size": 20000,
+ "paddings": [0, 512, 4096, 32768],
+ "repeats": 10,
+ "time_runs": 15
+}

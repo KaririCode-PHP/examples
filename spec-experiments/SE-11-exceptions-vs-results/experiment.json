@@ -1,0 +1,13 @@
+{
+ "kind": "pairs",
+ "size": 10000,
+ "unit": "validation",
+ "variants": ["result-d1", "result-d10", "result-d50", "exception-d1", "exception-d10", "exception-d50",
+  {"name": "exception-d1-ignore-args", "variant": "exception-d1", "ini": {"zend.exception_ignore_args": "1"}},
+  {"name": "exception-d10-ignore-args", "variant": "exception-d10", "ini": {"zend.exception_ignore_args": "1"}},
+  {"name": "exception-d50-ignore-args", "variant": "exception-d50", "ini": {"zend.exception_ignore_args": "1"}}],
+ "comparisons": [["exception-d1", "result-d1"], ["exception-d10", "result-d10"], ["exception-d50", "result-d50"], ["exception-d10-ignore-args", "result-d10"], ["exception-d50-ignore-args", "result-d50"], ["exception-d1-ignore-args", "exception-d1"], ["exception-d10-ignore-args", "exception-d10"], ["exception-d50-ignore-args", "exception-d50"]],
+ "equivalent": [["result-d1", "exception-d1", "exception-d1-ignore-args"], ["result-d10", "exception-d10", "exception-d10-ignore-args"], ["result-d50", "exception-d50", "exception-d50-ignore-args"]],
+ "instructions": {"versions": ["8.4"], "modes": ["plain", "opcache", "jit"]},
+ "times": {"versions": ["8.4"], "modes": ["opcache", "jit"], "rounds": 15, "target_ms": 250, "warmup": 5, "calibrate": "result-d10"}
+}

@@ -56,8 +56,54 @@ path, a manifest entry under `rules.performance`, and the proof run by CI.
 
 ## Results
 
-Pending.
+Exponents of a steady pass under the proof of §13.3: flagged forms at
+n = 1,000, 2,000 and 4,000, remedies at 8,000, 16,000 and 32,000, PHP 8.4.28.
+The lowest and highest of the six flagged exponents (two doublings, three
+modes) and the same for the remedy; every flagged and clean pair printed the
+same checksum (`data/equivalence.json`). Instruction counts per size are in
+`data/report.md`.
+
+| Id | Flagged form | Flagged e | Remedy e | Under §13.3 |
+| --- | --- | --- | --- | --- |
+| C1 | `array_unshift()` in a loop | 1.97 – 1.99 | 1.01 – 1.04 | proved |
+| C2 | `$s = substr($s, 1)` in a loop | 1.10 – 1.37 | 1.00 – 1.01 | rejected |
+| C3 | `in_array($k, array_keys($map))` in a loop | 2.05 – 2.09 | 1.01 – 1.02 | proved |
+| C4 | `array_splice($q, 0, 1)` in a loop | 1.97 – 1.99 | 1.00 | proved |
+| C5 | `$a = [...$a, $x]` in a loop | 1.92 – 1.96 | 1.01 – 1.02 | proved |
+| C6 | `$a = $a + [$k => $v]` in a loop | 1.94 – 1.98 | 1.01 – 1.02 | proved |
+| C7 | `$s = $s . $x` in a loop | 1.15 – 1.42 | 1.00 | rejected |
+| K1 | control: `count()` in a `for` condition | 0.96 – 1.00 | 1.00 | rejected, as expected |
+| K2 | control: KC-PERF-002 | 1.90 – 1.96 | 1.01 – 1.02 | proved, as expected |
+| K3 | control: KC-PERF-003 | 1.97 – 1.99 | 1.00 | proved, as expected |
+
+PHP 8.5.13 repeated every proved form and every proved control in the three
+modes, with exponents within 0.01 of PHP 8.4's.
+
+C2 and C7 do copy the string on every iteration: their exponents rise with n
+(C7 under the JIT from 1.21 to 1.42). The copy is a `memcpy`, a few instructions
+per 16 or 32 bytes, so at these sizes the constant work of an iteration still
+dominates it. Both are quadratic for long strings and stay below the proof of
+§13.3 at its fixed sizes.
 
 ## Verdict
 
-Pending.
+- The controls behave as they must (K1 rejected, K2 and K3 proved), so the
+  harness reproduces the proof of §13.3.
+- **Proved: C1, C3, C4, C5 and C6**, on PHP 8.4 and 8.5, in all three modes.
+  Recommendation: **propose a norm** for each, as KC-PERF-004 to 008, with the
+  two fixtures of its folder ready for Devkit's `tests/Fixtures/performance/`.
+  SE-15 orders them by the code they find; C5 is the spread form of KC-PERF-002,
+  which matches `array_merge()` only.
+- **Rejected: C2 and C7** under §13.3, though their exponents rise with n. Not
+  rules; a hint at most, for loops over long strings.
+- Added after preregistration: C8, a queue drained by `array_shift()`, turned
+  out to be KC-PERF-003 itself and became the control K3 (see Deviations).
+
+## Deviations
+
+- The candidate C8 (`array_shift()` drain) was added after the preregistration
+  and, on reading Devkit's scanner, found to be the existing rule KC-PERF-003;
+  it was renamed K3 and kept as a control before any measurement.
+- Each fixture also returns a checksum, printed at the end, so the flagged and
+  clean forms can be checked to compute the same result; Devkit's fixtures
+  return nothing.

@@ -1,0 +1,10 @@
+{
+ "kind": "pairs",
+ "size": 200000,
+ "unit": "call or write",
+ "variants": ["untyped-scalar", "scalar", "union", "nullable", "untyped-object", "class", "prop-untyped", "prop-typed"],
+ "comparisons": [["scalar", "untyped-scalar"], ["union", "untyped-scalar"], ["nullable", "untyped-scalar"], ["class", "untyped-object"], ["prop-typed", "prop-untyped"]],
+ "equivalent": [["untyped-scalar", "scalar", "union", "nullable"], ["untyped-object", "class"], ["prop-untyped", "prop-typed"]],
+ "instructions": {"versions": ["8.4", "8.5"], "modes": ["plain", "opcache", "jit"]},
+ "times": {"versions": ["8.4"], "modes": ["opcache", "jit"], "rounds": 15, "target_ms": 250, "warmup": 5, "calibrate": "untyped-scalar"}
+}

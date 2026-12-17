@@ -1,0 +1,10 @@
+{
+ "kind": "pairs",
+ "size": 20000,
+ "unit": "element",
+ "variants": ["foreach-any", "array-any", "array-any-arrow", "foreach-find", "array-find", "foreach-count", "array-filter-count", "foreach-map", "array-map-arrow", "array-map-fcc"],
+ "comparisons": [["array-any", "foreach-any"], ["array-any-arrow", "foreach-any"], ["array-find", "foreach-find"], ["array-filter-count", "foreach-count"], ["array-map-arrow", "foreach-map"], ["array-map-fcc", "foreach-map"]],
+ "equivalent": [["foreach-any", "array-any", "array-any-arrow"], ["foreach-find", "array-find"], ["foreach-count", "array-filter-count"], ["foreach-map", "array-map-arrow", "array-map-fcc"]],
+ "instructions": {"versions": ["8.4", "8.5"], "modes": ["plain", "opcache", "jit"]},
+ "times": {"versions": ["8.4"], "modes": ["opcache", "jit"], "rounds": 15, "target_ms": 250, "warmup": 5, "calibrate": "foreach-any"}
+}
