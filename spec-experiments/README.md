@@ -31,11 +31,11 @@ check that would enforce it ([DEVKIT.md](DEVKIT.md)).
 | [SE-14](SE-14-kc-perf-candidates/README.md) | Which other loops cost the square of their data? | §13.3 | five proved, two rejected | propose five rules |
 | [SE-15](SE-15-ecosystem-prevalence/README.md) | Which candidate forms does the ecosystem contain? | §13.3 | 36 C5 and 3 C1 findings | prioritise C5 and C1 |
 | [SE-16](SE-16-budget-overlap/README.md) | Do the two complexity budgets flag the same methods? | §13 | distinct | keep the norm |
-| [SE-17](SE-17-naming-conformance/README.md) | Does the ecosystem follow the naming rules of §16 and §18? | §16, §18 | preregistered | – |
-| [SE-18](SE-18-linguistic-antipatterns/README.md) | Which names contradict their declared types? | §18, §29.2 | preregistered | – |
-| [SE-19](SE-19-one-concept-one-name/README.md) | Does one type keep one name across the ecosystem? | §15, §16 | preregistered | – |
-| [SE-20](SE-20-abbreviations/README.md) | Which abbreviations does the ecosystem use? | §31 | preregistered | – |
-| [SE-21](SE-21-test-names/README.md) | How are tests named? | §19 | preregistered | – |
+| [SE-17](SE-17-naming-conformance/README.md) | Does the ecosystem follow the naming rules of §16 and §18? | §16, §18 | §16.1 incomplete; exceptions, events conform; E-043 settled in practice | amend the norm |
+| [SE-18](SE-18-linguistic-antipatterns/README.md) | Which names contradict their declared types? | §18, §29.2 | three detectors at 100% precision; plurals 22% | propose three rules |
+| [SE-19](SE-19-one-concept-one-name/README.md) | Does one type keep one name across the ecosystem? | §15, §16 | 74% named after their type; 98% one name per type | glossary per component |
+| [SE-20](SE-20-abbreviations/README.md) | Which abbreviations does the ecosystem use? | §31 | §31 lists 3.6% of the forms in use | amend the norm |
+| [SE-21](SE-21-test-names/README.md) | How are tests named? | §19 | two styles mixed in 53 of 58 repositories | propose a norm |
 
 ## What the results say
 
@@ -76,6 +76,13 @@ spread form, the accumulation KC-PERF-002 forbids written without
 **The two complexity budgets measure different things.** They rank methods
 almost alike (ρ = 0.965) and still flag different methods at their limits
 (SE-16): §13 is right to keep both.
+
+**Names follow most of §16, and §16 misses how the ecosystem names booleans,
+abbreviations and tests.** Exceptions and events follow their rules; boolean
+names use verbs in the third person and adjectives that §16.1 does not list;
+§31's abbreviations are not the ones in use; tests mix two styles. Three kinds
+of names that contradict their declared types can be found by a tool with no
+false alarm in this corpus (SE-17 to SE-21, summarised in [NAMING.md](NAMING.md)).
 
 ## Status of the proposals
 

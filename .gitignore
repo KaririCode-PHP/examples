@@ -16,3 +16,4 @@ coverage/
 spec-experiments/tools/cognitive-complexity/
 spec-experiments/SE-15-ecosystem-prevalence/corpus/
 __pycache__/
+spec-experiments/harness/.cache/

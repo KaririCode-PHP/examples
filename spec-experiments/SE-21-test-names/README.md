@@ -45,8 +45,31 @@ proxy stays a hint, since a short name can still be clear.
 
 ## Results
 
-Pending.
+14,236 test methods in the `tests/` of 58 repositories.
+
+| Style | Tests | Share |
+| --- | ---: | ---: |
+| `testCamelCase` | 8,318 | 58.4% |
+| `#[Test]` with a camelCase name | 5,917 | 41.6% |
+| `#[Test]` with a snake_case name | 1 | 0.0% |
+
+| Measure | Value | Threshold |
+| --- | ---: | ---: |
+| H21a largest style | 58.4% | ≤ 80% |
+| H21a repositories mixing styles | 91% (53/58) | ≥ 25% |
+| H21b names without an outcome | 16.0% (2,275/14,236) | ≥ 30% |
+
+Fourteen repositories give a second style 5% or more of their tests. A test
+name has a median of seven words (quartiles six and nine).
 
 ## Verdict
 
-Pending.
+- H21a, **supported**: two styles split the ecosystem, and almost every
+  repository mixes them.
+- H21b, **refuted**: 84% of test names already state an outcome.
+
+Recommendation: **propose a norm** for §19 that fixes one style. The data do
+not choose it: `testCamelCase` is the majority, while `#[Test]` without the
+prefix is what PHPUnit's attributes make possible and drops a word that
+carries no meaning. The author decides; Devkit then checks the style in
+`tests/`. No rule on outcomes is needed: the ecosystem already writes them.

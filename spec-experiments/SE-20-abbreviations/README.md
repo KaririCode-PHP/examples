@@ -61,8 +61,36 @@ reads it and reports a word that is a known abbreviation outside it.
 
 ## Results
 
-Pending.
+| Measure | Value | Threshold |
+| --- | ---: | ---: |
+| H20a abbreviations among the words of declared names | 2.86% (2,160/75,406) | ≤ 5% |
+| H20b share of abbreviations that §31 lists | 3.6% (77/2,160) | ≥ 50% |
+| H20c single-letter parameters and properties | 0.56% (167/30,065) | ≤ 1% |
+
+The forms used most: `id` (670 times, 43 repositories), `max` (374, 38),
+`config` (132, 21), `params` (91, 7), `meta` (79, 7), `info` (57, 15), `ref`
+(52, 5), `min` (47, 20). Twenty-eight forms appear in three or more
+repositories and cover 85% of abbreviation use. Of the nine forms of §31,
+`ct`, `tx` and `sw` appear nowhere, in declared names or local variables, and
+`cmd` and `ctx` twice each.
+
+Exploratory, added after the data, for local variables: 5.6% of their words
+are abbreviations, of which §31 lists 15.4%, and 3.1% of them are a single
+letter, led by `$e` (138, the caught exception), `$i` (116), `$m` (45) and
+`$a`/`$b` (the two sides of a comparison).
 
 ## Verdict
 
-Pending.
+- H20a, **supported**: the ecosystem abbreviates little (2.9% of words).
+- H20b, **refuted**: §31's list covers 3.6% of the abbreviations in use.
+- H20c, **supported**: 0.56%.
+
+Recommendation: **amend §31**. Replace the list with the forms the ecosystem
+uses widely (`id`, `ids`, `max`, `min`, `config`, `param`, `params`, `args`,
+`meta`, `info`, `ref`, `ns`, `col`, `db`, `doc`, `regex`, `expr`, `env`,
+`var`, `dir`, `auth`, `exec`, `sub`, `hex`, `prev`, `desc`, `eq`), keep `i`/`j`
+for loop counters and `_` for an ignored value, add `e` for a caught exception
+and `a`/`b` for the two sides of a comparison, drop `ct`, `tx` and `sw`, and
+state that other forms are written out. The author may shorten the list; the
+data only say which forms are in use. Devkit warns on a known abbreviation
+outside it.

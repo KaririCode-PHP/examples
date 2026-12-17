@@ -50,8 +50,32 @@ Whatever the verdict, Devkit can print the synonyms per type as a hint; only a
 
 ## Results
 
-Pending.
+7,170 parameters have one class or interface type outside the exclusions; 5,297
+(73.9%) end in the head noun of their type. Per type, names are far more
+consistent than that share suggests: of the 150 types used by 10 or more
+parameters, 73 have a single name, and the median share of a type's most
+common name is 98%.
+
+| Type | Parameters | Repositories | Most common name | Others |
+| --- | ---: | ---: | --- | --- |
+| `BindableContainer` | 70 | 24 | `$container` 100% | – |
+| `ClockInterface` | 54 | 14 | `$clock` 100% | – |
+| `ServerRequestInterface` | 42 | 7 | `$request` 100% | – |
+| `ClassMetadata` | 61 | 1 | `$meta` 69% | `$metadata` 11, `$parentMeta` 6 |
+| `ReflectionClass` | 53 | 7 | `$ref` 47% | `$class` 11, `$concrete` 6, `$reflection` 3, `$reflector` 3 |
+| `Node` (parser) | 501 | 1 | `$node` 49% | `$ast` 27, `$value` 26, `$left` 17, `$body` 14 |
+
+Most of the remaining 26% are role names, which name what a value does rather
+than what it is (`$left`, `$parent`, `$target`, `$input`), and a few synonyms
+for one concept (`$meta` and `$metadata`; `$ref`, `$reflection` and
+`$reflector`). The full tables are in `data/report.md`.
 
 ## Verdict
 
-Pending.
+H19, **below the threshold**: 73.9% against 80%. By the decision rule:
+**no rule** that a parameter takes its type's name, since role names are a
+legitimate and common choice. Recommendation: the glossary Deissenboeck and
+Pizka describe, one per component (`docs/glossary.md`), recording each
+concept's one name and the role names that may qualify it, and a Devkit hint
+that lists the synonyms per type (`$meta`/`$metadata`, `$ref`/`$reflection`),
+which are the real defects; consistency per type is already high.

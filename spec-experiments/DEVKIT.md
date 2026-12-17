@@ -67,6 +67,19 @@ to repeat the measurement (PROTOCOL §1).
 | 6 | `perf:hints` (new, advisory, never failing) over the files a lane loads: `finally`, `\max()`/`\min()` of two values, array callbacks, get hooks, and `?->` under the JIT | SE-05, SE-06, SE-08 | a list; no scanner yet |
 | 7 | a named-argument check that reads §15's locality | SE-03, after its replication | – |
 
+The naming study (SE-17 to SE-21) adds a second family of checks. All read one
+inventory of declarations, which `harness/inventory.php` already extracts with
+nikic/php-parser and its name resolver:
+
+| Priority | Change | Evidence |
+| --- | --- | --- |
+| N1 | `naming:lint` (new): a question that does not return a boolean, a setter that returns a value, a boolean name on a non-boolean property, failing, with a baseline and a recorded exemption for names a vendor interface, protocol or external specification imposes; `void` questions, getters and conversions as preventive rules | 37 findings, all true positives (SE-18) |
+| N2 | the existing conformance checks for `Manager`/`Helper`/`Util` and accessors actually run, with PSR names exempt | 2 class names and 14 accessors remain (SE-17) |
+| N3 | checks for the exception suffix and past-tense events | 97% and 91% already conform (SE-17) |
+| N4 | the abbreviation list moves into the manifest; a known abbreviation outside it is a warning | §31 lists 3.6% of the forms in use (SE-20) |
+| N5 | one test-name style in `tests/`, once the author chooses it | two styles in 53 of 58 repositories (SE-21) |
+| N6 | a hint listing the names each type receives, so a glossary can settle synonyms | `$meta`/`$metadata`, `$ref`/`$reflection` (SE-19) |
+
 The scanner rules of priorities 1, 2 and 5 already follow Devkit's scope rules
 (the loop's body and, for `while` and `do`, its condition; access paths; paths
 reset in the body are skipped), and each fires on its flagged fixture and on

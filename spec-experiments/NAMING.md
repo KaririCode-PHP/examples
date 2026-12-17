@@ -76,4 +76,41 @@ committed before the scans ran.
 
 ## Results and proposals
 
-Pending.
+| Experiment | Result | Recommendation |
+| --- | --- | --- |
+| SE-17 | §16.1's prefixes start 45% of boolean methods and 17% of boolean properties; exceptions (97%) and events (91%) follow §16.3; 2 forbidden class names and 14 accessors outside PSR names remain; E-043 is settled in practice (2 of 92 contract interfaces suffixed) | amend §16.1; close E-043; run the existing checks |
+| SE-18 | three detectors find 37 names that contradict their types with no false positive; the plural detector is right 22% of the time | three conformance rules with a vendor exemption; L7 advisory |
+| SE-19 | 74% of typed parameters carry their type's head noun, and each type keeps one name 98% of the time (median) | a glossary per component; Devkit lists synonyms |
+| SE-20 | 2.9% of words are abbreviations, but §31 lists 3.6% of the forms in use | replace §31's list with the forms in use |
+| SE-21 | two test styles split the ecosystem (58% and 42%); 84% of test names state an outcome | one style in §19 |
+
+A method for choosing names follows from the literature and the five results.
+It is written here as the text an erratum to §16 could carry, *replication
+pending*: the corpus is one snapshot of one ecosystem.
+
+**§16.0 Choosing a name (proposed).** Name in three steps (Feitelson et al.,
+2022). First the concepts a reader needs at the place of use: the domain
+concept, its role when two of the same kind meet, its unit when it is a
+quantity (`$timeoutSeconds`). Then one word per concept, taken from the
+component's glossary, so that one concept keeps one name (Deissenboeck and
+Pizka, 2006), in full words except the forms of §31. Last, the grammar of its
+kind:
+
+| Kind | Grammar | Examples (specification and ecosystem) |
+| --- | --- | --- |
+| class, value object | noun phrase of the domain | `EmailAddress`, `JobEnvelope` |
+| service | scope + agent noun | `ProviderResolver`, `MiddlewareDispatcher` |
+| event | past participle | `CircuitOpened`, `TransactionCommitted` |
+| exception | problem + `Exception` | `ProviderUnavailableException` |
+| command method | verb + object | `confirmOrder()`, `dispatch()` |
+| query method | noun phrase; `withX()`, `toX()`, `parseX()` | `domain()`, `withStatus()` |
+| predicate method | §16.1 prefix, or a verb in the third person | `isTerminal()`, `contains()`, `supports()` |
+| boolean property or parameter | adjective or past participle, or a §16.1 prefix | `$nullable`, `$required`, `$deprecated` |
+| quantity | noun + unit, or `max`/`min`/`total` + noun | `$leaseSeconds`, `$maxAttempts` |
+| test | the behaviour: subject, outcome, condition | `checksEachPinnedArtifactInOrder()` |
+
+A name contradicts its declaration when it asks a question and does not
+return a boolean, when it reads as a setter and returns a value, or when it
+reads as a boolean and holds something else (SE-18); §29.2 checks the three,
+and a name an implemented vendor interface, a protocol or an external
+specification imposes is exempt with its reason recorded.

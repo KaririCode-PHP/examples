@@ -1,0 +1,1135 @@
+{
+ "abbreviations": {
+  "alt": {
+   "count": 2,
+   "repos": [
+    "parser"
+   ]
+  },
+  "app": {
+   "count": 3,
+   "repos": [
+    "nosql"
+   ]
+  },
+  "args": {
+   "count": 13,
+   "repos": [
+    "cli",
+    "observability",
+    "parser"
+   ]
+  },
+  "arr": {
+   "count": 1,
+   "repos": [
+    "template"
+   ]
+  },
+  "attr": {
+   "count": 12,
+   "repos": [
+    "orm",
+    "template"
+   ]
+  },
+  "attrs": {
+   "count": 3,
+   "repos": [
+    "orm",
+    "parser"
+   ]
+  },
+  "auth": {
+   "count": 9,
+   "repos": [
+    "authenticator",
+    "email",
+    "nosql",
+    "openapi",
+    "redis",
+    "service-client"
+   ]
+  },
+  "avg": {
+   "count": 3,
+   "repos": [
+    "dataflow",
+    "runtime"
+   ]
+  },
+  "cb": {
+   "count": 1,
+   "repos": [
+    "circuit-breaker"
+   ]
+  },
+  "cert": {
+   "count": 12,
+   "repos": [
+    "authenticator",
+    "http"
+   ]
+  },
+  "cmp": {
+   "count": 1,
+   "repos": [
+    "parser"
+   ]
+  },
+  "col": {
+   "count": 26,
+   "repos": [
+    "dataflow",
+    "orm",
+    "parser"
+   ]
+  },
+  "cols": {
+   "count": 3,
+   "repos": [
+    "orm"
+   ]
+  },
+  "config": {
+   "count": 132,
+   "repos": [
+    "async",
+    "async-primitives",
+    "circuit-breaker",
+    "class-discovery",
+    "configurator",
+    "console",
+    "contract",
+    "devkit",
+    "event-dispatcher",
+    "grpc",
+    "http",
+    "i18n",
+    "logging",
+    "nosql",
+    "observability",
+    "orm",
+    "parser",
+    "queue",
+    "runtime",
+    "tenancy",
+    "websocket"
+   ]
+  },
+  "conn": {
+   "count": 2,
+   "repos": [
+    "database"
+   ]
+  },
+  "db": {
+   "count": 25,
+   "repos": [
+    "database",
+    "nosql",
+    "orm"
+   ]
+  },
+  "def": {
+   "count": 2,
+   "repos": [
+    "dataflow"
+   ]
+  },
+  "del": {
+   "count": 6,
+   "repos": [
+    "nosql"
+   ]
+  },
+  "desc": {
+   "count": 4,
+   "repos": [
+    "dataflow",
+    "orm",
+    "query-filter"
+   ]
+  },
+  "dev": {
+   "count": 4,
+   "repos": [
+    "class-discovery",
+    "devkit"
+   ]
+  },
+  "diff": {
+   "count": 11,
+   "repos": [
+    "nosql",
+    "orm"
+   ]
+  },
+  "dir": {
+   "count": 10,
+   "repos": [
+    "autoload",
+    "class-discovery",
+    "configurator",
+    "dataflow",
+    "devkit",
+    "parser"
+   ]
+  },
+  "dirs": {
+   "count": 13,
+   "repos": [
+    "devkit"
+   ]
+  },
+  "doc": {
+   "count": 19,
+   "repos": [
+    "cli",
+    "devkit",
+    "nosql",
+    "parser",
+    "template"
+   ]
+  },
+  "docs": {
+   "count": 1,
+   "repos": [
+    "devkit"
+   ]
+  },
+  "env": {
+   "count": 12,
+   "repos": [
+    "configurator",
+    "devkit",
+    "dotenv"
+   ]
+  },
+  "eq": {
+   "count": 3,
+   "repos": [
+    "database",
+    "parser",
+    "query-filter"
+   ]
+  },
+  "eval": {
+   "count": 8,
+   "repos": [
+    "nosql",
+    "parser"
+   ]
+  },
+  "exec": {
+   "count": 9,
+   "repos": [
+    "database",
+    "devkit",
+    "nosql",
+    "parser",
+    "redis"
+   ]
+  },
+  "expr": {
+   "count": 14,
+   "repos": [
+    "orm",
+    "parser",
+    "template"
+   ]
+  },
+  "ext": {
+   "count": 1,
+   "repos": [
+    "i18n"
+   ]
+  },
+  "fn": {
+   "count": 5,
+   "repos": [
+    "parser",
+    "template"
+   ]
+  },
+  "hex": {
+   "count": 5,
+   "repos": [
+    "http",
+    "observability",
+    "parser"
+   ]
+  },
+  "i": {
+   "count": 49,
+   "repos": [
+    "class-discovery",
+    "data-structure",
+    "i18n",
+    "parser",
+    "template"
+   ]
+  },
+  "id": {
+   "count": 670,
+   "repos": [
+    "async",
+    "async-primitives",
+    "authenticator",
+    "authorization",
+    "circuit-breaker",
+    "cli",
+    "configurator",
+    "console",
+    "contract",
+    "database",
+    "dataflow",
+    "dependency-injection",
+    "devkit",
+    "dotenv",
+    "email",
+    "error-handling",
+    "event-dispatcher",
+    "eventloop",
+    "framework",
+    "graphql",
+    "hateoas",
+    "http",
+    "logging",
+    "mapper",
+    "normalizer",
+    "nosql",
+    "notification",
+    "observability",
+    "openapi",
+    "orm",
+    "parser",
+    "queue",
+    "runtime",
+    "sanitizer",
+    "serializer",
+    "service-client",
+    "sse",
+    "template",
+    "tenancy",
+    "transformer",
+    "validator",
+    "webhook",
+    "websocket"
+   ]
+  },
+  "ids": {
+   "count": 29,
+   "repos": [
+    "async",
+    "devkit",
+    "email",
+    "nosql",
+    "observability",
+    "orm",
+    "queue",
+    "runtime"
+   ]
+  },
+  "impl": {
+   "count": 5,
+   "repos": [
+    "i18n",
+    "observability"
+   ]
+  },
+  "info": {
+   "count": 57,
+   "repos": [
+    "authenticator",
+    "authorization",
+    "cache",
+    "console",
+    "contract",
+    "database",
+    "devkit",
+    "graphql",
+    "http",
+    "logging",
+    "nosql",
+    "observability",
+    "openapi",
+    "orm",
+    "parser"
+   ]
+  },
+  "init": {
+   "count": 5,
+   "repos": [
+    "devkit",
+    "parser"
+   ]
+  },
+  "j": {
+   "count": 1,
+   "repos": [
+    "data-structure"
+   ]
+  },
+  "kw": {
+   "count": 89,
+   "repos": [
+    "parser"
+   ]
+  },
+  "len": {
+   "count": 8,
+   "repos": [
+    "nosql"
+   ]
+  },
+  "max": {
+   "count": 374,
+   "repos": [
+    "async",
+    "async-primitives",
+    "authenticator",
+    "cache",
+    "circuit-breaker",
+    "class-discovery",
+    "cli",
+    "console",
+    "database",
+    "dataflow",
+    "devkit",
+    "dotenv",
+    "email",
+    "event-dispatcher",
+    "eventloop",
+    "framework",
+    "graphql",
+    "grpc",
+    "http",
+    "i18n",
+    "logging",
+    "nosql",
+    "observability",
+    "openapi",
+    "orm",
+    "parser",
+    "processor-pipeline",
+    "query-filter",
+    "queue",
+    "redis",
+    "rest-api",
+    "runtime",
+    "service-client",
+    "template",
+    "tenancy",
+    "validator",
+    "webhook",
+    "websocket"
+   ]
+  },
+  "meta": {
+   "count": 79,
+   "repos": [
+    "devkit",
+    "dotenv",
+    "framework",
+    "graphql",
+    "orm",
+    "template",
+    "tenancy"
+   ]
+  },
+  "min": {
+   "count": 47,
+   "repos": [
+    "async",
+    "async-primitives",
+    "authenticator",
+    "cache",
+    "circuit-breaker",
+    "configurator",
+    "database",
+    "dataflow",
+    "dotenv",
+    "email",
+    "graphql",
+    "nosql",
+    "observability",
+    "openapi",
+    "parser",
+    "queue",
+    "rate-limiter",
+    "redis",
+    "template",
+    "webhook"
+   ]
+  },
+  "misc": {
+   "count": 1,
+   "repos": [
+    "template"
+   ]
+  },
+  "mod": {
+   "count": 1,
+   "repos": [
+    "parser"
+   ]
+  },
+  "ns": {
+   "count": 31,
+   "repos": [
+    "console",
+    "framework",
+    "observability",
+    "processor-pipeline",
+    "rate-limiter",
+    "router",
+    "runtime"
+   ]
+  },
+  "num": {
+   "count": 4,
+   "repos": [
+    "redis",
+    "template"
+   ]
+  },
+  "op": {
+   "count": 1,
+   "repos": [
+    "parser"
+   ]
+  },
+  "ops": {
+   "count": 1,
+   "repos": [
+    "async-primitives"
+   ]
+  },
+  "param": {
+   "count": 47,
+   "repos": [
+    "authenticator",
+    "cli",
+    "console",
+    "container",
+    "database",
+    "dataflow",
+    "i18n",
+    "orm",
+    "parser"
+   ]
+  },
+  "params": {
+   "count": 91,
+   "repos": [
+    "cli",
+    "container",
+    "database",
+    "devkit",
+    "http",
+    "nosql",
+    "parser"
+   ]
+  },
+  "pos": {
+   "count": 6,
+   "repos": [
+    "parser",
+    "template"
+   ]
+  },
+  "prev": {
+   "count": 5,
+   "repos": [
+    "cache",
+    "data-structure",
+    "orm"
+   ]
+  },
+  "prop": {
+   "count": 3,
+   "repos": [
+    "orm"
+   ]
+  },
+  "props": {
+   "count": 13,
+   "repos": [
+    "parser",
+    "template"
+   ]
+  },
+  "rand": {
+   "count": 2,
+   "repos": [
+    "nosql"
+   ]
+  },
+  "ref": {
+   "count": 52,
+   "repos": [
+    "class-discovery",
+    "devkit",
+    "openapi",
+    "orm",
+    "parser"
+   ]
+  },
+  "regex": {
+   "count": 17,
+   "repos": [
+    "cli",
+    "dotenv",
+    "router",
+    "sanitizer",
+    "template"
+   ]
+  },
+  "rel": {
+   "count": 26,
+   "repos": [
+    "hateoas",
+    "orm"
+   ]
+  },
+  "rem": {
+   "count": 6,
+   "repos": [
+    "nosql"
+   ]
+  },
+  "resp": {
+   "count": 1,
+   "repos": [
+    "redis"
+   ]
+  },
+  "sec": {
+   "count": 7,
+   "repos": [
+    "async-primitives",
+    "configurator"
+   ]
+  },
+  "seq": {
+   "count": 4,
+   "repos": [
+    "nosql"
+   ]
+  },
+  "sig": {
+   "count": 1,
+   "repos": [
+    "cli"
+   ]
+  },
+  "src": {
+   "count": 1,
+   "repos": [
+    "template"
+   ]
+  },
+  "srv": {
+   "count": 4,
+   "repos": [
+    "nosql"
+   ]
+  },
+  "stats": {
+   "count": 14,
+   "repos": [
+    "cache",
+    "i18n"
+   ]
+  },
+  "str": {
+   "count": 2,
+   "repos": [
+    "cli",
+    "template"
+   ]
+  },
+  "sub": {
+   "count": 6,
+   "repos": [
+    "cli",
+    "graphql",
+    "redis"
+   ]
+  },
+  "sync": {
+   "count": 4,
+   "repos": [
+    "orm",
+    "template"
+   ]
+  },
+  "temp": {
+   "count": 1,
+   "repos": [
+    "console"
+   ]
+  },
+  "tmp": {
+   "count": 1,
+   "repos": [
+    "template"
+   ]
+  },
+  "tok": {
+   "count": 1,
+   "repos": [
+    "parser"
+   ]
+  },
+  "typ": {
+   "count": 1,
+   "repos": [
+    "authenticator"
+   ]
+  },
+  "utils": {
+   "count": 1,
+   "repos": [
+    "container"
+   ]
+  },
+  "val": {
+   "count": 3,
+   "repos": [
+    "orm"
+   ]
+  },
+  "vals": {
+   "count": 2,
+   "repos": [
+    "nosql"
+   ]
+  },
+  "var": {
+   "count": 11,
+   "repos": [
+    "hateoas",
+    "parser",
+    "template"
+   ]
+  }
+ },
+ "commits": {
+  "async": "e799257034c24b14be4a974228dfe739db297a70",
+  "async-primitives": "40850bfc8cb215e28cf61d1f4c18000c2667256a",
+  "authenticator": "ec8df01749e1a67fd31e05f7532c9857d1d95cb6",
+  "authorization": "99361b259311c2cebfa5b70089ade701538012e4",
+  "autoload": "ce549bf1c38a3095e13f19b178407233a3399f18",
+  "cache": "273bdcb5939e542a85c32d6d4a70974f188ac27a",
+  "circuit-breaker": "c6ac1c2202a9a206b4a92600a4bc51980194a400",
+  "class-discovery": "60a0a6dcda274152d57378d0ecb219858dfaae9c",
+  "cli": "9ee01ab874c430c21af289c93fefb1464469edeb",
+  "configurator": "bc4a6727bf48a935ae1e2d1709c3b8b7e3f984b4",
+  "console": "e33d8b279d449e6cd3cc91d234373754fea3e6fe",
+  "container": "e7e90582bd86bd71584e2a9978cc647093cb5478",
+  "contract": "021b13589816d1875a963b749d2b0559704b9015",
+  "data-structure": "f6496acc3f510a053dcfc060998a50b637c289d6",
+  "database": "3f729b1ce4c6afc64f1632861681199565f39943",
+  "dataflow": "1b678d95a65507cb600d12cddc73dba60d0c2b29",
+  "dependency-injection": "554c3d8e0579db5a917495510704ed971263e479",
+  "devkit": "b9e8c91ba23dcb33ed1430a465944e64e4cb267e",
+  "dotenv": "d0c4362044e174f2e7f02437004fc18612a42dfa",
+  "email": "b5accb9636d4acdc4882e7a51ac752969dac6d49",
+  "error-handling": "1d0aecdf4136db99053f428a7e1f9fa8768d4747",
+  "event-dispatcher": "9a4f3ffda8567ebae8dc0f105fe97a59074c3ee4",
+  "eventloop": "00bf2d852f4aba9332124fb76887398a02f69bbf",
+  "exception": "ffe90234ba5249b50e2b855aa0cd46edb169c203",
+  "framework": "3ff15d8c5b427312e6cf8d762667f033bbcbcd37",
+  "graphql": "ed2010728aa902de025dba1642af381c84e1dcc9",
+  "grpc": "be35bfdf89e47d6ab19729e05f983994334f8c2c",
+  "hateoas": "cb1559b7a9897367ef65bf868ad49c63a4acb0ea",
+  "http": "a662ccc74c29fedeed896c1514555d80288069d0",
+  "i18n": "99fd1d65ab2f132dc06d4cb1745cbc078fdee4ac",
+  "logging": "ca676b83d31f75e4493bd7801c01795ba49f9416",
+  "mapper": "beb2d49121211c6aad4d9ae0e13fa1e04667afe2",
+  "normalizer": "be4accf0904cc6e24aeeb261b6361d056c0db519",
+  "nosql": "caf3802ece64016c4ce6d2a64b8029363ab59822",
+  "notification": "96699792aa84a5f44930cde1c07a9eac156a54c7",
+  "observability": "50cd2464a2234756539a3234238d916e826d0e1c",
+  "openapi": "43e84a3d545ba1d4214ad2a977df10b42e568937",
+  "orm": "4bc2ec89819fca479600435edfab2d01d3f0450f",
+  "parser": "43cf4a200c8ea56d5c8e40b2ecc6d887c29d0d85",
+  "processor-pipeline": "2f6cae2e1c54ca1f630ce0ea911eb5dd25c07366",
+  "property-inspector": "5d2afc4df72d7c93d729906e32f0bf41ba2d284e",
+  "query-filter": "9781996a69745787eac2f35600e84bcaf9ec9851",
+  "queue": "a5c62e3487d8ce636a2a7af607f51249a0ea6215",
+  "rate-limiter": "28da7f81a3aafbf13bf0249c03c8c80a0eeee507",
+  "redis": "eea4ba6f072ed72685f11b989cb916f711dcf0d8",
+  "rest-api": "cead642a7958d91cf45ac8a4a90e4e51bed0e9d7",
+  "router": "45729476ce795d8b82d87ccf2e7434a73d1df71e",
+  "runtime": "e5ca80b5b04630f78eb990ff71966502fb1a9912",
+  "saml": "7e587165de35440ddca5969cf3e3301e08156eeb",
+  "sanitizer": "1547838fbc9498b68d2259172adf8e16e24980bc",
+  "serializer": "e17335952825b8201376273473d015e8f4941cdc",
+  "service-client": "d6c6a0d1e9a3fa559ef51b534ddc01c3b16b36d1",
+  "sse": "65aa6d64d004057128b4b5e5bca5940c2032f37b",
+  "template": "6ce301a410edd3de74e41e648cbdd2481cba7b73",
+  "tenancy": "5f4f98799a745535afa7873eeac6a235bfbcef39",
+  "transformer": "e76c3e44d328243062949969c9adb32f2ad623e2",
+  "validation": "40ebd858f79b925f02b875dd48ec00f21d3f2bd8",
+  "validator": "5a085151f1d0874c559413cc4865ed176b1e8c5b",
+  "webhook": "5aed7243f2a7e270790da3260483b883232f58c4",
+  "websocket": "805f847bdc4b11edca87ee15f64ebd926343d7d0"
+ },
+ "locals": {
+  "abbreviations": {
+   "alt": 5,
+   "arg": 9,
+   "args": 24,
+   "attr": 18,
+   "attrs": 18,
+   "auth": 2,
+   "cmd": 2,
+   "cmp": 1,
+   "col": 72,
+   "cols": 8,
+   "cond": 2,
+   "config": 15,
+   "conn": 13,
+   "ctx": 2,
+   "db": 1,
+   "def": 1,
+   "dev": 2,
+   "diff": 4,
+   "dir": 14,
+   "dirs": 5,
+   "doc": 7,
+   "docs": 1,
+   "dt": 4,
+   "env": 14,
+   "eq": 1,
+   "expr": 13,
+   "ext": 1,
+   "gen": 1,
+   "hex": 7,
+   "i": 117,
+   "id": 151,
+   "ids": 15,
+   "idx": 3,
+   "impl": 1,
+   "info": 5,
+   "init": 1,
+   "j": 7,
+   "len": 6,
+   "max": 18,
+   "meta": 53,
+   "min": 16,
+   "mod": 8,
+   "msg": 1,
+   "ns": 12,
+   "op": 3,
+   "opt": 4,
+   "opts": 1,
+   "param": 50,
+   "params": 36,
+   "pos": 16,
+   "prev": 23,
+   "prop": 22,
+   "props": 5,
+   "rand": 1,
+   "ref": 32,
+   "regex": 2,
+   "rel": 13,
+   "repo": 2,
+   "sig": 1,
+   "stat": 1,
+   "stats": 1,
+   "str": 5,
+   "sync": 1,
+   "temp": 1,
+   "tmp": 2,
+   "tok": 1,
+   "ts": 2,
+   "typ": 1,
+   "var": 11,
+   "vars": 4
+  },
+  "names": 15303,
+  "occurrences": 16387,
+  "single_letter": {
+   "_": 4,
+   "a": 27,
+   "b": 22,
+   "c": 26,
+   "d": 9,
+   "e": 138,
+   "f": 6,
+   "h": 2,
+   "i": 116,
+   "j": 7,
+   "k": 8,
+   "l": 4,
+   "m": 45,
+   "n": 8,
+   "o": 9,
+   "p": 6,
+   "q": 2,
+   "r": 6,
+   "s": 8,
+   "t": 6,
+   "u": 2,
+   "v": 9,
+   "w": 1,
+   "x": 2,
+   "y": 2
+  }
+ },
+ "named": {
+  "param": 23722,
+  "prop": 6343
+ },
+ "occurrences": 75406,
+ "single_letter": {
+  "param": 161,
+  "prop": 6
+ },
+ "unknown_top": [
+  [
+   "sql",
+   199
+  ],
+  [
+   "ttl",
+   139
+  ],
+  [
+   "metadata",
+   134
+  ],
+  [
+   "php",
+   126
+  ],
+  [
+   "json",
+   110
+  ],
+  [
+   "middleware",
+   99
+  ],
+  [
+   "namespace",
+   87
+  ],
+  [
+   "devkit",
+   77
+  ],
+  [
+   "url",
+   62
+  ],
+  [
+   "uri",
+   59
+  ],
+  [
+   "timestamp",
+   55
+  ],
+  [
+   "nullable",
+   53
+  ],
+  [
+   "int",
+   52
+  ],
+  [
+   "validator",
+   51
+  ],
+  [
+   "sha",
+   48
+  ],
+  [
+   "enum",
+   48
+  ],
+  [
+   "ast",
+   45
+  ],
+  [
+   "runtime",
+   44
+  ],
+  [
+   "http",
+   37
+  ],
+  [
+   "redis",
+   35
+  ],
+  [
+   "bool",
+   34
+  ],
+  [
+   "upsert",
+   34
+  ],
+  [
+   "psr",
+   32
+  ],
+  [
+   "readonly",
+   31
+  ],
+  [
+   "lifecycle",
+   31
+  ],
+  [
+   "backoff",
+   28
+  ],
+  [
+   "api",
+   28
+  ],
+  [
+   "argv",
+   28
+  ],
+  [
+   "randomizer",
+   27
+  ],
+  [
+   "tls",
+   26
+  ],
+  [
+   "serializer",
+   24
+  ],
+  [
+   "denormalize",
+   24
+  ],
+  [
+   "filename",
+   22
+  ],
+  [
+   "toolchain",
+   22
+  ],
+  [
+   "html",
+   21
+  ],
+  [
+   "rls",
+   21
+  ],
+  [
+   "configs",
+   19
+  ],
+  [
+   "morph",
+   19
+  ],
+  [
+   "async",
+   18
+  ],
+  [
+   "dn",
+   18
+  ],
+  [
+   "pdo",
+   18
+  ],
+  [
+   "pre",
+   18
+  ],
+  [
+   "utf",
+   16
+  ],
+  [
+   "proto",
+   16
+  ],
+  [
+   "builtin",
+   15
+  ],
+  [
+   "jwt",
+   14
+  ],
+  [
+   "unary",
+   14
+  ],
+  [
+   "savepoint",
+   13
+  ],
+  [
+   "nullsafe",
+   13
+  ],
+  [
+   "mfa",
+   12
+  ],
+  [
+   "ip",
+   12
+  ],
+  [
+   "uuid",
+   12
+  ],
+  [
+   "dsn",
+   12
+  ],
+  [
+   "incr",
+   12
+  ],
+  [
+   "opcode",
+   12
+  ],
+  [
+   "arfa",
+   11
+  ],
+  [
+   "throwable",
+   11
+  ],
+  [
+   "plaintext",
+   11
+  ],
+  [
+   "subprotocol",
+   11
+  ],
+  [
+   "codec",
+   11
+  ]
+ ]
+}

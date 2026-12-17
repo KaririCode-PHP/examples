@@ -1,0 +1,78 @@
+detector,repo,file,line,owner,name,type,verdict,reason
+L1,database,Core/Query/ExpressionBuilder.php,75,KaririCode\Database\Core\Query\ExpressionBuilder,isNull,string,TP,question that returns SQL text; query-builder convention (Doctrine)
+L1,database,Core/Query/ExpressionBuilder.php,80,KaririCode\Database\Core\Query\ExpressionBuilder,isNotNull,string,TP,question that returns SQL text; query-builder convention (Doctrine)
+L1,dotenv,Core/Validation/EnvironmentValidator.php,113,KaririCode\Dotenv\Core\Validation\EnvironmentValidator,isInteger,self,TP,question that adds a rule and returns the builder (phpdotenv convention)
+L1,dotenv,Core/Validation/EnvironmentValidator.php,118,KaririCode\Dotenv\Core\Validation\EnvironmentValidator,isBoolean,self,TP,question that adds a rule and returns the builder (phpdotenv convention)
+L1,dotenv,Core/Validation/EnvironmentValidator.php,123,KaririCode\Dotenv\Core\Validation\EnvironmentValidator,isNumeric,self,TP,question that adds a rule and returns the builder (phpdotenv convention)
+L1,observability,Contract/Sampler.php,37,KaririCode\Observability\Contract\Sampler,shouldSample,KaririCode\Observability\Core\Sampling\SamplingResult,TP,question that returns a sampling decision with attributes; OpenTelemetry name
+L1,observability,Core/Sampling/AlwaysOffSampler.php,32,KaririCode\Observability\Core\Sampling\AlwaysOffSampler,shouldSample,KaririCode\Observability\Core\Sampling\SamplingResult,TP,question that returns a sampling decision with attributes; OpenTelemetry name
+L1,observability,Core/Sampling/AlwaysOnSampler.php,30,KaririCode\Observability\Core\Sampling\AlwaysOnSampler,shouldSample,KaririCode\Observability\Core\Sampling\SamplingResult,TP,question that returns a sampling decision with attributes; OpenTelemetry name
+L1,observability,Core/Sampling/ParentBasedSampler.php,42,KaririCode\Observability\Core\Sampling\ParentBasedSampler,shouldSample,KaririCode\Observability\Core\Sampling\SamplingResult,TP,question that returns a sampling decision with attributes; OpenTelemetry name
+L1,observability,Core/Sampling/TraceIdRatioSampler.php,49,KaririCode\Observability\Core\Sampling\TraceIdRatioSampler,shouldSample,KaririCode\Observability\Core\Sampling\SamplingResult,TP,question that returns a sampling decision with attributes; OpenTelemetry name
+L1,parser,Semantic/Inheritance/CompileTimeLinker.php,304,KaririCode\Parser\Semantic\Inheritance\CompileTimeLinker,canEarlyBind,KaririCode\Parser\Semantic\Inheritance\InheritanceStatus,TP,question that returns a three-way status enum
+L1,parser,Semantic/Inheritance/CompileTimeLinker.php,332,KaririCode\Parser\Semantic\Inheritance\CompileTimeLinker,canEarlyBindMethods,KaririCode\Parser\Semantic\Inheritance\InheritanceStatus,TP,question that returns a three-way status enum
+L4,cache,Cache.php,138,KaririCode\Cache\Cache,setMultiple,bool,TP,setter that returns a success flag; name and result from PSR-16
+L4,cache,Contract/Cache.php,71,KaririCode\Cache\Contract\Cache,setMultiple,bool,TP,setter that returns a success flag; name and result from PSR-16
+L4,cache,Contract/TagAwareCache.php,31,KaririCode\Cache\Contract\TagAwareCache,setTagged,bool,TP,"setter that returns a success flag, modelled on PSR-16"
+L4,cache,Core/Layered/LayeredCache.php,157,KaririCode\Cache\Core\Layered\LayeredCache,setMultiple,bool,TP,setter that returns a success flag; name and result from PSR-16
+L4,cache,Core/Scope/ScopedCache.php,95,KaririCode\Cache\Core\Scope\ScopedCache,setMultiple,bool,TP,setter that returns a success flag; name and result from PSR-16
+L4,cache,Core/Tag/TagAwareCache.php,63,KaririCode\Cache\Core\Tag\TagAwareCache,setTagged,bool,TP,"setter that returns a success flag, modelled on PSR-16"
+L4,cache,Core/Tag/TagAwareCache.php,158,KaririCode\Cache\Core\Tag\TagAwareCache,setMultiple,bool,TP,setter that returns a success flag; name and result from PSR-16
+L4,cache,Integration/Psr16Bridge.php,97,KaririCode\Cache\Integration\Psr16Bridge,setMultiple,bool,TP,setter that returns a success flag; name and result from PSR-16
+L4,database,Contract/Platform.php,60,KaririCode\Database\Contract\Platform,setTransactionIsolationSql,string,TP,"reads as a setter, builds and returns SQL text"
+L4,database,Core/Platform/MySqlPlatform.php,126,KaririCode\Database\Core\Platform\MySqlPlatform,setTransactionIsolationSql,string,TP,"reads as a setter, builds and returns SQL text"
+L4,database,Core/Platform/PostgreSqlPlatform.php,117,KaririCode\Database\Core\Platform\PostgreSqlPlatform,setTransactionIsolationSql,string,TP,"reads as a setter, builds and returns SQL text"
+L4,database,Core/Platform/SqlitePlatform.php,119,KaririCode\Database\Core\Platform\SqlitePlatform,setTransactionIsolationSql,string,TP,"reads as a setter, builds and returns SQL text"
+L4,nosql,Contract/KeyValue/StringCommands.php,44,KaririCode\NoSql\Contract\KeyValue\StringCommands,setNx,bool,TP,setter that returns a result; Redis command name
+L4,nosql,Contract/KeyValue/StringCommands.php,72,KaririCode\NoSql\Contract\KeyValue\StringCommands,setRange,int,TP,setter that returns a result; Redis command name
+L4,nosql,Core/KeyValue/RedisKeyValueClient.php,130,KaririCode\NoSql\Core\KeyValue\RedisKeyValueClient,setNx,bool,TP,setter that returns a result; Redis command name
+L4,nosql,Core/KeyValue/RedisKeyValueClient.php,210,KaririCode\NoSql\Core\KeyValue\RedisKeyValueClient,setRange,int,TP,setter that returns a result; Redis command name
+L4,parser,Semantic/Inheritance/Inheritance.php,429,KaririCode\Parser\Semantic\Inheritance\Inheritance,setAccessError,?string,TP,"reads as a setter, computes and returns a value"
+L4,parser,Semantic/Inheritance/UserClasses.php,151,KaririCode\Parser\Semantic\Inheritance\UserClasses,setTypeError,?array,TP,"reads as a setter, computes and returns a value"
+L4,parser,Semantic/Inheritance/UserClasses.php,463,KaririCode\Parser\Semantic\Inheritance\UserClasses,setType,?array,TP,"reads as a setter, computes and returns a value"
+L4,tenancy,Integration/CacheTenantBridge.php,128,KaririCode\Tenancy\Integration\CacheTenantBridge,setMultiple,bool,TP,setter that returns a success flag; name and result from PSR-16
+L6,async-primitives,Core/Retry/RetryConfiguration.php,55,KaririCode\AsyncPrimitives\Core\Retry\RetryConfiguration,isRetriable,Closure,TP,boolean name on a property that holds a predicate closure
+L6,async-primitives,Core/Retry/RetryExecutor.php,54,KaririCode\AsyncPrimitives\Core\Retry\RetryExecutor,isRetriable,Closure,TP,boolean name on a property that holds a predicate closure
+L6,graphql,Core/Type/ObjectType.php,54,KaririCode\GraphQL\Core\Type\ObjectType,isTypeOf,?Closure,TP,boolean name on a property that holds a predicate closure
+L6,parser,ValueObject/ResourceLimits.php,37,KaririCode\Parser\ValueObject\ResourceLimits,isCancelled,?Closure,TP,boolean name on a property that holds a predicate closure
+L6,queue,Core/Middleware/RetryMiddleware.php,62,KaririCode\Queue\Core\Middleware\RetryMiddleware,isRetriable,?Closure,TP,boolean name on a property that holds a predicate closure
+L7,authenticator,Core/Observability/AuthenticationMetrics.php,47,KaririCode\Authenticator\Core\Observability\AuthenticationMetrics,attempts,int,TP,bare plural holding a count
+L7,parser,Parser/Pratt/ExpressionParser.php,200,KaririCode\Parser\Parser\Pratt\ExpressionParser,placeholders,int,TP,bare plural holding a count
+L7,devkit,Core/DocumentationRelationships.php,19,KaririCode\Devkit\Core\DocumentationRelationships,bytes,string,FP,a string holds many characters or bytes
+L7,event-dispatcher,Core/Middleware/RetryMiddleware.php,52,KaririCode\EventDispatcher\Core\Middleware\RetryMiddleware,maxAttempts,int,FP,"quantity word (max, total, remaining) makes the plural a count"
+L7,async-primitives,Core/Process/WorkerRunner.php,62,KaririCode\AsyncPrimitives\Core\Process\WorkerRunner,maxIterations,int,FP,"quantity word (max, total, remaining) makes the plural a count"
+L7,dataflow,Core/Source/CsvSource.php,63,KaririCode\DataFlow\Core\Source\CsvSource,skipRows,int,TP,bare plural holding a count of rows to skip
+L7,email,Core/Mime/MimeWriter.php,65,KaririCode\Email\Core\Mime\MimeWriter,maxBytes,int,FP,"quantity word (max, total, remaining) makes the plural a count"
+L7,cache,ValueObject/AdapterStats.php,33,KaririCode\Cache\ValueObject\AdapterStats,hits,int,TP,bare plural holding a count
+L7,runtime,ValueObject/RuntimeResult.php,46,KaririCode\Runtime\ValueObject\RuntimeResult,uptimeSeconds,float,FP,plural is a unit of measure
+L7,async-primitives,Core/Pool/PoolStatistics.php,39,KaririCode\AsyncPrimitives\Core\Pool\PoolStatistics,totalAcquisitions,int,FP,"quantity word (max, total, remaining) makes the plural a count"
+L7,devkit,Core/DocumentationMembers.php,19,KaririCode\Devkit\Core\DocumentationMembers,bytes,string,FP,a string holds many characters or bytes
+L7,async-primitives,Core/Pool/PoolStatistics.php,43,KaririCode\AsyncPrimitives\Core\Pool\PoolStatistics,healthCheckFailures,int,TP,bare plural holding a count
+L7,service-client,Core/Interceptor/TimeoutInterceptor.php,41,KaririCode\ServiceClient\Core\Interceptor\TimeoutInterceptor,defaultTimeoutSeconds,float,FP,plural is a unit of measure
+L7,async-primitives,Exception/RetryFailedException.php,42,KaririCode\AsyncPrimitives\Exception\RetryFailedException,attempts,int,TP,bare plural holding a count
+L7,dotenv,Core/Processor/TrimProcessor.php,30,KaririCode\Dotenv\Core\Processor\TrimProcessor,characters,string,FP,a string holds many characters or bytes
+L7,observability,Configuration/SpanLimits.php,32,KaririCode\Observability\Configuration\SpanLimits,maxAttributes,int,FP,"quantity word (max, total, remaining) makes the plural a count"
+L7,email,SentMessage.php,43,KaririCode\Email\SentMessage,bytes,int,FP,plural is a unit of measure
+L7,observability,Core/Exporter/ExpositionWriter.php,43,KaririCode\Observability\Core\Exporter\ExpositionWriter,openMetrics,bool,TP,boolean flag named as a plural noun
+L7,orm,Core/Cache/CacheRegion.php,41,KaririCode\ORM\Core\Cache\CacheRegion,maxItems,int,FP,"quantity word (max, total, remaining) makes the plural a count"
+L7,dataflow,Configuration/ThrottlePolicy.php,37,KaririCode\DataFlow\Configuration\ThrottlePolicy,maxWaitSeconds,int,FP,"quantity word (max, total, remaining) makes the plural a count"
+L7,observability,Configuration/SpanLimits.php,35,KaririCode\Observability\Configuration\SpanLimits,maxLinks,int,FP,"quantity word (max, total, remaining) makes the plural a count"
+L7,class-discovery,Core/Scanner/FileScanner.php,72,KaririCode\ClassDiscovery\Core\Scanner\FileScanner,maxFiles,int,FP,"quantity word (max, total, remaining) makes the plural a count"
+L7,queue,ValueObject/QueueConfiguration.php,51,KaririCode\Queue\ValueObject\QueueConfiguration,workerDrainTimeoutSeconds,float,FP,plural is a unit of measure
+L7,redis,Configuration/ParserLimits.php,33,KaririCode\Redis\Configuration\ParserLimits,lineBytes,int,FP,plural is a unit of measure
+L7,authenticator,ValueObject/RememberMePolicy.php,43,KaririCode\Authenticator\ValueObject\RememberMePolicy,graceSeconds,int,FP,plural is a unit of measure
+L7,transformer,Configuration/TransformerConfiguration.php,34,KaririCode\Transformer\Configuration\TransformerConfiguration,trackTransformations,bool,FP,"verb phrase; the plural is its object, not the head"
+L7,logging,Core/Sink/StreamSink.php,52,KaririCode\Logging\Core\Sink\StreamSink,directoryPermissions,?int,FP,a permission mode is a set of bits
+L7,async,Core/Scheduler/TaskScheduler.php,62,KaririCode\Async\Core\Scheduler\TaskScheduler,descriptors,int,TP,bare plural holding the last number
+L7,database,Core/Resilience/TransientFailureRetryPolicy.php,42,KaririCode\Database\Core\Resilience\TransientFailureRetryPolicy,maxAttempts,int,FP,"quantity word (max, total, remaining) makes the plural a count"
+L7,contract,Resilience/CallNotPermittedException.php,36,KaririCode\Contract\Resilience\CallNotPermittedException,retryAfterSeconds,?int,FP,plural is a unit of measure
+L7,circuit-breaker,Configuration/CircuitBreakerConfig.php,65,KaririCode\CircuitBreaker\Configuration\CircuitBreakerConfig,halfOpenMaxAttempts,int,FP,"quantity word (max, total, remaining) makes the plural a count"
+L7,cache,ValueObject/AdapterStats.php,38,KaririCode\Cache\ValueObject\AdapterStats,memoryBytes,int,FP,plural is a unit of measure
+L7,devkit,Performance/SteadyPass.php,16,KaririCode\Devkit\Performance\SteadyPass,instructions,int,TP,bare plural holding a count
+L7,parser,Semantic/CallGraphBuilder.php,34,KaririCode\Parser\Semantic\CallGraphBuilder,remainingSites,int,FP,"quantity word (max, total, remaining) makes the plural a count"
+L7,queue,Core/Driver/RedisDriver.php,251,KaririCode\Queue\Core\Driver\RedisDriver,leaseSeconds,int,FP,plural is a unit of measure
+L7,parser,ValueObject/ResourceLimits.php,31,KaririCode\Parser\ValueObject\ResourceLimits,maxSourceBytes,int,FP,"quantity word (max, total, remaining) makes the plural a count"
+L7,authenticator,ValueObject/LockoutPolicy.php,42,KaririCode\Authenticator\ValueObject\LockoutPolicy,maxLockSeconds,int,FP,"quantity word (max, total, remaining) makes the plural a count"
+L7,parser,Diagnostic/DiagnosticBag.php,64,KaririCode\Parser\Diagnostic\DiagnosticBag,maxNonErrors,int,FP,"quantity word (max, total, remaining) makes the plural a count"
+L7,contract,Exception/ResourceExhausted.php,36,KaririCode\Contract\Exception\ResourceExhausted,retryAfterSeconds,?int,FP,plural is a unit of measure
+L7,service-client,ValueObject/ServiceRequest.php,68,KaririCode\ServiceClient\ValueObject\ServiceRequest,timeoutSeconds,?float,FP,plural is a unit of measure

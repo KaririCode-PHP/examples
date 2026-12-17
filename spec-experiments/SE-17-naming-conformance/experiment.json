@@ -1,0 +1,4 @@
+{
+ "kind": "custom",
+ "thresholds": {"boolean_methods": 0.85, "boolean_properties": 0.85, "exceptions": 0.95, "events": 0.80}
+}
