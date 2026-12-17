@@ -152,6 +152,47 @@ loop-invariant `array_keys()`) can be proved or rejected with the same protocol
 - **`zend.exception_ignore_args`** (PHP 7.4+) leaves arguments out of exception
   traces; a PHP 8.5 RFC proposed turning it on by default.
 
+## G. Names
+
+- **How names are chosen.** Feitelson et al. (2022) asked 334 developers to name
+  the same things in given scenarios: the median probability that two of them
+  chose the same name was 6.9%, yet a chosen name was usually understood. Names
+  form in three steps (the concepts to include, a word for each, their order),
+  and names produced with that model in mind were judged better two to one.
+  Alpern et al. (2024) reproduced the low agreement.
+- **Consistency.** Deissenboeck and Pizka (2006) define consistent naming as a
+  one-to-one map between concepts and names, so that synonyms (two names, one
+  concept) and homonyms (one name, two concepts) are the defects, and keep an
+  identifier dictionary per system to enforce it. Allamanis et al. (2014)
+  learn a project's conventions from its own code: 94% accuracy on their top
+  name suggestions, and 14 of 18 patches accepted.
+- **Words, abbreviations, letters.** Over 100 programmers understood full words
+  best, often with no significant difference from abbreviations (Lawrie et al.,
+  2006). Words led to 19% faster defect detection than abbreviations or single
+  letters (Hofmeister et al., 2019). Descriptive compound names made 88 Java
+  developers find a semantic defect about 14% faster, the more experienced
+  ones especially (Schankin et al., 2018). Parameter names weigh more than
+  local variable names, and a misleading name can be worse than none (Avidan and
+  Feitelson, 2017).
+- **Names that contradict their code.** Arnaoudova et al. (2016) catalogue 17
+  linguistic antipatterns; 69% of external and 51% of internal developers judged
+  them poor practice. Their presence raises developers' cognitive load,
+  measured by fNIRS (Fakhoury et al., 2018). Høst and Østvold (2009) found
+  "naming bugs", names that do not match their implementation, mechanically.
+  Flawed identifiers go with more static-analysis warnings in 8 Java libraries
+  (Butler et al., 2010).
+- **Shared standards.** More than 1,100 professional developers agreed with a
+  set of method-naming standards, regardless of experience or language
+  (Alsuhaibani et al., 2021). Identifiers follow a small set of grammar patterns
+  by kind (Newman et al., 2020). A test name is descriptive when it states the
+  scenario and the expected outcome; a pattern-based detector separates
+  descriptive from non-descriptive names with a 95% true-positive rate (Wu and
+  Clause, 2020).
+- **Practitioners.** Ousterhout (2018, ch. 14) asks a name to create an image,
+  be precise and be consistent; Evans (2003) asks the code to speak the
+  ubiquitous language of its domain; Meyer's command–query separation is
+  already §16.2.
+
 ## Opportunities and the experiments that test them
 
 | # | Opportunity | Section | Experiment |
@@ -172,6 +213,11 @@ loop-invariant `array_keys()`) can be proved or rejected with the same protocol
 | O14 | More quadratic forms for `perf:audit` | §13.3 | SE-14 |
 | O15 | Which forms the ecosystem actually contains | §13.3 | SE-15 |
 | O16 | Whether both complexity budgets are needed | §13 | SE-16 |
+| O17 | Check the naming rules §16 already has | §16, §18 | SE-17 |
+| O18 | Linguistic antipatterns a tool can find from declarations | §18, §29.2 | SE-18 |
+| O19 | One concept, one name across the ecosystem | §15, §16 | SE-19 |
+| O20 | An allow-list of abbreviations grounded in use | §31 | SE-20 |
+| O21 | A naming rule for tests | §19 | SE-21 |
 
 ## References
 
@@ -254,3 +300,51 @@ loop-invariant `array_keys()`) can be proved or rejected with the same protocol
 - KaririCode sources: parser ADR-021 and ADR-022; Devkit ADR-027 and SPEC-015;
   examples KC-28A, KC-28H and KC-28I; specification §13.3, §13.4 and
   proposals/fluency.
+
+### Names (theme G)
+
+- Allamanis, M., Barr, E. T., Bird, C., Sutton, C. (2014). Learning natural
+  coding conventions. *FSE 2014*. https://doi.org/10.1145/2635868.2635883
+- Alpern, R., Lazer, I., Tzachor, I., Hakim, H., Weissbuch, S., Feitelson, D. G.
+  (2024). Reproducing, extending, and analyzing naming experiments.
+  arXiv:2402.10022
+- Alsuhaibani, R. S., Newman, C. D., Decker, M. J., Collard, M. L., Maletic,
+  J. I. (2021). On the naming of methods: a survey of professional developers.
+  *ICSE 2021*, 587–599. https://doi.org/10.1109/ICSE43902.2021.00061
+- Arnaoudova, V., Di Penta, M., Antoniol, G. (2016). Linguistic antipatterns:
+  what they are and how developers perceive them. *Empirical Software
+  Engineering* 21(1), 104–158. https://doi.org/10.1007/s10664-014-9350-8
+- Avidan, E., Feitelson, D. G. (2017). Effects of variable names on
+  comprehension: an empirical study. *ICPC 2017*, 55–65.
+  https://doi.org/10.1109/ICPC.2017.27
+- Butler, S., Wermelinger, M., Yu, Y., Sharp, H. (2010). Exploring the
+  influence of identifier names on code quality: an empirical study. *CSMR
+  2010*, 156–165. https://doi.org/10.1109/CSMR.2010.27
+- Deissenboeck, F., Pizka, M. (2006). Concise and consistent naming. *Software
+  Quality Journal* 14(3), 261–282. https://doi.org/10.1007/s11219-006-9219-1
+- Evans, E. (2003). *Domain-Driven Design*. Addison-Wesley.
+- Fakhoury, S., Ma, Y., Arnaoudova, V., Adesope, O. (2018). The effect of poor
+  source code lexicon and readability on developers' cognitive load. *ICPC
+  2018*, 286–296.
+- Feitelson, D. G., Mizrahi, A., Noy, N., Ben Shabat, A., Eliyahu, O., Sheffer,
+  R. (2022). How developers choose names. *IEEE TSE* 48(1), 37–52.
+  https://doi.org/10.1109/TSE.2020.2976920
+- Hofmeister, J. C., Siegmund, J., Holt, D. V. (2019). Shorter identifier names
+  take longer to comprehend. *Empirical Software Engineering* 24, 417–443
+  (first at SANER 2017). https://doi.org/10.1007/s10664-018-9621-x
+- Høst, E. W., Østvold, B. M. (2009). Debugging method names. *ECOOP 2009*,
+  LNCS 5653, 294–317. https://doi.org/10.1007/978-3-642-03013-0_14
+- Lawrie, D., Morrell, C., Feild, H., Binkley, D. (2006). What's in a name? A
+  study of identifiers. *ICPC 2006*.
+- Newman, C. D., AlSuhaibani, R. S., Decker, M. J., Peruma, A., Kaushik, D.,
+  Mkaouer, M. W., Hill, E. (2020). On the generation, structure, and semantics
+  of grammar patterns in source code identifiers. *Journal of Systems and
+  Software* 170, 110740. https://doi.org/10.1016/j.jss.2020.110740
+- Ousterhout, J. (2018). *A Philosophy of Software Design*, ch. 14. Yaknyam
+  Press.
+- Schankin, A., Berger, A., Holt, D. V., Hofmeister, J. C., Riedel, T., Beigl,
+  M. (2018). Descriptive compound identifier names improve source code
+  comprehension. *ICPC 2018*, 31–40. https://doi.org/10.1145/3196321.3196332
+- Wu, J., Clause, J. (2020). A pattern-based approach to detect and improve
+  non-descriptive test names. *Journal of Systems and Software*, 110639.
+  https://doi.org/10.1016/j.jss.2020.110639

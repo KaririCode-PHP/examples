@@ -31,6 +31,11 @@ check that would enforce it ([DEVKIT.md](DEVKIT.md)).
 | [SE-14](SE-14-kc-perf-candidates/README.md) | Which other loops cost the square of their data? | §13.3 | five proved, two rejected | propose five rules |
 | [SE-15](SE-15-ecosystem-prevalence/README.md) | Which candidate forms does the ecosystem contain? | §13.3 | 36 C5 and 3 C1 findings | prioritise C5 and C1 |
 | [SE-16](SE-16-budget-overlap/README.md) | Do the two complexity budgets flag the same methods? | §13 | distinct | keep the norm |
+| [SE-17](SE-17-naming-conformance/README.md) | Does the ecosystem follow the naming rules of §16 and §18? | §16, §18 | preregistered | – |
+| [SE-18](SE-18-linguistic-antipatterns/README.md) | Which names contradict their declared types? | §18, §29.2 | preregistered | – |
+| [SE-19](SE-19-one-concept-one-name/README.md) | Does one type keep one name across the ecosystem? | §15, §16 | preregistered | – |
+| [SE-20](SE-20-abbreviations/README.md) | Which abbreviations does the ecosystem use? | §31 | preregistered | – |
+| [SE-21](SE-21-test-names/README.md) | How are tests named? | §19 | preregistered | – |
 
 ## What the results say
 
@@ -103,6 +108,7 @@ spec-experiments/
   PROTOCOL.md      how every experiment is measured and decided
   LITERATURE.md    the review behind the hypotheses
   DEVKIT.md        from a verdict to a check
+  NAMING.md        how the specification names things, and the naming study
   harness/         runner, runtime probe, statistics
   tools/           setup of the static-analysis tools of SE-15 and SE-16
   SE-NN-*/         README (hypothesis, rule, method, results, verdict), case.php, data/
