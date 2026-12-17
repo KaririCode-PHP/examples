@@ -62,6 +62,29 @@ A second group tests membership among six countries alone: a chain of six `===`
 | H23d | specification objects for domain rules outside hot lanes | no caveat |
 | H23e | set membership as `isset` on a constant: more readable and cheaper | state the measured trade-off |
 
+## Amendment before the first measurement
+
+Added on 2026-12-17, after SE-22 and before any SE-23 run:
+
+- `guards` in both profiles: the condition as four guard clauses with
+  `continue`, the shape §14 and §25 ask for. Exploratory.
+- `match6` in the membership group: `match ($country) { 'BR', …, 'ST' => true,
+  default => false }`. Exploratory.
+- A third group, **identifier bytes**, from the hardest condition SE-22 found
+  (parser `Lexer/PhpLexer.php:534`, eight operands, in the lexer's loop). Over a
+  text of 100,000 bytes of PHP source, count the bytes of identifiers written as
+  that condition (`ident-inline`), behind a private static method
+  (`ident-method`), as `isset` on a constant table of the 191 bytes
+  (`ident-table`), with `\ctype_alnum()` plus two tests (`ident-ctype`), and by
+  runs with `\strspn()` and `\strcspn()` over the same 191 bytes
+  (`ident-runs`). The `ctype` extension is loaded for every lane of the group.
+- **H23f.** `ident-table` costs at most 0.8 times `ident-inline` in every mode;
+  `ident-method` costs at least 1.2 times `ident-inline` with OPcache and under
+  the JIT. `ident-ctype` and `ident-runs` are exploratory.
+
+If H23f holds, a character class in a hot loop is named by a constant table, and
+naming it is also the faster form.
+
 ## Method
 
 As PROTOCOL.md: instructions of a steady pass in `plain`, `opcache` and `jit`

@@ -1,0 +1,339 @@
+{
+ "kind": "pairs",
+ "size": 100000,
+ "unit": "item",
+ "variants": [
+  {
+   "name": "early-inline",
+   "variant": "inline",
+   "env": {
+    "SE23_PROFILE": "early"
+   }
+  },
+  {
+   "name": "early-one-variable",
+   "variant": "one-variable",
+   "env": {
+    "SE23_PROFILE": "early"
+   }
+  },
+  {
+   "name": "early-explaining-variables",
+   "variant": "explaining-variables",
+   "env": {
+    "SE23_PROFILE": "early"
+   }
+  },
+  {
+   "name": "early-guards",
+   "variant": "guards",
+   "env": {
+    "SE23_PROFILE": "early"
+   }
+  },
+  {
+   "name": "early-predicate-method",
+   "variant": "predicate-method",
+   "env": {
+    "SE23_PROFILE": "early"
+   }
+  },
+  {
+   "name": "early-closure",
+   "variant": "closure",
+   "env": {
+    "SE23_PROFILE": "early"
+   }
+  },
+  {
+   "name": "early-specification",
+   "variant": "specification",
+   "env": {
+    "SE23_PROFILE": "early"
+   }
+  },
+  {
+   "name": "early-isset-set",
+   "variant": "isset-set",
+   "env": {
+    "SE23_PROFILE": "early"
+   }
+  },
+  {
+   "name": "early-in-array",
+   "variant": "in-array",
+   "env": {
+    "SE23_PROFILE": "early"
+   }
+  },
+  {
+   "name": "late-inline",
+   "variant": "inline",
+   "env": {
+    "SE23_PROFILE": "late"
+   }
+  },
+  {
+   "name": "late-one-variable",
+   "variant": "one-variable",
+   "env": {
+    "SE23_PROFILE": "late"
+   }
+  },
+  {
+   "name": "late-explaining-variables",
+   "variant": "explaining-variables",
+   "env": {
+    "SE23_PROFILE": "late"
+   }
+  },
+  {
+   "name": "late-guards",
+   "variant": "guards",
+   "env": {
+    "SE23_PROFILE": "late"
+   }
+  },
+  {
+   "name": "late-predicate-method",
+   "variant": "predicate-method",
+   "env": {
+    "SE23_PROFILE": "late"
+   }
+  },
+  {
+   "name": "late-closure",
+   "variant": "closure",
+   "env": {
+    "SE23_PROFILE": "late"
+   }
+  },
+  {
+   "name": "late-specification",
+   "variant": "specification",
+   "env": {
+    "SE23_PROFILE": "late"
+   }
+  },
+  {
+   "name": "late-isset-set",
+   "variant": "isset-set",
+   "env": {
+    "SE23_PROFILE": "late"
+   }
+  },
+  {
+   "name": "late-in-array",
+   "variant": "in-array",
+   "env": {
+    "SE23_PROFILE": "late"
+   }
+  },
+  {
+   "name": "set-chain6",
+   "variant": "chain6"
+  },
+  {
+   "name": "set-isset6",
+   "variant": "isset6"
+  },
+  {
+   "name": "set-in-array6",
+   "variant": "in-array6"
+  },
+  {
+   "name": "set-match6",
+   "variant": "match6"
+  },
+  {
+   "name": "ident-inline",
+   "variant": "ident-inline",
+   "ini": {
+    "extension": "ctype"
+   }
+  },
+  {
+   "name": "ident-method",
+   "variant": "ident-method",
+   "ini": {
+    "extension": "ctype"
+   }
+  },
+  {
+   "name": "ident-table",
+   "variant": "ident-table",
+   "ini": {
+    "extension": "ctype"
+   }
+  },
+  {
+   "name": "ident-ctype",
+   "variant": "ident-ctype",
+   "ini": {
+    "extension": "ctype"
+   }
+  },
+  {
+   "name": "ident-runs",
+   "variant": "ident-runs",
+   "ini": {
+    "extension": "ctype"
+   }
+  }
+ ],
+ "comparisons": [
+  [
+   "early-one-variable",
+   "early-inline"
+  ],
+  [
+   "early-explaining-variables",
+   "early-inline"
+  ],
+  [
+   "early-guards",
+   "early-inline"
+  ],
+  [
+   "early-predicate-method",
+   "early-inline"
+  ],
+  [
+   "early-closure",
+   "early-inline"
+  ],
+  [
+   "early-specification",
+   "early-inline"
+  ],
+  [
+   "early-isset-set",
+   "early-inline"
+  ],
+  [
+   "early-in-array",
+   "early-inline"
+  ],
+  [
+   "late-one-variable",
+   "late-inline"
+  ],
+  [
+   "late-explaining-variables",
+   "late-inline"
+  ],
+  [
+   "late-guards",
+   "late-inline"
+  ],
+  [
+   "late-predicate-method",
+   "late-inline"
+  ],
+  [
+   "late-closure",
+   "late-inline"
+  ],
+  [
+   "late-specification",
+   "late-inline"
+  ],
+  [
+   "late-isset-set",
+   "late-inline"
+  ],
+  [
+   "late-in-array",
+   "late-inline"
+  ],
+  [
+   "set-isset6",
+   "set-chain6"
+  ],
+  [
+   "set-in-array6",
+   "set-chain6"
+  ],
+  [
+   "set-match6",
+   "set-chain6"
+  ],
+  [
+   "ident-method",
+   "ident-inline"
+  ],
+  [
+   "ident-table",
+   "ident-inline"
+  ],
+  [
+   "ident-ctype",
+   "ident-inline"
+  ],
+  [
+   "ident-runs",
+   "ident-inline"
+  ]
+ ],
+ "equivalent": [
+  [
+   "early-inline",
+   "early-one-variable",
+   "early-explaining-variables",
+   "early-guards",
+   "early-predicate-method",
+   "early-closure",
+   "early-specification",
+   "early-isset-set",
+   "early-in-array"
+  ],
+  [
+   "late-inline",
+   "late-one-variable",
+   "late-explaining-variables",
+   "late-guards",
+   "late-predicate-method",
+   "late-closure",
+   "late-specification",
+   "late-isset-set",
+   "late-in-array"
+  ],
+  [
+   "set-chain6",
+   "set-isset6",
+   "set-in-array6",
+   "set-match6"
+  ],
+  [
+   "ident-inline",
+   "ident-method",
+   "ident-table",
+   "ident-ctype",
+   "ident-runs"
+  ]
+ ],
+ "instructions": {
+  "versions": [
+   "8.4",
+   "8.5"
+  ],
+  "modes": [
+   "plain",
+   "opcache",
+   "jit"
+  ]
+ },
+ "times": {
+  "versions": [
+   "8.4"
+  ],
+  "modes": [
+   "opcache",
+   "jit"
+  ],
+  "rounds": 15,
+  "target_ms": 250,
+  "warmup": 5,
+  "calibrate": "early-inline"
+ }
+}
