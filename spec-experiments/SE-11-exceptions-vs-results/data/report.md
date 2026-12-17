@@ -24,3 +24,18 @@ Instruction ratio, variant / reference (above 1: the variant costs more).
 | `exception-d1-ignore-args` / `exception-d1` | 8.4 | 0.785 | 0.778 | 0.762 |
 | `exception-d10-ignore-args` / `exception-d10` | 8.4 | 0.724 | 0.707 | 0.663 |
 | `exception-d50-ignore-args` / `exception-d50` | 8.4 | 0.703 | 0.681 | 0.622 |
+
+Time ratio per paired round: median and 95% bootstrap interval over rounds.
+
+| Variant / reference | PHP | opcache | jit |
+| --- | --- | ---: | ---: |
+| `exception-d1` / `result-d1` | 8.4 | 2.750 [2.427, 3.187] | 3.275 [2.898, 3.453] |
+| `exception-d10` / `result-d10` | 8.4 | 2.861 [2.445, 3.120] | 3.429 [2.898, 3.798] |
+| `exception-d50` / `result-d50` | 8.4 | 2.688 [2.464, 3.017] | 3.412 [3.138, 3.529] |
+| `exception-d10-ignore-args` / `result-d10` | 8.4 | 1.972 [1.825, 2.280] | 2.469 [2.247, 2.615] |
+| `exception-d50-ignore-args` / `result-d50` | 8.4 | 1.941 [1.659, 2.248] | 2.300 [2.152, 2.400] |
+| `exception-d1-ignore-args` / `exception-d1` | 8.4 | 0.768 [0.751, 0.854] | 0.738 [0.688, 0.824] |
+| `exception-d10-ignore-args` / `exception-d10` | 8.4 | 0.682 [0.628, 0.780] | 0.688 [0.656, 0.755] |
+| `exception-d50-ignore-args` / `exception-d50` | 8.4 | 0.679 [0.618, 0.882] | 0.694 [0.650, 0.702] |
+
+Timed passes per process: PHP 8.4 jit: 119 after 5 warm-up; PHP 8.4 opcache: 65 after 5 warm-up.

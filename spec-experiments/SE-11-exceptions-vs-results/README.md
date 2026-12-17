@@ -47,8 +47,54 @@ belongs in the framework's deployment notes.
 
 ## Results
 
-Pending.
+PHP 8.4.28, 10,000 validations per pass, 5,000 of them failing. Instruction
+ratio of a steady pass, exception / Result at the same depth:
+
+| Depth | plain | opcache | jit |
+| --- | ---: | ---: | ---: |
+| 1 | 2.351 | 2.376 | 2.860 |
+| 10 | 2.531 | 2.577 | 3.473 |
+| 50 | 2.584 | 2.640 | 3.746 |
+| 10, `zend.exception_ignore_args=1` | 1.833 | 1.822 | 2.301 |
+| 50, `zend.exception_ignore_args=1` | 1.816 | 1.799 | 2.331 |
+
+Instructions each failure adds when it is thrown rather than returned:
+
+| Depth | plain | opcache | jit |
+| --- | ---: | ---: | ---: |
+| 1 | 3,794 | 3,699 | 3,883 |
+| 10 | 13,159 | 12,542 | 12,664 |
+| 50 | 54,355 | 51,413 | 51,170 |
+| 50, `zend.exception_ignore_args=1` | 27,994 | 25,052 | 24,809 |
+
+Time over 15 paired rounds, median and 95% interval, and the time each failure
+adds:
+
+| Comparison | opcache | jit | µs per thrown failure, opcache / jit |
+| --- | ---: | ---: | ---: |
+| exception / Result, depth 1 | 2.750 [2.427, 3.187] | 3.275 [2.898, 3.453] | 0.36 / 0.34 |
+| exception / Result, depth 10 | 2.861 [2.445, 3.120] | 3.429 [2.898, 3.798] | 1.34 / 1.08 |
+| exception / Result, depth 50 | 2.688 [2.464, 3.017] | 3.412 [3.138, 3.529] | 4.90 / 3.95 |
+| ignoring arguments / not, depth 50 | 0.679 [0.618, 0.882] | 0.694 [0.650, 0.702] | 2.52 / 2.15 |
+
+The price of an exception is its stack trace: it grows with every frame between
+the throw and the catch, and recording the arguments of those frames roughly
+doubles it.
 
 ## Verdict
 
-Pending.
+- H11a, **inconclusive**: at depth 10 the exception costs 3.47 times the Result
+  under the JIT, as predicted, but 2.58 times with OPcache, below the predicted
+  3.0; far above the refuting 1.5.
+- H11b, **supported**: the extra cost at depth 50 is 4.0 to 4.1 times that at
+  depth 10 (at least 2 predicted).
+- H11c, **supported**: ignoring arguments lowers the cost of the exception at
+  depth 50 by 30 to 38% in instructions and about 31% in time.
+
+Recommendation: **amend the norm** (replication pending). §8 gains a measured
+reason to keep expected outcomes in Result objects: a thrown failure costs
+1 to 5 µs here, growing with the depth of the stack, where a returned one costs
+a fraction of that. The framework's deployment notes recommend
+`zend.exception_ignore_args=On`, already the setting of PHP's production ini,
+for its cost as well as for keeping arguments out of traces. No Devkit change:
+§8 is already a conformance rule.

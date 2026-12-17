@@ -1,0 +1,346 @@
+{
+ "8.4": {
+  "jit": {
+   "passes": 119,
+   "rounds": [
+    {
+     "exception-d1": 2874749.3,
+     "exception-d1-ignore-args": 1816113.7,
+     "exception-d10": 9288792.9,
+     "exception-d10-ignore-args": 4862377.4,
+     "exception-d50": 29432656.7,
+     "exception-d50-ignore-args": 19030153.5,
+     "result-d1": 841150.8,
+     "result-d10": 2163883.0,
+     "result-d50": 8272450.4
+    },
+    {
+     "exception-d1": 2653786.1,
+     "exception-d1-ignore-args": 1885460.3,
+     "exception-d10": 7529585.2,
+     "exception-d10-ignore-args": 5123562.4,
+     "exception-d50": 27209595.9,
+     "exception-d50-ignore-args": 18853583.5,
+     "result-d1": 863534.2,
+     "result-d10": 2165185.9,
+     "result-d50": 8143996.5
+    },
+    {
+     "exception-d1": 2412485.8,
+     "exception-d1-ignore-args": 1806026.8,
+     "exception-d10": 7581022.2,
+     "exception-d10-ignore-args": 5219324.2,
+     "exception-d50": 28373505.1,
+     "exception-d50-ignore-args": 18442788.5,
+     "result-d1": 736685.3,
+     "result-d10": 1995899.8,
+     "result-d50": 7967081.9
+    },
+    {
+     "exception-d1": 2411140.2,
+     "exception-d1-ignore-args": 2026603.4,
+     "exception-d10": 7888727.4,
+     "exception-d10-ignore-args": 4974511.8,
+     "exception-d50": 28032310.2,
+     "exception-d50-ignore-args": 17368049.5,
+     "result-d1": 734150.3,
+     "result-d10": 2015125.4,
+     "result-d50": 7942475.0
+    },
+    {
+     "exception-d1": 2347254.3,
+     "exception-d1-ignore-args": 3546166.4,
+     "exception-d10": 7259014.9,
+     "exception-d10-ignore-args": 7570904.0,
+     "exception-d50": 36445256.5,
+     "exception-d50-ignore-args": 25864983.7,
+     "result-d1": 1208896.2,
+     "result-d10": 2504703.2,
+     "result-d50": 7898892.0
+    },
+    {
+     "exception-d1": 3989232.8,
+     "exception-d1-ignore-args": 1872118.3,
+     "exception-d10": 10505674.2,
+     "exception-d10-ignore-args": 4958912.7,
+     "exception-d50": 28183168.2,
+     "exception-d50-ignore-args": 17565813.5,
+     "result-d1": 803847.7,
+     "result-d10": 2043016.6,
+     "result-d50": 8980040.9
+    },
+    {
+     "exception-d1": 2793397.4,
+     "exception-d1-ignore-args": 1920858.3,
+     "exception-d10": 7613043.5,
+     "exception-d10-ignore-args": 5741674.8,
+     "exception-d50": 27104598.4,
+     "exception-d50-ignore-args": 19018768.6,
+     "result-d1": 752649.7,
+     "result-d10": 2753591.2,
+     "result-d50": 8819300.9
+    },
+    {
+     "exception-d1": 2529289.4,
+     "exception-d1-ignore-args": 1848137.9,
+     "exception-d10": 6882531.1,
+     "exception-d10-ignore-args": 5198096.9,
+     "exception-d50": 27578313.5,
+     "exception-d50-ignore-args": 19135913.0,
+     "result-d1": 732462.4,
+     "result-d10": 2007047.3,
+     "result-d50": 7972230.8
+    },
+    {
+     "exception-d1": 2438783.0,
+     "exception-d1-ignore-args": 1828112.6,
+     "exception-d10": 7385744.1,
+     "exception-d10-ignore-args": 4998942.3,
+     "exception-d50": 27931680.9,
+     "exception-d50-ignore-args": 21202946.2,
+     "result-d1": 728556.9,
+     "result-d10": 1998693.2,
+     "result-d50": 8186341.2
+    },
+    {
+     "exception-d1": 2525502.3,
+     "exception-d1-ignore-args": 1872471.0,
+     "exception-d10": 8243723.3,
+     "exception-d10-ignore-args": 5411902.0,
+     "exception-d50": 27977068.6,
+     "exception-d50-ignore-args": 18938402.6,
+     "result-d1": 1159164.1,
+     "result-d10": 3167086.0,
+     "result-d50": 9947814.4
+    },
+    {
+     "exception-d1": 2480831.5,
+     "exception-d1-ignore-args": 1830727.4,
+     "exception-d10": 7038365.1,
+     "exception-d10-ignore-args": 4929459.4,
+     "exception-d50": 26662674.2,
+     "exception-d50-ignore-args": 18692877.0,
+     "result-d1": 1426009.9,
+     "result-d10": 2100160.9,
+     "result-d50": 8272058.5
+    },
+    {
+     "exception-d1": 2569047.1,
+     "exception-d1-ignore-args": 1897192.5,
+     "exception-d10": 7548760.3,
+     "exception-d10-ignore-args": 5148699.8,
+     "exception-d50": 28767082.2,
+     "exception-d50-ignore-args": 20141179.3,
+     "result-d1": 940156.7,
+     "result-d10": 3605532.0,
+     "result-d50": 9427745.7
+    },
+    {
+     "exception-d1": 2793970.3,
+     "exception-d1-ignore-args": 1841679.1,
+     "exception-d10": 7743108.9,
+     "exception-d10-ignore-args": 6282145.3,
+     "exception-d50": 28522055.5,
+     "exception-d50-ignore-args": 21118551.6,
+     "result-d1": 764209.3,
+     "result-d10": 2284727.1,
+     "result-d50": 7905395.3
+    },
+    {
+     "exception-d1": 2469547.7,
+     "exception-d1-ignore-args": 2908814.9,
+     "exception-d10": 7402578.7,
+     "exception-d10-ignore-args": 6047804.2,
+     "exception-d50": 29694902.1,
+     "exception-d50-ignore-args": 20817457.7,
+     "result-d1": 852291.7,
+     "result-d10": 2074871.1,
+     "result-d50": 8548727.3
+    },
+    {
+     "exception-d1": 2517237.6,
+     "exception-d1-ignore-args": 2074832.1,
+     "exception-d10": 7016367.7,
+     "exception-d10-ignore-args": 5587184.6,
+     "exception-d50": 28036473.5,
+     "exception-d50-ignore-args": 18912324.6,
+     "result-d1": 789716.3,
+     "result-d10": 2128832.2,
+     "result-d50": 8788823.8
+    }
+   ],
+   "warmup": 5
+  },
+  "opcache": {
+   "passes": 65,
+   "rounds": [
+    {
+     "exception-d1": 4664434.2,
+     "exception-d1-ignore-args": 2514233.0,
+     "exception-d10": 10688964.4,
+     "exception-d10-ignore-args": 15271488.6,
+     "exception-d50": 44045537.4,
+     "exception-d50-ignore-args": 28516800.0,
+     "result-d1": 1260578.3,
+     "result-d10": 3736010.6,
+     "result-d50": 13625190.1
+    },
+    {
+     "exception-d1": 2622349.1,
+     "exception-d1-ignore-args": 2241406.3,
+     "exception-d10": 11461806.5,
+     "exception-d10-ignore-args": 7194507.6,
+     "exception-d50": 40945333.7,
+     "exception-d50-ignore-args": 35162890.1,
+     "result-d1": 1773555.0,
+     "result-d10": 4687513.8,
+     "result-d50": 16838483.8
+    },
+    {
+     "exception-d1": 3337352.4,
+     "exception-d1-ignore-args": 2149071.8,
+     "exception-d10": 14576494.7,
+     "exception-d10-ignore-args": 7090008.8,
+     "exception-d50": 38117681.3,
+     "exception-d50-ignore-args": 26238125.0,
+     "result-d1": 1047115.5,
+     "result-d10": 3109461.0,
+     "result-d50": 13455281.9
+    },
+    {
+     "exception-d1": 2855016.3,
+     "exception-d1-ignore-args": 2437088.2,
+     "exception-d10": 8709972.2,
+     "exception-d10-ignore-args": 6610232.1,
+     "exception-d50": 38503809.8,
+     "exception-d50-ignore-args": 23009759.0,
+     "result-d1": 1053432.1,
+     "result-d10": 3168198.9,
+     "result-d50": 11996282.8
+    },
+    {
+     "exception-d1": 2865240.1,
+     "exception-d1-ignore-args": 2196817.6,
+     "exception-d10": 8202244.2,
+     "exception-d10-ignore-args": 6829225.5,
+     "exception-d50": 34612919.9,
+     "exception-d50-ignore-args": 23300723.7,
+     "result-d1": 1023299.4,
+     "result-d10": 3462493.3,
+     "result-d50": 14047946.1
+    },
+    {
+     "exception-d1": 4145924.5,
+     "exception-d1-ignore-args": 3570647.6,
+     "exception-d10": 10152897.6,
+     "exception-d10-ignore-args": 5978533.9,
+     "exception-d50": 38387343.2,
+     "exception-d50-ignore-args": 34335619.9,
+     "result-d1": 1708054.3,
+     "result-d10": 4620577.2,
+     "result-d50": 14828322.1
+    },
+    {
+     "exception-d1": 5200137.0,
+     "exception-d1-ignore-args": 3929092.0,
+     "exception-d10": 12290180.3,
+     "exception-d10-ignore-args": 8808611.3,
+     "exception-d50": 45706570.5,
+     "exception-d50-ignore-args": 30871341.5,
+     "result-d1": 1026630.9,
+     "result-d10": 3705886.1,
+     "result-d50": 19379017.9
+    },
+    {
+     "exception-d1": 2594503.4,
+     "exception-d1-ignore-args": 2246564.1,
+     "exception-d10": 12032165.2,
+     "exception-d10-ignore-args": 9024609.1,
+     "exception-d50": 40939151.7,
+     "exception-d50-ignore-args": 37051390.2,
+     "result-d1": 1656542.3,
+     "result-d10": 4932860.9,
+     "result-d50": 12092506.0
+    },
+    {
+     "exception-d1": 2731294.4,
+     "exception-d1-ignore-args": 2114344.8,
+     "exception-d10": 11821194.3,
+     "exception-d10-ignore-args": 9215000.1,
+     "exception-d50": 36949788.7,
+     "exception-d50-ignore-args": 32594724.1,
+     "result-d1": 1597372.4,
+     "result-d10": 3156844.8,
+     "result-d50": 12005698.4
+    },
+    {
+     "exception-d1": 2691312.9,
+     "exception-d1-ignore-args": 2068001.0,
+     "exception-d10": 8772970.7,
+     "exception-d10-ignore-args": 5987247.4,
+     "exception-d50": 34530790.7,
+     "exception-d50-ignore-args": 31351771.0,
+     "result-d1": 1026106.4,
+     "result-d10": 3280000.8,
+     "result-d50": 13944974.9
+    },
+    {
+     "exception-d1": 4306979.4,
+     "exception-d1-ignore-args": 2058417.3,
+     "exception-d10": 9887499.5,
+     "exception-d10-ignore-args": 6365493.9,
+     "exception-d50": 47198506.7,
+     "exception-d50-ignore-args": 25617254.0,
+     "result-d1": 1167687.5,
+     "result-d10": 4026524.6,
+     "result-d50": 15646222.1
+    },
+    {
+     "exception-d1": 2793434.9,
+     "exception-d1-ignore-args": 2264413.2,
+     "exception-d10": 9310824.2,
+     "exception-d10-ignore-args": 6064828.7,
+     "exception-d50": 34932929.7,
+     "exception-d50-ignore-args": 21602018.9,
+     "result-d1": 1000729.3,
+     "result-d10": 3022498.2,
+     "result-d50": 12509162.6
+    },
+    {
+     "exception-d1": 2750343.0,
+     "exception-d1-ignore-args": 2065435.6,
+     "exception-d10": 9989587.0,
+     "exception-d10-ignore-args": 5979159.4,
+     "exception-d50": 36313242.2,
+     "exception-d50-ignore-args": 22304792.6,
+     "result-d1": 999974.7,
+     "result-d10": 3202171.9,
+     "result-d50": 15900128.6
+    },
+    {
+     "exception-d1": 2936975.2,
+     "exception-d1-ignore-args": 2051868.8,
+     "exception-d10": 8770066.3,
+     "exception-d10-ignore-args": 5934111.9,
+     "exception-d50": 33269765.6,
+     "exception-d50-ignore-args": 22578348.8,
+     "result-d1": 999472.2,
+     "result-d10": 3064884.4,
+     "result-d50": 12383448.3
+    },
+    {
+     "exception-d1": 2643119.7,
+     "exception-d1-ignore-args": 2893250.8,
+     "exception-d10": 8772547.8,
+     "exception-d10-ignore-args": 8359531.0,
+     "exception-d50": 31966789.2,
+     "exception-d50-ignore-args": 23079138.1,
+     "result-d1": 995693.1,
+     "result-d10": 2993699.1,
+     "result-d50": 11893201.4
+    }
+   ],
+   "warmup": 5
+  }
+ }
+}

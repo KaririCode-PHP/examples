@@ -39,8 +39,29 @@ None. Evidence for §6.
 
 ## Results
 
-Pending.
+10,000 addresses per pass, each validated once with `filter_var()` in both
+variants:
+
+| Measure | plain | opcache | jit |
+| --- | ---: | ---: | ---: |
+| instruction ratio, value object / string, PHP 8.4 | 1.093 | 1.100 | 1.105 |
+| instruction ratio, PHP 8.5 | 1.094 | 1.100 | 1.104 |
+| instructions the value object adds per address, PHP 8.4 | 1,206 | 1,262 | 1,230 |
+| time ratio, PHP 8.4, 15 paired rounds | – | 1.133 [1.091, 1.159] | 1.127 [1.050, 1.141] |
+| ns per address, string → value object | – | 1,165 → 1,323 | 1,058 → 1,195 |
+
+The string variant runs 11,800 to 12,900 instructions per address, most of them
+in the validation. The object adds its allocation, a constructor call whose
+argument is passed by name, as §30 asks (SE-03 shows what that costs on a call
+the compiler cannot resolve), and a property read at the end.
 
 ## Verdict
 
-Pending.
+**Supported**: the value object costs 9 to 10% more instructions, within the
+predicted 15%, in every mode and on both builds; in time 13%, about 140 ns per
+address.
+
+Recommendation: **keep the norm**. §6 and §18's rule on primitive obsession
+can cite the measurement: once input is validated, the object that carries the
+guarantee costs about 140 ns per value here, against the about 1 µs the
+validation costs in either design. No Devkit change.

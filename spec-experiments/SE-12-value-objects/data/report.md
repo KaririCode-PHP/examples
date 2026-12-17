@@ -13,3 +13,11 @@ Instruction ratio, variant / reference (above 1: the variant costs more).
 | --- | --- | ---: | ---: | ---: |
 | `value-object` / `primitive` | 8.4 | 1.093 | 1.100 | 1.105 |
 | `value-object` / `primitive` | 8.5 | 1.094 | 1.100 | 1.104 |
+
+Time ratio per paired round: median and 95% bootstrap interval over rounds.
+
+| Variant / reference | PHP | opcache | jit |
+| --- | --- | ---: | ---: |
+| `value-object` / `primitive` | 8.4 | 1.133 [1.091, 1.159] | 1.127 [1.050, 1.141] |
+
+Timed passes per process: PHP 8.4 jit: 22 after 5 warm-up; PHP 8.4 opcache: 20 after 5 warm-up.

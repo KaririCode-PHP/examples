@@ -33,3 +33,22 @@ Instruction ratio, variant / reference (above 1: the variant costs more).
 | `clone-with10` / `wither10` | 8.5 | 0.428 | 0.468 | 0.537 |
 | `clone-with3` / `setter3` | 8.5 | 4.634 | 4.616 | 7.469 |
 | `clone-with10` / `setter10` | 8.5 | 5.096 | 5.077 | 7.924 |
+
+Time ratio per paired round: median and 95% bootstrap interval over rounds.
+
+| Variant / reference | PHP | opcache | jit |
+| --- | --- | ---: | ---: |
+| `wither3` / `setter3` | 8.4 | 5.231 [4.839, 5.586] | 6.506 [5.866, 6.781] |
+| `wither3` / `setter3` | 8.5 | 4.602 [4.310, 4.805] | 6.855 [6.589, 7.318] |
+| `wither10` / `setter10` | 8.4 | 11.208 [9.852, 11.856] | 12.990 [12.144, 14.545] |
+| `wither10` / `setter10` | 8.5 | 10.721 [9.873, 12.327] | 14.394 [14.047, 15.511] |
+| `wither3-named` / `setter3` | 8.4 | 5.704 [5.145, 6.127] | 8.694 [7.917, 9.913] |
+| `wither3-named` / `setter3` | 8.5 | 5.329 [4.957, 6.039] | 9.911 [9.032, 11.576] |
+| `wither10-named` / `setter10` | 8.4 | 13.763 [11.632, 14.942] | 20.918 [19.144, 22.254] |
+| `wither10-named` / `setter10` | 8.5 | 13.259 [10.885, 14.904] | 24.009 [22.388, 29.276] |
+| `clone-with3` / `wither3` | 8.5 | 0.961 [0.844, 1.112] | 1.103 [1.095, 1.167] |
+| `clone-with10` / `wither10` | 8.5 | 0.538 [0.485, 0.604] | 0.651 [0.624, 0.686] |
+| `clone-with3` / `setter3` | 8.5 | 4.295 [3.807, 4.708] | 7.547 [7.279, 8.808] |
+| `clone-with10` / `setter10` | 8.5 | 5.753 [4.790, 6.878] | 9.588 [9.354, 10.552] |
+
+Timed passes per process: PHP 8.4 jit: 3221 after 5 warm-up; PHP 8.4 opcache: 91002 after 5 warm-up; PHP 8.5 jit: 8176 after 5 warm-up; PHP 8.5 opcache: 95123 after 5 warm-up.

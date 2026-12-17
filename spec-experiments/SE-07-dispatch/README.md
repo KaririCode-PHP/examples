@@ -62,7 +62,8 @@ Time ratio over 15 paired rounds, PHP 8.4, and time per shape:
 | `switch` | 0.830 [0.774, 0.860] | 0.408 [0.398, 0.431] | 32.3 / 9.1 |
 | `table` | 0.745 [0.719, 0.821] | 0.408 [0.394, 0.414] | 29.6 / 9.0 |
 
-A `match` on enum cases compares the case objects one by one, so it does not
+A `match` on enum cases compiles to one `FETCH_CLASS_CONSTANT` and one
+`CASE_STRICT` per arm, tried in order (OPcache's optimizer dump), so it does not
 beat a method call; a `switch` on the backed integer and a table indexed by it
 do, by a factor of 2.4 under the JIT.
 

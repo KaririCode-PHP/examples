@@ -1,0 +1,136 @@
+{
+ "8.4": {
+  "jit": {
+   "passes": 22,
+   "rounds": [
+    {
+     "primitive": 13324081.7,
+     "value-object": 13156108.2
+    },
+    {
+     "primitive": 10333172.5,
+     "value-object": 11684160.0
+    },
+    {
+     "primitive": 10398903.7,
+     "value-object": 11719016.3
+    },
+    {
+     "primitive": 10520410.1,
+     "value-object": 11950389.9
+    },
+    {
+     "primitive": 10550280.5,
+     "value-object": 12039254.2
+    },
+    {
+     "primitive": 11178301.0,
+     "value-object": 11960650.1
+    },
+    {
+     "primitive": 12002965.3,
+     "value-object": 11970120.6
+    },
+    {
+     "primitive": 10575377.5,
+     "value-object": 12859145.0
+    },
+    {
+     "primitive": 11013900.5,
+     "value-object": 11771209.8
+    },
+    {
+     "primitive": 10424268.0,
+     "value-object": 12142830.2
+    },
+    {
+     "primitive": 10500178.0,
+     "value-object": 11902559.7
+    },
+    {
+     "primitive": 11413279.6,
+     "value-object": 11793251.6
+    },
+    {
+     "primitive": 10328735.5,
+     "value-object": 12860451.5
+    },
+    {
+     "primitive": 11190228.3,
+     "value-object": 11753748.5
+    },
+    {
+     "primitive": 10908496.5,
+     "value-object": 11685515.4
+    }
+   ],
+   "warmup": 5
+  },
+  "opcache": {
+   "passes": 20,
+   "rounds": [
+    {
+     "primitive": 11678065.2,
+     "value-object": 13226840.4
+    },
+    {
+     "primitive": 11639301.8,
+     "value-object": 12825844.4
+    },
+    {
+     "primitive": 12254930.9,
+     "value-object": 12665023.2
+    },
+    {
+     "primitive": 11204102.7,
+     "value-object": 16515715.1
+    },
+    {
+     "primitive": 11891048.9,
+     "value-object": 13587060.9
+    },
+    {
+     "primitive": 12734287.9,
+     "value-object": 13611846.7
+    },
+    {
+     "primitive": 11093337.5,
+     "value-object": 13503734.8
+    },
+    {
+     "primitive": 11946398.2,
+     "value-object": 13577026.7
+    },
+    {
+     "primitive": 11186102.6,
+     "value-object": 12623049.1
+    },
+    {
+     "primitive": 11304520.6,
+     "value-object": 12919255.0
+    },
+    {
+     "primitive": 11473634.3,
+     "value-object": 13300577.9
+    },
+    {
+     "primitive": 11806484.8,
+     "value-object": 12875950.4
+    },
+    {
+     "primitive": 11625795.8,
+     "value-object": 13153389.2
+    },
+    {
+     "primitive": 11696637.2,
+     "value-object": 14675648.6
+    },
+    {
+     "primitive": 11650587.3,
+     "value-object": 12550373.4
+    }
+   ],
+   "warmup": 5
+  }
+ }
+}

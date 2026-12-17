@@ -1,0 +1,570 @@
+{
+ "8.4": {
+  "jit": {
+   "passes": 3221,
+   "rounds": [
+    {
+     "setter10": 1750.7,
+     "setter3": 2372.1,
+     "wither10": 24672.9,
+     "wither10-named": 60552.1,
+     "wither3": 15670.5,
+     "wither3-named": 14446.5
+    },
+    {
+     "setter10": 2943.6,
+     "setter3": 2438.3,
+     "wither10": 36538.7,
+     "wither10-named": 56351.7,
+     "wither3": 15786.4,
+     "wither3-named": 20030.0
+    },
+    {
+     "setter10": 1569.6,
+     "setter3": 1431.0,
+     "wither10": 25559.6,
+     "wither10-named": 35729.3,
+     "wither3": 13993.0,
+     "wither3-named": 23225.7
+    },
+    {
+     "setter10": 2581.9,
+     "setter3": 1383.3,
+     "wither10": 24399.2,
+     "wither10-named": 55001.4,
+     "wither3": 9380.4,
+     "wither3-named": 15758.3
+    },
+    {
+     "setter10": 1887.3,
+     "setter3": 1493.3,
+     "wither10": 27912.3,
+     "wither10-named": 34366.2,
+     "wither3": 10585.6,
+     "wither3-named": 14803.2
+    },
+    {
+     "setter10": 1557.2,
+     "setter3": 1485.1,
+     "wither10": 22143.8,
+     "wither10-named": 33866.9,
+     "wither3": 9662.3,
+     "wither3-named": 13031.6
+    },
+    {
+     "setter10": 3004.7,
+     "setter3": 1848.8,
+     "wither10": 36450.7,
+     "wither10-named": 46733.4,
+     "wither3": 15649.3,
+     "wither3-named": 23284.5
+    },
+    {
+     "setter10": 3186.7,
+     "setter3": 1512.1,
+     "wither10": 22364.7,
+     "wither10-named": 34009.1,
+     "wither3": 16203.4,
+     "wither3-named": 22558.8
+    },
+    {
+     "setter10": 2663.1,
+     "setter3": 2592.3,
+     "wither10": 36648.2,
+     "wither10-named": 59264.1,
+     "wither3": 15912.9,
+     "wither3-named": 23308.7
+    },
+    {
+     "setter10": 2984.9,
+     "setter3": 2696.3,
+     "wither10": 36249.2,
+     "wither10-named": 59215.7,
+     "wither3": 15815.9,
+     "wither3-named": 22478.1
+    },
+    {
+     "setter10": 2776.6,
+     "setter3": 2583.3,
+     "wither10": 36068.7,
+     "wither10-named": 58081.1,
+     "wither3": 15192.8,
+     "wither3-named": 21607.6
+    },
+    {
+     "setter10": 2908.9,
+     "setter3": 2706.7,
+     "wither10": 33981.2,
+     "wither10-named": 54621.4,
+     "wither3": 14635.0,
+     "wither3-named": 21428.2
+    },
+    {
+     "setter10": 3054.2,
+     "setter3": 2375.9,
+     "wither10": 38200.7,
+     "wither10-named": 63526.2,
+     "wither3": 15505.5,
+     "wither3-named": 20655.9
+    },
+    {
+     "setter10": 1559.7,
+     "setter3": 2631.8,
+     "wither10": 37073.1,
+     "wither10-named": 62963.6,
+     "wither3": 9178.3,
+     "wither3-named": 12476.1
+    },
+    {
+     "setter10": 1568.7,
+     "setter3": 2010.3,
+     "wither10": 22816.7,
+     "wither10-named": 41410.1,
+     "wither3": 10840.2,
+     "wither3-named": 13143.5
+    }
+   ],
+   "warmup": 5
+  },
+  "opcache": {
+   "passes": 91002,
+   "rounds": [
+    {
+     "setter10": 2768.2,
+     "setter3": 2906.2,
+     "wither10": 32770.1,
+     "wither10-named": 40882.9,
+     "wither3": 15301.8,
+     "wither3-named": 14632.4
+    },
+    {
+     "setter10": 3076.6,
+     "setter3": 2582.0,
+     "wither10": 34481.0,
+     "wither10-named": 41289.1,
+     "wither3": 13540.5,
+     "wither3-named": 15635.1
+    },
+    {
+     "setter10": 2860.2,
+     "setter3": 2759.9,
+     "wither10": 32044.3,
+     "wither10-named": 39365.1,
+     "wither3": 12659.5,
+     "wither3-named": 15161.2
+    },
+    {
+     "setter10": 3203.9,
+     "setter3": 2886.6,
+     "wither10": 35199.2,
+     "wither10-named": 48919.0,
+     "wither3": 15328.9,
+     "wither3-named": 14851.2
+    },
+    {
+     "setter10": 2948.8,
+     "setter3": 2606.4,
+     "wither10": 34960.9,
+     "wither10-named": 38919.1,
+     "wither3": 12611.1,
+     "wither3-named": 15544.0
+    },
+    {
+     "setter10": 3847.3,
+     "setter3": 2815.1,
+     "wither10": 30372.5,
+     "wither10-named": 43936.9,
+     "wither3": 14241.7,
+     "wither3-named": 19680.0
+    },
+    {
+     "setter10": 2944.6,
+     "setter3": 2752.8,
+     "wither10": 34995.5,
+     "wither10-named": 43998.6,
+     "wither3": 12495.5,
+     "wither3-named": 15700.9
+    },
+    {
+     "setter10": 3560.0,
+     "setter3": 4083.2,
+     "wither10": 37011.4,
+     "wither10-named": 45685.2,
+     "wither3": 22928.8,
+     "wither3-named": 19255.6
+    },
+    {
+     "setter10": 3367.1,
+     "setter3": 3442.3,
+     "wither10": 32666.0,
+     "wither10-named": 39166.9,
+     "wither3": 16338.3,
+     "wither3-named": 19601.0
+    },
+    {
+     "setter10": 3750.8,
+     "setter3": 2785.9,
+     "wither10": 43931.9,
+     "wither10-named": 54872.2,
+     "wither3": 14574.0,
+     "wither3-named": 16787.2
+    },
+    {
+     "setter10": 3166.4,
+     "setter3": 3911.8,
+     "wither10": 36875.4,
+     "wither10-named": 48413.8,
+     "wither3": 17256.0,
+     "wither3-named": 17614.5
+    },
+    {
+     "setter10": 3366.3,
+     "setter3": 3370.2,
+     "wither10": 45473.1,
+     "wither10-named": 49409.5,
+     "wither3": 18827.3,
+     "wither3-named": 20647.8
+    },
+    {
+     "setter10": 3262.9,
+     "setter3": 3214.8,
+     "wither10": 54577.3,
+     "wither10-named": 67635.4,
+     "wither3": 18295.7,
+     "wither3-named": 16488.4
+    },
+    {
+     "setter10": 5566.9,
+     "setter3": 2590.9,
+     "wither10": 37458.1,
+     "wither10-named": 45286.6,
+     "wither3": 12882.1,
+     "wither3-named": 17604.2
+    },
+    {
+     "setter10": 4071.9,
+     "setter3": 2817.0,
+     "wither10": 40116.5,
+     "wither10-named": 46879.9,
+     "wither3": 17089.3,
+     "wither3-named": 19121.4
+    }
+   ],
+   "warmup": 5
+  }
+ },
+ "8.5": {
+  "jit": {
+   "passes": 8176,
+   "rounds": [
+    {
+     "clone-with10": 13665.1,
+     "clone-with3": 9153.5,
+     "setter10": 1363.8,
+     "setter3": 1235.2,
+     "wither10": 19630.6,
+     "wither10-named": 32742.9,
+     "wither3": 8360.4,
+     "wither3-named": 11515.8
+    },
+    {
+     "clone-with10": 13104.3,
+     "clone-with3": 9186.4,
+     "setter10": 1401.0,
+     "setter3": 1263.5,
+     "wither10": 20396.6,
+     "wither10-named": 31365.7,
+     "wither3": 8324.9,
+     "wither3-named": 11243.3
+    },
+    {
+     "clone-with10": 15821.3,
+     "clone-with3": 11402.5,
+     "setter10": 1378.3,
+     "setter3": 1294.5,
+     "wither10": 21972.8,
+     "wither10-named": 36375.1,
+     "wither3": 9472.9,
+     "wither3-named": 11792.3
+    },
+    {
+     "clone-with10": 13382.8,
+     "clone-with3": 9462.4,
+     "setter10": 1496.8,
+     "setter3": 1607.8,
+     "wither10": 20087.4,
+     "wither10-named": 33127.0,
+     "wither3": 8280.4,
+     "wither3-named": 13034.5
+    },
+    {
+     "clone-with10": 13854.0,
+     "clone-with3": 9364.2,
+     "setter10": 1526.7,
+     "setter3": 1307.0,
+     "wither10": 21445.4,
+     "wither10-named": 33443.1,
+     "wither3": 10898.7,
+     "wither3-named": 11110.1
+    },
+    {
+     "clone-with10": 15354.2,
+     "clone-with3": 10581.1,
+     "setter10": 1601.4,
+     "setter3": 1296.5,
+     "wither10": 22840.2,
+     "wither10-named": 38752.3,
+     "wither3": 9896.0,
+     "wither3-named": 15563.5
+    },
+    {
+     "clone-with10": 15310.7,
+     "clone-with3": 10482.6,
+     "setter10": 2161.5,
+     "setter3": 1356.3,
+     "wither10": 26320.1,
+     "wither10-named": 35382.4,
+     "wither3": 9552.2,
+     "wither3-named": 15700.0
+    },
+    {
+     "clone-with10": 14473.7,
+     "clone-with3": 9847.0,
+     "setter10": 1371.7,
+     "setter3": 1304.7,
+     "wither10": 19263.5,
+     "wither10-named": 31886.1,
+     "wither3": 8976.7,
+     "wither3-named": 11783.6
+    },
+    {
+     "clone-with10": 13729.7,
+     "clone-with3": 10038.0,
+     "setter10": 1381.4,
+     "setter3": 1226.5,
+     "wither10": 21087.6,
+     "wither10-named": 33273.7,
+     "wither3": 8838.6,
+     "wither3-named": 12436.4
+    },
+    {
+     "clone-with10": 13877.9,
+     "clone-with3": 10298.1,
+     "setter10": 1477.2,
+     "setter3": 1400.8,
+     "wither10": 27701.2,
+     "wither10-named": 45577.1,
+     "wither3": 9603.0,
+     "wither3-named": 14071.7
+    },
+    {
+     "clone-with10": 13359.3,
+     "clone-with3": 9000.5,
+     "setter10": 2014.7,
+     "setter3": 1261.5,
+     "wither10": 24541.1,
+     "wither10-named": 42497.5,
+     "wither3": 8342.1,
+     "wither3-named": 17891.9
+    },
+    {
+     "clone-with10": 14287.5,
+     "clone-with3": 14663.9,
+     "setter10": 1515.5,
+     "setter3": 1404.7,
+     "wither10": 26849.5,
+     "wither10-named": 44367.8,
+     "wither3": 12565.4,
+     "wither3-named": 17891.4
+    },
+    {
+     "clone-with10": 16652.5,
+     "clone-with3": 9642.5,
+     "setter10": 1456.1,
+     "setter3": 1324.7,
+     "wither10": 20851.6,
+     "wither10-named": 46914.3,
+     "wither3": 8389.8,
+     "wither3-named": 13900.7
+    },
+    {
+     "clone-with10": 13854.9,
+     "clone-with3": 12170.3,
+     "setter10": 1405.4,
+     "setter3": 1368.5,
+     "wither10": 22197.7,
+     "wither10-named": 32669.9,
+     "wither3": 8369.8,
+     "wither3-named": 13563.8
+    },
+    {
+     "clone-with10": 14404.3,
+     "clone-with3": 11411.3,
+     "setter10": 1353.6,
+     "setter3": 1237.5,
+     "wither10": 20995.4,
+     "wither10-named": 49282.6,
+     "wither3": 8355.5,
+     "wither3-named": 11614.9
+    }
+   ],
+   "warmup": 5
+  },
+  "opcache": {
+   "passes": 95123,
+   "rounds": [
+    {
+     "clone-with10": 16600.4,
+     "clone-with3": 12036.4,
+     "setter10": 3124.0,
+     "setter3": 3181.6,
+     "wither10": 31634.9,
+     "wither10-named": 38974.0,
+     "wither3": 13567.2,
+     "wither3-named": 14075.5
+    },
+    {
+     "clone-with10": 15826.4,
+     "clone-with3": 11998.3,
+     "setter10": 4214.9,
+     "setter3": 2598.4,
+     "wither10": 32326.9,
+     "wither10-named": 39861.2,
+     "wither3": 14428.8,
+     "wither3-named": 21706.8
+    },
+    {
+     "clone-with10": 20692.6,
+     "clone-with3": 12036.8,
+     "setter10": 2932.9,
+     "setter3": 2823.3,
+     "wither10": 37613.0,
+     "wither10-named": 45814.7,
+     "wither3": 12712.1,
+     "wither3-named": 15757.7
+    },
+    {
+     "clone-with10": 17497.7,
+     "clone-with3": 17514.8,
+     "setter10": 2904.6,
+     "setter3": 2777.0,
+     "wither10": 32510.1,
+     "wither10-named": 43291.2,
+     "wither3": 13938.1,
+     "wither3-named": 14481.2
+    },
+    {
+     "clone-with10": 19589.4,
+     "clone-with3": 16208.7,
+     "setter10": 4125.8,
+     "setter3": 2767.4,
+     "wither10": 30010.4,
+     "wither10-named": 38146.0,
+     "wither3": 15536.7,
+     "wither3-named": 16713.1
+    },
+    {
+     "clone-with10": 21370.5,
+     "clone-with3": 12191.5,
+     "setter10": 3243.6,
+     "setter3": 2644.5,
+     "wither10": 34774.3,
+     "wither10-named": 42042.2,
+     "wither3": 12169.0,
+     "wither3-named": 15328.7
+    },
+    {
+     "clone-with10": 19663.8,
+     "clone-with3": 12288.9,
+     "setter10": 3417.8,
+     "setter3": 3987.1,
+     "wither10": 31242.5,
+     "wither10-named": 45316.0,
+     "wither3": 19317.5,
+     "wither3-named": 21248.9
+    },
+    {
+     "clone-with10": 17054.5,
+     "clone-with3": 11338.2,
+     "setter10": 3560.2,
+     "setter3": 2740.8,
+     "wither10": 35149.6,
+     "wither10-named": 38753.7,
+     "wither3": 11902.0,
+     "wither3-named": 18043.2
+    },
+    {
+     "clone-with10": 22353.7,
+     "clone-with3": 13907.6,
+     "setter10": 2868.8,
+     "setter3": 2954.2,
+     "wither10": 37021.7,
+     "wither10-named": 45777.8,
+     "wither3": 12395.0,
+     "wither3-named": 14194.3
+    },
+    {
+     "clone-with10": 20334.1,
+     "clone-with3": 12436.7,
+     "setter10": 2956.2,
+     "setter3": 3267.1,
+     "wither10": 35726.1,
+     "wither10-named": 47961.2,
+     "wither3": 14729.6,
+     "wither3-named": 16588.6
+    },
+    {
+     "clone-with10": 16402.1,
+     "clone-with3": 11387.8,
+     "setter10": 3252.7,
+     "setter3": 3295.5,
+     "wither10": 32769.6,
+     "wither10-named": 38162.1,
+     "wither3": 15242.1,
+     "wither3-named": 17203.7
+    },
+    {
+     "clone-with10": 16888.9,
+     "clone-with3": 12175.7,
+     "setter10": 2961.2,
+     "setter3": 2926.3,
+     "wither10": 36503.8,
+     "wither10-named": 41739.9,
+     "wither3": 12610.9,
+     "wither3-named": 18399.4
+    },
+    {
+     "clone-with10": 22914.7,
+     "clone-with3": 16566.7,
+     "setter10": 2988.4,
+     "setter3": 2903.8,
+     "wither10": 38886.2,
+     "wither10-named": 40622.8,
+     "wither3": 13953.4,
+     "wither3-named": 14393.1
+    },
+    {
+     "clone-with10": 17027.6,
+     "clone-with3": 13991.2,
+     "setter10": 4455.4,
+     "setter3": 3257.5,
+     "wither10": 36526.1,
+     "wither10-named": 39439.4,
+     "wither3": 12580.9,
+     "wither3-named": 14631.7
+    },
+    {
+     "clone-with10": 16484.7,
+     "clone-with3": 11926.3,
+     "setter10": 2816.1,
+     "setter3": 2633.6,
+     "wither10": 34049.1,
+     "wither10-named": 44086.9,
+     "wither3": 12414.2,
+     "wither3-named": 14437.2
+    }
+   ],
+   "warmup": 5
+  }
+ }
+}
