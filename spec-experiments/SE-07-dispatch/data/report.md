@@ -21,3 +21,13 @@ Instruction ratio, variant / reference (above 1: the variant costs more).
 | `switch` / `polymorphic` | 8.5 | 0.792 | 0.857 | 0.368 |
 | `table` / `polymorphic` | 8.4 | 0.826 | 0.898 | 0.410 |
 | `table` / `polymorphic` | 8.5 | 0.835 | 0.898 | 0.410 |
+
+Time ratio per paired round: median and 95% bootstrap interval over rounds.
+
+| Variant / reference | PHP | opcache | jit |
+| --- | --- | ---: | ---: |
+| `match-enum` / `polymorphic` | 8.4 | 1.083 [0.985, 1.106] | 0.924 [0.890, 0.965] |
+| `switch` / `polymorphic` | 8.4 | 0.830 [0.774, 0.860] | 0.408 [0.398, 0.431] |
+| `table` / `polymorphic` | 8.4 | 0.745 [0.719, 0.821] | 0.408 [0.394, 0.414] |
+
+Timed passes per process: PHP 8.4 jit: 2400 after 5 warm-up; PHP 8.4 opcache: 1624 after 5 warm-up.

@@ -39,3 +39,16 @@ Instruction ratio, variant / reference (above 1: the variant costs more).
 | `array-map-arrow` / `foreach-map` | 8.5 | 2.053 | 2.002 | 2.845 |
 | `array-map-fcc` / `foreach-map` | 8.4 | 2.375 | 2.323 | 3.354 |
 | `array-map-fcc` / `foreach-map` | 8.5 | 2.024 | 1.973 | 2.797 |
+
+Time ratio per paired round: median and 95% bootstrap interval over rounds.
+
+| Variant / reference | PHP | opcache | jit |
+| --- | --- | ---: | ---: |
+| `array-any` / `foreach-any` | 8.4 | 8.144 [7.875, 8.572] | 20.761 [19.684, 22.714] |
+| `array-any-arrow` / `foreach-any` | 8.4 | 8.615 [8.134, 8.947] | 20.662 [19.947, 23.109] |
+| `array-find` / `foreach-find` | 8.4 | 8.702 [8.230, 8.892] | 20.633 [18.633, 22.083] |
+| `array-filter-count` / `foreach-count` | 8.4 | 3.715 [3.596, 4.087] | 10.720 [10.374, 11.332] |
+| `array-map-arrow` / `foreach-map` | 8.4 | 2.327 [2.155, 2.398] | 4.086 [3.933, 4.215] |
+| `array-map-fcc` / `foreach-map` | 8.4 | 2.330 [2.079, 2.546] | 4.182 [3.904, 4.443] |
+
+Timed passes per process: PHP 8.4 jit: 3851 after 5 warm-up; PHP 8.4 opcache: 1884 after 5 warm-up.

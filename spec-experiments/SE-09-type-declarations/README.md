@@ -41,8 +41,46 @@ None: types stay required. The result is evidence for §1.
 
 ## Results
 
-Pending.
+Instruction ratio of a steady pass, typed / untyped (200,000 calls or writes
+per pass; PHP 8.4.28, with 8.5.13 in brackets where it differs by more than
+0.02):
+
+| Declaration | plain | opcache | jit |
+| --- | ---: | ---: | ---: |
+| scalar parameters and return type (`int`) | 1.214 (1.198) | 0.996 | 1.000 |
+| union `int\|string` | 1.214 (1.198) | 1.030 | 1.125 |
+| nullable `?int` | 1.214 (1.198) | 1.030 | 1.125 |
+| class parameters (`Number`) | 1.464 | 1.382 | 2.841 (2.817) |
+| typed property write (`int`) | 1.373 | 1.439 | 5.090 (4.999) |
+
+Time ratio over 15 paired rounds, PHP 8.4, and time per call or write:
+
+| Declaration | opcache | jit | ns untyped → typed, opcache / jit |
+| --- | ---: | ---: | ---: |
+| scalar | 1.092 [1.061, 1.122] | 1.016 [0.934, 1.045] | 22.4 → 24.4 / 5.4 → 5.4 |
+| union | 1.133 [1.071, 1.155] | 1.008 [0.931, 1.047] | – |
+| nullable | 1.151 [1.117, 1.169] | 0.989 [0.919, 1.054] | – |
+| class | 1.233 [1.178, 1.256] | 2.480 [2.371, 2.576] | 38.7 → 47.6 / 13.9 → 34.3 |
+| typed property write | 1.310 [1.252, 1.335] | 5.931 [5.571, 6.172] | 9.7 → 12.6 / 1.4 → 8.2 |
+
+With OPcache, the scalar lane runs the same number of instructions with or
+without types (263 and 264 per call); its time still differs by 9%, one of the
+places where instructions and time disagree (PROTOCOL §8). A class type costs about 9 ns per call with OPcache and 20 ns
+under the JIT; a typed property write about 3 ns with OPcache and 7 ns under
+the JIT.
 
 ## Verdict
 
-Pending.
+- H9a, **refuted in part**: scalar types cost nothing with OPcache or the JIT,
+  21% in `plain` (predicted at most 5%).
+- H9b, **refuted**: class types cost 1.38 to 2.84 times, above the 1.25 that
+  refutes.
+- H9c, **refuted**: a typed property write costs 1.37 to 5.09 times an untyped
+  one.
+
+Recommendation: **keep the norm** and state its price. The axiom of §1 stands:
+types are required. §1 gains the measurement: in a loop made of calls, a class
+type costs up to 20 ns per call and a typed property write up to 7 ns under the
+JIT, while scalar types cost nothing once OPcache is on. The hot-lane guidance
+(SE-04) then prefers fewer call boundaries in a measured loop, never fewer
+types. No Devkit change.

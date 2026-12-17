@@ -33,3 +33,15 @@ Instruction ratio, variant / reference (above 1: the variant costs more).
 | `class` / `untyped-object` | 8.5 | 1.460 | 1.389 | 2.817 |
 | `prop-typed` / `prop-untyped` | 8.4 | 1.373 | 1.439 | 5.090 |
 | `prop-typed` / `prop-untyped` | 8.5 | 1.373 | 1.439 | 4.999 |
+
+Time ratio per paired round: median and 95% bootstrap interval over rounds.
+
+| Variant / reference | PHP | opcache | jit |
+| --- | --- | ---: | ---: |
+| `scalar` / `untyped-scalar` | 8.4 | 1.092 [1.061, 1.122] | 1.016 [0.934, 1.045] |
+| `union` / `untyped-scalar` | 8.4 | 1.133 [1.071, 1.155] | 1.008 [0.931, 1.047] |
+| `nullable` / `untyped-scalar` | 8.4 | 1.151 [1.117, 1.169] | 0.989 [0.919, 1.054] |
+| `class` / `untyped-object` | 8.4 | 1.233 [1.178, 1.256] | 2.480 [2.371, 2.576] |
+| `prop-typed` / `prop-untyped` | 8.4 | 1.310 [1.252, 1.335] | 5.931 [5.571, 6.172] |
+
+Timed passes per process: PHP 8.4 jit: 226 after 5 warm-up; PHP 8.4 opcache: 58 after 5 warm-up.

@@ -37,3 +37,16 @@ Instruction ratio, variant / reference (above 1: the variant costs more).
 | `fn-positional3` / `positional3` | 8.5 | 0.969 | 0.939 | 0.980 |
 | `internal-named` / `internal-positional` | 8.4 | 1.000 | 1.000 | 1.000 |
 | `internal-named` / `internal-positional` | 8.5 | 1.000 | 1.000 | 1.000 |
+
+Time ratio per paired round: median and 95% bootstrap interval over rounds.
+
+| Variant / reference | PHP | opcache | jit |
+| --- | --- | ---: | ---: |
+| `named3` / `positional3` | 8.4 | 1.663 [1.629, 1.715] | 4.491 [4.431, 4.615] |
+| `named3-reordered` / `positional3` | 8.4 | 1.918 [1.870, 2.032] | 5.050 [4.878, 5.169] |
+| `named5` / `positional5` | 8.4 | 1.843 [1.770, 1.906] | 6.129 [6.025, 6.485] |
+| `fn-named3` / `fn-positional3` | 8.4 | 1.673 [1.634, 1.706] | 4.419 [4.381, 4.496] |
+| `fn-positional3` / `positional3` | 8.4 | 0.993 [0.983, 1.017] | 0.997 [0.980, 1.041] |
+| `internal-named` / `internal-positional` | 8.4 | 1.006 [0.994, 1.042] | 0.983 [0.960, 1.003] |
+
+Timed passes per process: PHP 8.4 jit: 432 after 5 warm-up; PHP 8.4 opcache: 109 after 5 warm-up.

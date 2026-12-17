@@ -31,3 +31,14 @@ Instruction ratio, variant / reference (above 1: the variant costs more).
 | `coalesce` / `isset` | 8.5 | 0.851 | 1.025 | 1.073 |
 | `nullsafe` / `null-check` | 8.4 | 0.888 | 0.877 | 1.058 |
 | `nullsafe` / `null-check` | 8.5 | 0.887 | 0.877 | 1.071 |
+
+Time ratio per paired round: median and 95% bootstrap interval over rounds.
+
+| Variant / reference | PHP | opcache | jit |
+| --- | --- | ---: | ---: |
+| `finally` / `restore` | 8.4 | 1.143 [0.915, 1.211] | 1.334 [1.317, 1.376] |
+| `max-call` / `compare` | 8.4 | 1.668 [1.423, 1.703] | 2.423 [2.317, 2.592] |
+| `coalesce` / `isset` | 8.4 | 0.999 [0.960, 1.044] | 1.024 [0.964, 1.066] |
+| `nullsafe` / `null-check` | 8.4 | 0.813 [0.790, 0.908] | 1.161 [1.075, 1.176] |
+
+Timed passes per process: PHP 8.4 jit: 44 after 5 warm-up; PHP 8.4 opcache: 35 after 5 warm-up.

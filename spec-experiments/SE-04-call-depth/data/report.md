@@ -37,3 +37,18 @@ Instruction ratio, variant / reference (above 1: the variant costs more).
 | `method2` / `method1` | 8.5 | 1.547 | 1.622 | 1.681 |
 | `method4` / `method2` | 8.4 | 1.713 | 1.751 | 1.819 |
 | `method4` / `method2` | 8.5 | 1.708 | 1.767 | 1.810 |
+
+Time ratio per paired round: median and 95% bootstrap interval over rounds.
+
+| Variant / reference | PHP | opcache | jit |
+| --- | --- | ---: | ---: |
+| `method1` / `inline` | 8.4 | 2.346 [2.303, 2.400] | 4.532 [4.355, 4.628] |
+| `method2` / `inline` | 8.4 | 4.060 [3.986, 4.232] | 7.815 [7.565, 8.257] |
+| `method4` / `inline` | 8.4 | 7.685 [7.529, 7.912] | 14.487 [13.613, 15.005] |
+| `static1` / `inline` | 8.4 | 3.056 [2.965, 3.097] | 9.199 [8.505, 9.441] |
+| `closure1` / `inline` | 8.4 | 3.912 [3.842, 3.948] | 7.020 [6.713, 7.324] |
+| `fcc1` / `inline` | 8.4 | 3.768 [3.700, 3.866] | 21.282 [20.284, 21.641] |
+| `method2` / `method1` | 8.4 | 1.751 [1.716, 1.786] | 1.736 [1.707, 1.796] |
+| `method4` / `method2` | 8.4 | 1.895 [1.875, 1.911] | 1.817 [1.799, 1.858] |
+
+Timed passes per process: PHP 8.4 jit: 1062 after 5 warm-up; PHP 8.4 opcache: 128 after 5 warm-up.

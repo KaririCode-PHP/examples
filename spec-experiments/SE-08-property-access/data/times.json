@@ -1,0 +1,256 @@
+{
+ "8.4": {
+  "jit": {
+   "passes": 237,
+   "rounds": [
+    {
+     "getter-method": 2763083.7,
+     "plain-property": 611976.2,
+     "private-set": 663861.5,
+     "query-method": 3073588.5,
+     "readonly-property": 652129.2,
+     "virtual-hook": 20569650.9
+    },
+    {
+     "getter-method": 3236576.2,
+     "plain-property": 653422.5,
+     "private-set": 634875.1,
+     "query-method": 3019304.1,
+     "readonly-property": 575324.5,
+     "virtual-hook": 21562709.9
+    },
+    {
+     "getter-method": 2974041.9,
+     "plain-property": 779974.6,
+     "private-set": 578281.3,
+     "query-method": 3029826.4,
+     "readonly-property": 751007.7,
+     "virtual-hook": 23915571.3
+    },
+    {
+     "getter-method": 3127757.1,
+     "plain-property": 571963.1,
+     "private-set": 626107.2,
+     "query-method": 3106181.2,
+     "readonly-property": 609791.5,
+     "virtual-hook": 19102237.4
+    },
+    {
+     "getter-method": 2764072.0,
+     "plain-property": 710754.9,
+     "private-set": 611458.5,
+     "query-method": 4489996.4,
+     "readonly-property": 575442.3,
+     "virtual-hook": 26061946.9
+    },
+    {
+     "getter-method": 2887891.8,
+     "plain-property": 577021.4,
+     "private-set": 586938.1,
+     "query-method": 2967221.7,
+     "readonly-property": 619434.4,
+     "virtual-hook": 19306539.8
+    },
+    {
+     "getter-method": 2708798.0,
+     "plain-property": 649780.0,
+     "private-set": 642183.6,
+     "query-method": 2902368.8,
+     "readonly-property": 612232.0,
+     "virtual-hook": 18501405.5
+    },
+    {
+     "getter-method": 3105056.3,
+     "plain-property": 863485.0,
+     "private-set": 681603.1,
+     "query-method": 3267214.2,
+     "readonly-property": 594892.0,
+     "virtual-hook": 18360040.0
+    },
+    {
+     "getter-method": 3064017.1,
+     "plain-property": 632605.3,
+     "private-set": 604474.6,
+     "query-method": 2978720.9,
+     "readonly-property": 583679.6,
+     "virtual-hook": 20279584.1
+    },
+    {
+     "getter-method": 2852839.8,
+     "plain-property": 577877.6,
+     "private-set": 588599.1,
+     "query-method": 3019650.9,
+     "readonly-property": 592387.6,
+     "virtual-hook": 21646576.9
+    },
+    {
+     "getter-method": 3078758.4,
+     "plain-property": 634347.1,
+     "private-set": 601051.0,
+     "query-method": 3057361.5,
+     "readonly-property": 677045.2,
+     "virtual-hook": 18393045.1
+    },
+    {
+     "getter-method": 2690308.8,
+     "plain-property": 567605.6,
+     "private-set": 562926.7,
+     "query-method": 3335700.4,
+     "readonly-property": 573141.6,
+     "virtual-hook": 24516123.1
+    },
+    {
+     "getter-method": 2940513.8,
+     "plain-property": 674094.1,
+     "private-set": 580576.9,
+     "query-method": 2926206.8,
+     "readonly-property": 636041.2,
+     "virtual-hook": 22049934.3
+    },
+    {
+     "getter-method": 3019415.8,
+     "plain-property": 622655.7,
+     "private-set": 709659.7,
+     "query-method": 3245149.6,
+     "readonly-property": 621332.2,
+     "virtual-hook": 20228886.6
+    },
+    {
+     "getter-method": 3177606.0,
+     "plain-property": 619454.8,
+     "private-set": 625580.2,
+     "query-method": 3007704.3,
+     "readonly-property": 583410.1,
+     "virtual-hook": 19351969.2
+    }
+   ],
+   "warmup": 5
+  },
+  "opcache": {
+   "passes": 66,
+   "rounds": [
+    {
+     "getter-method": 9846753.4,
+     "plain-property": 3939219.3,
+     "private-set": 3858900.6,
+     "query-method": 11263188.4,
+     "readonly-property": 3874056.9,
+     "virtual-hook": 11893855.7
+    },
+    {
+     "getter-method": 9005653.9,
+     "plain-property": 3778267.2,
+     "private-set": 3759852.9,
+     "query-method": 10706275.4,
+     "readonly-property": 3876827.4,
+     "virtual-hook": 11870824.9
+    },
+    {
+     "getter-method": 9046010.5,
+     "plain-property": 3888025.8,
+     "private-set": 3732157.5,
+     "query-method": 11090204.9,
+     "readonly-property": 3736987.2,
+     "virtual-hook": 10691843.2
+    },
+    {
+     "getter-method": 8782989.7,
+     "plain-property": 3947947.2,
+     "private-set": 3779964.3,
+     "query-method": 10489245.9,
+     "readonly-property": 3828821.4,
+     "virtual-hook": 11122340.5
+    },
+    {
+     "getter-method": 9443839.4,
+     "plain-property": 4228617.5,
+     "private-set": 4347451.4,
+     "query-method": 11366443.6,
+     "readonly-property": 3909243.0,
+     "virtual-hook": 10452050.9
+    },
+    {
+     "getter-method": 9007639.0,
+     "plain-property": 3894455.1,
+     "private-set": 3796916.4,
+     "query-method": 10473738.8,
+     "readonly-property": 3692494.0,
+     "virtual-hook": 10777129.8
+    },
+    {
+     "getter-method": 8773850.8,
+     "plain-property": 3815408.6,
+     "private-set": 3740845.6,
+     "query-method": 10598972.6,
+     "readonly-property": 3723805.1,
+     "virtual-hook": 10990638.1
+    },
+    {
+     "getter-method": 9251289.5,
+     "plain-property": 4196492.4,
+     "private-set": 3892884.4,
+     "query-method": 11195145.4,
+     "readonly-property": 3960954.2,
+     "virtual-hook": 11530970.5
+    },
+    {
+     "getter-method": 8681615.1,
+     "plain-property": 3698794.1,
+     "private-set": 4120120.4,
+     "query-method": 11945506.0,
+     "readonly-property": 4290789.6,
+     "virtual-hook": 10760655.3
+    },
+    {
+     "getter-method": 9559942.6,
+     "plain-property": 4044363.5,
+     "private-set": 4376682.2,
+     "query-method": 13618969.0,
+     "readonly-property": 4423720.8,
+     "virtual-hook": 11630638.2
+    },
+    {
+     "getter-method": 9545767.9,
+     "plain-property": 4125495.4,
+     "private-set": 3898296.8,
+     "query-method": 11870587.3,
+     "readonly-property": 3973934.1,
+     "virtual-hook": 11303099.8
+    },
+    {
+     "getter-method": 9136267.6,
+     "plain-property": 3762250.9,
+     "private-set": 3969463.4,
+     "query-method": 11027309.3,
+     "readonly-property": 3973608.8,
+     "virtual-hook": 10768749.4
+    },
+    {
+     "getter-method": 11168626.0,
+     "plain-property": 5581829.9,
+     "private-set": 4176141.5,
+     "query-method": 10691254.4,
+     "readonly-property": 4490658.9,
+     "virtual-hook": 12323274.6
+    },
+    {
+     "getter-method": 9285328.7,
+     "plain-property": 3907269.5,
+     "private-set": 3689316.3,
+     "query-method": 11128548.7,
+     "readonly-property": 4073858.1,
+     "virtual-hook": 11487511.0
+    },
+    {
+     "getter-method": 9368373.9,
+     "plain-property": 3845995.9,
+     "private-set": 4102175.1,
+     "query-method": 11827435.7,
+     "readonly-property": 3914278.9,
+     "virtual-hook": 10905108.8
+    }
+   ],
+   "warmup": 5
+  }
+ }
+}

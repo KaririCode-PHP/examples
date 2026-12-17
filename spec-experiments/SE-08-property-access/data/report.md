@@ -29,3 +29,15 @@ Instruction ratio, variant / reference (above 1: the variant costs more).
 | `virtual-hook` / `query-method` | 8.5 | 0.919 | 0.914 | 7.583 |
 | `virtual-hook` / `readonly-property` | 8.4 | 2.536 | 2.636 | 32.114 |
 | `virtual-hook` / `readonly-property` | 8.5 | 2.491 | 2.586 | 32.114 |
+
+Time ratio per paired round: median and 95% bootstrap interval over rounds.
+
+| Variant / reference | PHP | opcache | jit |
+| --- | --- | ---: | ---: |
+| `private-set` / `readonly-property` | 8.4 | 0.989 [0.970, 0.999] | 1.027 [0.982, 1.063] |
+| `plain-property` / `readonly-property` | 8.4 | 1.025 [0.975, 1.055] | 1.039 [0.938, 1.084] |
+| `getter-method` / `readonly-property` | 8.4 | 2.356 [2.299, 2.421] | 4.803 [4.547, 5.129] |
+| `virtual-hook` / `query-method` | 8.4 | 1.029 [0.952, 1.056] | 6.507 [6.234, 7.169] |
+| `virtual-hook` / `readonly-property` | 8.4 | 2.844 [2.744, 2.919] | 32.557 [31.326, 34.744] |
+
+Timed passes per process: PHP 8.4 jit: 237 after 5 warm-up; PHP 8.4 opcache: 66 after 5 warm-up.

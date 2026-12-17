@@ -1,0 +1,316 @@
+{
+ "8.4": {
+  "jit": {
+   "passes": 226,
+   "rounds": [
+    {
+     "class": 6666134.1,
+     "nullable": 1056897.5,
+     "prop-typed": 1532647.3,
+     "prop-untyped": 258534.7,
+     "scalar": 1074186.5,
+     "union": 1070720.6,
+     "untyped-object": 2707893.8,
+     "untyped-scalar": 1075868.2
+    },
+    {
+     "class": 6897365.6,
+     "nullable": 1074865.4,
+     "prop-typed": 1631273.3,
+     "prop-untyped": 270748.6,
+     "scalar": 1035470.3,
+     "union": 1058292.5,
+     "untyped-object": 3282768.6,
+     "untyped-scalar": 1019568.0
+    },
+    {
+     "class": 6525237.7,
+     "nullable": 1087792.5,
+     "prop-typed": 1637204.4,
+     "prop-untyped": 261243.5,
+     "scalar": 1013313.1,
+     "union": 1050492.3,
+     "untyped-object": 2751962.3,
+     "untyped-scalar": 1084923.5
+    },
+    {
+     "class": 7442272.0,
+     "nullable": 1039440.3,
+     "prop-typed": 1529632.9,
+     "prop-untyped": 265981.6,
+     "scalar": 1023218.7,
+     "union": 1092882.0,
+     "untyped-object": 2788527.0,
+     "untyped-scalar": 1022084.7
+    },
+    {
+     "class": 6609399.9,
+     "nullable": 1052542.0,
+     "prop-typed": 1599440.3,
+     "prop-untyped": 259159.4,
+     "scalar": 1120899.0,
+     "union": 1031201.5,
+     "untyped-object": 2664679.8,
+     "untyped-scalar": 1075975.9
+    },
+    {
+     "class": 6452518.3,
+     "nullable": 1025624.0,
+     "prop-typed": 1511168.8,
+     "prop-untyped": 289517.3,
+     "scalar": 1022483.1,
+     "union": 1025831.4,
+     "untyped-object": 2651004.0,
+     "untyped-scalar": 1013229.0
+    },
+    {
+     "class": 6837800.6,
+     "nullable": 1042092.5,
+     "prop-typed": 1625024.1,
+     "prop-untyped": 299915.4,
+     "scalar": 1025255.2,
+     "union": 1054902.5,
+     "untyped-object": 2814414.1,
+     "untyped-scalar": 1133505.6
+    },
+    {
+     "class": 7313507.1,
+     "nullable": 1035250.3,
+     "prop-typed": 1678449.7,
+     "prop-untyped": 250108.3,
+     "scalar": 1161439.7,
+     "union": 1302662.2,
+     "untyped-object": 2811124.3,
+     "untyped-scalar": 1047239.7
+    },
+    {
+     "class": 7173248.3,
+     "nullable": 1447827.4,
+     "prop-typed": 2182522.1,
+     "prop-untyped": 359096.0,
+     "scalar": 1128071.5,
+     "union": 1101725.1,
+     "untyped-object": 2785136.4,
+     "untyped-scalar": 1052511.1
+    },
+    {
+     "class": 7192169.4,
+     "nullable": 1042194.0,
+     "prop-typed": 2215776.7,
+     "prop-untyped": 397701.1,
+     "scalar": 1040539.8,
+     "union": 1069402.9,
+     "untyped-object": 2714521.5,
+     "untyped-scalar": 1364162.7
+    },
+    {
+     "class": 6807214.1,
+     "nullable": 1080902.2,
+     "prop-typed": 1800443.3,
+     "prop-untyped": 276812.1,
+     "scalar": 1258411.5,
+     "union": 1024552.6,
+     "untyped-object": 2933668.6,
+     "untyped-scalar": 1191921.1
+    },
+    {
+     "class": 8043845.2,
+     "nullable": 1109202.7,
+     "prop-typed": 1574797.3,
+     "prop-untyped": 265508.6,
+     "scalar": 1097684.8,
+     "union": 1124007.2,
+     "untyped-object": 2806471.2,
+     "untyped-scalar": 1019643.2
+    },
+    {
+     "class": 6873810.9,
+     "nullable": 1045488.2,
+     "prop-typed": 2154080.0,
+     "prop-untyped": 363890.7,
+     "scalar": 1127701.0,
+     "union": 1088366.9,
+     "untyped-object": 2696062.5,
+     "untyped-scalar": 1079469.7
+    },
+    {
+     "class": 6805500.6,
+     "nullable": 1055802.6,
+     "prop-typed": 1674729.7,
+     "prop-untyped": 263907.6,
+     "scalar": 1152945.8,
+     "union": 1075543.4,
+     "untyped-object": 2880924.5,
+     "untyped-scalar": 1287222.7
+    },
+    {
+     "class": 6859353.3,
+     "nullable": 1079888.3,
+     "prop-typed": 1624409.8,
+     "prop-untyped": 443627.5,
+     "scalar": 1046007.1,
+     "union": 1046017.3,
+     "untyped-object": 2667428.1,
+     "untyped-scalar": 1017982.0
+    }
+   ],
+   "warmup": 5
+  },
+  "opcache": {
+   "passes": 58,
+   "rounds": [
+    {
+     "class": 9453788.4,
+     "nullable": 4882522.9,
+     "prop-typed": 2324221.0,
+     "prop-untyped": 1842687.4,
+     "scalar": 4743709.2,
+     "union": 5091165.3,
+     "untyped-object": 7582576.3,
+     "untyped-scalar": 4470127.6
+    },
+    {
+     "class": 9476392.1,
+     "nullable": 5124131.8,
+     "prop-typed": 2405758.3,
+     "prop-untyped": 1827392.9,
+     "scalar": 4644270.3,
+     "union": 4910298.9,
+     "untyped-object": 7596115.8,
+     "untyped-scalar": 4381626.3
+    },
+    {
+     "class": 9826503.5,
+     "nullable": 5249361.4,
+     "prop-typed": 2402933.5,
+     "prop-untyped": 2123617.5,
+     "scalar": 5076247.9,
+     "union": 4803213.3,
+     "untyped-object": 7721919.7,
+     "untyped-scalar": 4523188.8
+    },
+    {
+     "class": 9171505.4,
+     "nullable": 5169177.2,
+     "prop-typed": 2602789.1,
+     "prop-untyped": 1834689.4,
+     "scalar": 5339144.3,
+     "union": 5094151.4,
+     "untyped-object": 7743635.1,
+     "untyped-scalar": 4410660.6
+    },
+    {
+     "class": 9265902.3,
+     "nullable": 5003449.4,
+     "prop-typed": 2330412.2,
+     "prop-untyped": 1887230.2,
+     "scalar": 4704116.1,
+     "union": 4935268.6,
+     "untyped-object": 7558106.3,
+     "untyped-scalar": 4295408.0
+    },
+    {
+     "class": 9521945.5,
+     "nullable": 5033078.4,
+     "prop-typed": 3290986.3,
+     "prop-untyped": 2038083.8,
+     "scalar": 4946637.1,
+     "union": 5088516.4,
+     "untyped-object": 7574445.3,
+     "untyped-scalar": 4318888.3
+    },
+    {
+     "class": 9483253.3,
+     "nullable": 5533190.9,
+     "prop-typed": 2670342.7,
+     "prop-untyped": 2009556.1,
+     "scalar": 4735357.7,
+     "union": 4854243.6,
+     "untyped-object": 7549139.6,
+     "untyped-scalar": 4498280.9
+    },
+    {
+     "class": 10300317.2,
+     "nullable": 4923113.4,
+     "prop-typed": 2450851.2,
+     "prop-untyped": 1943933.5,
+     "scalar": 4869850.4,
+     "union": 5297632.0,
+     "untyped-object": 7885115.0,
+     "untyped-scalar": 4550616.1
+    },
+    {
+     "class": 9875766.7,
+     "nullable": 4947005.9,
+     "prop-typed": 3121810.5,
+     "prop-untyped": 1849243.7,
+     "scalar": 4816589.9,
+     "union": 5206150.5,
+     "untyped-object": 8384593.2,
+     "untyped-scalar": 4429386.1
+    },
+    {
+     "class": 10215566.0,
+     "nullable": 4821975.2,
+     "prop-typed": 3360775.0,
+     "prop-untyped": 2395713.6,
+     "scalar": 4918063.9,
+     "union": 5041532.7,
+     "untyped-object": 9786764.6,
+     "untyped-scalar": 5450671.4
+    },
+    {
+     "class": 9241809.1,
+     "nullable": 4997495.0,
+     "prop-typed": 2317002.1,
+     "prop-untyped": 1851113.5,
+     "scalar": 5272050.5,
+     "union": 4987406.7,
+     "untyped-object": 7630197.6,
+     "untyped-scalar": 4261150.2
+    },
+    {
+     "class": 10826464.8,
+     "nullable": 5225622.0,
+     "prop-typed": 2746378.3,
+     "prop-untyped": 2137145.0,
+     "scalar": 4805029.9,
+     "union": 5013576.8,
+     "untyped-object": 8619259.1,
+     "untyped-scalar": 5073808.9
+    },
+    {
+     "class": 9517909.3,
+     "nullable": 5737426.5,
+     "prop-typed": 2509804.0,
+     "prop-untyped": 1916193.6,
+     "scalar": 5512558.2,
+     "union": 5367123.0,
+     "untyped-object": 8439142.5,
+     "untyped-scalar": 5010224.2
+    },
+    {
+     "class": 9432231.7,
+     "nullable": 5212713.6,
+     "prop-typed": 2349767.0,
+     "prop-untyped": 2033096.7,
+     "scalar": 4945164.4,
+     "union": 5036985.1,
+     "untyped-object": 9235612.4,
+     "untyped-scalar": 4529557.1
+    },
+    {
+     "class": 9883627.9,
+     "nullable": 4907500.0,
+     "prop-typed": 2595806.3,
+     "prop-untyped": 1944350.0,
+     "scalar": 4818396.0,
+     "union": 4932547.9,
+     "untyped-object": 8019015.7,
+     "untyped-scalar": 4353253.1
+    }
+   ],
+   "warmup": 5
+  }
+ }
+}
