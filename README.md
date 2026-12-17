@@ -432,6 +432,7 @@ See the [worker stability study](results/kc28f/README.md) for memory, isolation 
 See the [native HTTP measurements](results/kc28g/README.md) for stream and message construction costs.
 See the [paired native HTTP optimization study](results/kc28h/README.md) for before-and-after measurements and stream parity.
 See the [paired framework and runtime results](results/kc28i/README.md) for the HTTP optimization under concurrent load.
+The [specification experiments](spec-experiments/README.md) test, one preregistered hypothesis at a time, the norms of the KaririCode Specification that trade readability against performance.
 
 ---
 
