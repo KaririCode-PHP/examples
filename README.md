@@ -1,62 +1,13 @@
 # KaririCode Examples
 
+[![PHP](https://img.shields.io/badge/PHP-%5E8.4-777BB4)](composer.json)
 [![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
-**Choose a problem, run the example, then break one assumption.** Each
-project has its own Composer lock. Start with [the field guide](field-guide/README.md)
-for three domain workflows or [create an HTTP project](#start-a-local-orders-project).
-[Comece aqui · English and português](adoption/README.md)
+Runnable examples, field guides and measured evidence for the KaririCode Framework and its libraries.
 
-## Guia de campo · Artigos em português
-
-Explore os fluxos no [Engineering Journal](journal/README.md). Os exemplos PHP
-executam as operações em SQLite; as simulações do Journal explicam a interação
-com clientes e brokers. Cada artigo liga a saída aos testes e explicita o que
-o cenário não comprova.
-
-| Pergunta | Conceito | Código |
-| --- | --- | --- |
-| [A compra deu certo. Por que a segunda tentativa não pode cobrar de novo?](field-guide/articles/checkout.md) | Idempotência e rollback | [Comércio](field-guide/demo/checkout.php) |
-| [O forno enviou a leitura 4 antes da 3. Qual delas confirmar?](field-guide/articles/telemetry.md) | Fluxos contínuos e recuperação | [IoT](field-guide/demo/telemetry.php) |
-| [Duas empresas têm um projeto 7. Qual delas acabou de ser alterada?](field-guide/articles/workspace.md) | Autorização e controle de versão | [SaaS](field-guide/demo/workspace.php) |
-
-Os trechos de PHP e as saídas dos artigos são conferidos pela suíte.
-Para executar a série a partir da raiz do repositório, use PHP 8.4 ou 8.5
-com mbstring, PDO SQLite e Composer 2.
-
-```sh
-composer -d field-guide install
-php field-guide/demo/checkout.php
-php field-guide/demo/telemetry.php
-php field-guide/demo/workspace.php
-composer -d field-guide test
-```
-
-## Explore by task
-
-| Goal | Start here |
-| --- | --- |
-| Follow a request through the framework | [Orders and attribute-driven preparation](framework-orders/README.md) |
-| Compare one quote across protocols | [CLI, HTTP, gRPC and GraphQL](transports/README.md) |
-| Stream events or resume a file import | [SSE, WebSocket, escaped HTML and batch](optional/README.md) |
-| Learn individual libraries | [39 scripts across five packages](#overview) |
-| Inspect the evidence behind a claim | [Benchmarks and adoption studies](#evidence) |
-
-## Start a local orders project
-
-With PHP 8.4 or 8.5 and Composer 2, run
-
-```sh
-git clone --depth 1 https://github.com/KaririCode-PHP/examples.git
-php examples/starter/create.php my-orders
-cd my-orders
-composer install
-composer serve
-```
-
-Open http://127.0.0.1:8000/health and http://127.0.0.1:8000/orders/1. The [starter candidate](starter/README.md) copies the tested orders kernel, tests and lock into a new independent Composer project. No global Devkit, Docker, Node or database is needed. Local development only.
-
-For another local port, run `php local.php && php app.php doctor && php -S 127.0.0.1:8080 router.php` from the generated directory and use port 8080 in both URLs. The launcher uses the project root.
+**Choose a problem, run the example, then break one assumption.** Every
+project in this repository has its own Composer lock and its own tests, so it
+runs alone, and its guide says what it proves and what it does not.
 
 ## Contents
 
@@ -64,75 +15,138 @@ For another local port, run `php local.php && php app.php doctor && php -S 127.0
 - [Requirements](#requirements)
 - [Installation](#installation)
 - [Usage](#usage)
-- [Framework orders](framework-orders/README.md)
-- [Transformer example](#transformer-example)
-- [Sanitizer example](#sanitizer-example)
-- [Validator example](#validator-example)
-- [Dotenv example](#dotenv-example)
-- [ClassDiscovery example](#classdiscovery-example)
-- [Library versions](#library-versions)
+- [Field guide](#field-guide)
+- [Framework examples](#framework-examples)
+- [Library examples](#library-examples)
+- [Evidence](#evidence)
+- [Limits](#limits)
+- [Development](#development)
 - [Security](#security)
 - [Contributing](#contributing)
 - [License](#license)
 
 ## Overview
 
-The five standalone series below install released packages from Packagist.
-Each project supports `composer test`. The guides distinguish attribute
-processing on typed objects from the lower-level array APIs.
+| Goal | Start here |
+| --- | --- |
+| Run a first application | [Create a local orders project](#usage) |
+| Follow a request through the framework | [Orders and attribute-driven preparation](framework-orders/README.md) |
+| Compare one quote across protocols | [CLI, HTTP, gRPC and GraphQL](transports/README.md) |
+| Stream events or resume a file import | [SSE, WebSocket, escaped HTML and batch](optional/README.md) |
+| Learn a domain workflow | [Field guide](#field-guide) and [Engineering Journal](journal/README.md) |
+| Learn one library | [39 scripts across five packages](#library-examples) |
+| Adopt the framework in a project | [Adoption guide](adoption/README.md), in English and Portuguese |
+| Inspect the evidence behind a claim | [Benchmarks, reviews and experiments](#evidence) |
 
-```
+```text
 examples/
-├── transformer-example/       # 6 examples · 32 rules
-├── sanitizer-example/         # 6 examples · 33 rules
-├── validator-example/         # 6 examples · 57 rules
-├── dotenv-example/            # 8 examples · full v4 feature set
-└── classdiscovery-example/    # 13 examples · all scanners & filters
+├── starter/                    a new orders project from the tested kernel
+├── framework-orders/           orders through HttpKernel, the DI container and ARFA
+├── transports/                 one quote over CLI, HTTP, gRPC and GraphQL
+├── optional/                   SSE, WebSocket, escaped HTML and batch import
+├── field-guide/                three domain workflows in SQLite
+├── journal/                    tutorials paired with interactive models
+├── adoption/                   the adoption guide, KC-25
+├── transformer-example/        6 examples · 32 rules
+├── sanitizer-example/          6 examples · 33 rules
+├── validator-example/          6 examples · 57 rules
+├── dotenv-example/             8 examples · the full v4 feature set
+├── classdiscovery-example/     13 examples · every scanner and filter
+├── comparison/                 T-23, paired HTTP comparison
+├── persistent/                 KC-28E and KC-28I, persistent HTTP on loopback
+├── soak/                       KC-28F, ReleaseWorker stability
+├── current-peers/              a matched HTTP screen against current PHP peers
+├── benchmarks/http-capacity/   a complete HTTP application under a fixed budget
+├── results/                    the recorded results, KC-23 to KC-28I
+└── spec-experiments/           23 preregistered tests of the specification's norms
 ```
 
 ## Requirements
 
-- PHP 8.4 or newer
-- Composer
-- Enable mbstring, OpenSSL and tokenizer for the standalone series.
-- The field guide also needs PDO SQLite.
+- PHP 8.4 or 8.5 and Composer 2, for every project.
+- mbstring, OpenSSL and tokenizer for the library examples.
+- PDO SQLite for the field guide and the batch exercise.
+- Linux and Python 3.12 for the transports and the optional exercises.
+- Valgrind and Python 3 for the specification experiments.
+
+Each project's README names anything else it needs.
 
 ## Installation
 
-From the repository root, choose a project and install its locked packages.
+Clone the repository once. Each project installs its own locked packages, from
+the repository root:
 
-```sh
+```bash
+git clone --depth 1 https://github.com/KaririCode-PHP/examples.git
+cd examples
 composer -d validator-example install
 composer -d validator-example test
 ```
 
-To work on a library locally, configure a Composer path repository in a
-disposable checkout. Keep the published examples on released packages.
+The root `composer.json` installs nothing: it anchors the repository-wide
+Devkit checks. To work on a library locally, configure a Composer path
+repository in a disposable checkout and keep the published examples on
+released packages.
 
 ## Usage
 
-### Individual projects
+Create a local orders project and call it:
 
-Run one command from the repository root after installing that project.
-
-```sh
-php transformer-example/examples/06-all-rules.php
-php sanitizer-example/examples/06-all-rules-coverage.php
-php validator-example/run-all.php
-php dotenv-example/run-all.php
-php classdiscovery-example/run-all.php
+```bash
+git clone --depth 1 https://github.com/KaririCode-PHP/examples.git
+php examples/starter/create.php my-orders
+cd my-orders
+composer install
+composer serve
 ```
 
-The validator scripts check their results with `assert()`. A php.ini with
-`zend.assertions=-1`, the production default, compiles those checks out, so
-`validator-example/run-all.php` runs each script with
-`-d zend.assertions=1 -d assert.exception=1`. Pass the same flags to run one of
-them directly. The sanitizer scripts use a check that always runs.
+Open <http://127.0.0.1:8000/health> and <http://127.0.0.1:8000/orders/1>. The
+[starter](starter/README.md) copies the tested orders kernel, its tests and its
+lock into a new, independent Composer project; it needs no global Devkit,
+Docker, Node or database. For another port, run
+`php local.php && php app.php doctor && php -S 127.0.0.1:8080 router.php` in the
+generated directory and use port 8080 in both addresses.
 
-### All at once
+## Field guide
 
-From the repository root, this runs every script of every example and stops at
-the first failure:
+Three domain workflows run their operations in SQLite. Each has an article that
+asks one question, ties the output to the tests and says what the scenario does
+not prove; the articles are in Portuguese. The [Engineering Journal](journal/README.md) adds
+interactive models of the clients and brokers around the same flows, in
+English and Portuguese.
+
+| Question | Concept | Code |
+| --- | --- | --- |
+| [The purchase went through. Why must a second attempt not charge again?](field-guide/articles/checkout.md) | Idempotency and rollback | [Commerce](field-guide/demo/checkout.php) |
+| [The oven sent reading 4 before reading 3. Which one should be confirmed?](field-guide/articles/telemetry.md) | Continuous streams and recovery | [IoT](field-guide/demo/telemetry.php) |
+| [Two companies have a project 7. Which one was just changed?](field-guide/articles/workspace.md) | Authorization and version control | [SaaS](field-guide/demo/workspace.php) |
+
+The suite checks the PHP snippets and the outputs the articles show. From the
+repository root:
+
+```bash
+composer -d field-guide install
+php field-guide/demo/checkout.php
+php field-guide/demo/telemetry.php
+php field-guide/demo/workspace.php
+composer -d field-guide test
+```
+
+## Framework examples
+
+| Example | What it shows | Needs, besides PHP and Composer |
+| --- | --- | --- |
+| [Orders](framework-orders/README.md) | one application on the real DI container, PSR-7 requests through HttpKernel, and the synchronous ARFA quote flow | nothing |
+| [Transports](transports/README.md) | one quote over CLI, HTTP, gRPC and GraphQL behind the same access gate, case by case | mbstring, Python 3.12, Linux |
+| [Optional exercises](optional/README.md) | SSE with resume, WebSocket, escaped HTML and a resumable batch import | mbstring, Python 3.12, Linux; PDO SQLite for batch |
+| [Starter](starter/README.md) | a new Composer project from the tested orders kernel | nothing |
+
+## Library examples
+
+The five series install released packages from Packagist, and each supports
+`composer test`. The guides separate attribute processing on typed objects
+from the lower-level array APIs. Every script of every series runs, stopping at
+the first failure, with:
 
 ```bash
 set -e
@@ -142,13 +156,17 @@ for dir in transformer-example sanitizer-example validator-example dotenv-exampl
 done
 ```
 
-## Transformer example
+The validator scripts check their results with `assert()`. A `php.ini` with
+`zend.assertions=-1`, the production default, compiles those checks out, so
+`validator-example/run-all.php` runs each script with
+`-d zend.assertions=1 -d assert.exception=1`; pass the same flags to run one of
+them directly. The sanitizer scripts use a check that always runs.
+
+### Transformer example
 
 > **Turning raw data into clean, structured values** — 32 built-in transformation rules.
 
 [`transformer-example/`](transformer-example/) · [README](transformer-example/README.md)
-
-### What it covers
 
 | # | Example | Highlights |
 |---|---------|-----------|
@@ -159,9 +177,9 @@ done
 | 05 | [content-management.php](transformer-example/examples/05-content-management.php) | Date (4) + Encoding (3), `timezone`, base64 round-trip, hash comparison |
 | 06 | [all-rules.php](transformer-example/examples/06-all-rules.php) | **All 32 rules** — parameter reference, expected outputs, registry coverage |
 
-### All 32 rules at a glance
+The 32 rules at a glance:
 
-```
+```text
 Brazilian (4): cpf_to_digits  cnpj_to_digits  cep_to_digits  phone_format
 Data      (5): csv_to_array  array_to_key_value  json_decode  json_encode  implode
 Date      (4): age  date_to_iso8601  date_to_timestamp  relative_date
@@ -171,7 +189,7 @@ String    (7): camel_case  snake_case  kebab_case  pascal_case  mask  reverse  r
 Structure (5): flatten  unflatten  pluck  group_by  rename_keys
 ```
 
-### Array API
+The array API, without a DTO:
 
 ```php
 use KaririCode\Transformer\Core\TransformerEngine;
@@ -199,13 +217,11 @@ $result->transformationCount();        // 2
 cd transformer-example && composer install && php examples/06-all-rules.php
 ```
 
-## Sanitizer example
+### Sanitizer example
 
 > **Cleaning and normalizing untrusted input** — 33 built-in sanitization rules.
 
 [`sanitizer-example/`](sanitizer-example/) · [README](sanitizer-example/README.md) (in Portuguese)
-
-### What it covers
 
 | # | Example | Highlights |
 |---|---------|-----------|
@@ -216,9 +232,9 @@ cd transformer-example && composer install && php examples/06-all-rules.php
 | 05 | [engine-api.php](sanitizer-example/examples/05-engine-api.php) | `SanitizerEngine` on raw arrays, `SanitizationResult`, dot-notation nested fields, `normalize_date` |
 | 06 | [all-rules-coverage.php](sanitizer-example/examples/06-all-rules-coverage.php) | **All 33 rules** — the 14 that 01–05 skip, in depth, plus a smoke test of the other 19; fails if a registered rule goes unused |
 
-### All 33 rules at a glance
+The 33 rules at a glance:
 
-```
+```text
 String    (12): trim  lower_case  upper_case  capitalize  slug  truncate
                 normalize_whitespace  normalize_line_endings  pad  replace
                 regex_replace  strip_non_printable
@@ -230,12 +246,11 @@ Filter     (4): digits_only  alpha_only  alphanumeric_only  email_filter
 Brazilian  (3): format_cpf  format_cnpj  format_cep
 ```
 
-### Array API
+The array API, without a DTO:
 
 ```php
 use KaririCode\Sanitizer\Core\SanitizerEngine;
 
-// Array API — no DTO needed
 $engine = new SanitizerEngine();         // the 33 built-in rules
 $result = $engine->sanitize(
     ['name' => '  walmir silva  ', 'price' => '-5'],
@@ -257,13 +272,11 @@ it receives is never changed.
 cd sanitizer-example && composer install && php examples/06-all-rules-coverage.php
 ```
 
-## Validator example
+### Validator example
 
 > **Checking input against declarative rules** — 57 rules: 52 registered by alias, 5 built in code.
 
 [`validator-example/`](validator-example/) · [README](validator-example/README.md)
-
-### What it covers
 
 | # | Example | Highlights |
 |---|---------|-----------|
@@ -274,9 +287,9 @@ cd sanitizer-example && composer install && php examples/06-all-rules-coverage.p
 | 05 | [logic-advanced.php](validator-example/examples/05-logic-advanced.php) | `#[ValidationGroup]`, `CallbackRule`, `CompositeRule`, `ConditionalRule`, `AtLeastOneOfRule`, `EachRule`, a custom alias |
 | 06 | [all-rules-coverage.php](validator-example/examples/06-all-rules-coverage.php) | **All 57 rules** — a valid and an invalid value per rule; fails unless every registered alias is exercised |
 
-### All 57 rules at a glance
+The 57 rules at a glance:
 
-```
+```text
 Logic       (8): required  not_null  nullable  choice
                  + AtLeastOneOfRule  CallbackRule  CompositeRule  ConditionalRule
 String     (15): email  url  length  pattern  not_empty  alpha  alphanumeric  uuid
@@ -295,7 +308,7 @@ Brazilian   (4): cpf  cnpj  cep  pis
 The lower-case names are the 52 aliases `new ValidatorEngine()` registers. The
 five `*Rule` classes wrap closures or other rules, so they are built in code.
 
-### Array API
+The array API, without a DTO:
 
 ```php
 use KaririCode\Validator\Core\ValidatorEngine;
@@ -320,13 +333,11 @@ $result->firstErrorFor('email')?->errorCode;  // 'string.email'
 cd validator-example && composer install && php run-all.php
 ```
 
-## Dotenv example
+### Dotenv example
 
 > **Type-safe environment configuration** — loading, casting, validation, encryption, and cascading.
 
 [`dotenv-example/`](dotenv-example/) · [README](dotenv-example/README.md)
-
-### What it covers
 
 | # | Example | Highlights |
 |---|---------|-----------|
@@ -339,7 +350,7 @@ cd validator-example && composer install && php run-all.php
 | 07 | [boot-env.php](dotenv-example/examples/07-boot-env.php) | Cascade `.env → .env.local → .env.{env} → .env.{env}.local`, `debug()` |
 | 08 | [env-helper.php](dotenv-example/examples/08-env-helper.php) | `env()` helper (`use function KaririCode\Dotenv\env`) — typed, default-safe, Laravel-style |
 
-### Quick API
+The API in brief:
 
 ```php
 use KaririCode\Dotenv\Dotenv;
@@ -362,13 +373,11 @@ env('MISSING', 'default'); // 'default' — never throws
 cd dotenv-example && composer install && php run-all.php
 ```
 
-## ClassDiscovery example
+### Class discovery example
 
 > **Automatic class discovery** — token-based and reflection scanners, multi-tier caching, attribute filters.
 
 [Registration and lifetimes](classdiscovery-example/README.md)
-
-### What it covers
 
 | # | Example | Highlights |
 |---|---------|-----------|
@@ -386,7 +395,7 @@ cd dotenv-example && composer install && php run-all.php
 | 12 | [result-methods.php](classdiscovery-example/examples/12-result-methods.php) | `filter()`, `merge()`, `hasErrors()`, `hasClass()`, `getClass()` |
 | 13 | [psr11-integration.php](classdiscovery-example/examples/13-psr11-integration.php) | `ClassDiscoveryServiceProvider` in a `BindableContainer`, `ConfiguratorBridge` — framework integration |
 
-### Quick API
+The API in brief:
 
 ```php
 use KaririCode\ClassDiscovery\Example\Attribute\Route;
@@ -410,7 +419,7 @@ echo $result->count() . " controllers in "
 cd classdiscovery-example && composer install && php run-all.php
 ```
 
-## Library versions
+### Library versions
 
 | Library | Tested with | Constraint in the example | Examples | Rules / features |
 |---------|-------------|---------------------------|----------|------------------|
@@ -423,28 +432,49 @@ cd classdiscovery-example && composer install && php run-all.php
 
 ## Evidence
 
-[Orders evidence review](results/kc26/README.md) documents the open acceptance criteria.
-[Agent trials and HTTP investigation](results/kc27/README.md) follow up on those observations.
+Each record says how it was measured; read its scope before reusing a number.
 
-See the [paired HTTP benchmark](comparison/README.md) for methodology, limitations and reproducible runs. Review the [measured results and raw histograms](results/kc23/README.md).
-See the [persistent HTTP results](results/kc28e/README.md) for adapter and worker measurements at 1, 16 and 64 clients.
-See the [worker stability study](results/kc28f/README.md) for memory, isolation and latency over 15 minutes.
-See the [native HTTP measurements](results/kc28g/README.md) for stream and message construction costs.
-See the [paired native HTTP optimization study](results/kc28h/README.md) for before-and-after measurements and stream parity.
-See the [paired framework and runtime results](results/kc28i/README.md) for the HTTP optimization under concurrent load.
-The [specification experiments](spec-experiments/README.md) test, one preregistered hypothesis at a time, the norms of the KaririCode Specification that trade readability against performance.
+| Study | Question | Records |
+| --- | --- | --- |
+| T-23, KC-23 | How does the KaririCode HTTP assembly compare with two alternatives in matched trials? | [protocol](comparison/README.md) · [results](results/kc23/README.md) |
+| KC-26 | Which orders scenarios have evidence, and how strong is it? | [review](results/kc26/README.md) |
+| KC-27 | What do isolated agent trials and the release checks show? | [results](results/kc27/README.md) |
+| KC-28A | What do compiled route tables change? | [results](results/kc28a/README.md) |
+| KC-28E | How do the adapters and workers behave at 1, 16 and 64 clients? | [protocol](persistent/README.md) · [results](results/kc28e/README.md) |
+| KC-28F | Do memory, isolation and latency hold over 15 minutes in one worker? | [protocol](soak/README.md) · [results](results/kc28f/README.md) |
+| KC-28G | What does building native PSR-7 messages cost? | [results](results/kc28g/README.md) |
+| KC-28H | What did the native HTTP optimization change, with stream parity? | [results](results/kc28h/README.md) |
+| KC-28I | Does that optimization hold under concurrent load? | [results](results/kc28i/README.md) |
+| Current peers | How does the framework compare with current Laravel and Symfony components? | [screen](current-peers/README.md) |
+| HTTP capacity | How much does a complete HTTP application serve under a fixed resource budget? | [benchmark](benchmarks/http-capacity/README.md) |
+| SE-01 to SE-23 | What do the specification's norms cost, and how does the ecosystem follow them? | [experiments](spec-experiments/README.md) |
 
----
+## Limits
 
-<div align="center">
+- **Local development only.** The starter, the built-in servers and the
+  network tests bind to loopback and use synthetic data and identities; none of
+  them is a production deployment ([starter](starter/README.md)).
+- **Evidence is scoped.** A result holds for the machine, runner, PHP build and
+  revision it names. The orders review holds production promotion and grants no
+  support window or conformance upgrade ([KC-26](results/kc26/README.md)).
+- **One machine for the specification experiments.** Their numbers come from
+  one cloud VM and one build each of PHP 8.4 and 8.5; replication on a second
+  machine is pending ([limits](spec-experiments/README.md#limits)).
+- **Released packages only.** The library examples pin published versions; a
+  change in a library shows here only after its release.
 
-Part of the [KaririCode Framework](https://kariricode.org) ecosystem.
+## Development
 
-[GitHub Organization](https://github.com/KaririCode-PHP) · [Packagist](https://packagist.org/packages/kariricode/) · [Community](https://kariricode.org/community) · [Docs](https://docs.kariricode.org)
-
-*Built with ❤️ by [Walmir Silva](https://github.com/walmirsilva) · KaririCode Framework*
-
-</div>
+Each project owns its `composer.json`, its lock and its tests, run with
+`composer -d <project> test`. The workflows in `.github/workflows/` run them in
+CI: the field guide and the five library series on PHP 8.4 and 8.5
+(`field-guide.yml`), the framework examples and the native HTTP integration on
+both versions, and each study on the runner its record names. At the root, the workspace manifest anchors the
+repository-wide checks of [KaririCode Devkit](https://github.com/KaririCode-PHP/devkit):
+`composer validate` and `kcode secret:scan`, with Devkit 1.8.0 pinned by its
+SHA-256 in `.github/workflows/devkit-examples.yml`. The specification
+experiments run with `python3 spec-experiments/harness/lab.py check`, as their
+[README](spec-experiments/README.md#running) describes.
 
 ## Security
 
@@ -456,7 +486,7 @@ please do not open a public issue.
 
 Questions and bug reports go to
 [GitHub issues](https://github.com/KaririCode-PHP/examples/issues); pull
-requests must pass the CI gates.
+requests must pass the checks of the projects they touch.
 
 ## License
 
