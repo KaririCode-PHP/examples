@@ -36,6 +36,8 @@ check that would enforce it ([DEVKIT.md](DEVKIT.md)).
 | [SE-19](SE-19-one-concept-one-name/README.md) | Does one type keep one name across the ecosystem? | §15, §16 | 74% named after their type; 98% one name per type | glossary per component |
 | [SE-20](SE-20-abbreviations/README.md) | Which abbreviations does the ecosystem use? | §31 | §31 lists 3.6% of the forms in use | amend the norm |
 | [SE-21](SE-21-test-names/README.md) | How are tests named? | §19 | two styles mixed in 53 of 58 repositories | propose a norm |
+| [SE-22](SE-22-compound-conditions/README.md) | How many conditions are hard to read, and do the budgets see them? | §13, §14 | preregistered | – |
+| [SE-23](SE-23-naming-a-condition/README.md) | What does it cost to give a condition a name? | §13.4, §14 | preregistered | – |
 
 ## What the results say
 
@@ -116,6 +118,7 @@ spec-experiments/
   LITERATURE.md    the review behind the hypotheses
   DEVKIT.md        from a verdict to a check
   NAMING.md        how the specification names things, and the naming study
+  CONDITIONS.md    compound conditions: the rules, the literature, the forms that name them
   harness/         runner, runtime probe, statistics
   tools/           setup of the static-analysis tools of SE-15 and SE-16
   SE-NN-*/         README (hypothesis, rule, method, results, verdict), case.php, data/

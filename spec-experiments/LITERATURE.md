@@ -193,6 +193,28 @@ loop-invariant `array_keys()`) can be proved or rejected with the same protocol
   ubiquitous language of its domain; Meyer's command–query separation is
   already §16.2.
 
+## H. Compound conditions
+
+- **Negations and operators.** With 222 professional programmers, some but not
+  all negations made predicates harder (Ajami et al., 2019). With 205
+  professional developers, expressions with more negations took longer and
+  double negations were especially troublesome (Baron et al., 2024). With 362
+  participants, expressions with `||` were harder than with `&&`, but only when
+  the task was to generalise what the code does rather than trace one input
+  (Baron and Feitelson, 2026).
+- **Confusing patterns.** Atoms of confusion, among them logic used as control
+  flow, raised misreading among 73 programmers in C (Gopstein et al., 2017);
+  in Java, 132 students found the confusing version harder or less readable for
+  10 of 14 atoms (Langhout and Aniche, 2021).
+- **Naming intermediate results.** With 113 subjects, meaningful intermediate
+  variables helped in the hardest function only, and meaningless ones could
+  hurt (Cates et al., 2021).
+- **The metric.** Cognitive complexity counts a sequence of like logical
+  operators once (Campbell, 2018).
+- **Practitioners.** Fowler (2018): *Extract Variable*, *Decompose
+  Conditional*, *Consolidate Conditional Expression*, *Replace Nested
+  Conditional with Guard Clauses*. Evans and Fowler: the Specification pattern.
+
 ## Opportunities and the experiments that test them
 
 | # | Opportunity | Section | Experiment |
@@ -218,6 +240,8 @@ loop-invariant `array_keys()`) can be proved or rejected with the same protocol
 | O19 | One concept, one name across the ecosystem | §15, §16 | SE-19 |
 | O20 | An allow-list of abbreviations grounded in use | §31 | SE-20 |
 | O21 | A naming rule for tests | §19 | SE-21 |
+| O22 | A rule for the shape of one condition | §13, §14 | SE-22 |
+| O23 | The cost of each way to name a condition | §13.4, §14 | SE-23 |
 
 ## References
 
@@ -348,3 +372,28 @@ loop-invariant `array_keys()`) can be proved or rejected with the same protocol
 - Wu, J., Clause, J. (2020). A pattern-based approach to detect and improve
   non-descriptive test names. *Journal of Systems and Software*, 110639.
   https://doi.org/10.1016/j.jss.2020.110639
+
+### Compound conditions (theme H)
+
+- Ajami, S., Woodbridge, Y., Feitelson, D. G. (2019). Syntax, predicates,
+  idioms — what really affects code complexity? *Empirical Software
+  Engineering* 24(1), 287–328 (first at ICPC 2017).
+  https://doi.org/10.1007/s10664-018-9628-3
+- Baron, A., Feitelson, D. G. (2026). Tracing vs. comprehension: on different
+  levels of understanding Boolean expressions. *Empirical Software Engineering*
+  31(3), 79. https://doi.org/10.1007/s10664-026-10818-2
+- Baron, A., Granot, I., Yosef, R., Feitelson, D. G. (2024). Understanding
+  logical expressions with negations: its complicated. *EASE 2024*, 303–312.
+  https://doi.org/10.1145/3661167.3661180
+- Campbell, G. A. (2018). *Cognitive Complexity: a new way of measuring
+  understandability*. SonarSource white paper.
+- Cates, R., Yunik, N., Feitelson, D. G. (2021). Does code structure affect
+  comprehension? On using and naming intermediate variables. *ICPC 2021*,
+  118–126. https://doi.org/10.1109/ICPC52881.2021.00020
+- Evans, E., Fowler, M. Specifications. https://martinfowler.com/apsupp/spec.pdf
+- Fowler, M. (2018). *Refactoring*, 2nd ed. Addison-Wesley.
+- Gopstein, D., Iannacone, J., Yan, Y., DeLong, L., Zhuang, Y., Yeh, M. K.-C.,
+  Cappos, J. (2017). Understanding misunderstandings in source code. *ESEC/FSE
+  2017*.
+- Langhout, C., Aniche, M. (2021). Atoms of confusion in Java. *ICPC 2021*,
+  25–35. https://doi.org/10.1109/ICPC52881.2021.00012
