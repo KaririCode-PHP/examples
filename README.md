@@ -41,6 +41,34 @@ root manifest is a workspace anchor, not an installation for all examples.
 The Field Guide teaches workflows; benchmark fixtures and experimental code
 are evidence, not templates for production.
 
+<details>
+<summary>Directory map</summary>
+
+```text
+examples/
+├── starter/                    a new orders project from the tested kernel
+├── framework-orders/           orders through HttpKernel, the DI container and ARFA
+├── transports/                 one quote over CLI, HTTP, gRPC and GraphQL
+├── optional/                   SSE, WebSocket, escaped HTML and batch import
+├── field-guide/                three domain workflows in SQLite
+├── journal/                    tutorials paired with interactive models
+├── adoption/                   the adoption guide, KC-25
+├── transformer-example/        6 examples · 32 rules
+├── sanitizer-example/          6 examples · 33 rules
+├── validator-example/          6 examples · 57 rules
+├── dotenv-example/             8 examples · the full v4 feature set
+├── classdiscovery-example/     13 examples · every scanner and filter
+├── comparison/                 T-23, paired HTTP comparison
+├── persistent/                 KC-28E and KC-28I, persistent HTTP on loopback
+├── soak/                       KC-28F, ReleaseWorker stability
+├── current-peers/              a matched HTTP screen against current PHP peers
+├── benchmarks/http-capacity/   a complete HTTP application under a fixed budget
+├── results/                    the recorded results, KC-23 to KC-28I
+└── spec-experiments/           23 preregistered tests of the specification's norms
+```
+
+</details>
+
 ## Requirements
 
 - PHP 8.4 or 8.5 and Composer 2, for every project.
