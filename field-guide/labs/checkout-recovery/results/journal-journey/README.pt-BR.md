@@ -12,15 +12,19 @@
 
 Nos cinco cenários por variante verificamos primeira confirmação, perda da resposta pós-commit, queda pré-commit, mudança de intenção e sobreposição de dois processos com barreira. Em todas, a perda da primeira resposta foi comprovada por zero bytes de resposta; a queda pré-commit preservou o estado anterior; mudanças de valor, moeda, pedido e pagamento foram rejeitadas; a sobreposição não gerou segunda aceitação. Nenhuma resposta com código 200 foi tratada como sucesso sem comparar o corpo à linha persistida.
 
-**15 casos observados como previsto, não 15 aprovações para uso.** A reprovação de A no critério de recuperação é o controle negativo esperado. A segunda coleta produziu o mesmo JSONL. O contrato original rodou mais seis casos; no ensaio separado de bloqueio, o concorrente recebeu 503 com `Retry-After: 1`, e a tentativa após o desbloqueio recebeu 200 com estado idêntico. O validador editorial aceitou a ficha e rejeitou quatro mutações (referência inexistente, ciclo, caso sem evidência e arquivo de origem inexistente).
+**15 casos observados como previsto, não 15 aprovações para uso.** A reprovação de A no critério de recuperação é o controle negativo esperado. A segunda coleta produziu o mesmo JSONL. O contrato original rodou mais seis casos; no ensaio separado de bloqueio, o concorrente recebeu 503 com `Retry-After: 1`, e a tentativa após o desbloqueio recebeu 200 com estado idêntico. A validação editorial da ficha não tem log nesta pasta; veja a atualização abaixo.
 
 ## Arquivos de evidência
 
 - `protocolo.sha256` identifica a versão do protocolo local usada pelo executor.
 - `jornada.jsonl` e `jornada-repeticao.jsonl` guardam as duas coletas completas.
-- `regressao.jsonl`, `bloqueio.jsonl` e `validacao.log` são resultados separados.
+- `regressao.jsonl` e `bloqueio.jsonl` são resultados separados.
 - `ambiente.txt` identifica versão, plataforma e hash do lock.
 
 ## Limites
 
 O teste tem um único pedido fictício e um banco SQLite local; o processo é interrompido em barreiras deliberadas, não por perda de energia ou disco. Não mede escala, distribuição, taxa de erro em produção, efeito educacional ou autenticação. A consulta C é pelo operador local com acesso ao arquivo, não um endpoint público com autorização. O registro de saída não equivale a entrega ao broker. O manifesto é PT-BR e não publica páginas no portal. Ensaios com leitores e capacidade continuam identificados como não executados.
+
+## Atualização de 18/12/2026
+
+O `validacao.log` citado na primeira versão deste resultado nunca foi publicado, e o validador do pacote piloto não ficou em nenhum repositório. A validação editorial passou para o repositório Documentation ([KC-JRN-SPEC-001, X03](https://github.com/KaririCode-PHP/documentation/blob/main/docs/journal/KC-JRN-SPEC-001.md)). Os testes de `journal-journey.test.mjs` cobrem os controles negativos sem rede. O prebuild do portal confere a ficha contra a revisão `eeffcab`: arquivos citados, SHA-256 do protocolo e casos observados. O manifesto agora tem EN e PT-BR, e o portal publica os três episódios do checkout. Os dados desta coleta não mudaram.
