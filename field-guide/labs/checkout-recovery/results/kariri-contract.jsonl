@@ -1,0 +1,7 @@
+{"adapter":"kariri","contract_sha256":"72ca9291e9a412367c33de4d624e7d3caede9fa9fe7c6988abbb9f96f08ca5c7","php":"8.4.28","sqlite":"3.46.1"}
+{"case":"P01","result":"pass","status":201,"invalid_first":422,"operator_receipt":"identical"}
+{"case":"P02","result":"pass","barrier":"after_commit_before_ack","http_bytes_before_retry":0,"retry_status":200}
+{"case":"P03","result":"pass","statuses":[201,200]}
+{"case":"P04","result":"pass","statuses":[201,409,409,409,409],"changes":["amount","currency","order","second payment"]}
+{"case":"P05","result":"pass","statuses":[201,200],"barrier_order":["A before_commit","B before_begin while A is paused","reader saw pending state","released both"]}
+{"case":"P06","result":"pass","barrier":"before_commit","http_bytes_before_retry":0,"retry_status":201}

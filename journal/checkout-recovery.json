@@ -1,0 +1,17 @@
+{
+  "key": "checkout-recovery",
+  "meta": {
+    "en": {
+      "title": "Recover a lost checkout receipt without touching stock twice",
+      "deck": "The payment was confirmed, but the HTTP response never arrived. Run a local checkout that returns the same receipt without decrementing stock twice.",
+      "category": "Commerce",
+      "tag": "Idempotency and recovery"
+    },
+    "pt-BR": {
+      "title": "Recupere o recibo do checkout sem baixar o estoque duas vezes",
+      "deck": "O pagamento foi confirmado, mas a resposta HTTP se perdeu. Execute um checkout local que devolve o mesmo recibo sem baixar o estoque duas vezes.",
+      "category": "Comércio",
+      "tag": "Idempotência e recuperação"
+    }
+  }
+}

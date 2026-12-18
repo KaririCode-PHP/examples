@@ -1,0 +1,5 @@
+/vendor/
+/.kcode/
+*.sqlite*
+/adapters/*/vendor/
+/adapters/*/var/
