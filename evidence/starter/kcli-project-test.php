@@ -42,7 +42,7 @@ function verify(bool $condition, string $reason): void
 }
 
 $orders = $work . '/my orders';
-$fieldGuide = $repo . '/field-guide';
+$fieldGuide = dirname($repo) . '/field-guide'; // field-guide stays at the repository root
 passing(command([PHP_BINARY, __DIR__ . '/create.php', $orders, '--profile=quote'], $work));
 $tool = static fn(?string $project, string ...$args): array => command(
     $project === null ? [PHP_BINARY, $binary, ...$args] : [PHP_BINARY, $binary, '--project=' . $project, ...$args],
