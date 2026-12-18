@@ -8,7 +8,7 @@
       "tag": "Idempotency and recovery"
     },
     "pt-BR": {
-      "title": "Recupere o recibo do checkout sem baixar o estoque duas vezes",
+      "title": "Checkout: recupere o recibo sem baixar o estoque duas vezes",
       "deck": "O pagamento foi confirmado, mas a resposta HTTP se perdeu. Execute um checkout local que devolve o mesmo recibo sem baixar o estoque duas vezes.",
       "category": "Comércio",
       "tag": "Idempotência e recuperação"

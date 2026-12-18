@@ -8,7 +8,8 @@ import { english } from './english.mjs'
 
 const allEditions = editions()
 for (const locale of ['en', 'pt-BR']) {
-  for (const { key, deck } of editions(locale)) {
+  for (const { key, title, deck } of editions(locale)) {
+    assert.ok(title.length >= 25 && title.length <= 60, `${locale} ${key}: portal title length`)
     assert.ok(deck.length >= 120 && deck.length <= 155, `${locale} ${key}: description length`)
     const words = deck.trim().split(/\s+/).length
     assert.ok(words >= 20 && words <= 70, `${locale} ${key}: visible introduction length`)
