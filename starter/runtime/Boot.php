@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 use KaririCode\Contract\DI\BindableContainer;
 use KaririCode\Contract\DI\ServiceProvider;
-use KaririCode\DependencyInjection\Compiler\ContainerCompiler;
+use KaririCode\DependencyInjection\Core\Compiler\ContainerCompiler;
 use KaririCode\DependencyInjection\Core\Container;
-use KaririCode\Framework\Application\Application;
-use KaririCode\Framework\Application\BootArtifacts;
-use KaririCode\Framework\Application\BootReport;
+use KaririCode\Framework\Core\Application\Application;
+use KaririCode\Framework\Core\Application\BootArtifacts;
+use KaririCode\Framework\Core\Application\BootReport;
 use KaririCode\Framework\Enum\Environment;
-use KaririCode\Framework\Http\HttpKernel;
+use KaririCode\Framework\Core\Http\HttpKernel;
 
 require_once __DIR__ . '/bootstrap.php';
 require_once __DIR__ . '/Operation.php';
@@ -70,7 +70,7 @@ final class Starter
         }
         $this->config = $config ?? throw new StarterIssue('Missing configuration');
         $settings = Recipes::settings(Recipes::read());
-        $this->access = OrderAccess::configured($settings['auth'] ?? null);
+        $this->access = OrderAccess::configured(new \KaririCode\Http\Core\Factory\HttpFactory(), $settings['auth'] ?? null);
         foreach (['APP_ENV', 'KCODE_ENV'] as $key) {
             if (!in_array(getenv($key), [false, 'local'], true)) {
                 throw new StarterIssue('environment: conflicting or invalid mode. Use local only.');
@@ -220,12 +220,7 @@ final class Starter
     private function digest(string $routes, string $services, string $settings, ?array $files = null): string
     {
         $fingerprint = $this->fingerprint($files);
-        if (class_exists(BootArtifacts::class)) {
-            return (new BootArtifacts($fingerprint, $routes, $services, $settings))->id();
-        }
-        // Keep the published 4.4.0 lock compatible with the Framework boot-v1 vector.
-        return hash('sha256', 'boot-v1' . hash('sha256', $fingerprint)
-            . hash('sha256', $routes) . hash('sha256', $services) . hash('sha256', $settings));
+        return (new BootArtifacts($fingerprint, $routes, $services, $settings))->id();
     }
 
     public function build(): string

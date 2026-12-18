@@ -34,3 +34,12 @@ jobs:
             composer -d "$dir" test
             echo "::endgroup::"
           done
+      - name: Run the root README PHP examples with the pinned DevKit
+        if: matrix.php == '8.4'
+        run: |
+          kcode="$RUNNER_TEMP/kcode-1.9.1.phar"
+          curl --fail --silent --show-error --location --retry 2 --max-time 90 \
+            https://github.com/KaririCode-PHP/devkit/releases/download/v1.9.1/kcode.phar -o "$kcode"
+          printf '%s  %s\n' 'af1dbe384f48608f66f9ab1ede4daa97fa38d9ee409a622127ed3253d8e72e5e' "$kcode" | sha256sum -c -
+          composer dump-autoload --no-plugins --no-scripts --no-interaction
+          php "$kcode" --no-docker docs:examples:run

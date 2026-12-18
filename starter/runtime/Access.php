@@ -2,9 +2,10 @@
 
 declare(strict_types=1);
 
-use KaririCode\Http\Message\Response;
+use Psr\Http\Message\ResponseFactoryInterface;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
+use Psr\Http\Message\StreamFactoryInterface;
 
 final readonly class OrderIdentity
 {
@@ -20,9 +21,9 @@ final readonly class OrderAccess
         'postgres-orders' => ['manager'],
     ];
 
-    public function __construct(private array $identities, private string $ledger, private ?array $roles = null) {}
+    public function __construct(private ResponseFactoryInterface&StreamFactoryInterface $messages, private array $identities, private string $ledger, private ?array $roles = null) {}
 
-    public static function configured(?array $roles = null): ?self
+    public static function configured(ResponseFactoryInterface&StreamFactoryInterface $messages, ?array $roles = null): ?self
     {
         $profile = require __DIR__ . '/access-profile.php';
         if ($profile === 'demo' && $roles !== null) {
@@ -34,10 +35,10 @@ final readonly class OrderAccess
         if ($profile !== 'protected') {
             throw new StarterIssue('Invalid access profile.');
         }
-        return self::protectedAccess($roles);
+        return self::protectedAccess($messages, $roles);
     }
 
-    public static function protectedAccess(?array $roles): self
+    public static function protectedAccess(ResponseFactoryInterface&StreamFactoryInterface $messages, ?array $roles): self
     {
         $directory = getenv('ORDERS_ACCESS_DIR');
         if (!$directory || !str_starts_with($directory, '/')) {
@@ -56,7 +57,7 @@ final readonly class OrderAccess
             }
             $identities[$digest] = new OrderIdentity($record['subject'], $record['memberships']);
         }
-        return new self($identities, $directory . '/quota.json', $roles);
+        return new self($messages, $identities, $directory . '/quota.json', $roles);
     }
 
     public function http(ServerRequestInterface $request, string $operation, Closure $run): ResponseInterface
@@ -107,13 +108,14 @@ final readonly class OrderAccess
             : $run();
     }
 
-    private function deny(int $status, string $title): Response
+    private function deny(int $status, string $title): ResponseInterface
     {
-        return new Response($status, '', ['Content-Type' => 'application/problem+json'],
-            \KaririCode\Http\Message\Stream::fromString(json_encode(compact('status', 'title'), JSON_THROW_ON_ERROR)));
+        return $this->messages->createResponse($status)
+            ->withHeader('Content-Type', 'application/problem+json')
+            ->withBody($this->messages->createStream(json_encode(compact('status', 'title'), JSON_THROW_ON_ERROR)));
     }
 
-    private function limit(string $key, int $max): ?Response
+    private function limit(string $key, int $max): ?ResponseInterface
     {
         $file = fopen($this->ledger, 'c+');
         if (!$file || !flock($file, LOCK_EX)) {

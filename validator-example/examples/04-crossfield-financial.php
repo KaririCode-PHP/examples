@@ -35,7 +35,7 @@ use KaririCode\PropertyInspector\Core\ReflectionPropertyInspector;
 use KaririCode\Validator\Attribute\Validate;
 use KaririCode\Validator\Core\AttributeValidator;
 use KaririCode\Validator\Core\ValidatorEngine;
-use KaririCode\Validator\Result\ValidationResult;
+use KaririCode\Validator\Core\Result\ValidationResult;
 
 // ── DTO ───────────────────────────────────────────────────────────────────────
 

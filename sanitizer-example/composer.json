@@ -5,8 +5,8 @@
     "license": "MIT",
     "require": {
         "php": "^8.4",
-        "kariricode/property-inspector": "^3.0",
-        "kariricode/sanitizer": "^2.2"
+        "kariricode/property-inspector": "^4.1.1",
+        "kariricode/sanitizer": "^3.1"
     },
     "autoload": {
         "psr-4": {

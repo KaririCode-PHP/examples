@@ -9,7 +9,7 @@ use FieldGuide\Sqlite\{Database, ProjectDirectory, SensorLog, Wallet};
 use FieldGuide\Telemetry\{Classify, Journal, Record, Sample, Stream};
 use FieldGuide\Workspace\RenameProject;
 use KaririCode\Framework\Exception\FlowException;
-use KaririCode\Framework\Flow\Flow;
+use KaririCode\Framework\Core\Flow\Flow;
 use KaririCode\Validator\Attribute\Validate;
 
 require __DIR__ . '/../bootstrap.php';

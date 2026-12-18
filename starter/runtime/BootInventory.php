@@ -3,9 +3,10 @@
 declare(strict_types=1);
 
 use KaririCode\Contract\DI\BindableContainer;
-use KaririCode\Framework\Application\Application;
-use KaririCode\Framework\Application\BootReport;
+use KaririCode\Framework\Core\Application\Application;
+use KaririCode\Framework\Core\Application\BootReport;
 use KaririCode\Framework\Enum\Environment;
+use Psr\Clock\ClockInterface;
 
 final class BootInventoryIssue extends LogicException {}
 
@@ -41,7 +42,7 @@ final class BootInventory implements BindableContainer
 
     public function instance(string $abstract, mixed $value): void
     {
-        if (!self::frameworkValue($abstract) || !is_object($value) || $value::class !== $abstract
+        if (!self::frameworkValue($abstract) || !is_object($value) || !($value instanceof $abstract)
             || isset($this->instances[$abstract])) {
             throw new BootInventoryIssue('Unsupported instance registration. Use a runtime factory.');
         }
@@ -57,6 +58,6 @@ final class BootInventory implements BindableContainer
 
     private static function frameworkValue(string $id): bool
     {
-        return in_array($id, [Application::class, Environment::class, BootReport::class], true);
+        return in_array($id, [Application::class, Environment::class, BootReport::class, ClockInterface::class], true);
     }
 }

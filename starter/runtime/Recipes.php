@@ -116,7 +116,7 @@ final class Recipes
             return $plan;
         }
         if (isset($settings['auth'])) {
-            OrderAccess::configured($settings['auth']);
+            OrderAccess::configured(new \KaririCode\Http\Core\Factory\HttpFactory(), $settings['auth']);
         }
         if ($entry !== null && !file_exists(__DIR__ . '/' . $entry['file'])) {
             self::publish($entry['file'], self::content($name, $entry['version']), false);

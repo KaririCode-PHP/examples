@@ -4,20 +4,20 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "e9007966f36a6fff061bc4bf1103bd3f",
+    "content-hash": "34726537bba7ca2b90afd33a3d2b5344",
     "packages": [
         {
             "name": "kariricode/contract",
-            "version": "v2.16.0",
+            "version": "v2.17.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/KaririCode-PHP/contract.git",
-                "reference": "b6bd6005790a77a810baa8f2f5fef16e311803ea"
+                "reference": "570e7d76d03f26b4d051e31ec282c57970e476ce"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/KaririCode-PHP/contract/zipball/b6bd6005790a77a810baa8f2f5fef16e311803ea",
-                "reference": "b6bd6005790a77a810baa8f2f5fef16e311803ea",
+                "url": "https://api.github.com/repos/KaririCode-PHP/contract/zipball/570e7d76d03f26b4d051e31ec282c57970e476ce",
+                "reference": "570e7d76d03f26b4d051e31ec282c57970e476ce",
                 "shasum": ""
             },
             "require": {
@@ -34,7 +34,7 @@
                         "level": 1,
                         "version": "5.0"
                     },
-                    "spec": "4.6.0"
+                    "spec": "4.8.1"
                 },
                 "branch-alias": {
                     "dev-main": "2.x-dev"
@@ -71,21 +71,21 @@
                 "issues": "https://github.com/KaririCode-PHP/contract/issues",
                 "source": "https://github.com/KaririCode-PHP/contract"
             },
-            "time": "2026-12-13T11:47:47+00:00",
-            "published-time": "2026-12-13T11:48:23+00:00"
+            "time": "2026-12-17T17:27:23+00:00",
+            "published-time": "2026-12-17T17:28:35+00:00"
         },
         {
             "name": "kariricode/exception",
-            "version": "v2.1.0",
+            "version": "v2.2.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/KaririCode-PHP/exception.git",
-                "reference": "d1bf667c242352235b1378d443dcf2bff66a464a"
+                "reference": "e557b80c1a4b3cf772e82aff3f8e7450fa1397bf"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/KaririCode-PHP/exception/zipball/d1bf667c242352235b1378d443dcf2bff66a464a",
-                "reference": "d1bf667c242352235b1378d443dcf2bff66a464a",
+                "url": "https://api.github.com/repos/KaririCode-PHP/exception/zipball/e557b80c1a4b3cf772e82aff3f8e7450fa1397bf",
+                "reference": "e557b80c1a4b3cf772e82aff3f8e7450fa1397bf",
                 "shasum": ""
             },
             "require": {
@@ -106,7 +106,7 @@
                         "level": 1,
                         "version": "5.0"
                     },
-                    "spec": "4.6.0",
+                    "spec": "4.8.1",
                     "error-code-range": "EX 1500–1599"
                 },
                 "branch-alias": {
@@ -142,21 +142,21 @@
                 "issues": "https://github.com/KaririCode-PHP/exception/issues",
                 "source": "https://github.com/KaririCode-PHP/exception"
             },
-            "time": "2026-12-12T23:14:15+00:00",
-            "published-time": "2026-12-12T23:21:58+00:00"
+            "time": "2026-12-17T17:27:28+00:00",
+            "published-time": "2026-12-17T17:28:55+00:00"
         },
         {
             "name": "kariricode/property-inspector",
-            "version": "v3.0.0",
+            "version": "v4.1.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/KaririCode-PHP/property-inspector.git",
-                "reference": "cbecec4e63c6cd851da28a7c91dd503beed7f8fe"
+                "reference": "af30ba55e4ad5fe2d82405fabdd624d10049942c"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/KaririCode-PHP/property-inspector/zipball/cbecec4e63c6cd851da28a7c91dd503beed7f8fe",
-                "reference": "cbecec4e63c6cd851da28a7c91dd503beed7f8fe",
+                "url": "https://api.github.com/repos/KaririCode-PHP/property-inspector/zipball/af30ba55e4ad5fe2d82405fabdd624d10049942c",
+                "reference": "af30ba55e4ad5fe2d82405fabdd624d10049942c",
                 "shasum": ""
             },
             "require": {
@@ -174,7 +174,7 @@
                         "level": 1,
                         "version": "5.0"
                     },
-                    "spec": "4.3.3",
+                    "spec": "4.8.1",
                     "error-code-range": "PI-2500–2599"
                 }
             },
@@ -214,21 +214,21 @@
                 "issues": "https://github.com/KaririCode-PHP/property-inspector/issues",
                 "source": "https://github.com/KaririCode-PHP/property-inspector"
             },
-            "time": "2026-11-27T09:49:42+00:00",
-            "published-time": "2026-11-27T09:52:52+00:00"
+            "time": "2026-12-17T18:23:06+00:00",
+            "published-time": "2026-12-17T18:23:34+00:00"
         },
         {
             "name": "kariricode/sanitizer",
-            "version": "v2.2.0",
+            "version": "v3.1.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/KaririCode-PHP/sanitizer.git",
-                "reference": "942382129886d99c6d19dec02ac357952f6fb76a"
+                "reference": "62a8b12c5e110d160cf8c1e7df854e6e91ad3230"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/KaririCode-PHP/sanitizer/zipball/942382129886d99c6d19dec02ac357952f6fb76a",
-                "reference": "942382129886d99c6d19dec02ac357952f6fb76a",
+                "url": "https://api.github.com/repos/KaririCode-PHP/sanitizer/zipball/62a8b12c5e110d160cf8c1e7df854e6e91ad3230",
+                "reference": "62a8b12c5e110d160cf8c1e7df854e6e91ad3230",
                 "shasum": ""
             },
             "require": {
@@ -237,7 +237,7 @@
                 "php": "^8.4"
             },
             "suggest": {
-                "kariricode/property-inspector": "Implements the kariricode/contract PropertyInspector and PropertyChangeApplier that AttributeSanitizer reads #[Sanitize] attributes and writes sanitized copies with (^3.0)"
+                "kariricode/property-inspector": "Implements the kariricode/contract PropertyInspector and PropertyChangeApplier that AttributeSanitizer reads #[Sanitize] attributes and writes sanitized copies with (^4.0)"
             },
             "type": "library",
             "extra": {
@@ -250,11 +250,11 @@
                         "level": 2,
                         "version": "5.0"
                     },
-                    "spec": "4.6.0",
+                    "spec": "4.8.1",
                     "error-code-range": "SAN 3300–3399"
                 },
                 "branch-alias": {
-                    "dev-main": "2.x-dev"
+                    "dev-main": "3.x-dev"
                 }
             },
             "autoload": {
@@ -291,8 +291,8 @@
                 "security": "https://github.com/KaririCode-PHP/sanitizer/security/policy",
                 "source": "https://github.com/KaririCode-PHP/sanitizer"
             },
-            "time": "2026-12-12T21:16:49+00:00",
-            "published-time": "2026-12-12T21:23:49+00:00"
+            "time": "2026-12-17T22:50:26+00:00",
+            "published-time": "2026-12-17T22:51:19+00:00"
         }
     ],
     "packages-dev": [],

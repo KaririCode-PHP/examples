@@ -8,7 +8,7 @@ use BootInventory;
 use FieldGuide\Arfa\Decision;
 use FieldGuide\Sqlite\Database;
 use KaririCode\DependencyInjection\Core\Container;
-use KaririCode\Framework\Application\{Application, BootReport};
+use KaririCode\Framework\Core\Application\{Application, BootReport};
 use KaririCode\Framework\Enum\Environment;
 
 final readonly class Runtime
