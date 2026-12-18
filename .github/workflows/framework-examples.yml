@@ -8,9 +8,9 @@ permissions:
   contents: read
 
 env:
-  # kariricode/cli with kcli new and make:flow (KaririCode-PHP/cli#18).
+  # kariricode/cli with kcli new, make:flow, add and remove (KaririCode-PHP/cli#18, #19).
   # Move to the 5.1.0 tag once it is released.
-  KCLI_REF: a114e32116a2ee79623fa4cadfb71608593ed6f5
+  KCLI_REF: 9bc39477b8cc8cf665af3ca885b7e86c10fd3754
 
 jobs:
   example:
@@ -54,6 +54,9 @@ jobs:
           printf '%s  %s\n' 'af1dbe384f48608f66f9ab1ede4daa97fa38d9ee409a622127ed3253d8e72e5e' "$kcode" | sha256sum -c -
           php "$kcode" --no-docker init
           php "$kcode" --no-docker quality
+      - name: Run a flow through the console entry
+        working-directory: ${{ matrix.example }}
+        run: php bin/console subscribe maria@example.com Maria | grep --quiet '"email":"maria@example.com"'
       - name: Answer the health check over HTTP
         working-directory: ${{ matrix.example }}
         run: |

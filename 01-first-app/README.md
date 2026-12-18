@@ -47,8 +47,22 @@ composer test
 | `config/routes.php`, `config/commands.php` | Which edges the application serves |
 | `config/http.php` | The HTTP pipeline: Problem Details, then the router |
 | `public/index.php`, `bin/console` | The HTTP and console entries |
+| `config/container.php`, `config/packages/` | The services: `.env`, then one file per package that kcli add installed |
 | `tests/Flow/SubscribeFlowTest.php` | The flow and both edges, on the real packages |
 | `tests/ApplicationTest.php` | The whole HTTP pipeline: health check and 404 |
+
+## Add a package
+
+```bash
+kcli add orm
+php bin/console make:migration "Create the users table"
+php bin/console migrate
+```
+
+`kcli add` installs the package with Composer and applies its recipe: here
+`config/packages/orm.php`, the `database/migrations` and `var` directories,
+and the database variables in `.env.example`. `kariricode.lock` records
+what it wrote; `kcli remove orm` takes it back out.
 
 ## Add a flow
 
