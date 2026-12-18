@@ -151,6 +151,7 @@ ${story.interactive ? `<script defer src="${assets}svg.min.js"></script><script 
 <h1>${escape(story.title)}</h1><p>${escape(story.deck)}</p>
 ${story.lab ? `<a class="run-link" href="#executar-exemplo">${t('Run this example', 'Execute este exemplo')}</a>` : ''}
 ${story.key === 'checkout' ? `<p class="challenge">${t('The purchase was committed, but the response never arrived. Before you play, what do you expect on the retry?', 'A compra foi gravada, mas a resposta não chegou. Antes de apertar Play, o que você espera da segunda tentativa?')}</p>` : ''}
+${story.episodeId ? `<p class="challenge" data-journal-episode="${escape(story.episodeId)}">${escape(story.prompt)}</p>` : ''}
 ${story.interactive ? `<p class="scene-scope">${escape(story.scope)}</p>` : ''}
 </div>
 ${diagram}

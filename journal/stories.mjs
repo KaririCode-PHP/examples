@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { compile } from './visualizer/index.mjs'
+import { hydrateCheckoutEvidence } from './checkout-journey-evidence.mjs'
 
 const readJson = (file) => JSON.parse(readFileSync(new URL(file, import.meta.url), 'utf8'))
 const difficulties = new Set(['introductory', 'intermediate', 'advanced'])
@@ -23,7 +24,15 @@ export function validateEditions(entries) {
   return entries
 }
 
-export function editions(locale = 'en', entries = readJson('editions.json'), loadSpec = (key) => readJson(key + '.json')) {
+function loadEdition(key) {
+  const spec = readJson(key + '.json')
+  if (key !== 'checkout-recovery') return spec
+  return hydrateCheckoutEvidence(spec, readFileSync(new URL(
+    '../field-guide/labs/checkout-recovery/results/journal-journey/jornada.jsonl', import.meta.url,
+  ), 'utf8'))
+}
+
+export function editions(locale = 'en', entries = readJson('editions.json'), loadSpec = loadEdition) {
   if (!['en', 'pt-BR'].includes(locale)) throw Error('Unsupported Journal locale: ' + locale)
   return validateEditions(entries).map((entry, i) => {
     const spec = loadSpec(entry.key)
@@ -33,9 +42,11 @@ export function editions(locale = 'en', entries = readJson('editions.json'), loa
       (entry.interactive && (typeof meta.scope !== 'string' || !meta.scope.trim()))) {
       throw Error('Incomplete Journal metadata: ' + entry.key + ' (' + locale + ')')
     }
-    const { title, deck, category, tag, scope } = meta
+    if (entry.episodeId && (!slug.test(entry.episodeId) || !entry.interactive ||
+      typeof meta.prompt !== 'string' || !meta.prompt.trim())) throw Error('Invalid decision episode: ' + entry.key)
+    const { title, deck, category, tag, scope, prompt } = meta
     return {
-      ...entry, title, deck, category, tag, scope,
+      ...entry, title, deck, category, tag, scope, prompt,
       file: i ? entry.key + '.html' : 'index.html',
       ...(entry.interactive ? compile(spec, locale) : {}),
     }

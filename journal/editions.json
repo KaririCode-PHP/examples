@@ -1,6 +1,48 @@
 [
-  {"key":"checkout","featured":true,"interactive":true,"lab":true,"difficulty":"introductory","related":["telemetry","workspace","checkout-recovery"]},
-  {"key":"telemetry","featured":false,"interactive":true,"lab":true,"difficulty":"intermediate","related":["workspace","checkout"]},
-  {"key":"workspace","featured":false,"interactive":true,"lab":true,"difficulty":"intermediate","related":["checkout","telemetry"]},
-  {"key":"checkout-recovery","featured":true,"interactive":false,"lab":false,"difficulty":"intermediate","related":["checkout","telemetry"]}
+  {
+    "key": "checkout",
+    "featured": true,
+    "interactive": true,
+    "lab": true,
+    "difficulty": "introductory",
+    "related": [
+      "telemetry",
+      "workspace",
+      "checkout-recovery"
+    ]
+  },
+  {
+    "key": "telemetry",
+    "featured": false,
+    "interactive": true,
+    "lab": true,
+    "difficulty": "intermediate",
+    "related": [
+      "workspace",
+      "checkout"
+    ]
+  },
+  {
+    "key": "workspace",
+    "featured": false,
+    "interactive": true,
+    "lab": true,
+    "difficulty": "intermediate",
+    "related": [
+      "checkout",
+      "telemetry"
+    ]
+  },
+  {
+    "key": "checkout-recovery",
+    "featured": true,
+    "interactive": true,
+    "lab": false,
+    "difficulty": "intermediate",
+    "related": [
+      "checkout",
+      "telemetry"
+    ],
+    "episodeId": "resposta-perdida"
+  }
 ]
