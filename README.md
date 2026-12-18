@@ -27,39 +27,19 @@ runs alone, and its guide says what it proves and what it does not.
 
 ## Overview
 
-| Goal | Start here |
-| --- | --- |
-| Run a first application | [Create a local orders project](#usage) |
-| Follow a request through the framework | [Orders and attribute-driven preparation](framework-orders/README.md) |
-| Compare one quote across protocols | [CLI, HTTP, gRPC and GraphQL](transports/README.md) |
-| Stream events or resume a file import | [SSE, WebSocket, escaped HTML and batch](optional/README.md) |
-| Learn a domain workflow | [Field guide](#field-guide) and [Engineering Journal](journal/README.md) |
-| Learn one library | [39 scripts across five packages](#library-examples) |
-| Adopt the framework in a project | [Adoption guide](adoption/README.md), in English and Portuguese |
-| Inspect the evidence behind a claim | [Benchmarks, reviews and experiments](#evidence) |
+Choose by what you want to accomplish, not by directory name.
 
-```text
-examples/
-├── starter/                    a new orders project from the tested kernel
-├── framework-orders/           orders through HttpKernel, the DI container and ARFA
-├── transports/                 one quote over CLI, HTTP, gRPC and GraphQL
-├── optional/                   SSE, WebSocket, escaped HTML and batch import
-├── field-guide/                three domain workflows in SQLite
-├── journal/                    tutorials paired with interactive models
-├── adoption/                   the adoption guide, KC-25
-├── transformer-example/        6 examples · 32 rules
-├── sanitizer-example/          6 examples · 33 rules
-├── validator-example/          6 examples · 57 rules
-├── dotenv-example/             8 examples · the full v4 feature set
-├── classdiscovery-example/     13 examples · every scanner and filter
-├── comparison/                 T-23, paired HTTP comparison
-├── persistent/                 KC-28E and KC-28I, persistent HTTP on loopback
-├── soak/                       KC-28F, ReleaseWorker stability
-├── current-peers/              a matched HTTP screen against current PHP peers
-├── benchmarks/http-capacity/   a complete HTTP application under a fixed budget
-├── results/                    the recorded results, KC-23 to KC-28I
-└── spec-experiments/           23 preregistered tests of the specification's norms
-```
+| Path | Start here | Next step |
+| --- | --- | --- |
+| **Start a project** | [Create and run a local Orders app](#usage) | [Adoption guide](adoption/README.md) |
+| **Solve a business problem** | [Field Guide: checkout, telemetry and workspace](#field-guide) | [Engineering Journal](journal/README.md) |
+| **Learn an integration or library** | [Framework and transport examples](#framework-examples) | [Individual library examples](#library-examples) |
+| **Check a technical claim** | [Benchmarks, reviews and experiments](#evidence) | Read the scenario, version and raw evidence before comparing numbers. |
+
+Start with one example. Use the README and Composer lock in its directory; the
+root manifest is a workspace anchor, not an installation for all examples.
+The Field Guide teaches workflows; benchmark fixtures and experimental code
+are evidence, not templates for production.
 
 ## Requirements
 
