@@ -1,0 +1,23 @@
+{
+    "name": "kariricode-examples/checkout-recovery-pilot",
+    "description": "Recover a confirmed checkout after an unanswered request",
+    "type": "project",
+    "license": "MIT",
+    "require": {
+        "php": "^8.4",
+        "ext-pdo_sqlite": "*",
+        "kariricode/framework": "^6.1",
+        "kariricode/dependency-injection": "^5.1",
+        "kariricode/property-inspector": "^4.1.1",
+        "kariricode/sanitizer": "^3.1",
+        "kariricode/validator": "^4.1",
+        "kariricode/transformer": "^4.1",
+        "kariricode/http": "^6.0.1",
+        "kariricode/exception": "^2.2.1"
+    },
+    "scripts": {
+        "test": [
+            "@php tests/run.php"
+        ]
+    }
+}

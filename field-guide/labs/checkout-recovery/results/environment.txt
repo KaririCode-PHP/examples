@@ -1,0 +1,5 @@
+PHP: 8.4.28
+SQLite: 3.46.1
+System: Linux 6.18.64 x86_64
+CPU affinity for trial: Cpus_allowed_list:	0
+model name	: AMD EPYC 9V74 80-Core Processor
