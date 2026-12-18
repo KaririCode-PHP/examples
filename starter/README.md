@@ -119,8 +119,7 @@ definitions and the public environment, locale, provider list and required
 adapters. Keep secrets in runtime bindings. Access control reads live
 credentials. Each new process rejects changed inputs until rebuilt. Restart
 workers on release changes. Compiled actions load on first dispatch.
-The published Framework 4.4.0 lock uses the compatible digest calculation
-until the native BootArtifacts class is available.
+The published Framework 6.1 lock provides the boot-v1 digest through its native BootArtifacts class.
 
 Use the digest printed by a trusted local build. Compiled mode verifies the route map, settings and DI source against this digest before loading definitions. It checks the PHP version, source, Composer files and locale on each boot. It restores OrdersProvider factories at runtime. Keep build/ private and read-only while serving. Stop the server and unset APP_BUILD to return to dynamic mode. To roll back, restore the matching code, dependencies and build directory together and select the previous digest. Rebuild in a clean tree if files are damaged. No performance improvement is assumed for this small demo.
 
@@ -250,7 +249,7 @@ require "ReleaseWorker.php";
 $worker = ReleaseWorker::activate();
 try {
     for ($i = 0; $i < 3; ++$i) {
-        $request = new KaririCode\Http\Message\ServerRequest("GET", "/health");
+        $request = new KaririCode\Http\Core\Message\ServerRequest("GET", "/health");
         echo $worker->handle($request)->getBody(), PHP_EOL;
     }
 } finally {

@@ -2,8 +2,8 @@
 
 declare(strict_types=1);
 
-use KaririCode\Framework\Flow\Flow;
-use KaririCode\Framework\Preparation\Preparation;
+use KaririCode\Framework\Core\Flow\Flow;
+use KaririCode\Framework\Core\Preparation\Preparation;
 
 require __DIR__ . '/vendor/autoload.php';
 require __DIR__ . '/quote.php';

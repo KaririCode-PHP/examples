@@ -23,7 +23,7 @@ final readonly class MessageQuote
 function authorizedQuote(string $authorization, string $tenant, array $input): array
 {
     // Reload the identity registry on every message so revocation takes effect.
-    $access = OrderAccess::configured(['buyer', 'manager']);
+    $access = OrderAccess::configured(new \KaririCode\Http\Factory\HttpFactory(), ['buyer', 'manager']);
     $result = $access->transport($authorization, $tenant, (new MessageQuote($input))->handle(...));
     return $result->getStatusCode() === 200
         ? json_decode((string) $result->getBody(), true, flags: JSON_THROW_ON_ERROR)

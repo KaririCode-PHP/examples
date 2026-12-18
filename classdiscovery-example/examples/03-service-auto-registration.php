@@ -3,8 +3,8 @@
 declare(strict_types=1);
 
 use KaririCode\ClassDiscovery\Example\Attribute\Service;
-use KaririCode\ClassDiscovery\Filter\AttributeFilter;
-use KaririCode\ClassDiscovery\Scanner\ReflectionScanner;
+use KaririCode\ClassDiscovery\Core\Filter\AttributeFilter;
+use KaririCode\ClassDiscovery\Core\Scanner\ReflectionScanner;
 use KaririCode\DependencyInjection\Core\Container;
 
 require __DIR__ . '/../vendor/autoload.php';

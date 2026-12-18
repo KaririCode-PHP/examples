@@ -26,10 +26,10 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../vendor/autoload.php';
 
-use KaririCode\ClassDiscovery\Cache\ChainCacheStrategy;
-use KaririCode\ClassDiscovery\Cache\FileCacheStrategy;
-use KaririCode\ClassDiscovery\Cache\MemoryCacheStrategy;
-use KaririCode\ClassDiscovery\Scanner\FileScanner;
+use KaririCode\ClassDiscovery\Core\Cache\ChainCacheStrategy;
+use KaririCode\ClassDiscovery\Core\Cache\FileCacheStrategy;
+use KaririCode\ClassDiscovery\Core\Cache\MemoryCacheStrategy;
+use KaririCode\ClassDiscovery\Core\Scanner\FileScanner;
 
 echo "\n";
 echo "╔══════════════════════════════════════════════════════════╗\n";

@@ -8,7 +8,7 @@ use FieldGuide\Sqlite\{Database, ProjectDirectory, SensorLog, Wallet};
 use FieldGuide\Telemetry\{Classify, Record};
 use FieldGuide\Workspace\RenameProject;
 use KaririCode\Framework\Exception\FlowException;
-use KaririCode\Framework\Flow\Flow;
+use KaririCode\Framework\Core\Flow\Flow;
 
 /** SQLite counts completed statements even when their transaction rolls back. */
 function expectBusy(PDO $connection, Flow $flow, array $input, int $writes): void

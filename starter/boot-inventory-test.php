@@ -5,9 +5,10 @@ declare(strict_types=1);
 use KaririCode\Contract\DI\BindableContainer;
 use KaririCode\Contract\DI\ServiceProvider;
 use KaririCode\DependencyInjection\Core\Container;
-use KaririCode\Framework\Application\Application;
+use KaririCode\Framework\Core\Application\Application;
 use KaririCode\Framework\Enum\Environment;
 use KaririCode\Framework\Exception\ProviderException;
+use Psr\Clock\ClockInterface;
 
 final class TelemetryJournal
 {
@@ -62,6 +63,9 @@ function verifyBootInventory(string $directory): void
     checkJourney($result->providers === [TelemetryIngestion::class, TelemetryStorage::class], 'Telemetry report must come from the Framework.');
     checkJourney($inventory->bindings() === [TelemetryJournal::class => [TelemetryJournal::class, true]], 'Telemetry inventory must contain only real declarations.');
     checkJourney($inventory->get(TelemetryJournal::class)->events === ['ingestion.ready'], 'The earlier provider must resolve the later binding after registration.');
+
+    $clock = $inventory->get(ClockInterface::class);
+    checkJourney($clock instanceof ClockInterface && $clock === $inventory->get(ClockInterface::class), 'The framework clock must be shared and must not appear in the project binding inventory.');
 
     $premature = new EarlyTelemetryResolution();
     try {

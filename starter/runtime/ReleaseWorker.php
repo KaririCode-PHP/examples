@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use KaririCode\Framework\Http\HttpKernel;
+use KaririCode\Framework\Core\Http\HttpKernel;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 
@@ -126,7 +126,7 @@ final class ReleaseWorker
             if (self::environment() !== $this->environment) {
                 throw new StarterIssue('Release environment changed.');
             }
-            $access = $this->protected ? OrderAccess::protectedAccess($this->roles) : null;
+            $access = $this->protected ? OrderAccess::protectedAccess(new \KaririCode\Http\Core\Factory\HttpFactory(), $this->roles) : null;
             $locale = $this->locale;
             $kernel = new HttpKernel(new OperationRouter(new Orders(), new QuoteTransport(),
                 $this->resolve(...), static fn(?string $language): string => $language ?? $locale,

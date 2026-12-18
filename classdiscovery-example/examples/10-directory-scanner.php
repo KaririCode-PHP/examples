@@ -30,7 +30,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/../vendor/autoload.php';
 
 use KaririCode\ClassDiscovery\Exception\ScanLimitExceededException;
-use KaririCode\ClassDiscovery\Scanner\DirectoryScanner;
+use KaririCode\ClassDiscovery\Core\Scanner\DirectoryScanner;
 
 echo "\n";
 echo "╔══════════════════════════════════════════════════════════╗\n";

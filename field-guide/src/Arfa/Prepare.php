@@ -6,7 +6,7 @@ namespace FieldGuide\Arfa;
 
 use Closure;
 use KaririCode\Contract\Result\ValidationResult;
-use KaririCode\Framework\Preparation\{Preparation, PreparationError};
+use KaririCode\Framework\Core\Preparation\{Preparation, PreparationError};
 use KaririCode\PropertyInspector\Core\{ReflectionChangeApplier, ReflectionPropertyInspector};
 use KaririCode\Sanitizer\Core\{AttributeSanitizer, SanitizerEngine};
 use KaririCode\Transformer\Core\{AttributeTransformer, TransformerEngine};

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use KaririCode\Http\Message\Response;
+use KaririCode\Http\Core\Message\Response;
 
 final class StaleOrder extends RuntimeException {}
 
@@ -55,7 +55,7 @@ final class TenantOrders
             });
         } catch (StaleOrder) {
             return new Response(409, '', ['Content-Type' => 'application/problem+json'],
-                \KaririCode\Http\Message\Stream::fromString('{"status":409,"title":"Order conflict"}'));
+                \KaririCode\Http\Core\Message\Stream::fromString('{"status":409,"title":"Order conflict"}'));
         }
         unset($this->cache[$tenant][$id]);
         return new Response(204);
