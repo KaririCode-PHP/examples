@@ -98,6 +98,7 @@ for (const locale of ['en', 'pt-BR']) {
     })
     const article = renderer.parse(
       articleText
+        .replaceAll('{{examples-revision}}', revision)
         .replaceAll('](../', '](' + guide)
         .replace(/\]\(([a-z0-9-]+)\.md\)/g, (_, key) => {
           const target = stories.find((item) => item.key === key)

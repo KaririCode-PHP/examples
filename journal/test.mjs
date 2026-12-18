@@ -39,6 +39,22 @@ for (const key of labs) {
   }
 }
 
+const recoverySnippets = []
+for (const locale of ['en','pt-BR']) {
+  const md = await readFile(`articles/${locale.toLowerCase()}/checkout-recovery.md`, 'utf8')
+  recoverySnippets.push([...md.matchAll(/^```sh\n[\s\S]*?^```$/gm)].map(([block]) => block))
+  const prefix = locale === 'en' ? '' : 'pt-br/'
+  const page = await readFile(`dist/${prefix}checkout-recovery.html`, 'utf8')
+  assert.match(page, /git checkout --detach [a-f0-9]{40}/)
+  assert.ok(!page.includes('{{examples-revision}}'))
+  assert.ok(page.includes('/field-guide/labs/checkout-recovery/src/Checkout.php'))
+  assert.match(page, /href="index.html">/)
+  assert.ok(page.includes('php tests/busy.php kariri'))
+  assert.doesNotMatch(page, /id="story"|id="diagram"/)
+}
+assert.equal(recoverySnippets[0].length, 3)
+assert.deepEqual(...recoverySnippets)
+
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH })
 try {
   for (const width of [1280, 390]) {
