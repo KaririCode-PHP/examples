@@ -20,7 +20,21 @@ export function hydrateCheckoutEvidence(spec, raw) {
     b.operator_lookup !== false || c.operator_lookup !== true) {
     throw Error('Checkout recovery claims no longer match the observations')
   }
+  const step = (name) => {
+    const candidates = rows.filter(row => row.variant === 'B' && row.case === name)
+    if (candidates.length !== 1 || candidates[0].status !== 'observed_as_expected' ||
+      candidates[0].final_stock !== 3 || candidates[0].receipts !== 1 || candidates[0].outbox !== 1) {
+      throw Error('Missing or changed checkout case: ' + name)
+    }
+    return candidates[0]
+  }
+  const normal = step('normal'), before = step('before_commit'), changed = step('different_intent')
+  if (normal.http?.join(',') !== '201' || normal.stock_before !== 5 ||
+    before.http_retry !== 201 || before.initial_response_bytes !== 0 || before.barrier !== 'before_commit' ||
+    changed.http?.join(',') !== '201,409,409,409,409') throw Error('Checkout transition claims changed')
   const resolved = JSON.stringify(spec)
+    .replaceAll('{{status:created}}', String(normal.http[0]))
+    .replaceAll('{{status:conflict}}', String(changed.http[1]))
     .replaceAll('{{status:reject}}', String(a.http_retry))
     .replaceAll('{{status:replay}}', String(b.http_retry))
   return JSON.parse(resolved)

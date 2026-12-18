@@ -6,6 +6,12 @@ the surrounding transport. English opens by default, and the PT-BR
 switch preserves the article you are reading. The Documentation portal
 renders the catalog and assets from a pinned Examples revision.
 
+## Editorial admission
+
+Follow [KC-JRN-SPEC-001](https://github.com/KaririCode-PHP/documentation/blob/main/docs/journal/KC-JRN-SPEC-001.md) for new and changed editions. Each episode introduces the business rule, invites a prediction, shows the verified behavior, links runnable code and evidence, and states what would change the recommendation. Identify any alternatives that were not implemented or measured. A diagram is not evidence of network behavior, latency, or runtime guarantees.
+
+Each edition needs a stable, unique `episodeId` and bilingual predictions in `meta.prompt`. Coordinate the corresponding journey entry in Documentation. The Journal test checks the current catalog; the portal build rejects unknown, duplicated or untranslated episodes.
+
 ## Add an edition
 
 1. Add a stable key to [editions.json](editions.json) and a JSON file with the same key.

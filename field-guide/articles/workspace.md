@@ -96,3 +96,9 @@ acesso de um banco compartilhado precisam de validação própria antes de
 uma implantação.
 
 [Voltar ao guia](../README.md)
+
+## Decida quando a segunda edição pode gravar
+
+A regra mais simples seria deixar a última gravação ganhar. Não a medimos aqui: isso não protege a edição anterior. O desenho testado confere versão e autorização junto da escrita. A [suíte](../tests/run.php) verifica que uma versão antiga não sobrescreve a nova e que a revogação impede a escrita. O diagrama representa a disputa; não prova comportamento distribuído.
+
+Se o produto realmente exigir edição colaborativa de campos independentes, um conflito da versão inteira pode ser incômodo. Que mudanças o negócio permitiria combinar automaticamente? Não remova a verificação de autorização para facilitar a edição.

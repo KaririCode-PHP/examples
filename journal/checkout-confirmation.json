@@ -1,0 +1,167 @@
+{
+  "key": "checkout-confirmation",
+  "version": 1,
+  "scopeNote": "checkout-retry-observations-v1",
+  "meta": {
+    "en": {
+      "title": "When can you issue a checkout receipt?",
+      "deck": "Follow a confirmed payment through storage, then interrupt it before the commit. See which facts are safe to return to the caller.",
+      "category": "Commerce",
+      "tag": "Checkout journey",
+      "scope": "The diagram models a process failure in the local PHP and SQLite lab. It does not run PHP in your browser or measure speed.",
+      "prompt": "Would you issue the receipt as soon as you see the confirmation, or after the write commits?"
+    },
+    "pt-BR": {
+      "title": "Quando emitir o recibo de um pedido?",
+      "deck": "Acompanhe um pagamento confirmado até a gravação e provoque uma queda antes do commit. Veja quais informações já podem ser devolvidas ao cliente.",
+      "category": "Comércio",
+      "tag": "Jornada do checkout",
+      "scope": "O diagrama representa uma falha de processo no laboratório local em PHP e SQLite. Não roda PHP no navegador nem mede velocidade.",
+      "prompt": "Você emitiria o recibo quando a confirmação chega ou só depois que a gravação é confirmada?"
+    }
+  },
+  "nodes": {
+    "caller": {
+      "type": "client",
+      "en": [
+        "Client",
+        "Payment confirmation",
+        "An existing payment is confirmed. The client may resend the message if a reply is lost."
+      ],
+      "pt-BR": [
+        "Cliente",
+        "Confirmação de pagamento",
+        "Um pagamento existente foi confirmado. Se a resposta se perder, o cliente pode reenviar a mensagem."
+      ]
+    },
+    "api": {
+      "type": "server",
+      "en": [
+        "KaririCode API",
+        "HTTP entry point",
+        "The Framework dispatches the request. The checkout code decides how to handle the operation."
+      ],
+      "pt-BR": [
+        "API KaririCode",
+        "Entrada HTTP",
+        "O Framework encaminha a requisição. O código do checkout decide como tratar a operação."
+      ]
+    },
+    "sqlite": {
+      "type": "database",
+      "en": [
+        "SQLite",
+        "Durable state",
+        "The order, stock, receipt and outbox row share one transaction. No broker delivery is shown."
+      ],
+      "pt-BR": [
+        "SQLite",
+        "Estado gravado",
+        "Pedido, estoque, recibo e registro de saída compartilham uma transação. Não há entrega a um broker."
+      ]
+    }
+  },
+  "events": {
+    "confirm": {
+      "from": "caller",
+      "to": "api",
+      "kind": "request",
+      "en": [
+        "POST /confirmations",
+        "Send the confirmation",
+        "One order, two units and R$25.00. No payment is charged by this example."
+      ],
+      "pt-BR": [
+        "POST /confirmations",
+        "Enviar a confirmação",
+        "Um pedido, duas unidades e R$ 25,00. Este exemplo não realiza cobrança."
+      ]
+    },
+    "commit": {
+      "from": "api",
+      "to": "sqlite",
+      "kind": "request",
+      "en": [
+        "Commit",
+        "Record the order and receipt",
+        "Stock goes from 5 to 3. One receipt and one outbox row become durable."
+      ],
+      "pt-BR": [
+        "Commit",
+        "Gravar o pedido e o recibo",
+        "O estoque vai de 5 para 3. Um recibo e um registro de saída ficam gravados."
+      ]
+    },
+    "created": {
+      "from": "api",
+      "to": "caller",
+      "kind": "return",
+      "en": [
+        "HTTP {{status:created}}",
+        "Send the first receipt",
+        "Return a receipt only after the order, stock change, receipt and outbox row are durable."
+      ],
+      "pt-BR": [
+        "HTTP {{status:created}}",
+        "Enviar o primeiro recibo",
+        "Devolva o recibo somente depois de gravar o pedido, a baixa, o recibo e o registro de saída."
+      ]
+    },
+    "rollback": {
+      "from": "api",
+      "to": "sqlite",
+      "kind": "lost",
+      "en": [
+        "0 HTTP bytes",
+        "Stop before commit",
+        "The process stops before commit. Stock stays at 5; neither a receipt nor an outbox row survives."
+      ],
+      "pt-BR": [
+        "0 bytes HTTP",
+        "Parar antes do commit",
+        "O processo cai antes do commit. O estoque fica em 5; não sobra recibo nem registro de saída."
+      ]
+    },
+    "retry": {
+      "from": "caller",
+      "to": "api",
+      "kind": "request",
+      "en": [
+        "POST /confirmations again",
+        "Retry the same payment",
+        "The delivery ID may change; the payment and its details are the same."
+      ],
+      "pt-BR": [
+        "Novo POST /confirmations",
+        "Repetir o mesmo pagamento",
+        "O ID da entrega pode mudar; o pagamento e seus dados são os mesmos."
+      ]
+    }
+  },
+  "scenarios": [
+    {
+      "name": {
+        "en": "Normal confirmation",
+        "pt-BR": "Confirmação normal"
+      },
+      "steps": [
+        "confirm",
+        "commit",
+        "created"
+      ]
+    },
+    {
+      "name": {
+        "en": "Process stops before commit",
+        "pt-BR": "Queda antes do commit"
+      },
+      "steps": [
+        "confirm",
+        "rollback",
+        "retry",
+        "commit",
+        "created"
+      ]
+    }
+  ]
+}

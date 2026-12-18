@@ -9,7 +9,8 @@
       "telemetry",
       "workspace",
       "checkout-recovery"
-    ]
+    ],
+    "episodeId": "compra-sem-duplicata"
   },
   {
     "key": "telemetry",
@@ -20,7 +21,8 @@
     "related": [
       "workspace",
       "checkout"
-    ]
+    ],
+    "episodeId": "preservar-sequencia"
   },
   {
     "key": "workspace",
@@ -31,7 +33,8 @@
     "related": [
       "checkout",
       "telemetry"
-    ]
+    ],
+    "episodeId": "editar-sem-sobrescrever"
   },
   {
     "key": "checkout-recovery",
@@ -44,5 +47,29 @@
       "telemetry"
     ],
     "episodeId": "resposta-perdida"
+  },
+  {
+    "key": "checkout-confirmation",
+    "featured": false,
+    "interactive": true,
+    "lab": false,
+    "difficulty": "introductory",
+    "related": [
+      "checkout-recovery",
+      "checkout-conflict"
+    ],
+    "episodeId": "confirmacao"
+  },
+  {
+    "key": "checkout-conflict",
+    "featured": false,
+    "interactive": true,
+    "lab": false,
+    "difficulty": "intermediate",
+    "related": [
+      "checkout-confirmation",
+      "checkout-recovery"
+    ],
+    "episodeId": "conflito"
   }
 ]

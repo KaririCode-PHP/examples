@@ -30,3 +30,9 @@ Change reading 3 to 790. The last line now emits a second alert. Without recover
 The store remembers the latest sample per device. A different temperature at the current sequence conflicts. Older samples return `stale` without historical comparison. Recovery requires replay support. A counter reset requires a new device epoch. The application owns transport, alert dispatch and retention.
 
 [Next · Two companies, one project ID](workspace.md)
+
+## Decide what the cursor promises
+
+Using the highest number received is simpler but can hide a missing reading; we did not measure that design. If the cursor must represent contiguous stored readings, use the behavior verified here: leave it before the gap, accept the missing reading, then accept the next one on redelivery. The [suite](../tests/run.php) also verifies that replay does not raise another alert. Actual broker delivery is not part of the test.
+
+If the device never sends the missing reading again, keeping the gap open may prevent progress. Would your business wait, record the explicit gap, or discard it after a deadline? Do not silently advance while promising completeness.

@@ -8,6 +8,21 @@ import { editions, validateEditions } from './stories.mjs'
 import { english } from './english.mjs'
 
 const allEditions = editions()
+assert.equal(new Set(allEditions.map(e => e.episodeId)).size, allEditions.length,
+  'each published edition needs a unique KC-JRN-SPEC-001 episode ID')
+for (const locale of ['en', 'pt-BR']) {
+  for (const entry of editions(locale)) {
+    assert.ok(entry.episodeId && entry.prompt && entry.scope && entry.interactive,
+      'each current edition needs a localized prediction, bounded scope and a flow: ' + entry.key)
+  }
+  const cases = Object.fromEntries(editions(locale).map(e => [e.key, Object.values(e.cases)]))
+  const [normal, interrupted] = cases['checkout-confirmation']
+  assert.equal(normal.at(-1)[2], 'HTTP 201')
+  assert.equal(interrupted[1][2], locale === 'en' ? '0 HTTP bytes' : '0 bytes HTTP')
+  const [repeat, changed] = cases['checkout-conflict']
+  assert.equal(repeat.at(-1)[2], 'HTTP 200')
+  assert.equal(changed.at(-1)[2], 'HTTP 409')
+}
 for (const locale of ['en', 'pt-BR']) {
   for (const { key, title, deck } of editions(locale)) {
     assert.ok(title.length >= 25 && title.length <= 60, `${locale} ${key}: portal title length`)
