@@ -18,10 +18,12 @@ final class ConfirmationEndpoint
 
         $decision = $checkout->apply($confirmation);
 
+        // KC-JRN-SPEC-001 D-01: resending a changed intent unchanged never succeeds,
+        // so a conflict is 422, not 409, which callers read as "retry later".
         return match ($decision->outcome) {
             Outcome::Accepted => [201, $decision->receipt ?? []],
             Outcome::Replayed => [200, $decision->receipt ?? []],
-            Outcome::Conflict => [409, ['error' => 'conflicting_confirmation']],
+            Outcome::Conflict => [422, ['error' => 'conflicting_confirmation']],
             Outcome::InvalidOrder => [422, ['error' => 'ineligible_order']],
             Outcome::Retryable => [503, ['error' => 'retry_confirmation']],
         };

@@ -50,4 +50,4 @@ jobs:
           composer install --no-interaction --no-plugins --no-scripts --prefer-dist
           composer test
           composer test:journey > "$RUNNER_TEMP/journal-journey.jsonl"
-          diff -u results/journal-journey/jornada.jsonl "$RUNNER_TEMP/journal-journey.jsonl"
+          diff -u results/journal-journey-002/jornada.jsonl "$RUNNER_TEMP/journal-journey.jsonl"

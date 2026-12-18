@@ -8,9 +8,11 @@ define('ADAPTER', 'kariri');
 define('JOURNEY_ROUTER', 'tests/journey-router.php');
 
 check($argc === 2 && preg_match('/\A[0-9a-f]{64}\z/', $argv[1]) === 1, 'Pass the preregistered SHA256');
-$protocolPath = ROOT . '/protocolo.json';
+$protocolPath = ROOT . '/protocolo-002.json';
 check(hash_file('sha256', $protocolPath) === $argv[1], 'Protocol differs from preregistration');
 $protocol = json_decode(file_get_contents($protocolPath), true, flags: JSON_THROW_ON_ERROR);
+check(is_int($protocol['conflictStatus'] ?? null) && $protocol['conflictStatus'] >= 400 && $protocol['conflictStatus'] < 500,
+    'The protocol must preregister the conflict status');
 
 function readReceiptByCli(string $dir): array
 {
@@ -20,7 +22,7 @@ function readReceiptByCli(string $dir): array
     return json_decode(file_get_contents($log), true, flags: JSON_THROW_ON_ERROR);
 }
 
-function journeyCase(string $case, string $dir, array $policy): array
+function journeyCase(string $case, string $dir, array $policy, int $conflictStatus): array
 {
     $retryStatus = $policy['retryStatus'];
     if ($case === 'before_commit' || $case === 'lost_response') {
@@ -80,11 +82,11 @@ function journeyCase(string $case, string $dir, array $policy): array
     check($receipt === exactState($state, true), 'Initial receipt differs from durable state');
     if ($case === 'different_intent') {
         foreach ([['amount_cents' => 2501], ['currency' => 'USD'], ['order_id' => 'ORDER-02'], ['payment_id' => 'payment-02']] as $change) {
-            $reply = response(request($address, $change), 409);
+            $reply = response(request($address, $change), $conflictStatus);
             check($reply === ['error' => 'conflicting_confirmation'], 'Changed intent did not yield conflict');
             check(snapshot($dir) === $state, 'Conflicting intent altered durable state');
         }
-        return ['http' => [201, 409, 409, 409, 409]];
+        return ['http' => [201, ...array_fill(0, 4, $conflictStatus)]];
     }
     check($case === 'normal', 'Unknown experiment case');
     return ['http' => [201], 'stock_before' => 5, 'stock_after' => 3];
@@ -99,7 +101,7 @@ foreach ($protocol['variants'] as $variant => $policy) {
         try {
             $init = localProcess(['demo.php', 'init', $dir . '/fixture.sqlite'], $dir . '/php.log');
             check(proc_close($init) === 0, 'Seed failed');
-            $result = journeyCase($case, $dir, $policy);
+            $result = journeyCase($case, $dir, $policy, $protocol['conflictStatus']);
             $state = snapshot($dir);
             exactState($state, true);
             echo json_encode(['variant' => $variant, 'case' => $case, 'status' => 'observed_as_expected',

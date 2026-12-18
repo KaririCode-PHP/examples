@@ -3,9 +3,9 @@ declare(strict_types=1);
 require __DIR__ . '/Harness.php';
 define('ADAPTER', $argv[1] ?? 'kariri');
 check(in_array(ADAPTER, ['kariri', 'laravel', 'symfony'], true), 'Unknown adapter');
-check(hash_file('sha256', ROOT . '/contract.json') === CONTRACT, 'Preregistered contract changed');
-$contract = json_decode(file_get_contents(ROOT . '/contract.json'), true, flags: JSON_THROW_ON_ERROR);
-echo json_encode(['adapter' => ADAPTER, 'contract_sha256' => CONTRACT, 'php' => PHP_VERSION,
+check(hash_file('sha256', ROOT . '/contract-v2.json') === CONTRACT_V2, 'Preregistered contract changed');
+$contract = json_decode(file_get_contents(ROOT . '/contract-v2.json'), true, flags: JSON_THROW_ON_ERROR);
+echo json_encode(['adapter' => ADAPTER, 'contract_sha256' => CONTRACT_V2, 'php' => PHP_VERSION,
     'sqlite' => (new PDO('sqlite::memory:'))->query('SELECT sqlite_version()')->fetchColumn()], JSON_THROW_ON_ERROR) . PHP_EOL;
 foreach ($contract['tests'] as ['id' => $id]) {
     $GLOBALS['workers'] = [];

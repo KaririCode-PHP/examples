@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 const ROOT = __DIR__ . '/..';
 const CONTRACT = '72ca9291e9a412367c33de4d624e7d3caede9fa9fe7c6988abbb9f96f08ca5c7';
+// KC-EX-R03 0.2.0 (contract-v2.json): the same contract with the D-01 conflict status.
+const CONTRACT_V2 = '24782da3c1fafc271d0e3baa995234dbda99f477a337771512545f53b8179868';
 
 function check(bool $condition, string $diagnostic): void
 {
@@ -255,11 +257,11 @@ function conflicts(string $address): array
     foreach ([
         ['amount_cents' => 2501], ['currency' => 'USD'], ['order_id' => 'ORDER-02'], ['payment_id' => 'payment-02'],
     ] as $intent) {
-        $reply = response(request($address, ['event_id' => 'delivery-conflict', ...$intent]), 409);
+        $reply = response(request($address, ['event_id' => 'delivery-conflict', ...$intent]), 422);
         check($reply === ['error' => 'conflicting_confirmation'], 'Conflict did not preserve the public error contract');
     }
 
-    return ['statuses' => [201, 409, 409, 409, 409], 'changes' => ['amount', 'currency', 'order', 'second payment']];
+    return ['statuses' => [201, 422, 422, 422, 422], 'changes' => ['amount', 'currency', 'order', 'second payment']];
 }
 
 function cleanup(string $dir): void

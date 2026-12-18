@@ -1,0 +1,115 @@
+{
+  "id": "KC-EX-R03",
+  "version": "0.2.0",
+  "supersedes": "KC-EX-R03 0.1.0 (contract.json, sha256 72ca9291e9a412367c33de4d624e7d3caede9fa9fe7c6988abbb9f96f08ca5c7)",
+  "change": "KC-JRN-SPEC-001 D-01: same identity with another intent answers 422 instead of 409; every other expectation is unchanged",
+  "status": "preregistered_not_executed",
+  "phase": "journal-exp-002",
+  "scope": {
+    "payment": "synthetic_confirmation_already_emitted",
+    "store": "disposable_local_sqlite",
+    "external_provider_calls": false,
+    "outbox_delivery": false,
+    "production": false
+  },
+  "seed": {
+    "merchant": "shop-fixture",
+    "provider": "provider-fixture",
+    "order_id": "ORDER-01",
+    "sku": "BOOK",
+    "quantity": 2,
+    "amount_cents": 2500,
+    "currency": "BRL",
+    "stock": 5
+  },
+  "identity": {
+    "operation": [
+      "trusted_merchant_scope",
+      "provider",
+      "stable_payment_id",
+      "operation_type"
+    ],
+    "delivery": [
+      "provider",
+      "event_id"
+    ],
+    "intent": [
+      "order_id",
+      "amount_cents",
+      "currency"
+    ],
+    "one_accepted_confirmation_per_order": true
+  },
+  "committed": {
+    "order_state": "paid",
+    "stock": 3,
+    "receipts": 1,
+    "outbox_rows": 1,
+    "receipt_amount_cents": 2500,
+    "event_type": "order.paid"
+  },
+  "rolled_back": {
+    "order_state": "pending",
+    "stock": 5,
+    "receipts": 0,
+    "outbox_rows": 0
+  },
+  "tests": [
+    {
+      "id": "P01",
+      "case": "happy_path_readonly_inspect",
+      "expected_status": 201,
+      "mutations": 1
+    },
+    {
+      "id": "P02",
+      "case": "restart_after_commit_before_ack",
+      "expected_retry_status": 200,
+      "same_receipt": true,
+      "mutations": 1,
+      "fault_marker": "after_commit_before_ack"
+    },
+    {
+      "id": "P03",
+      "case": "same_payment_different_delivery_id",
+      "expected_retry_status": 200,
+      "same_receipt": true,
+      "mutations": 1
+    },
+    {
+      "id": "P04",
+      "case": "same_identity_conflicting_intent",
+      "expected_retry_status": 422,
+      "preserve_original_receipt": true,
+      "mutations": 1
+    },
+    {
+      "id": "P05",
+      "case": "barrier_proven_overlapping_requests",
+      "expected_terminal_statuses": [
+        201,
+        200
+      ],
+      "transient_retryable_allowed": true,
+      "generic_500_allowed": false,
+      "mutations": 1
+    },
+    {
+      "id": "P06",
+      "case": "restart_before_commit",
+      "expected_retry_status": 201,
+      "uncommitted_effects": 0,
+      "mutations": 1,
+      "fault_marker": "before_commit"
+    }
+  ],
+  "exclusions": [
+    "payment_capture",
+    "real_provider_authentication",
+    "broker_delivery",
+    "distributed_exactly_once",
+    "refunds",
+    "partial_payments",
+    "production_load"
+  ]
+}
