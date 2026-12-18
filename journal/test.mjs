@@ -1,3 +1,4 @@
+import { hydrateCheckoutEvidence } from './checkout-journey-evidence.mjs'
 import "./visualizer/test.mjs"
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
@@ -7,6 +8,21 @@ import { editions, validateEditions } from './stories.mjs'
 import { english } from './english.mjs'
 
 const allEditions = editions()
+assert.equal(new Set(allEditions.map(e => e.episodeId)).size, allEditions.length,
+  'each published edition needs a unique KC-JRN-SPEC-001 episode ID')
+for (const locale of ['en', 'pt-BR']) {
+  for (const entry of editions(locale)) {
+    assert.ok(entry.episodeId && entry.prompt && entry.scope && entry.interactive,
+      'each current edition needs a localized prediction, bounded scope and a flow: ' + entry.key)
+  }
+  const cases = Object.fromEntries(editions(locale).map(e => [e.key, Object.values(e.cases)]))
+  const [normal, interrupted] = cases['checkout-confirmation']
+  assert.equal(normal.at(-1)[2], 'HTTP 201')
+  assert.equal(interrupted[1][2], locale === 'en' ? '0 HTTP bytes' : '0 bytes HTTP')
+  const [repeat, changed] = cases['checkout-conflict']
+  assert.equal(repeat.at(-1)[2], 'HTTP 200')
+  assert.equal(changed.at(-1)[2], 'HTTP 409')
+}
 for (const locale of ['en', 'pt-BR']) {
   for (const { key, title, deck } of editions(locale)) {
     assert.ok(title.length >= 25 && title.length <= 60, `${locale} ${key}: portal title length`)
@@ -51,10 +67,28 @@ for (const locale of ['en','pt-BR']) {
   assert.ok(page.includes('/field-guide/labs/checkout-recovery/src/Checkout.php'))
   assert.match(page, /href="index.html">/)
   assert.ok(page.includes('php tests/busy.php kariri'))
-  assert.doesNotMatch(page, /id="story"|id="diagram"/)
+  assert.match(page, /data-journal-episode="resposta-perdida"/)
+  assert.match(page, /id="story"/)
+  assert.match(page, /id="diagram"/)
+  assert.match(page, /HTTP 200/)
+  assert.match(page, /HTTP 409/)
+  assert.match(page, /composer test:journey/)
+  assert.ok(!page.includes('{{status:'))
+  const recovery = editions(locale).find(({key}) => key === 'checkout-recovery')
+  assert.equal(recovery.episodeId, 'resposta-perdida')
+  const [a, b, c] = Object.values(recovery.cases)
+  assert.equal(a.at(-1)[2], 'HTTP 409')
+  assert.equal(b.at(-1)[2], 'HTTP 200')
+  assert.equal(c.at(-3)[2], 'HTTP 409')
+  assert.equal(c.at(-1)[0], 2)
+  assert.equal(c.at(-1)[1], 3)
 }
 assert.equal(recoverySnippets[0].length, 3)
 assert.deepEqual(...recoverySnippets)
+const recoveryEvidence = await readFile('../field-guide/labs/checkout-recovery/results/journal-journey/jornada.jsonl', 'utf8')
+const recoverySpec = JSON.parse(await readFile('checkout-recovery.json', 'utf8'))
+assert.throws(() => hydrateCheckoutEvidence(recoverySpec, recoveryEvidence
+  .replace('"http_retry":200', '"http_retry":409')), /claims no longer match/)
 
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH })
 try {
@@ -134,6 +168,11 @@ try {
           await page.click('#play')
           assert.equal(await page.textContent('#event'), 'POST /orders')
           await page.click('#play')
+        }
+        if (process.env.CAPTURE && story.key === 'checkout-recovery' && locale === 'pt-BR') {
+          await page.selectOption('#scenario', Object.keys(story.cases)[1])
+          await page.locator('#steps button').last().click()
+          await page.screenshot({ path: '/tmp/journal-episode-' + width + '.png', fullPage: false })
         }
         await page.click('#expand')
         await page.locator('#targets button').first().click()

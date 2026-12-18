@@ -7,14 +7,16 @@
       "tag": "Idempotency",
       "title": "One purchase, two attempts.",
       "deck": "A retry returns the original receipt once the purchase commits. Follow the shared purchase key to see why the second attempt does not debit the wallet.",
-      "scope": "PHP runs the purchase, replay and conflict in SQLite. HTTP, the outbox, connector, broker and worker illustrate a possible extension. Delivery can precede the response."
+      "scope": "PHP runs the purchase, replay and conflict in SQLite. HTTP, the outbox, connector, broker and worker illustrate a possible extension. Delivery can precede the response.",
+      "prompt": "The purchase succeeded but the customer got no reply. What should a retry return if the price has since changed?"
     },
     "pt-BR": {
       "category": "Comércio",
       "tag": "Idempotência",
       "title": "Uma compra, duas tentativas.",
       "deck": "Se a resposta se perder, a compra pode ser repetida com a mesma chave. Rode o checkout em PHP e confira por que o segundo pedido não cobra de novo.",
-      "scope": "A demonstração PHP executa a compra, o replay e o conflito em SQLite. HTTP, outbox, conector, broker e worker são uma extensão ilustrativa. A entrega assíncrona pode ocorrer antes da resposta."
+      "scope": "A demonstração PHP executa a compra, o replay e o conflito em SQLite. HTTP, outbox, conector, broker e worker são uma extensão ilustrativa. A entrega assíncrona pode ocorrer antes da resposta.",
+      "prompt": "A compra deu certo, mas o cliente ficou sem resposta. O que a nova tentativa deve receber se o preço mudou nesse intervalo?"
     }
   },
   "nodes": {

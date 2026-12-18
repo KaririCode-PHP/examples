@@ -4,6 +4,22 @@ A provider confirms an order payment. Your application records it, but the proce
 
 This lab applies an **already-issued, simulated confirmation**. It charges no money. The outbox row stays in SQLite; nothing is published to a broker.
 
+## Three responses to the same retry
+
+Choose a strategy in the diagram and advance to its last step. Before switching, explain what survived in the database and what the person on the other end received. All three choices start with the same recorded payment and lost response.
+
+| Strategy | Who recovers the receipt? | Stock, receipts, and outbox rows |
+| --- | --- | --- |
+| A · Reject the repeat | Nobody in the tested flow. The client gets HTTP 409. | 3 units, 1 receipt, 1 row |
+| B · Return the original | The client gets HTTP 200 and the same receipt from the POST. | 3 units, 1 receipt, 1 row |
+| C · Look up through the CLI | The client gets HTTP 409. An operator recovers the receipt in the terminal. | 3 units, 1 receipt, 1 row |
+
+If the requirement is **for the client to recover the receipt without help**, choose B. C can serve as a fallback for an operator with local database access, not as a substitute for the POST. A and C use the same write and HTTP rejection; only the operator workflow differs. None of these results measures latency or capacity.
+
+**Change one condition:** the second delivery changes the amount but keeps the payment identity. Would you still replay the receipt? Not under this contract: the request conflicts, and the saved amount stays unchanged. A repeated message is not necessarily a repeat of the same intent.
+
+[Inspect all 15 raw results](https://github.com/KaririCode-PHP/examples/blob/{{examples-revision}}/field-guide/labs/checkout-recovery/results/journal-journey/jornada.jsonl). The response mapping that distinguishes A from B lives in the [PHP test adapter](https://github.com/KaririCode-PHP/examples/blob/{{examples-revision}}/field-guide/labs/checkout-recovery/tests/JourneyHttp.php). Application code and the transaction are shared across all three alternatives.
+
 ## Run it and get the same receipt back
 
 You need Git, PHP 8.4+, PDO SQLite, Composer 2, and a Linux terminal for the tests that terminate worker processes. Check the extension with `php --ri pdo_sqlite`. The server is for local use only.
@@ -38,6 +54,7 @@ The first delivery returns **201**. The second returns **200 with the same recei
 
 ```sh
 composer test
+composer test:journey
 php tests/busy.php kariri
 ```
 

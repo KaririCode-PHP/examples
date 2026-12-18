@@ -4,6 +4,22 @@ O provedor confirma o pagamento de um pedido. Sua aplicação grava a confirmaç
 
 Este laboratório aplica uma confirmação **fictícia, já emitida**. Não cobra dinheiro. O registro de saída (`outbox`) fica no SQLite; não é publicado para um broker.
 
+## Três respostas para o mesmo segundo pedido
+
+Escolha uma estratégia no diagrama e avance até a última etapa. Antes de trocar, explique o que ficou no banco e o que a pessoa do outro lado recebeu. As três opções partem do mesmo pagamento gravado e da mesma resposta perdida.
+
+| Estratégia | Quem recupera o recibo? | Estoque, recibos e registros de saída |
+| --- | --- | --- |
+| A · Rejeitar a repetição | Ninguém no fluxo testado. O cliente recebe HTTP 409. | 3 unidades, 1 recibo, 1 registro |
+| B · Devolver o original | O cliente recebe HTTP 200 e o mesmo recibo, pelo próprio POST. | 3 unidades, 1 recibo, 1 registro |
+| C · Consultar pelo CLI | O cliente recebe HTTP 409. Um operador recupera o recibo pelo terminal. | 3 unidades, 1 recibo, 1 registro |
+
+Se o requisito é **o cliente recuperar o recibo sem ajuda**, escolha B. C pode servir como contingência para o operador que tem acesso local ao banco, não como substituto ao POST. A e C não são algoritmos diferentes de gravação: rejeitam do mesmo jeito no HTTP; o caminho do operador é que muda. Nenhum dos resultados mede latência ou capacidade.
+
+**Mude uma condição:** chegou uma segunda entrega com outro valor e a mesma identidade de pagamento. Você ainda devolveria o recibo? Neste contrato, não: é conflito, e o valor gravado não muda. Não confunda uma mensagem repetida com uma intenção diferente.
+
+[Veja os 15 resultados brutos](https://github.com/KaririCode-PHP/examples/blob/{{examples-revision}}/field-guide/labs/checkout-recovery/results/journal-journey/jornada.jsonl). A projeção que diferencia A de B fica no [adaptador de teste em PHP](https://github.com/KaririCode-PHP/examples/blob/{{examples-revision}}/field-guide/labs/checkout-recovery/tests/JourneyHttp.php). O código de aplicação e a transação são os mesmos nas três alternativas.
+
 ## Execute e veja o recibo voltar
 
 Você precisa de Git, PHP 8.4+, PDO SQLite, Composer 2 e um terminal Linux para executar os testes que encerram processos. Confirme a extensão com `php --ri pdo_sqlite`. O servidor é apenas local.
@@ -38,6 +54,7 @@ A primeira entrega devolve **201**; a segunda, **200 com o mesmo recibo**. Só m
 
 ```sh
 composer test
+composer test:journey
 php tests/busy.php kariri
 ```
 

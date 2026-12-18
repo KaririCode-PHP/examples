@@ -1,0 +1,180 @@
+{
+  "key": "checkout-conflict",
+  "version": 1,
+  "scopeNote": "checkout-retry-observations-v1",
+  "meta": {
+    "en": {
+      "title": "Same payment identity, different checkout request",
+      "deck": "Compare a repeat delivery with a confirmation that changes the amount. See how the checkout protects the original receipt, stock, and outbox.",
+      "category": "Commerce",
+      "tag": "Checkout journey",
+      "scope": "The diagram models a process failure in the local PHP and SQLite lab. It does not run PHP in your browser or measure speed.",
+      "prompt": "The same payment ID arrives with a different amount. Is it safe to replay the receipt just because the ID matches?"
+    },
+    "pt-BR": {
+      "title": "Mesma chave, outro valor no checkout",
+      "deck": "Compare uma entrega repetida com uma confirmação que muda o valor. Veja como o checkout preserva o recibo original, o estoque e o registro de saída.",
+      "category": "Comércio",
+      "tag": "Jornada do checkout",
+      "scope": "O diagrama representa uma falha de processo no laboratório local em PHP e SQLite. Não roda PHP no navegador nem mede velocidade.",
+      "prompt": "O mesmo pagamento volta com outro valor. É seguro devolver o recibo só porque o identificador coincide?"
+    }
+  },
+  "nodes": {
+    "caller": {
+      "type": "client",
+      "en": [
+        "Client",
+        "Payment confirmation",
+        "An existing payment is confirmed. The client may resend the message if a reply is lost."
+      ],
+      "pt-BR": [
+        "Cliente",
+        "Confirmação de pagamento",
+        "Um pagamento existente foi confirmado. Se a resposta se perder, o cliente pode reenviar a mensagem."
+      ]
+    },
+    "api": {
+      "type": "server",
+      "en": [
+        "KaririCode API",
+        "HTTP entry point",
+        "The Framework dispatches the request. The checkout code decides how to handle the operation."
+      ],
+      "pt-BR": [
+        "API KaririCode",
+        "Entrada HTTP",
+        "O Framework encaminha a requisição. O código do checkout decide como tratar a operação."
+      ]
+    },
+    "sqlite": {
+      "type": "database",
+      "en": [
+        "SQLite",
+        "Durable state",
+        "The order, stock, receipt and outbox row share one transaction. No broker delivery is shown."
+      ],
+      "pt-BR": [
+        "SQLite",
+        "Estado gravado",
+        "Pedido, estoque, recibo e registro de saída compartilham uma transação. Não há entrega a um broker."
+      ]
+    }
+  },
+  "events": {
+    "retry": {
+      "from": "caller",
+      "to": "api",
+      "kind": "request",
+      "en": [
+        "POST /confirmations again",
+        "Retry the same payment",
+        "The delivery ID may change; the payment and its details are the same."
+      ],
+      "pt-BR": [
+        "Novo POST /confirmations",
+        "Repetir o mesmo pagamento",
+        "O ID da entrega pode mudar; o pagamento e seus dados são os mesmos."
+      ]
+    },
+    "inspect": {
+      "from": "sqlite",
+      "to": "api",
+      "kind": "return",
+      "en": [
+        "Original receipt",
+        "Find the completed operation",
+        "The existing receipt matches. Stock stays at 3, with one receipt and one outbox row."
+      ],
+      "pt-BR": [
+        "Recibo original",
+        "Encontrar a operação concluída",
+        "O recibo existente corresponde à operação. O estoque fica em 3, com um recibo e um registro de saída."
+      ]
+    },
+    "replay": {
+      "from": "api",
+      "to": "caller",
+      "kind": "return",
+      "en": [
+        "HTTP {{status:replay}}",
+        "Return the original receipt",
+        "The same HTTP operation returns the stored receipt without another change to stock."
+      ],
+      "pt-BR": [
+        "HTTP {{status:replay}}",
+        "Devolver o recibo original",
+        "A mesma operação HTTP devolve o recibo gravado, sem mexer novamente no estoque."
+      ]
+    },
+    "changed": {
+      "from": "caller",
+      "to": "api",
+      "kind": "request",
+      "en": [
+        "Same ID, different amount",
+        "Change the intent",
+        "The original payment covered R$25.00. This delivery asks to confirm R$25.01 under the same identity."
+      ],
+      "pt-BR": [
+        "Mesmo ID, outro valor",
+        "Mudar a intenção",
+        "O pagamento original era de R$ 25,00. Esta entrega pede R$ 25,01 com a mesma identidade."
+      ]
+    },
+    "mismatch": {
+      "from": "sqlite",
+      "to": "api",
+      "kind": "return",
+      "en": [
+        "Original payment details",
+        "Compare the saved intent",
+        "The identity matches but the amount does not. A new delivery ID would not make the content valid."
+      ],
+      "pt-BR": [
+        "Dados do pagamento original",
+        "Comparar a intenção gravada",
+        "A identidade coincide, mas o valor não. Um novo ID de entrega não tornaria o conteúdo válido."
+      ]
+    },
+    "conflict": {
+      "from": "api",
+      "to": "caller",
+      "kind": "error",
+      "en": [
+        "HTTP {{status:conflict}}",
+        "Return a conflict",
+        "The original amount, stock, receipt and outbox row stay unchanged."
+      ],
+      "pt-BR": [
+        "HTTP {{status:conflict}}",
+        "Devolver um conflito",
+        "Valor original, estoque, recibo e registro de saída permanecem iguais."
+      ]
+    }
+  },
+  "scenarios": [
+    {
+      "name": {
+        "en": "Same payment and amount",
+        "pt-BR": "Mesmo pagamento e valor"
+      },
+      "steps": [
+        "retry",
+        "inspect",
+        "replay"
+      ]
+    },
+    {
+      "name": {
+        "en": "Same identity, different amount",
+        "pt-BR": "Mesma identidade, outro valor"
+      },
+      "steps": [
+        "changed",
+        "mismatch",
+        "conflict"
+      ]
+    }
+  ]
+}

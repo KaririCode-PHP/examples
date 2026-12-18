@@ -7,14 +7,16 @@
       "tag": "Multitenancy",
       "title": "Two companies, one project ID.",
       "deck": "Two tabs edit project 7 at the same time. Run the PHP example to see why an outdated tab and a request for another tenant leave the projects unchanged.",
-      "scope": "PHP enforces version and authorization checks in SQLite. The browser, gateway, session and HTTP traffic illustrate the surrounding system."
+      "scope": "PHP enforces version and authorization checks in SQLite. The browser, gateway, session and HTTP traffic illustrate the surrounding system.",
+      "prompt": "Two people opened the same project version. One saves first. What should the second save do, and what if access has just been revoked?"
     },
     "pt-BR": {
       "category": "SaaS",
       "tag": "Multitenancy",
       "title": "Duas empresas, um projeto 7.",
       "deck": "Duas abas editam o projeto 7 ao mesmo tempo. Rode o exemplo em PHP e veja por que uma aba desatualizada ou outra organização não consegue alterá-lo.",
-      "scope": "A demonstração PHP executa o controle de versão e a autorização no SQLite. O navegador, o gateway, a sessão e a comunicação HTTP são ilustrativos."
+      "scope": "A demonstração PHP executa o controle de versão e a autorização no SQLite. O navegador, o gateway, a sessão e a comunicação HTTP são ilustrativos.",
+      "prompt": "Duas pessoas abriram a mesma versão de um projeto. Uma já salvou. O que deve acontecer na segunda gravação? E se o acesso tiver sido revogado?"
     }
   },
   "nodes": {

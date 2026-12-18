@@ -5,13 +5,256 @@
       "title": "Recover a lost checkout receipt without touching stock twice",
       "deck": "The payment was confirmed, but the HTTP response never arrived. Run a local checkout that returns the same receipt without decrementing stock twice.",
       "category": "Commerce",
-      "tag": "Idempotency and recovery"
+      "tag": "Idempotency and recovery",
+      "scope": "The diagram models a process failure in the local PHP and SQLite lab. It does not run PHP in your browser or measure speed.",
+      "prompt": "The order is paid, but the customer received nothing. Pick how the application should handle a second confirmation, then predict what the customer will receive."
     },
     "pt-BR": {
       "title": "Checkout: recupere o recibo sem baixar o estoque duas vezes",
       "deck": "O pagamento foi confirmado, mas a resposta HTTP se perdeu. Execute um checkout local que devolve o mesmo recibo sem baixar o estoque duas vezes.",
       "category": "Comércio",
-      "tag": "Idempotência e recuperação"
+      "tag": "Idempotência e recuperação",
+      "scope": "O diagrama representa uma falha de processo no laboratório local em PHP e SQLite. Não roda PHP no navegador nem mede velocidade.",
+      "prompt": "O pedido foi pago, mas o cliente não recebeu nada. Escolha como a aplicação deve tratar a segunda confirmação e preveja o que o cliente receberá."
     }
-  }
+  },
+  "version": 1,
+  "scopeNote": "checkout-retry-observations-v1",
+  "nodes": {
+    "caller": {
+      "type": "client",
+      "en": [
+        "Client",
+        "Payment confirmation",
+        "An existing payment is confirmed. The client may resend the message if a reply is lost."
+      ],
+      "pt-BR": [
+        "Cliente",
+        "Confirmação de pagamento",
+        "Um pagamento existente foi confirmado. Se a resposta se perder, o cliente pode reenviar a mensagem."
+      ]
+    },
+    "api": {
+      "type": "server",
+      "en": [
+        "KaririCode API",
+        "HTTP entry point",
+        "The Framework dispatches the request. The checkout code decides how to handle the operation."
+      ],
+      "pt-BR": [
+        "API KaririCode",
+        "Entrada HTTP",
+        "O Framework encaminha a requisição. O código do checkout decide como tratar a operação."
+      ]
+    },
+    "sqlite": {
+      "type": "database",
+      "en": [
+        "SQLite",
+        "Durable state",
+        "The order, stock, receipt and outbox row share one transaction. No broker delivery is shown."
+      ],
+      "pt-BR": [
+        "SQLite",
+        "Estado gravado",
+        "Pedido, estoque, recibo e registro de saída compartilham uma transação. Não há entrega a um broker."
+      ]
+    },
+    "operator": {
+      "type": "worker",
+      "en": [
+        "Operator CLI",
+        "Local lookup",
+        "An operator with local access to the database can read the stored receipt. This does not reply to the HTTP client."
+      ],
+      "pt-BR": [
+        "CLI do operador",
+        "Consulta local",
+        "Um operador com acesso ao banco pode ler o recibo gravado. Isso não responde ao cliente HTTP."
+      ]
+    }
+  },
+  "events": {
+    "confirm": {
+      "from": "caller",
+      "to": "api",
+      "kind": "request",
+      "en": [
+        "POST /confirmations",
+        "Send the confirmation",
+        "One order, two units and R$25.00. No payment is charged by this example."
+      ],
+      "pt-BR": [
+        "POST /confirmations",
+        "Enviar a confirmação",
+        "Um pedido, duas unidades e R$ 25,00. Este exemplo não realiza cobrança."
+      ]
+    },
+    "commit": {
+      "from": "api",
+      "to": "sqlite",
+      "kind": "request",
+      "en": [
+        "Commit",
+        "Record the order and receipt",
+        "Stock goes from 5 to 3. One receipt and one outbox row become durable."
+      ],
+      "pt-BR": [
+        "Commit",
+        "Gravar o pedido e o recibo",
+        "O estoque vai de 5 para 3. Um recibo e um registro de saída ficam gravados."
+      ]
+    },
+    "loss": {
+      "from": "api",
+      "to": "caller",
+      "kind": "lost",
+      "en": [
+        "0 HTTP bytes",
+        "Lose the response after commit",
+        "The process stops after the database confirms the write. The client receives no response."
+      ],
+      "pt-BR": [
+        "0 bytes HTTP",
+        "Perder a resposta após o commit",
+        "O processo para depois que o banco confirma a gravação. O cliente não recebe resposta."
+      ]
+    },
+    "retry": {
+      "from": "caller",
+      "to": "api",
+      "kind": "request",
+      "en": [
+        "POST /confirmations again",
+        "Retry the same payment",
+        "The delivery ID may change; the payment and its details are the same."
+      ],
+      "pt-BR": [
+        "Novo POST /confirmations",
+        "Repetir o mesmo pagamento",
+        "O ID da entrega pode mudar; o pagamento e seus dados são os mesmos."
+      ]
+    },
+    "inspect": {
+      "from": "sqlite",
+      "to": "api",
+      "kind": "return",
+      "en": [
+        "Original receipt",
+        "Find the completed operation",
+        "The existing receipt matches. Stock stays at 3, with one receipt and one outbox row."
+      ],
+      "pt-BR": [
+        "Recibo original",
+        "Encontrar a operação concluída",
+        "O recibo existente corresponde à operação. O estoque fica em 3, com um recibo e um registro de saída."
+      ]
+    },
+    "reject": {
+      "from": "api",
+      "to": "caller",
+      "kind": "error",
+      "en": [
+        "HTTP {{status:reject}}",
+        "Reject the repeat",
+        "The database is correct, but the client still has no receipt."
+      ],
+      "pt-BR": [
+        "HTTP {{status:reject}}",
+        "Rejeitar a repetição",
+        "O banco está correto, mas o cliente continua sem recibo."
+      ]
+    },
+    "replay": {
+      "from": "api",
+      "to": "caller",
+      "kind": "return",
+      "en": [
+        "HTTP {{status:replay}}",
+        "Return the original receipt",
+        "The same HTTP operation returns the stored receipt without another change to stock."
+      ],
+      "pt-BR": [
+        "HTTP {{status:replay}}",
+        "Devolver o recibo original",
+        "A mesma operação HTTP devolve o recibo gravado, sem mexer novamente no estoque."
+      ]
+    },
+    "lookup": {
+      "from": "operator",
+      "to": "sqlite",
+      "kind": "request",
+      "en": [
+        "Local lookup",
+        "Ask the operator to look up the order",
+        "The HTTP repeat was rejected. An operator, not the client, now queries the stored receipt."
+      ],
+      "pt-BR": [
+        "Consulta local",
+        "Pedir ao operador que consulte o pedido",
+        "A tentativa HTTP foi rejeitada. Um operador, e não o cliente, consulta o recibo gravado."
+      ]
+    },
+    "cli-receipt": {
+      "from": "sqlite",
+      "to": "operator",
+      "kind": "return",
+      "en": [
+        "Original receipt via CLI",
+        "Recover with operator intervention",
+        "The operator gets the same receipt. The client did not recover it on the POST."
+      ],
+      "pt-BR": [
+        "Recibo original via CLI",
+        "Recuperar com intervenção do operador",
+        "O operador recebe o mesmo recibo. O cliente não o recuperou pelo POST."
+      ]
+    }
+  },
+  "scenarios": [
+    {
+      "name": {
+        "en": "A · Reject the repeat",
+        "pt-BR": "A · Rejeitar a repetição"
+      },
+      "steps": [
+        "confirm",
+        "commit",
+        "loss",
+        "retry",
+        "inspect",
+        "reject"
+      ]
+    },
+    {
+      "name": {
+        "en": "B · Return the original receipt",
+        "pt-BR": "B · Devolver o recibo original"
+      },
+      "steps": [
+        "confirm",
+        "commit",
+        "loss",
+        "retry",
+        "inspect",
+        "replay"
+      ]
+    },
+    {
+      "name": {
+        "en": "C · Recover through the operator CLI",
+        "pt-BR": "C · Consultar pelo CLI do operador"
+      },
+      "steps": [
+        "confirm",
+        "commit",
+        "loss",
+        "retry",
+        "inspect",
+        "reject",
+        "lookup",
+        "cli-receipt"
+      ]
+    }
+  ]
 }

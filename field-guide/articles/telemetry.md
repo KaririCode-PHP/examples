@@ -97,3 +97,9 @@ nova época por dispositivo. O transporte, o envio dos alertas e a retenção
 da tabela de alertas ficam a cargo da aplicação.
 
 [Próxima leitura · Dois clientes, o mesmo projeto 7](workspace.md)
+
+## Decida o que o cursor promete
+
+Usar o maior número recebido é mais simples, mas pode esconder a leitura ausente. Não medimos essa alternativa. Se o cursor deve representar uma sequência consecutiva gravada, escolha o comportamento verificado: mantenha o cursor antes da lacuna, aceite a leitura faltante e só então receba a seguinte em nova entrega. A [suíte](../tests/run.php) também confere que a repetição não produz outro alerta. A entrega real pelo broker não é parte do teste.
+
+Se o dispositivo nunca reenviar a leitura faltante, manter a lacuna aberta pode impedir progresso. Que regra o negócio aceita: esperar, sinalizar uma lacuna explícita ou descartar após um prazo? Não avance silenciosamente mantendo a promessa de completude.
