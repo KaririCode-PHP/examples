@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace FieldGuide\Telemetry;
 
 use Generator;
-use KaririCode\Framework\Flow\{Flow, FlowResult};
+use KaririCode\Framework\Core\Flow\{Flow, FlowResult};
 
 final readonly class Stream
 {

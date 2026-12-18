@@ -52,15 +52,15 @@ use KaririCode\Validator\Attribute\ValidationGroup;
 use KaririCode\Validator\Contract\ValidationContext;
 use KaririCode\Validator\Core\AttributeValidator;
 use KaririCode\Validator\Core\ValidatorEngine;
-use KaririCode\Validator\Result\ValidationResult;
-use KaririCode\Validator\Rule\Collection\EachRule;
-use KaririCode\Validator\Rule\Logic\AtLeastOneOfRule;
-use KaririCode\Validator\Rule\Logic\CallbackRule;
-use KaririCode\Validator\Rule\Logic\CompositeRule;
-use KaririCode\Validator\Rule\Logic\ConditionalRule;
-use KaririCode\Validator\Rule\Logic\RequiredRule;
-use KaririCode\Validator\Rule\String\EmailRule;
-use KaririCode\Validator\Rule\String\UrlRule;
+use KaririCode\Validator\Core\Result\ValidationResult;
+use KaririCode\Validator\Core\Rule\Collection\EachRule;
+use KaririCode\Validator\Core\Rule\Logic\AtLeastOneOfRule;
+use KaririCode\Validator\Core\Rule\Logic\CallbackRule;
+use KaririCode\Validator\Core\Rule\Logic\CompositeRule;
+use KaririCode\Validator\Core\Rule\Logic\ConditionalRule;
+use KaririCode\Validator\Core\Rule\Logic\RequiredRule;
+use KaririCode\Validator\Core\Rule\String\EmailRule;
+use KaririCode\Validator\Core\Rule\String\UrlRule;
 
 // ── Setup ─────────────────────────────────────────────────────────────────────
 

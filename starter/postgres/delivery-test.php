@@ -24,7 +24,7 @@ try {
         $tenant = $v['contexto'] === 'B' ? 'b' : 'a';
         $before = $counts($tenant);
         $identity = new OrderIdentity('operator', [$tenant => $v['contexto'] === 'negado' ? 'viewer' : 'manager']);
-        $gate = new OrderAccess([hash('sha256', $token) => $identity], $quota);
+        $gate = new OrderAccess(new \KaririCode\Http\Core\Factory\HttpFactory(), [hash('sha256', $token) => $identity], $quota);
         putenv("ORDERS_TENANT=$tenant");
         putenv($v['contexto'] === 'sem_identidade' ? 'ORDERS_TOKEN' : "ORDERS_TOKEN=$token");
         $response = $gate->console('postgres-orders', fn($context) => $service->create($context, $v['chave'], $v['entrada']));

@@ -5,9 +5,9 @@ declare(strict_types=1);
 use FieldGuide\Arfa\{Decision, Prepare};
 use FieldGuide\Flows;
 use FieldGuide\Telemetry\{Classify, Journal, Reading, Record, Sample};
-use KaririCode\Framework\Flow\Flow;
-use KaririCode\Framework\Pipeline\{Stage, StatePipeline};
-use KaririCode\Framework\State\RetentionPolicy;
+use KaririCode\Framework\Core\Flow\Flow;
+use KaririCode\Framework\Core\Pipeline\{Stage, StatePipeline};
+use KaririCode\Framework\Core\State\RetentionPolicy;
 
 require __DIR__ . '/bootstrap.php';
 

@@ -34,10 +34,10 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../vendor/autoload.php';
 
-use KaririCode\ClassDiscovery\Analyzer\CircularDetector;
-use KaririCode\ClassDiscovery\Analyzer\DependencyAnalyzer;
+use KaririCode\ClassDiscovery\Core\Analyzer\CircularDetector;
+use KaririCode\ClassDiscovery\Core\Analyzer\DependencyAnalyzer;
 use KaririCode\ClassDiscovery\Exception\CircularDependencyException;
-use KaririCode\ClassDiscovery\Scanner\ReflectionScanner;
+use KaririCode\ClassDiscovery\Core\Scanner\ReflectionScanner;
 
 echo "\n";
 echo "╔══════════════════════════════════════════════════════════╗\n";

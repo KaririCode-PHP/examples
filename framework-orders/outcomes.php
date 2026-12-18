@@ -10,10 +10,10 @@ use KaririCode\Contract\Result\ValidationResult;
 use KaririCode\Exception\Failure;
 use KaririCode\Framework\Exception\FlowException;
 use KaririCode\Framework\Exception\FrameworkCode;
-use KaririCode\Framework\Flow\FlowResult;
-use KaririCode\Framework\Pipeline\StageOutcome;
-use KaririCode\Framework\Preparation\PreparationError;
-use KaririCode\Http\Problem\ProblemDetails;
+use KaririCode\Framework\Core\Flow\FlowResult;
+use KaririCode\Framework\Core\Pipeline\StageOutcome;
+use KaririCode\Framework\Core\Preparation\PreparationError;
+use KaririCode\Http\Core\Problem\ProblemDetails;
 use Psr\Http\Message\ResponseInterface;
 
 final class MissingOrder extends RuntimeException implements NotFound, ClientSafe

@@ -8,7 +8,6 @@ import tempfile
 
 here = Path(__file__).resolve().parent
 cli = Path(os.environ['KCLI_ROOT']).resolve() / 'bin/kcli'
-framework = Path(os.environ['FRAMEWORK_ROOT']).resolve() / 'src/Application/BootArtifacts.php'
 
 
 def run(*args, build=None, reject=False):
@@ -37,7 +36,7 @@ with tempfile.TemporaryDirectory() as root:
     config.write_text(source)
     command = ['php', cli, 'cache:build']
     release = run(*command)
-    assert release == run('php', '-d', f'auto_prepend_file={framework}', 'app.php', 'build')
+    assert release == run('php', 'app.php', 'build')
     run(*command, build=release, reject=True)
     directory = Path('build') / release
     assert all('private-fixture' not in p.read_text() for p in directory.iterdir())
@@ -64,12 +63,12 @@ with tempfile.TemporaryDirectory() as root:
     assert 'stale' in run('php', 'app.php', 'doctor', build=release, reject=True)
     added.unlink()
     # Measure one fresh application boot per process, excluding PHP process startup.
-    probe = r"""require $argv[1]; require 'Boot.php';
+    probe = r"""require 'Boot.php';
     $start = hrtime(true); $app = Starter::boot(); $elapsed = hrtime(true)-$start;
     $bytes = memory_get_usage();
     if (count($app->map['http']) !== 100) exit(1);
-    $request = new KaririCode\Http\Message\ServerRequest('POST', '/v1/Quote99',
-        ['Content-Type' => 'application/json'], \KaririCode\Http\Message\Stream::fromString('{"quantity":2}'));
+    $request = new KaririCode\Http\Core\Message\ServerRequest('POST', '/v1/Quote99',
+        ['Content-Type' => 'application/json'], \KaririCode\Http\Core\Message\Stream::fromString('{"quantity":2}'));
     $result = $app->kernel->handle($request);
     $total = hrtime(true)-$start;
     if ($result->getStatusCode() !== 200 ||
@@ -91,7 +90,7 @@ with tempfile.TemporaryDirectory() as root:
     validation = []
     for i in range(11):
         for mode in (list(times) if i % 2 else list(reversed(times))):
-            elapsed = json.loads(run('php', '-r', probe, framework, build=release if mode == 'compiled' else None))
+            elapsed = json.loads(run('php', '-r', probe, build=release if mode == 'compiled' else None))
             if i:
                 times[mode].append(elapsed[:2])
                 memory[mode].append(elapsed[2])

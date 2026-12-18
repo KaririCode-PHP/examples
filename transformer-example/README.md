@@ -1,6 +1,6 @@
 # KaririCode Transformer — Examples
 
-Real-world examples for [`kariricode/transformer`](https://github.com/KaririCode-PHP/transformer) **v3.2.0**.
+Real-world examples for [`kariricode/transformer`](https://github.com/KaririCode-PHP/transformer) **v4.1.0**.
 
 ## Requirements
 
@@ -18,7 +18,7 @@ Run `composer test` to execute all six scripts with the locked release.
 `#[Transform]` on objects goes through two kariricode/contract ports: a
 `PropertyInspector` reads the attributes and a `PropertyChangeApplier` writes
 the transformed values into a copy. The attribute API uses
-`kariricode/property-inspector` (^3.0, required in `composer.json`), whose
+`kariricode/property-inspector` (^4.1.1, required in `composer.json`), whose
 `ReflectionPropertyInspector` and `ReflectionChangeApplier` implement them.
 
 ## Running
@@ -86,8 +86,8 @@ $transformed->object;                  // the transformed copy (the same instanc
 $transformed->result;                  // the TransformationResult
 
 // 3. Inline rule instance (no alias needed), alone or with parameters
-use KaririCode\Transformer\Rule\String\CamelCaseRule;
-use KaririCode\Transformer\Rule\String\MaskRule;
+use KaririCode\Transformer\Core\Rule\String\CamelCaseRule;
+use KaririCode\Transformer\Core\Rule\String\MaskRule;
 $engine->transform(['v' => 'hello'], ['v' => [new CamelCaseRule()]]);
 $engine->transform(['card' => '4111111111111111'], ['card' => [[new MaskRule(), ['keep_start' => 0, 'keep_end' => 4]]]]);
 
@@ -104,7 +104,7 @@ $engine = new TransformerEngine(
 );
 
 // 7. Combining two passes — results are immutable, so build a new one
-use KaririCode\Transformer\Result\TransformationResult;
+use KaririCode\Transformer\Core\Result\TransformationResult;
 $merged = new TransformationResult(
     original: [...$r1->original, ...$r2->original],
     transformed: [...$r1->transformed, ...$r2->transformed],

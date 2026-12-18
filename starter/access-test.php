@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 // Run from a freshly installed disposable starter, without existing operations.
-use KaririCode\Http\Message\ServerRequest;
+use KaririCode\Http\Core\Message\ServerRequest;
 
 if (($argv[1] ?? "") !== "--disposable") {
     exit(1);
@@ -17,7 +17,7 @@ function check(bool $condition, string $label): void
     }
 }
 
-check(!glob('operation-*') && OrderAccess::configured() === null, 'Use a fresh demo');
+check(!glob('operation-*') && OrderAccess::configured(new \KaririCode\Http\Core\Factory\HttpFactory()) === null, 'Use a fresh demo');
 $dir = sys_get_temp_dir() . '/orders-' . bin2hex(random_bytes(10));
 check(mkdir($dir, 0700), 'private directory');
 $operation = 'operation-CotarPedido';
@@ -44,7 +44,7 @@ try {
         $app->map['http']['/v1/Quote'] = 'operation-Other';
     }
     $body = '{"quantity":2}';
-    $request = new ServerRequest('POST', '/v1/Quote', ['Content-Type' => 'application/json'], \KaririCode\Http\Message\Stream::fromString($body));
+    $request = new ServerRequest('POST', '/v1/Quote', ['Content-Type' => 'application/json'], \KaririCode\Http\Core\Message\Stream::fromString($body));
     $http = $app->kernel->handle(...);
     $console = fn() => $app->console('Quote', $body);
     putenv('ORDERS_TOKEN');

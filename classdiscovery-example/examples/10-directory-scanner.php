@@ -30,7 +30,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/../vendor/autoload.php';
 
 use KaririCode\ClassDiscovery\Exception\ScanLimitExceededException;
-use KaririCode\ClassDiscovery\Scanner\DirectoryScanner;
+use KaririCode\ClassDiscovery\Core\Scanner\DirectoryScanner;
 
 echo "\n";
 echo "╔══════════════════════════════════════════════════════════╗\n";
@@ -61,9 +61,13 @@ foreach ($shallowResult as $fqcn => $meta) {
 // The project root goes two levels down (src/Controller/): depth 1 refuses it
 try {
     $shallowScanner->scan([__DIR__ . '/..']);
-    echo "  ⚠  Project root scanned within depth 1 — expected ScanLimitExceededException\n";
+    throw new RuntimeException('The scan accepted a tree deeper than its configured limit.');
 } catch (ScanLimitExceededException $e) {
-    echo "  🛑 Project root refused [{$e->getCode()}]: {$e->getMessage()}\n";
+    // Use the typed data rather than parsing a human-readable message.
+    if ($e->getCode() !== ScanLimitExceededException::DEPTH || $e->limit !== 1 || $e->reached <= $e->limit) {
+        throw new RuntimeException('Expected structured evidence of the configured depth limit.', previous: $e);
+    }
+    echo "  🛑 Project root refused [{$e->getCode()}]: reached depth {$e->reached}, limit {$e->limit}\n";
 }
 
 // ── setPattern: only files matching *Service.php ────────────────
