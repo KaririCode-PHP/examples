@@ -1,0 +1,60 @@
+# 01-first-app
+
+A KaririCode application. Its first flow, `Subscribe`, takes an email and
+a name, trims them, validates them and returns them; the HTTP route and the
+console command both run it.
+
+## Run
+
+```bash
+composer install
+composer serve
+```
+
+In another terminal:
+
+```bash
+curl -i http://127.0.0.1:8000/health
+# 200 {"status":"ok"}
+
+curl -i -X POST http://127.0.0.1:8000/subscriptions \
+  -H 'Content-Type: application/json' \
+  -d '{"email": "  maria@example.com ", "name": "Maria"}'
+# 200 {"email":"maria@example.com","name":"Maria"}
+
+curl -i -X POST http://127.0.0.1:8000/subscriptions \
+  -H 'Content-Type: application/json' \
+  -d '{"email": "not an email", "name": "Maria"}'
+# 422 application/problem+json, one entry per invalid field
+
+php bin/console subscribe maria@example.com Maria
+```
+
+## Test
+
+```bash
+composer test
+```
+
+## Where things are
+
+| Path | What it holds |
+|---|---|
+| `src/Flow/Subscribe/SubscribeFlow.php` | The flow; the business rule goes in `handle()` |
+| `src/Flow/Subscribe/SubscribeInput.php` | The input and its sanitizer and validator attributes |
+| `src/Flow/Subscribe/SubscribeHttp.php` | The HTTP edge: JSON in, JSON or Problem Details out |
+| `src/Flow/Subscribe/SubscribeConsole.php` | The console edge |
+| `config/routes.php`, `config/commands.php` | Which edges the application serves |
+| `config/http.php` | The HTTP pipeline: Problem Details, then the router |
+| `public/index.php`, `bin/console` | The HTTP and console entries |
+| `tests/Flow/SubscribeFlowTest.php` | The flow and both edges, on the real packages |
+| `tests/ApplicationTest.php` | The whole HTTP pipeline: health check and 404 |
+
+## Add a flow
+
+```bash
+kcli make:flow PlaceOrder --fields=sku:string,quantity:int --http=POST:/orders --console=orders:place
+```
+
+Then add `->post('/orders', PlaceOrderHttp::class)` to `config/routes.php`
+and `PlaceOrderConsole::create()` to `config/commands.php`.

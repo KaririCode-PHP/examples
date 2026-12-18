@@ -1,0 +1,21 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types=1);
+
+use KaririCode\Console\Contract\Command;
+use KaririCode\Console\Core\Input\ArgvInput;
+use KaririCode\Console\Core\Output\ConsoleOutput;
+use KaririCode\Console\Provider\ConsoleServiceProvider;
+
+require dirname(__DIR__) . '/vendor/autoload.php';
+
+/** @var list<Command> $commands */
+$commands = require dirname(__DIR__) . '/config/commands.php';
+$application = ConsoleServiceProvider::buildApplication(name: '02-place-order', version: '0.1.0');
+
+foreach ($commands as $command) {
+    $application->add($command);
+}
+
+exit($application->dispatch(new ArgvInput(), new ConsoleOutput()));
