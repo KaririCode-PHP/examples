@@ -31,10 +31,10 @@ require_once __DIR__ . '/../vendor/autoload.php';
 use KaririCode\Dotenv\Contract\VariableProcessor;
 use KaririCode\Dotenv\Dotenv;
 use KaririCode\Dotenv\Enum\LoadMode;
-use KaririCode\Dotenv\Processor\Base64DecodeProcessor;
-use KaririCode\Dotenv\Processor\CsvToArrayProcessor;
-use KaririCode\Dotenv\Processor\TrimProcessor;
-use KaririCode\Dotenv\Processor\UrlNormalizerProcessor;
+use KaririCode\Dotenv\Core\Processor\Base64DecodeProcessor;
+use KaririCode\Dotenv\Core\Processor\CsvToArrayProcessor;
+use KaririCode\Dotenv\Core\Processor\TrimProcessor;
+use KaririCode\Dotenv\Core\Processor\UrlNormalizerProcessor;
 use KaririCode\Dotenv\ValueObject\DotenvConfiguration;
 
 echo "═══════════════════════════════════════════════════════════\n";

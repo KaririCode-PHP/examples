@@ -1,7 +1,7 @@
 # KaririCode Validator — Examples
 
 Real-world examples for [`kariricode/validator`](https://github.com/KaririCode-PHP/validator)
-**3.2.0**: 57 rules, 52 of them registered by alias and 5 built in code.
+**4.1.0**: 57 rules, 52 of them registered by alias and 5 built in code.
 
 ## Requirements
 
@@ -79,7 +79,7 @@ use KaririCode\PropertyInspector\Core\ReflectionPropertyInspector;
 use KaririCode\Validator\Attribute\Validate;
 use KaririCode\Validator\Core\AttributeValidator;
 use KaririCode\Validator\Core\ValidatorEngine;
-use KaririCode\Validator\Rule\Logic\CallbackRule;
+use KaririCode\Validator\Core\Rule\Logic\CallbackRule;
 
 // 1. Engine API (raw array): field => list of rule definitions
 $engine = new ValidatorEngine();
@@ -122,7 +122,7 @@ The examples were written against the pre-3.0 API and ported to 3.0.0:
 | Topic | 3.0 |
 |---|---|
 | Setup | `ValidatorServiceProvider` implements the kariricode/contract `ServiceProvider` and registers the services in a container; `createEngine()` and `createAttributeValidator()` are gone. Build `new ValidatorEngine()` and `new AttributeValidator($engine, $inspector)` directly. |
-| Attributes | `AttributeValidator` takes a kariricode/contract `PropertyInspector`; kariricode/property-inspector 3 provides `ReflectionPropertyInspector`. |
+| Attributes | `AttributeValidator` takes a kariricode/contract `PropertyInspector`; kariricode/property-inspector 4 provides `ReflectionPropertyInspector`. |
 | Results | `ValidationResult` is immutable: `errors`, `messages()`, `failedFields()`, `errorsFor()`, `firstErrorFor()`, `errorCount()`; `getErrors()` is gone. Every `ValidationError` has an `errorCode`. |
 | `nullable` | Always passes; a null value skips the field's other rules. |
 | `range`, `between` | `range` includes its bounds, `between` excludes them. |

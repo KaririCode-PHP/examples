@@ -47,15 +47,15 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../vendor/autoload.php';
 
-use KaririCode\ClassDiscovery\Analyzer\CircularDetector;
-use KaririCode\ClassDiscovery\Analyzer\DependencyAnalyzer;
-use KaririCode\ClassDiscovery\Cache\ChainCacheStrategy;
+use KaririCode\ClassDiscovery\Core\Analyzer\CircularDetector;
+use KaririCode\ClassDiscovery\Core\Analyzer\DependencyAnalyzer;
+use KaririCode\ClassDiscovery\Core\Cache\ChainCacheStrategy;
 use KaririCode\ClassDiscovery\Contract\AttributeScanner;
 use KaririCode\ClassDiscovery\Contract\Scanner;
 use KaririCode\ClassDiscovery\Example\Attribute\Route;
 use KaririCode\ClassDiscovery\Integration\ConfiguratorBridge;
 use KaririCode\ClassDiscovery\Provider\ClassDiscoveryServiceProvider;
-use KaririCode\ClassDiscovery\Scanner\ReflectionScanner;
+use KaririCode\ClassDiscovery\Core\Scanner\ReflectionScanner;
 use KaririCode\DependencyInjection\Core\Container;
 
 echo "\n";

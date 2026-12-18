@@ -4,7 +4,7 @@ Exemplos prontos para validar a implementação do `kariricode/sanitizer` 2.2 em
 Juntos, os seis scripts exercitam as **33 regras** da biblioteca; o 06 sozinho também roda
 todas e confere a lista contra o registro do engine.
 
-O projeto instala `kariricode/sanitizer` 2.2.0 e `kariricode/property-inspector`
+O projeto instala `kariricode/sanitizer` 3.1.0 e `kariricode/property-inspector`
 3.0.0 pelo Composer. Execute `composer test` após a instalação para verificar os seis exemplos.
 
 ## Estrutura
@@ -45,7 +45,7 @@ for f in examples/0*.php; do echo "--- $f ---"; php "$f" || break; echo; done
 
 Na 2.0, o `AttributeSanitizer` lê `#[Sanitize]` por um `PropertyInspector` e grava os valores
 limpos numa **cópia** por um `PropertyChangeApplier`, duas interfaces do `kariricode/contract`.
-A biblioteca só *sugere* a implementação, `kariricode/property-inspector` ^3.0. Este projeto
+A biblioteca só *sugere* a implementação, `kariricode/property-inspector` ^4.1.1. Este projeto
 declara o pacote no `composer.json`, e os scripts usam as duas classes dele:
 
 ```php

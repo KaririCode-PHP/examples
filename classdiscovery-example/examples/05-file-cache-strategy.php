@@ -27,8 +27,8 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../vendor/autoload.php';
 
-use KaririCode\ClassDiscovery\Cache\FileCacheStrategy;
-use KaririCode\ClassDiscovery\Scanner\FileScanner;
+use KaririCode\ClassDiscovery\Core\Cache\FileCacheStrategy;
+use KaririCode\ClassDiscovery\Core\Scanner\FileScanner;
 
 echo "\n";
 echo "╔══════════════════════════════════════════════════════════╗\n";

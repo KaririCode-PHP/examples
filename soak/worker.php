@@ -2,8 +2,8 @@
 
 declare(strict_types=1);
 
-use KaririCode\Http\Message\ServerRequest;
-use KaririCode\Http\Message\Stream;
+use KaririCode\Http\Core\Message\ServerRequest;
+use KaririCode\Http\Core\Message\Stream;
 
 require getcwd() . '/ReleaseWorker.php';
 

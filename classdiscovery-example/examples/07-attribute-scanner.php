@@ -35,7 +35,7 @@ require_once __DIR__ . '/../vendor/autoload.php';
 use KaririCode\ClassDiscovery\Example\Attribute\EventListener;
 use KaririCode\ClassDiscovery\Example\Attribute\Route;
 use KaririCode\ClassDiscovery\Example\Attribute\Service;
-use KaririCode\ClassDiscovery\Scanner\AttributeScanner;
+use KaririCode\ClassDiscovery\Core\Scanner\AttributeScanner;
 
 echo "\n";
 echo "╔══════════════════════════════════════════════════════════╗\n";

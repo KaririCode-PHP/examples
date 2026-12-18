@@ -5,8 +5,8 @@
     "license": "MIT",
     "require": {
         "php": "^8.4",
-        "kariricode/class-discovery": "^2.1",
-        "kariricode/dependency-injection": "^4.0"
+        "kariricode/class-discovery": "^3.1",
+        "kariricode/dependency-injection": "^5.1"
     },
     "autoload": {
         "psr-4": {

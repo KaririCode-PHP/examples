@@ -56,7 +56,7 @@ payload = '{"quantity":2}'
 assert app("run", "Quote", payload) == {"totalCentavos": 2500}
 probe = """require 'Boot.php';
 $app = new Starter(require 'config.php');
-$r = new KaririCode\\Http\\Message\\ServerRequest('POST','/v1/Quote',['Content-Type'=>'application/json'],\\KaririCode\\Http\\Message\\Stream::fromString('{"quantity":2}'));
+$r = new KaririCode\\Http\\Core\\Message\\ServerRequest('POST','/v1/Quote',['Content-Type'=>'application/json'],\\KaririCode\\Http\\Core\\Message\\Stream::fromString('{"quantity":2}'));
 echo $app->kernel->handle($r)->getStatusCode();"""
 assert php("-r", probe) == "200"
 build = php("app.php", "build")
