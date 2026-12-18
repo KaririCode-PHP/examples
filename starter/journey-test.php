@@ -83,8 +83,8 @@ checkJourney($code === 0, 'The generated project tests did not pass.');
 require $target . '/Boot.php';
 require __DIR__ . '/boot-inventory-test.php';
 verifyBootInventory($target);
-$request = new KaririCode\Http\Message\ServerRequest('POST', 'http://localhost/v1/CotarPedido',
-    ['Content-Type' => 'application/json'], KaririCode\Http\Message\Stream::fromString('{"quantity":2}'));
+$request = new KaririCode\Http\Core\Message\ServerRequest('POST', 'http://localhost/v1/CotarPedido',
+    ['Content-Type' => 'application/json'], KaririCode\Http\Core\Message\Stream::fromString('{"quantity":2}'));
 $response = Starter::boot()->kernel->handle($request);
 checkJourney($response->getStatusCode() === 200 && journeyJson((string) $response->getBody())['totalCentavos'] === 2500, 'The project HTTP edge differs.');
 

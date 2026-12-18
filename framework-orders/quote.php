@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-use KaririCode\Framework\Flow\Flow;
-use KaririCode\Framework\Pipeline\Stage;
-use KaririCode\Framework\Pipeline\StatePipeline;
-use KaririCode\Framework\Preparation\Preparation;
-use KaririCode\Framework\State\RetentionPolicy;
+use KaririCode\Framework\Core\Flow\Flow;
+use KaririCode\Framework\Core\Pipeline\Stage;
+use KaririCode\Framework\Core\Pipeline\StatePipeline;
+use KaririCode\Framework\Core\Preparation\Preparation;
+use KaririCode\Framework\Core\State\RetentionPolicy;
 use KaririCode\PropertyInspector\Core\ReflectionChangeApplier;
 use KaririCode\PropertyInspector\Core\ReflectionPropertyInspector;
 use KaririCode\Sanitizer\Attribute\Sanitize;

@@ -10,7 +10,7 @@ import tempfile
 here = Path(__file__).resolve().parent
 php = r"""
 require 'ReleaseWorker.php';
-use KaririCode\Http\Message\ServerRequest;
+use KaririCode\Http\Core\Message\ServerRequest;
 function check(bool $ok): void {
     if (!$ok) throw new RuntimeException('Check failed at line ' . debug_backtrace()[0]['line']);
 }
@@ -21,7 +21,7 @@ function refused(Closure $call): void {
 function quote(string $token='first', string $tenant='a', string $locale='pt-BR'): ServerRequest {
     return new ServerRequest('POST','/v1/CotarPedido', [
         'Authorization'=>"Bearer $token", 'X-Tenant'=>$tenant, 'Content-Type'=>'application/json',
-        'Accept-Language'=>$locale], \KaririCode\Http\Message\Stream::fromString('{"quantity":2}'));
+        'Accept-Language'=>$locale], \KaririCode\Http\Core\Message\Stream::fromString('{"quantity":2}'));
 }
 """
 

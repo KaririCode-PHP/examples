@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use KaririCode\Http\Message\Response;
+use KaririCode\Http\Core\Message\Response;
 
 final readonly class OrderDelivery
 {
@@ -60,7 +60,7 @@ final readonly class OrderDelivery
         }
         $body = ['id'=>(string) $receipt[0], 'totalCentavos'=>$receipt[1], 'moeda'=>'BRL'];
         return new Response(201, '', ['Content-Type'=>'application/json'],
-            \KaririCode\Http\Message\Stream::fromString($encode ? $encode($body) : json_encode($body, JSON_THROW_ON_ERROR)));
+            \KaririCode\Http\Core\Message\Stream::fromString($encode ? $encode($body) : json_encode($body, JSON_THROW_ON_ERROR)));
     }
 
     public function deliverNext(AuthorizedOrders $scope, ?Closure $beforeAck = null): ?string

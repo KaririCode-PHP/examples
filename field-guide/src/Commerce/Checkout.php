@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace FieldGuide\Commerce;
 
 use FieldGuide\Arfa\Decision;
-use KaririCode\Framework\Flow\Flow;
+use KaririCode\Framework\Core\Flow\Flow;
 
 final readonly class Checkout
 {

@@ -118,17 +118,17 @@ require_once __DIR__ . '/../vendor/autoload.php';
 
 use KaririCode\Validator\Contract\ValidationContext;
 use KaririCode\Validator\Core\ValidatorEngine;
-use KaririCode\Validator\Result\ValidationResult;
-use KaririCode\Validator\Rule\Brazilian\CnpjRule;
-use KaririCode\Validator\Rule\Brazilian\CpfRule;
-use KaririCode\Validator\Rule\Collection\EachRule;
-use KaririCode\Validator\Rule\Logic\AtLeastOneOfRule;
-use KaririCode\Validator\Rule\Logic\CallbackRule;
-use KaririCode\Validator\Rule\Logic\CompositeRule;
-use KaririCode\Validator\Rule\Logic\ConditionalRule;
-use KaririCode\Validator\Rule\String\AlphanumericRule;
-use KaririCode\Validator\Rule\String\EmailRule;
-use KaririCode\Validator\Rule\String\LengthRule;
+use KaririCode\Validator\Core\Result\ValidationResult;
+use KaririCode\Validator\Core\Rule\Brazilian\CnpjRule;
+use KaririCode\Validator\Core\Rule\Brazilian\CpfRule;
+use KaririCode\Validator\Core\Rule\Collection\EachRule;
+use KaririCode\Validator\Core\Rule\Logic\AtLeastOneOfRule;
+use KaririCode\Validator\Core\Rule\Logic\CallbackRule;
+use KaririCode\Validator\Core\Rule\Logic\CompositeRule;
+use KaririCode\Validator\Core\Rule\Logic\ConditionalRule;
+use KaririCode\Validator\Core\Rule\String\AlphanumericRule;
+use KaririCode\Validator\Core\Rule\String\EmailRule;
+use KaririCode\Validator\Core\Rule\String\LengthRule;
 
 $engine = new ValidatorEngine(); // InMemoryRuleRegistry::withDefaults(): the 52 aliases
 

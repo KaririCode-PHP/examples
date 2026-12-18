@@ -25,10 +25,10 @@ declare(strict_types=1);
 require_once __DIR__ . '/../vendor/autoload.php';
 
 use KaririCode\Transformer\Core\TransformerEngine;
-use KaririCode\Transformer\Result\TransformationResult;
-use KaririCode\Transformer\Rule\String\CamelCaseRule;
-use KaririCode\Transformer\Rule\String\MaskRule;
-use KaririCode\Transformer\Rule\String\SnakeCaseRule;
+use KaririCode\Transformer\Core\Result\TransformationResult;
+use KaririCode\Transformer\Core\Rule\String\CamelCaseRule;
+use KaririCode\Transformer\Core\Rule\String\MaskRule;
+use KaririCode\Transformer\Core\Rule\String\SnakeCaseRule;
 
 $engine = new TransformerEngine();
 

@@ -50,7 +50,7 @@ examples/
 ├── transformer-example/        6 examples · 32 rules
 ├── sanitizer-example/          6 examples · 33 rules
 ├── validator-example/          6 examples · 57 rules
-├── dotenv-example/             8 examples · the full v4 feature set
+├── dotenv-example/             8 examples · the v5 workflows
 ├── classdiscovery-example/     13 examples · every scanner and filter
 ├── comparison/                 T-23, paired HTTP comparison
 ├── persistent/                 KC-28E and KC-28I, persistent HTTP on loopback
@@ -193,6 +193,8 @@ Structure (5): flatten  unflatten  pluck  group_by  rename_keys
 The array API, without a DTO:
 
 ```php
+require getcwd() . '/transformer-example/vendor/autoload.php';
+
 use KaririCode\Transformer\Core\TransformerEngine;
 
 $engine = new TransformerEngine();       // the 32 built-in rules
@@ -250,6 +252,8 @@ Brazilian  (3): format_cpf  format_cnpj  format_cep
 The array API, without a DTO:
 
 ```php
+require getcwd() . '/sanitizer-example/vendor/autoload.php';
+
 use KaririCode\Sanitizer\Core\SanitizerEngine;
 
 $engine = new SanitizerEngine();         // the 33 built-in rules
@@ -312,6 +316,8 @@ five `*Rule` classes wrap closures or other rules, so they are built in code.
 The array API, without a DTO:
 
 ```php
+require getcwd() . '/validator-example/vendor/autoload.php';
+
 use KaririCode\Validator\Core\ValidatorEngine;
 
 $engine = new ValidatorEngine();         // the 52 aliases
@@ -354,12 +360,14 @@ cd validator-example && composer install && php run-all.php
 The API in brief:
 
 ```php
+require getcwd() . '/dotenv-example/vendor/autoload.php';
+
 use KaririCode\Dotenv\Dotenv;
 use KaririCode\Dotenv\Enum\LoadMode;
 use KaririCode\Dotenv\ValueObject\DotenvConfiguration;
 use function KaririCode\Dotenv\env;
 
-$dotenv = new Dotenv(__DIR__, new DotenvConfiguration(
+$dotenv = new Dotenv(getcwd() . '/dotenv-example', new DotenvConfiguration(
     loadMode: LoadMode::Overwrite,
     typeCasting: true,
 ));
@@ -399,14 +407,16 @@ cd dotenv-example && composer install && php run-all.php
 The API in brief:
 
 ```php
+require getcwd() . '/classdiscovery-example/vendor/autoload.php';
+
 use KaririCode\ClassDiscovery\Example\Attribute\Route;
-use KaririCode\ClassDiscovery\Filter\AttributeFilter;
-use KaririCode\ClassDiscovery\Scanner\FileScanner;
+use KaririCode\ClassDiscovery\Core\Filter\AttributeFilter;
+use KaririCode\ClassDiscovery\Core\Scanner\FileScanner;
 
 $scanner = new FileScanner();                            // token-based, loads nothing
 $scanner->addFilter(new AttributeFilter(Route::class));  // the attribute's FQCN
 
-$result = $scanner->scan([__DIR__ . '/src/Controller']);
+$result = $scanner->scan([getcwd() . '/classdiscovery-example/src/Controller']);
 
 foreach ($result as $fqcn => $meta) {
     // $meta->filePath, $meta->attributes, $meta->methods, $meta->isFinal, ...
@@ -424,12 +434,12 @@ cd classdiscovery-example && composer install && php run-all.php
 
 | Library | Tested with | Constraint in the example | Examples | Rules / features |
 |---------|-------------|---------------------------|----------|------------------|
-| [`kariricode/transformer`](https://github.com/KaririCode-PHP/transformer) | 3.2.0 | `^3.2` | 6 | 32 rules |
-| [`kariricode/sanitizer`](https://github.com/KaririCode-PHP/sanitizer) | 2.2.0 | `^2.2` | 6 | 33 rules |
-| [`kariricode/validator`](https://github.com/KaririCode-PHP/validator) | 3.2.0 | `^3.2` | 6 | 57 rules |
-| [`kariricode/dotenv`](https://github.com/KaririCode-PHP/dotenv) | 4.5.0 | `^4.5` | 8 | Full feature set |
-| [`kariricode/class-discovery`](https://github.com/KaririCode-PHP/class-discovery) | 2.1.0 | `^2.1` | 13 | All scanners & filters |
-| [`kariricode/property-inspector`](https://github.com/KaririCode-PHP/property-inspector) | 3.0.0 | `^3.0` | — | Attribute API of the transformer, sanitizer and validator examples |
+| [`kariricode/transformer`](https://github.com/KaririCode-PHP/transformer) | 4.1.0 | `^4.1` | 6 | 32 rules |
+| [`kariricode/sanitizer`](https://github.com/KaririCode-PHP/sanitizer) | 3.1.0 | `^3.1` | 6 | 33 rules |
+| [`kariricode/validator`](https://github.com/KaririCode-PHP/validator) | 4.1.0 | `^4.1` | 6 | 57 rules |
+| [`kariricode/dotenv`](https://github.com/KaririCode-PHP/dotenv) | 5.1.0 | `^5.1` | 8 | Full feature set |
+| [`kariricode/class-discovery`](https://github.com/KaririCode-PHP/class-discovery) | 3.1.0 | `^3.1` | 13 | All scanners & filters |
+| [`kariricode/property-inspector`](https://github.com/KaririCode-PHP/property-inspector) | 4.1.1 | `^4.1.1` | — | Attribute API of the transformer, sanitizer and validator examples |
 
 ## Evidence
 
@@ -466,13 +476,20 @@ Each record says how it was measured; read its scope before reusing a number.
 
 ## Development
 
+The current Orders starter and Field Guide use Framework 6.1; the library
+examples use published releases from the post-refactor ecosystem.
+[KaririCode Specification 4.8.1](https://github.com/KaririCode-PHP/specification/tree/v4.8.1)
+is the engineering reference. This is an example workspace, not a released
+component claiming ARFA or ASVS conformance. A root component-level
+specification check does not certify the individual projects.
+
 Each project owns its `composer.json`, its lock and its tests, run with
 `composer -d <project> test`. The workflows in `.github/workflows/` run them in
 CI: the field guide and the five library series on PHP 8.4 and 8.5
 (`field-guide.yml`), the framework examples and the native HTTP integration on
 both versions, and each study on the runner its record names. At the root, the workspace manifest anchors the
 repository-wide checks of [KaririCode Devkit](https://github.com/KaririCode-PHP/devkit):
-`composer validate` and `kcode secret:scan`, with Devkit 1.8.0 pinned by its
+`composer validate` and `kcode secret:scan`, with Devkit 1.9.1 pinned by its
 SHA-256 in `.github/workflows/devkit-examples.yml`. The specification
 experiments run with `python3 spec-experiments/harness/lab.py check`, as their
 [README](spec-experiments/README.md#running) describes.

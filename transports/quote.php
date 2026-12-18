@@ -75,7 +75,7 @@ function quote(string $authorization, string $tenant, array $input, string $chan
     $request = new QuoteRequest($input);
     $status = 500;
     try {
-        $gate = OrderAccess::configured(['buyer', 'manager']);
+        $gate = OrderAccess::configured(new \KaririCode\Http\Factory\HttpFactory(), ['buyer', 'manager']);
         $response = $gate->transport($authorization, $tenant, $request->handle(...));
         $status = $response->getStatusCode();
         if ($status !== 200) {

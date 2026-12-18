@@ -5,7 +5,7 @@ declare(strict_types=1);
 use KaririCode\Contract\DI\BindableContainer;
 use KaririCode\Contract\DI\ServiceProvider;
 use KaririCode\Framework\Exception\ProviderException;
-use KaririCode\Http\Message\ServerRequest;
+use KaririCode\Http\Core\Message\ServerRequest;
 
 require getcwd() . '/Boot.php';
 
@@ -85,7 +85,7 @@ foreach ([
     check(isset($events[$i]['phasesNs']['pipeline']) === ($phase === 'encode'), 'actual pipeline');
 }
 check($t->invoke($ok, $body, sink: $fail)->getStatusCode() === 200, 'optional sink');
-$request = new ServerRequest('POST', '/v1/CotarPedido', ['Content-Type' => 'application/json'], \KaririCode\Http\Message\Stream::fromString($body));
+$request = new ServerRequest('POST', '/v1/CotarPedido', ['Content-Type' => 'application/json'], \KaririCode\Http\Core\Message\Stream::fromString($body));
 for ($i = 0; $i < 100; ++$i) {
     $r = $app->kernel->handle($request->withHeader('X-Request-ID', "private-token-$i")
         ->withHeader('Accept-Language', $i % 2 ? '' : 'en-US'));

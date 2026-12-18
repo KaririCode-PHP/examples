@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use KaririCode\Http\Message\ServerRequest;
+use KaririCode\Http\Core\Message\ServerRequest;
 
 if (PHP_SAPI !== 'cli-server'
     || ($_SERVER['SERVER_NAME'] ?? '') !== '127.0.0.1'
@@ -17,7 +17,7 @@ require __DIR__ . '/Boot.php';
 try {
     $app = Starter::boot();
     $request = new ServerRequest($_SERVER['REQUEST_METHOD'], 'http://localhost' . $_SERVER['REQUEST_URI'],
-        getallheaders(), \KaririCode\Http\Message\Stream::fromString(file_get_contents('php://input')));
+        getallheaders(), \KaririCode\Http\Core\Message\Stream::fromString(file_get_contents('php://input')));
     $response = $app->kernel->handle($request);
 } catch (Throwable) {
     $response = QuoteTransport::problem(500);

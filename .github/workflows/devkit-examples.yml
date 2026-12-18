@@ -25,9 +25,9 @@ jobs:
         run: composer validate --no-check-publish --no-interaction
       - name: Run pinned DevKit credential checks
         run: |
-          kcode="$RUNNER_TEMP/kcode-1.8.0.phar"
+          kcode="$RUNNER_TEMP/kcode-1.9.1.phar"
           curl --fail --silent --show-error --location --retry 2 --max-time 90 \
-            https://github.com/KaririCode-PHP/devkit/releases/download/v1.8.0/kcode.phar -o "$kcode"
-          printf '%s  %s\n' 'ceb1ad0875cf3ddeea85d073d5339d8b768903a0b3b40a8b9b3ce059338d025d' "$kcode" | sha256sum -c -
+            https://github.com/KaririCode-PHP/devkit/releases/download/v1.9.1/kcode.phar -o "$kcode"
+          printf '%s  %s\n' 'af1dbe384f48608f66f9ab1ede4daa97fa38d9ee409a622127ed3253d8e72e5e' "$kcode" | sha256sum -c -
           php "$kcode" --no-docker secret:scan --self-test
           php "$kcode" --no-docker secret:scan

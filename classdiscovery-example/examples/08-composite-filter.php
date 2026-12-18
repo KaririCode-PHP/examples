@@ -40,12 +40,12 @@ require_once __DIR__ . '/../vendor/autoload.php';
 use KaririCode\ClassDiscovery\Example\Attribute\Service;
 use KaririCode\ClassDiscovery\Example\Contract\Cacheable;
 use KaririCode\ClassDiscovery\Example\Contract\Loggable;
-use KaririCode\ClassDiscovery\Filter\AttributeFilter;
-use KaririCode\ClassDiscovery\Filter\CompositeFilter;
-use KaririCode\ClassDiscovery\Filter\InterfaceFilter;
-use KaririCode\ClassDiscovery\Filter\NamespaceFilter;
-use KaririCode\ClassDiscovery\Filter\StructuralFilter;
-use KaririCode\ClassDiscovery\Scanner\ReflectionScanner;
+use KaririCode\ClassDiscovery\Core\Filter\AttributeFilter;
+use KaririCode\ClassDiscovery\Core\Filter\CompositeFilter;
+use KaririCode\ClassDiscovery\Core\Filter\InterfaceFilter;
+use KaririCode\ClassDiscovery\Core\Filter\NamespaceFilter;
+use KaririCode\ClassDiscovery\Core\Filter\StructuralFilter;
+use KaririCode\ClassDiscovery\Core\Scanner\ReflectionScanner;
 
 echo "\n";
 echo "╔══════════════════════════════════════════════════════════╗\n";

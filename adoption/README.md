@@ -16,7 +16,7 @@ cd examples
 
 ## 1. Local application · Aplicação local
 
-Generate a disposable read-only orders app with Framework 4.4.0. Expect four requests to pass.
+Generate a disposable read-only orders app with Framework 6.1.0. Expect four requests to pass.
 For HTTP, run `composer -d my-orders serve`, open <http://127.0.0.1:8000/health> and stop with Ctrl+C.
 
 Gere uma aplicação descartável de pedidos, somente para leitura. Confira as quatro requisições.
@@ -31,8 +31,8 @@ composer -d my-orders test
 
 ## 2. One component · Um componente
 
-Use Sanitizer 2.2.0 alone. [The example](trim.php) trims a name and checks the change.
-Expect Ana. In an existing app, try `composer require kariricode/sanitizer:^2.2` on a branch.
+Use Sanitizer 3.1.0 alone. [The example](trim.php) trims a name and checks the change.
+Expect Ana. In an existing app, try `composer require kariricode/sanitizer:^3.1` on a branch.
 
 Use o Sanitizer sem o framework. O exemplo remove espaços e verifica a alteração.
 A saída deve ser Ana. Em um projeto existente, teste o comando de instalação acima em uma branch.
@@ -45,10 +45,10 @@ php adoption/trim.php
 ## 3. Isolated Devkit · Devkit isolado
 
 Verify the PHAR before execution. Generate configuration in a disposable copy.
-This skips tool installation. Expect version 1.8.0 and a new .kcode directory.
+This skips tool installation. Expect version 1.9.1 and a new .kcode directory.
 
 Confira o PHAR antes da execução. Gere a configuração em uma cópia descartável.
-O teste pula a instalação das ferramentas. Confira a versão 1.8.0 e a pasta .kcode.
+O teste pula a instalação das ferramentas. Confira a versão 1.9.1 e a pasta .kcode.
 
 ```bash
 (
@@ -56,8 +56,8 @@ set -eu
 mkdir kit
 cp adoption/composer.json kit/
 cd kit
-curl -fsSLo kcode.phar https://github.com/KaririCode-PHP/devkit/releases/download/v1.8.0/kcode.phar
-echo 'ceb1ad0875cf3ddeea85d073d5339d8b768903a0b3b40a8b9b3ce059338d025d  kcode.phar' | sha256sum -c -
+curl -fsSLo kcode.phar https://github.com/KaririCode-PHP/devkit/releases/download/v1.9.1/kcode.phar
+echo 'af1dbe384f48608f66f9ab1ede4daa97fa38d9ee409a622127ed3253d8e72e5e  kcode.phar' | sha256sum -c -
 php kcode.phar --version
 php kcode.phar --no-docker init --skip-install
 test -d .kcode
@@ -91,5 +91,5 @@ commit anterior com seus locks e reinstale.
 
 ### Lock SHA-256
 
-- [Orders](../framework-orders/composer.lock) · `081cc25e12a97502b6cd5a8e6df2befc7650d80750dfe9230d50ff5d31028400`
-- [Sanitizer](composer.lock) · `aa12ffbba6204d01b6fac93d5f05a545de300d59ffdcba3d060e9bbea92533ca`
+- [Orders](../framework-orders/composer.lock) · `03409621c9978ee3bbcc67824e720e6b48e4c89d2a3e8228381c8512263b1a82`
+- [Sanitizer](composer.lock) · `4e2e948754e785b01b78cf55c9539f9036f5c88e3469f2369d336be8f7595304`

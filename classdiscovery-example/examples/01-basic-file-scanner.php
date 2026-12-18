@@ -37,8 +37,8 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../vendor/autoload.php';
 
-use KaririCode\ClassDiscovery\Scanner\ComposerNamespaceResolver;
-use KaririCode\ClassDiscovery\Scanner\FileScanner;
+use KaririCode\ClassDiscovery\Core\Scanner\ComposerNamespaceResolver;
+use KaririCode\ClassDiscovery\Core\Scanner\FileScanner;
 
 echo "\n";
 echo "╔══════════════════════════════════════════════════════════╗\n";

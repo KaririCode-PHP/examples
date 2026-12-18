@@ -22,6 +22,8 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
+          # M1 reads the exact historical orders-v1 control lock from Git.
+          fetch-depth: 0
           persist-credentials: false
       - uses: shivammathur/setup-php@f3e473d116dcccaddc5834248c87452386958240
         with:
@@ -51,20 +53,12 @@ jobs:
           ref: 87d1a2202f853f8920a219227c5050c1f1845128
           path: tools/cli
           persist-credentials: false
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        if: matrix.dependencies == 'locked'
-        with:
-          repository: KaririCode-PHP/framework
-          ref: 3f5348766e08389771d2352dbdb15b3417795cf4
-          path: tools/framework
-          persist-credentials: false
       - name: Exercise M1 channels, contract, telemetry and compiled boot
         if: matrix.dependencies == 'locked'
         run: |
           export KCLI_ROOT="$GITHUB_WORKSPACE/tools/cli"
           composer install --working-dir="$KCLI_ROOT" --no-interaction --no-plugins --no-scripts
           php ../starter/kcli-project-test.php "$KCLI_ROOT/bin/kcli" "$(mktemp -d "$RUNNER_TEMP/kcli-project.XXXXXX")"
-          export FRAMEWORK_ROOT="$GITHUB_WORKSPACE/tools/framework"
           python3 -B ../starter/cache-test.py
           python3 -B ../starter/release-test.py
           python3 -m venv "$RUNNER_TEMP/validation"
