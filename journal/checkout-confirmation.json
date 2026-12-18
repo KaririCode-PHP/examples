@@ -1,7 +1,7 @@
 {
   "key": "checkout-confirmation",
   "version": 1,
-  "scopeNote": "checkout-retry-observations-v1",
+  "scopeNote": "checkout-retry-observations-v2",
   "meta": {
     "en": {
       "title": "When can you issue a checkout receipt?",

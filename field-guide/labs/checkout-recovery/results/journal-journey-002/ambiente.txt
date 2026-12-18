@@ -1,0 +1,8 @@
+PHP 8.4.28 (cli) (built: Nov 19 2026 20:03:32) (NTS)
+Copyright (c) The PHP Group
+Built by Ubuntu
+Zend Engine v4.4.28, Copyright (c) Zend Technologies
+    with Zend OPcache v8.4.28, Copyright (c), by Zend Technologies
+3.45.1
+x86_64
+207d135e8e291da19dc51fd795ba624b563b100bbc536e124ee0692d67311bc6  composer.lock

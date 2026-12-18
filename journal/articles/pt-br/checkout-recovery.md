@@ -18,7 +18,7 @@ Se o requisito é **o cliente recuperar o recibo sem ajuda**, escolha B. C pode 
 
 **Mude uma condição:** chegou uma segunda entrega com outro valor e a mesma identidade de pagamento. Você ainda devolveria o recibo? Neste contrato, não: é conflito, e o valor gravado não muda. Não confunda uma mensagem repetida com uma intenção diferente.
 
-[Veja os 15 resultados brutos](https://github.com/KaririCode-PHP/examples/blob/{{examples-revision}}/field-guide/labs/checkout-recovery/results/journal-journey/jornada.jsonl). A projeção que diferencia A de B fica no [adaptador de teste em PHP](https://github.com/KaririCode-PHP/examples/blob/{{examples-revision}}/field-guide/labs/checkout-recovery/tests/JourneyHttp.php). O código de aplicação e a transação são os mesmos nas três alternativas.
+[Veja os 15 resultados brutos](https://github.com/KaririCode-PHP/examples/blob/{{examples-revision}}/field-guide/labs/checkout-recovery/results/journal-journey-002/jornada.jsonl). A projeção que diferencia A de B fica no [adaptador de teste em PHP](https://github.com/KaririCode-PHP/examples/blob/{{examples-revision}}/field-guide/labs/checkout-recovery/tests/JourneyHttp.php). O código de aplicação e a transação são os mesmos nas três alternativas.
 
 ## Execute e veja o recibo voltar
 
@@ -48,7 +48,7 @@ confirm delivery-03 2501
 php demo.php receipt checkout.sqlite ORDER-01
 ```
 
-A primeira entrega devolve **201**; a segunda, **200 com o mesmo recibo**. Só mudou o ID de entrega, não o pagamento. A terceira devolve **409**: tenta aplicar a mesma operação com outro valor. A consulta do operador confirma o recibo original de R$ 25,00. O estoque vai de 5 para 3 uma única vez. Para repetir a partir do zero, use outro arquivo de banco; o comando de inicialização não sobrescreve o existente.
+A primeira entrega devolve **201**; a segunda, **200 com o mesmo recibo**. Só mudou o ID de entrega, não o pagamento. A terceira devolve **422**: tenta aplicar a mesma operação com outro valor, e reenviá-la igual nunca daria certo. A consulta do operador confirma o recibo original de R$ 25,00. O estoque vai de 5 para 3 uma única vez. Para repetir a partir do zero, use outro arquivo de banco; o comando de inicialização não sobrescreve o existente.
 
 ## Veja o que acontece se o processo cair
 

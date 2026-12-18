@@ -1,0 +1,23 @@
+{
+  "id": "KC-JRN-EXP-002",
+  "version": "0.2.0",
+  "supersedes": "KC-JRN-EXP-001 0.1.0 (protocolo.json, sha256 543eb7b13a917b78cfdfb46e856ad4ff0dc9894b3fd5d468091f99d342f7db38)",
+  "caller": "Serviço de checkout ou de integração de pagamentos do próprio lojista: já recebeu a confirmação do provedor, precisa do recibo e repete o POST com outro event_id depois de um timeout. O webhook do provedor não chama este endpoint.",
+  "conflictStatus": 422,
+  "fixture": {"order":"ORDER-01","currency":"BRL","amountCents":2500,"initialStock":5,"finalStock":3,"receiptsAfterCommit":1,"outboxRowsAfterCommit":1},
+  "variants": {
+    "A": {"name":"Rejeitar repetição sem devolver recibo","retryStatus":409,"clientRecovers":false,"operatorCanRecover":false},
+    "B": {"name":"Devolver recibo original no POST","retryStatus":200,"clientRecovers":true,"operatorCanRecover":true},
+    "C": {"name":"Rejeitar repetição, consultar recibo por CLI","retryStatus":409,"clientRecovers":false,"operatorCanRecover":true}
+  },
+  "cases": ["normal", "lost_response", "before_commit", "different_intent", "overlap"],
+  "hypotheses": [
+    "Todas preservam estado e evitam uma segunda baixa",
+    "Só B recupera automaticamente no canal HTTP e sem trocar de operação",
+    "C recupera sob intervenção autorizada de operador local, não é equivalente a B no requisito automático",
+    "A é controle funcional negativo de recuperação no fluxo definido; operador não faz consulta nesta variante",
+    "Mesma identidade com outra intenção, ou segundo pagamento para o pedido pago, responde 422 conflicting_confirmation em todas as variantes, sem alterar o estado gravado (D-01)"
+  ],
+  "noThroughputRanking": true,
+  "environmentScope": "PHP 8.4, KaririCode Framework lockado, SQLite, TCP localhost, falha de processo, sem provedor ou broker externo"
+}

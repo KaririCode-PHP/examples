@@ -26,9 +26,9 @@ export function validateEditions(entries) {
 
 function loadEdition(key) {
   const spec = readJson(key + '.json')
-  if (spec.scopeNote !== 'checkout-retry-observations-v1') return spec
+  if (spec.scopeNote !== 'checkout-retry-observations-v2') return spec
   return hydrateCheckoutEvidence(spec, readFileSync(new URL(
-    '../field-guide/labs/checkout-recovery/results/journal-journey/jornada.jsonl', import.meta.url,
+    '../field-guide/labs/checkout-recovery/results/journal-journey-002/jornada.jsonl', import.meta.url,
   ), 'utf8'))
 }
 

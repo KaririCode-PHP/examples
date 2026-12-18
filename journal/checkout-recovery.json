@@ -19,7 +19,7 @@
     }
   },
   "version": 1,
-  "scopeNote": "checkout-retry-observations-v1",
+  "scopeNote": "checkout-retry-observations-v2",
   "nodes": {
     "caller": {
       "type": "client",

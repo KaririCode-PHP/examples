@@ -19,6 +19,6 @@
         "test": [
             "@php tests/run.php"
         ],
-        "test:journey": "@php tests/journey.php 543eb7b13a917b78cfdfb46e856ad4ff0dc9894b3fd5d468091f99d342f7db38"
+        "test:journey": "@php tests/journey.php 60ad6e5afe43e843ff0a769d247dd97a54616e3ad3a512ad7518ce61e951d464"
     }
 }

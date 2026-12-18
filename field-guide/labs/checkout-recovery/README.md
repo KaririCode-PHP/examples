@@ -27,7 +27,7 @@ curl -i http://127.0.0.1:8080/confirmations \
 php demo.php receipt checkout.sqlite ORDER-01
 ```
 
-A primeira chamada retorna **201**. Troque só `event_id` e repita: **200** com o mesmo recibo. Mantenha `payment_id` e mude `amount_cents`: **409**. A consulta do operador não altera os dados. Na fixture, o pedido começa pendente com duas unidades reserváveis e estoque total de cinco; ao final, fica pago e há três unidades em estoque.
+A primeira chamada retorna **201**. Troque só `event_id` e repita: **200** com o mesmo recibo. Mantenha `payment_id` e mude `amount_cents`: **422**, porque reenviar o mesmo conteúdo nunca vai dar certo (decisão D-01 da KC-JRN-SPEC-001). A consulta do operador não altera os dados. Na fixture, o pedido começa pendente com duas unidades reserváveis e estoque total de cinco; ao final, fica pago e há três unidades em estoque.
 
 ## Por que funciona
 
@@ -40,11 +40,11 @@ O mecanismo de consistência está em `src/Checkout.php` e no esquema SQLite, n�
 
 ## Leia a evidência
 
-`contract.json` é o contrato congelado na Rodada 3, preservado byte a byte. Seu campo `status` descreve a pré-inscrição, não o resultado. As execuções verificadas ficam em `evidence/`. A prova cobre falha de processo no laboratório, não desligamento da máquina, perda de disco, alta carga ou processamento distribuído. Para produção, ainda é preciso autenticar o provedor, validar o vínculo do pagamento com a loja, observar e tratar a entrega da outbox e homologar no ambiente real.
+`contract.json` é o contrato congelado na Rodada 3, preservado byte a byte. `contract-v2.json` é o mesmo contrato com o conflito em 422 (D-01) e é o que `composer test` executa. O campo `status` dos dois descreve a pré-inscrição, não o resultado. As execuções verificadas ficam em `evidence/`. A prova cobre falha de processo no laboratório, não desligamento da máquina, perda de disco, alta carga ou processamento distribuído. Para produção, ainda é preciso autenticar o provedor, validar o vínculo do pagamento com a loja, observar e tratar a entrega da outbox e homologar no ambiente real.
 
 ### Execute o mesmo contrato em Laravel e Symfony
 
-Os adaptadores são controles funcionais, não amostras de código idiomático para uma comparação de ergonomia. Eles usam o mesmo simulador de confirmação, o mesmo caso de uso e o mesmo banco; a diferença é a entrada HTTP real por cada framework.
+Os adaptadores são controles funcionais, não amostras de código idiomático para uma comparação de ergonomia. Eles usam o mesmo simulador de confirmação, o mesmo caso de uso e o mesmo banco; a diferença é a entrada HTTP real por cada framework. Como compartilham `src/ConfirmationEndpoint.php`, também respondem 422 ao conflito. Os arquivos `results/laravel-contract.jsonl` e `results/symfony-contract.jsonl` são da Rodada 5, anterior à D-01, e registram o 409.
 
 ```sh
 composer --working-dir=adapters/laravel install
@@ -67,6 +67,8 @@ recupera o recibo para o cliente. O mesmo POST pode devolver o recibo original,
 ou o operador local pode consultá-lo via CLI. O segundo caminho não equivale a
 recuperação HTTP automática. A variação da resposta fica no router de teste.
 
-Veja o [protocolo congelado](protocolo.json) e os
-[resultados reproduzíveis](results/journal-journey/README.pt-BR.md).
+Veja o [protocolo congelado](protocolo-002.json) e os
+[resultados reproduzíveis](results/journal-journey-002/README.pt-BR.md). A
+coleta anterior, com o conflito em 409, continua em
+[KC-JRN-EXP-001](results/journal-journey/README.pt-BR.md).
 Isso testa comportamento funcional, não desempenho nem prontidão de produção.

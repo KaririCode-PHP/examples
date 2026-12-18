@@ -1,7 +1,7 @@
 {
   "key": "checkout-conflict",
   "version": 1,
-  "scopeNote": "checkout-retry-observations-v1",
+  "scopeNote": "checkout-retry-observations-v2",
   "meta": {
     "en": {
       "title": "Same payment identity, different checkout request",
@@ -143,13 +143,13 @@
       "kind": "error",
       "en": [
         "HTTP {{status:conflict}}",
-        "Return a conflict",
-        "The original amount, stock, receipt and outbox row stay unchanged."
+        "Reject the changed intent",
+        "Resending this content will not help. The original amount, stock, receipt and outbox row stay unchanged."
       ],
       "pt-BR": [
         "HTTP {{status:conflict}}",
-        "Devolver um conflito",
-        "Valor original, estoque, recibo e registro de saída permanecem iguais."
+        "Recusar a intenção alterada",
+        "Reenviar este conteúdo não adianta. Valor original, estoque, recibo e registro de saída permanecem iguais."
       ]
     }
   },

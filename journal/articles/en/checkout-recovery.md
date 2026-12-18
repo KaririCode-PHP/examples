@@ -18,7 +18,7 @@ If the requirement is **for the client to recover the receipt without help**, ch
 
 **Change one condition:** the second delivery changes the amount but keeps the payment identity. Would you still replay the receipt? Not under this contract: the request conflicts, and the saved amount stays unchanged. A repeated message is not necessarily a repeat of the same intent.
 
-[Inspect all 15 raw results](https://github.com/KaririCode-PHP/examples/blob/{{examples-revision}}/field-guide/labs/checkout-recovery/results/journal-journey/jornada.jsonl). The response mapping that distinguishes A from B lives in the [PHP test adapter](https://github.com/KaririCode-PHP/examples/blob/{{examples-revision}}/field-guide/labs/checkout-recovery/tests/JourneyHttp.php). Application code and the transaction are shared across all three alternatives.
+[Inspect all 15 raw results](https://github.com/KaririCode-PHP/examples/blob/{{examples-revision}}/field-guide/labs/checkout-recovery/results/journal-journey-002/jornada.jsonl). The response mapping that distinguishes A from B lives in the [PHP test adapter](https://github.com/KaririCode-PHP/examples/blob/{{examples-revision}}/field-guide/labs/checkout-recovery/tests/JourneyHttp.php). Application code and the transaction are shared across all three alternatives.
 
 ## Run it and get the same receipt back
 
@@ -48,7 +48,7 @@ confirm delivery-03 2501
 php demo.php receipt checkout.sqlite ORDER-01
 ```
 
-The first delivery returns **201**. The second returns **200 with the same receipt**. The delivery ID changed, but the payment did not. The third returns **409** because it tries to apply the same operation with a different amount. The operator can look up the original BRL 25.00 receipt. Stock drops from five to three just once. To start again, choose a new database file: the initialization command will not overwrite the old one.
+The first delivery returns **201**. The second returns **200 with the same receipt**. The delivery ID changed, but the payment did not. The third returns **422** because it tries to apply the same operation with a different amount; resending it unchanged would never succeed. The operator can look up the original BRL 25.00 receipt. Stock drops from five to three just once. To start again, choose a new database file: the initialization command will not overwrite the old one.
 
 ## See what happens when the process dies
 

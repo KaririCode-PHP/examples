@@ -9,10 +9,14 @@ Um desenho poderia devolver o recibo para qualquer requisição com o mesmo ID d
 | Entrada | Resposta observada | O que permanece |
 | --- | --- | --- |
 | Mesmo pagamento e valor, novo ID de entrega | HTTP 200 com recibo original | Estoque 3, um recibo e um registro de saída |
-| Mesmo pagamento, outro valor ou moeda | HTTP 409, conflito | O mesmo estado gravado, sem alteração |
-| Pagamento original para outro pedido, ou segundo pagamento para o pedido já pago | HTTP 409, conflito | O mesmo estado gravado, sem alteração |
+| Mesmo pagamento, outro valor ou moeda | HTTP 422, confirmação em conflito | O mesmo estado gravado, sem alteração |
+| Pagamento original para outro pedido, ou segundo pagamento para o pedido já pago | HTTP 422, confirmação em conflito | O mesmo estado gravado, sem alteração |
 
-Veja a [decisão em PHP](https://github.com/KaririCode-PHP/examples/blob/{{examples-revision}}/field-guide/labs/checkout-recovery/src/Checkout.php) e os [15 casos observados](https://github.com/KaririCode-PHP/examples/blob/{{examples-revision}}/field-guide/labs/checkout-recovery/results/journal-journey/jornada.jsonl). O exemplo identifica a operação pela loja, provedor, pagamento e tipo de operação. O ID de entrega é outra coisa: identifica a mensagem.
+Veja a [decisão em PHP](https://github.com/KaririCode-PHP/examples/blob/{{examples-revision}}/field-guide/labs/checkout-recovery/src/Checkout.php), o [mapeamento HTTP](https://github.com/KaririCode-PHP/examples/blob/{{examples-revision}}/field-guide/labs/checkout-recovery/src/ConfirmationEndpoint.php) e os [15 casos observados](https://github.com/KaririCode-PHP/examples/blob/{{examples-revision}}/field-guide/labs/checkout-recovery/results/journal-journey-002/jornada.jsonl). O exemplo identifica a operação pela loja, provedor, pagamento e tipo de operação. O ID de entrega é outra coisa: identifica a mensagem.
+
+## Por que 422 e não 409
+
+Reenviar o mesmo conteúdo nunca vai dar certo, porque a confirmação original é definitiva. O rascunho do IETF para o header `Idempotency-Key` usa 422 para chave reaproveitada com outro conteúdo e reserva o 409 para requisição ainda em andamento, que o cliente pode repetir mais tarde. Aqui, a identidade do pagamento faz o papel dessa chave. O cliente segue uma regra só: 2xx é concluído, 409 ou 503 com `Retry-After` é tentar depois, e 422 é não reenviar este conteúdo.
 
 ## Rode e mude a pergunta
 
