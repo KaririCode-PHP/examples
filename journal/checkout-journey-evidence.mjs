@@ -1,6 +1,6 @@
 // Admit only the observations covered by this one episode, not a benchmark.
 export function hydrateCheckoutEvidence(spec, raw) {
-  if (spec.scopeNote !== 'checkout-retry-observations-v1') throw Error('Missing checkout observation version')
+  if (spec.scopeNote !== 'checkout-retry-observations-v2') throw Error('Missing checkout observation version')
   const rows = raw.trim().split('\n').map((line) => JSON.parse(line))
   const lost = rows.filter((row) => row.case === 'lost_response')
   const by = (expected) => {
@@ -31,7 +31,7 @@ export function hydrateCheckoutEvidence(spec, raw) {
   const normal = step('normal'), before = step('before_commit'), changed = step('different_intent')
   if (normal.http?.join(',') !== '201' || normal.stock_before !== 5 ||
     before.http_retry !== 201 || before.initial_response_bytes !== 0 || before.barrier !== 'before_commit' ||
-    changed.http?.join(',') !== '201,409,409,409,409') throw Error('Checkout transition claims changed')
+    changed.http?.join(',') !== '201,422,422,422,422') throw Error('Checkout transition claims changed')
   const resolved = JSON.stringify(spec)
     .replaceAll('{{status:created}}', String(normal.http[0]))
     .replaceAll('{{status:conflict}}', String(changed.http[1]))

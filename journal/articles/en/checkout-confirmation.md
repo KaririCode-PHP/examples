@@ -12,7 +12,7 @@ A reply sent before the write commits could tell the customer that an order exis
 | Process stops before commit | No HTTP bytes | Pending order, stock 5, no receipt or outbox row |
 | Retry after that stop | HTTP 201, first acceptance | The order is recorded once |
 
-[Inspect the PHP application operation](https://github.com/KaririCode-PHP/examples/blob/{{examples-revision}}/field-guide/labs/checkout-recovery/src/Checkout.php) and the [observed results](https://github.com/KaririCode-PHP/examples/blob/{{examples-revision}}/field-guide/labs/checkout-recovery/results/journal-journey/jornada.jsonl). KaririCode routes and composes the request; SQLite provides the transaction used by the example.
+[Inspect the PHP application operation](https://github.com/KaririCode-PHP/examples/blob/{{examples-revision}}/field-guide/labs/checkout-recovery/src/Checkout.php) and the [observed results](https://github.com/KaririCode-PHP/examples/blob/{{examples-revision}}/field-guide/labs/checkout-recovery/results/journal-journey-002/jornada.jsonl). KaririCode routes and composes the request; SQLite provides the transaction used by the example.
 
 ## Run it and change one condition
 

@@ -28,3 +28,5 @@ O teste tem um único pedido fictício e um banco SQLite local; o processo é in
 ## Atualização de 18/12/2026
 
 O `validacao.log` citado na primeira versão deste resultado nunca foi publicado, e o validador do pacote piloto não ficou em nenhum repositório. A validação editorial passou para o repositório Documentation ([KC-JRN-SPEC-001, X03](https://github.com/KaririCode-PHP/documentation/blob/main/docs/journal/KC-JRN-SPEC-001.md)). Os testes de `journal-journey.test.mjs` cobrem os controles negativos sem rede. O prebuild do portal confere a ficha contra a revisão `eeffcab`: arquivos citados, SHA-256 do protocolo e casos observados. O manifesto agora tem EN e PT-BR, e o portal publica os três episódios do checkout. Os dados desta coleta não mudaram.
+
+A coleta [KC-JRN-EXP-002](../journal-journey-002/README.pt-BR.md) substitui esta: ela fecha a decisão D-01 (conflito em 422) e define quem chama o endpoint. O resto do comportamento é o mesmo.

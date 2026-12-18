@@ -12,7 +12,7 @@ Responder antes do commit pode dizer ao cliente que existe um pedido quando o ba
 | Queda antes do commit | Nenhum byte HTTP | Pedido pendente, estoque 5, sem recibo nem registro de saída |
 | Nova tentativa após a queda | HTTP 201, primeira aceitação | O pedido é gravado uma vez |
 
-[Veja a operação em PHP](https://github.com/KaririCode-PHP/examples/blob/{{examples-revision}}/field-guide/labs/checkout-recovery/src/Checkout.php) e os [resultados observados](https://github.com/KaririCode-PHP/examples/blob/{{examples-revision}}/field-guide/labs/checkout-recovery/results/journal-journey/jornada.jsonl). O KaririCode monta e encaminha a requisição; o SQLite fornece a transação usada no exemplo.
+[Veja a operação em PHP](https://github.com/KaririCode-PHP/examples/blob/{{examples-revision}}/field-guide/labs/checkout-recovery/src/Checkout.php) e os [resultados observados](https://github.com/KaririCode-PHP/examples/blob/{{examples-revision}}/field-guide/labs/checkout-recovery/results/journal-journey-002/jornada.jsonl). O KaririCode monta e encaminha a requisição; o SQLite fornece a transação usada no exemplo.
 
 ## Rode e mude uma condição
 

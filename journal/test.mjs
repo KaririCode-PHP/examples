@@ -21,7 +21,7 @@ for (const locale of ['en', 'pt-BR']) {
   assert.equal(interrupted[1][2], locale === 'en' ? '0 HTTP bytes' : '0 bytes HTTP')
   const [repeat, changed] = cases['checkout-conflict']
   assert.equal(repeat.at(-1)[2], 'HTTP 200')
-  assert.equal(changed.at(-1)[2], 'HTTP 409')
+  assert.equal(changed.at(-1)[2], 'HTTP 422')
 }
 for (const locale of ['en', 'pt-BR']) {
   for (const { key, title, deck } of editions(locale)) {
@@ -85,7 +85,7 @@ for (const locale of ['en','pt-BR']) {
 }
 assert.equal(recoverySnippets[0].length, 3)
 assert.deepEqual(...recoverySnippets)
-const recoveryEvidence = await readFile('../field-guide/labs/checkout-recovery/results/journal-journey/jornada.jsonl', 'utf8')
+const recoveryEvidence = await readFile('../field-guide/labs/checkout-recovery/results/journal-journey-002/jornada.jsonl', 'utf8')
 const recoverySpec = JSON.parse(await readFile('checkout-recovery.json', 'utf8'))
 assert.throws(() => hydrateCheckoutEvidence(recoverySpec, recoveryEvidence
   .replace('"http_retry":200', '"http_retry":409')), /claims no longer match/)
