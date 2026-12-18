@@ -35,7 +35,9 @@ def save(name, obj):
 
 def prepare(directory, revision):
     def package():
-        return run('git', 'archive', '--format=tar', revision, 'starter', 'framework-orders', 'LICENSE', '.gitignore')
+        # The pinned revisions keep these paths at the repository root.
+        top = run('git', 'rev-parse', '--show-toplevel').decode().strip()
+        return run('git', 'archive', '--format=tar', revision, 'starter', 'framework-orders', 'LICENSE', '.gitignore', cwd=top)
     data = package()
     if data != package():
         raise RuntimeError('non-reproducible source archive')

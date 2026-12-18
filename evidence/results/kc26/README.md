@@ -10,7 +10,7 @@ support window or conformance upgrade is granted here.
 Review baseline `e721e66c6eafea18f852fb009ec15037cb5b8353`.
 [Orders CI](https://github.com/KaririCode-PHP/examples/actions/runs/49178440135)
 passed 16 jobs and [adoption CI](https://github.com/KaririCode-PHP/examples/actions/runs/49178440265)
-passed one. See the [matrix](../../.github/workflows/framework-orders.yml)
+passed one. See the [matrix](../../../.github/workflows/framework-orders.yml)
 for PHP 8.4/8.5 and locked/lowest coverage. The CLI pin 8c175f5 and merged
 da39bb9 share Git tree ad3c518c76f500fef0209af8b5d3c3b17ee1aeee.
 

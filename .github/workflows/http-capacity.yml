@@ -1,10 +1,10 @@
 name: HTTP capacity smoke
 on:
   pull_request:
-    paths: ['benchmarks/http-capacity/**', '.github/workflows/http-capacity.yml']
+    paths: ['evidence/benchmarks/http-capacity/**', '.github/workflows/http-capacity.yml']
   push:
     branches: [main]
-    paths: ['benchmarks/http-capacity/**', '.github/workflows/http-capacity.yml']
+    paths: ['evidence/benchmarks/http-capacity/**', '.github/workflows/http-capacity.yml']
 
 permissions:
   contents: read
@@ -19,7 +19,7 @@ jobs:
         php: ['8.4', '8.5']
     defaults:
       run:
-        working-directory: benchmarks/http-capacity
+        working-directory: evidence/benchmarks/http-capacity
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:

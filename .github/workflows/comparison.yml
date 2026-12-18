@@ -3,10 +3,15 @@ on:
   workflow_dispatch:
   pull_request:
     paths:
-      - 'comparison/**'
+      - 'evidence/comparison/**'
       - '.github/workflows/comparison.yml'
 permissions:
   contents: read
+
+# The review records live in evidence/; their commands run from there.
+defaults:
+  run:
+    working-directory: evidence
 jobs:
   paired:
     runs-on: ubuntu-24.04
@@ -34,7 +39,7 @@ jobs:
           extensions: opcache, mbstring, pdo_pgsql, xml
           coverage: none
           tools: composer:v2
-      - working-directory: comparison
+      - working-directory: evidence/comparison
         run: |
           composer validate --strict
           composer install --no-scripts --no-plugins --no-interaction --prefer-dist
@@ -61,7 +66,7 @@ jobs:
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: paired-${{ matrix.clients }}-${{ matrix.round }}
-          path: benchmark-output/
+          path: evidence/benchmark-output/
           if-no-files-found: error
   verify:
     needs: paired
@@ -73,7 +78,7 @@ jobs:
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
         with:
           pattern: paired-*
-          path: benchmark-output
+          path: evidence/benchmark-output
       - run: |
           for profile in dynamic compiled; do
             mkdir "benchmark-output/$profile"
@@ -86,4 +91,4 @@ jobs:
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: comparison-evidence
-          path: benchmark-output/
+          path: evidence/benchmark-output/

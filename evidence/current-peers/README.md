@@ -40,7 +40,7 @@ done
 php current-peers/report.php smoke --smoke
 ```
 
-The [GitHub workflow](../.github/workflows/current-php-peers.yml) runs the
+The [GitHub workflow](../../.github/workflows/current-php-peers.yml) runs the
 preflight first. Afterwards it schedules 30 rounds for each load, each on
 one runner with four fresh workers in balanced order. Each arm warms for
 30 seconds and measures for 60 seconds plus drain. It stores the raw

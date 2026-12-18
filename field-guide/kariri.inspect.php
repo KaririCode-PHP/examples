@@ -12,7 +12,7 @@ if (!in_array(getenv('APP_ENV'), [false, 'local'], true)) {
 }
 
 require_once __DIR__ . '/bootstrap.php';
-require_once __DIR__ . '/../starter/runtime/BootInventory.php';
+require_once __DIR__ . '/../evidence/starter/runtime/BootInventory.php';
 
 $runtime = new Runtime(static fn() => throw new LogicException('Inspection must not open storage.'));
 $source = new class($runtime->inventory) implements BindingSource {

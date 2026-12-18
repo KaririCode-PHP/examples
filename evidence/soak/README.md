@@ -9,7 +9,7 @@ python3 -B soak/run.py demo
 python3 -B soak/run.py protected
 ```
 
-The [workflow](../.github/workflows/soak.yml) runs the full test on manual
+The [workflow](../../.github/workflows/soak.yml) runs the full test on manual
 dispatch. Pull requests run a short correctness check with six one-second
 windows and one access cycle. Timing thresholds apply only to full runs.
 

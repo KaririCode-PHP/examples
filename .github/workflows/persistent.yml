@@ -3,10 +3,15 @@ on:
   workflow_dispatch:
   pull_request:
     paths:
-      - 'persistent/**'
+      - 'evidence/persistent/**'
       - '.github/workflows/persistent.yml'
 permissions:
   contents: read
+
+# The review records live in evidence/; their commands run from there.
+defaults:
+  run:
+    working-directory: evidence
 jobs:
   paired:
     runs-on: ubuntu-24.04
@@ -32,25 +37,25 @@ jobs:
         with:
           repository: KaririCode-PHP/http
           ref: d1cf3547e6ab6edafd215d9457c4b0cf12179e43
-          path: sources/base
+          path: evidence/sources/base
           persist-credentials: false
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: KaririCode-PHP/http
           ref: f4d965a54040b08780edfdc7224dde6a6a4650e3
-          path: sources/http
+          path: evidence/sources/http
           persist-credentials: false
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: KaririCode-PHP/runtime
           ref: d29b2cb52c5156f040f7cb9976e98fbd599e54f9
-          path: sources/runtime
+          path: evidence/sources/runtime
           persist-credentials: false
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: KaririCode-PHP/framework
           ref: 3b2288a075f6a94e485eac9368da17dae51c017d
-          path: sources/framework
+          path: evidence/sources/framework
           persist-credentials: false
       - uses: shivammathur/setup-php@f3e473d116dcccaddc5834248c87452386958240
         with:
@@ -58,7 +63,7 @@ jobs:
           extensions: opcache, mbstring, pdo_pgsql, xml
           coverage: none
           tools: composer:v2
-      - working-directory: comparison
+      - working-directory: evidence/comparison
         run: |
           composer validate --strict
           composer install --no-scripts --no-plugins --no-interaction --prefer-dist
@@ -72,7 +77,7 @@ jobs:
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: paired-${{ matrix.clients }}-${{ matrix.round }}
-          path: benchmark-output/
+          path: evidence/benchmark-output/
           if-no-files-found: error
   verify:
     needs: paired
@@ -84,10 +89,10 @@ jobs:
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
         with:
           pattern: paired-*
-          path: benchmark-output
+          path: evidence/benchmark-output
       - run: python3 -B persistent/report.py benchmark-output --paired | tee benchmark-output/summary.txt
         shell: bash
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: persistent-evidence
-          path: benchmark-output/
+          path: evidence/benchmark-output/

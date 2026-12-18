@@ -7,6 +7,11 @@ on:
 permissions:
   contents: read
 
+# The review records live in evidence/; their commands run from there.
+defaults:
+  run:
+    working-directory: evidence
+
 jobs:
   integration:
     runs-on: ubuntu-24.04
@@ -18,7 +23,7 @@ jobs:
         dependencies: [locked, lowest]
     defaults:
       run:
-        working-directory: framework-orders
+        working-directory: evidence/framework-orders
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -110,7 +115,7 @@ jobs:
         php: ['8.4', '8.5']
     defaults:
       run:
-        working-directory: transports
+        working-directory: evidence/transports
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -140,7 +145,7 @@ jobs:
         php: ['8.4', '8.5']
     defaults:
       run:
-        working-directory: optional/${{ matrix.example }}
+        working-directory: evidence/optional/${{ matrix.example }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
