@@ -118,6 +118,7 @@ English and Portuguese.
 | Question | Concept | Code |
 | --- | --- | --- |
 | [The purchase went through. Why must a second attempt not charge again?](field-guide/articles/checkout.md) | Idempotency and rollback | [Commerce](field-guide/demo/checkout.php) |
+| [Recover a lost checkout receipt](field-guide/labs/checkout-recovery/README.md) | Lost response after commit, real lock timeout and retry | [Commerce lab](field-guide/labs/checkout-recovery/) |
 | [The oven sent reading 4 before reading 3. Which one should be confirmed?](field-guide/articles/telemetry.md) | Continuous streams and recovery | [IoT](field-guide/demo/telemetry.php) |
 | [Two companies have a project 7. Which one was just changed?](field-guide/articles/workspace.md) | Authorization and version control | [SaaS](field-guide/demo/workspace.php) |
 

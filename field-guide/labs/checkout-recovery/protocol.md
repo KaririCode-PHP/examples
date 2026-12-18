@@ -1,0 +1,9 @@
+# Rodada 5 — Protocolo antes da execução
+
+- Fonte: piloto R4 local 20b38b5825cb1b390ac49797004d7d51f8aed264, contrato KC-EX-R03 0.1.0. Não alterar implementação. Os únicos ajustes operacionais ficam no harness da cópia.
+- Um servidor PHP CLI por amostra, loopback, conexão TCP nova por chamada, concorrência 1, OPcache CLI explicitamente desligado; cliente e servidor fixados na mesma CPU lógica. Comparar as três aplicações, não os núcleos isolados.
+- 24 blocos pareados: quatro ciclos com as seis permutações, embaralhadas deterministamente por ciclo (semente 48105). Novo processo e banco a cada faixa; caches de aplicação em diretórios temporários novos por faixa. Dependências instaladas, caches do sistema operacional não limpos.
+- Faixa: uma confirmação inédita (201), oito replays descartados como aquecimento, quarenta replays medidos (200). Cada resposta deve ter o corpo exatamente igual ao recibo e terminar sem timeout. Snapshot integral após a primeira confirmação e ao final, sem diferença. Uma única baixa e outbox por faixa.
+- Tempo da montagem/envio até fim do HTTP e decodificação no cliente. O boot do processo até aceitar TCP é medido à parte, não entra no HTTP. A primeira confirmação mistura inicialização do framework, filesystem/cache e commit FULL; não atribuir todo o delta ao framework. Replay não é operação de escrita nova.
+- Publicar bruto por faixa, mediana e percentil 95 descritivo da primeira confirmação, mediana das medianas e mediana dos p95 dos replays. Razão Kariri/comparador calculada por bloco; IC exploratório bootstrap por bloco, 10.000 reamostragens, semente 48106. Não agrupar requests como réplicas independentes.
+- Nenhuma conclusão de capacidade, alta concorrência, rede real, PHP-FPM/Octane, usuários reais ou desempenho em produção. Nenhum escore de adoção por tempo humano sem observação de pessoas.

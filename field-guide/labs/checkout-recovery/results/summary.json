@@ -1,0 +1,62 @@
+{
+    "blocks": 24,
+    "trials": 72,
+    "order_counts": {
+        "kariri\/laravel\/symfony": 4,
+        "symfony\/laravel\/kariri": 4,
+        "kariri\/symfony\/laravel": 4,
+        "laravel\/kariri\/symfony": 4,
+        "symfony\/kariri\/laravel": 4,
+        "laravel\/symfony\/kariri": 4
+    },
+    "responses_verified": 3528,
+    "timings_ms": {
+        "kariri": {
+            "listener_median_ms": 13.821,
+            "first_median_ms": 7.525,
+            "first_p95_ms": 10.203,
+            "replay_median_of_medians_ms": 5.119,
+            "replay_median_of_p95_ms": 5.453
+        },
+        "laravel": {
+            "listener_median_ms": 13.406,
+            "first_median_ms": 58.681,
+            "first_p95_ms": 79.236,
+            "replay_median_of_medians_ms": 47.862,
+            "replay_median_of_p95_ms": 51.966
+        },
+        "symfony": {
+            "listener_median_ms": 15.711,
+            "first_median_ms": 93.722,
+            "first_p95_ms": 116.375,
+            "replay_median_of_medians_ms": 16.47,
+            "replay_median_of_p95_ms": 17.599
+        }
+    },
+    "kariri_over": {
+        "laravel": {
+            "first": {
+                "median_ratio": 0.128,
+                "ci_low": 0.1249,
+                "ci_high": 0.1308
+            },
+            "warm": {
+                "median_ratio": 0.1065,
+                "ci_low": 0.1053,
+                "ci_high": 0.1081
+            }
+        },
+        "symfony": {
+            "first": {
+                "median_ratio": 0.0813,
+                "ci_low": 0.0789,
+                "ci_high": 0.0827
+            },
+            "warm": {
+                "median_ratio": 0.3087,
+                "ci_low": 0.3059,
+                "ci_high": 0.3129
+            }
+        }
+    }
+}
