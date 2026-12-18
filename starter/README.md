@@ -99,6 +99,15 @@ process. It does not set APP_BUILD, switch a server, log secrets or deploy.
 Two local builds of identical inputs converge on the same verified ID;
 incomplete staged files do not become the active build.
 
+## What the CLI lock profile verifies
+
+The CLI's exact-lock profile "orders-v1" describes the older Framework 4.4
+graph. It should accept that historical lock and must not label the current
+Framework 6.1 lock verified. The M1 CI test checks both responses and separately
+exercises the current graph through the installed Composer packages, HTTP and
+console. Running M1 from a shallow clone requires fetching the pinned historical
+commit recorded in the test.
+
 ## Optional compiled mode
 
 ```sh

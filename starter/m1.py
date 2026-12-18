@@ -1,5 +1,6 @@
 """End-to-end acceptance against a clean starter and an installed CLI checkout."""
 import copy
+import hashlib
 import http.client
 import json
 import os
@@ -22,6 +23,33 @@ def run(*args, fail=False, env=None):
     if (result.returncode != 0) != fail:
         raise RuntimeError(f'{args} {result.stdout} {result.stderr}')
     return result.stdout
+
+
+def verify_ecosystem_controls(directory):
+    # orders-v1 is a published exact-lock profile, not a compatibility range.
+    # Verify it with its original lock, without installing a second application.
+    history = directory / 'orders-v1-control'
+    history.mkdir()
+    old = subprocess.check_output(
+        ['git', 'show', '7c1ba7f8f6b5dc83f911b121f7bf49df7a378519:framework-orders/composer.lock'],
+        cwd=here, timeout=30,
+    )
+    (history / 'composer.lock').write_bytes(old)
+    command = ['php', cli, 'check:ecosystem', '--profile=orders-v1', '--json']
+    control = subprocess.run(command, cwd=history, check=True, capture_output=True, timeout=30)
+    accepted = json.loads(control.stdout)
+    assert accepted['variant'] == 'locked' and accepted['issues'] == []
+    assert accepted['lockSha256'] == hashlib.sha256(old).hexdigest()
+
+    # Verify the generated graph against the committed, installed application.
+    # The old CLI must not certify it even when all minimum versions are met.
+    current = Path('composer.lock').read_bytes()
+    assert current == (here.parent / 'framework-orders/composer.lock').read_bytes()
+    result = subprocess.run(command, capture_output=True, timeout=30)
+    unverified = json.loads(result.stdout)
+    assert result.returncode == 1 and unverified['variant'] is None and unverified['issues'] == []
+    assert unverified['lockSha256'] == hashlib.sha256(current).hexdigest()
+    print('Historical orders-v1 lock accepted; current graph requires its own evidence.')
 
 
 def compatible(document):
@@ -86,7 +114,7 @@ with tempfile.TemporaryDirectory() as root:
     run(*args, '--dry-run')
     assert not Path('operation-CotarPedido').exists()
     run(*args)
-    assert json.loads(run("php", cli, "check:ecosystem", "--profile=orders-v1", "--json"))["variant"] == "locked"
+    verify_ecosystem_controls(Path(root))
     run('php', 'operation-CotarPedido/test.php')
     assert 'operation-CotarPedido passed' in run('composer', 'test')
     assert 'CotarPedido' in run('php', 'Inspect.php', 'inspect:router', '--format=json')
