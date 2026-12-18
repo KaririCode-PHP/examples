@@ -1,0 +1,19 @@
+{
+  "id": "KC-JRN-EXP-001",
+  "version": "0.1.0",
+  "fixture": {"order":"ORDER-01","currency":"BRL","amountCents":2500,"initialStock":5,"finalStock":3,"receiptsAfterCommit":1,"outboxRowsAfterCommit":1},
+  "variants": {
+    "A": {"name":"Rejeitar repetição sem devolver recibo","retryStatus":409,"clientRecovers":false,"operatorCanRecover":false},
+    "B": {"name":"Devolver recibo original no POST","retryStatus":200,"clientRecovers":true,"operatorCanRecover":true},
+    "C": {"name":"Rejeitar repetição, consultar recibo por CLI","retryStatus":409,"clientRecovers":false,"operatorCanRecover":true}
+  },
+  "cases": ["normal", "lost_response", "before_commit", "different_intent", "overlap"],
+  "hypotheses": [
+    "Todas preservam estado e evitam uma segunda baixa",
+    "Só B recupera automaticamente no canal HTTP e sem trocar de operação",
+    "C recupera sob intervenção autorizada de operador local, não é equivalente a B no requisito automático",
+    "A é controle funcional negativo de recuperação no fluxo definido; operador não faz consulta nesta variante"
+  ],
+  "noThroughputRanking": true,
+  "environmentScope": "PHP 8.4, KaririCode Framework lockado, SQLite, TCP localhost, falha de processo, sem provedor ou broker externo"
+}

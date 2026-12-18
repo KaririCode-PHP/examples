@@ -1,0 +1,15 @@
+{"variant":"A","case":"normal","status":"observed_as_expected","final_stock":3,"receipts":1,"outbox":1,"http":[201],"stock_before":5,"stock_after":3}
+{"variant":"A","case":"lost_response","status":"observed_as_expected","final_stock":3,"receipts":1,"outbox":1,"http_retry":409,"initial_response_bytes":0,"operator_lookup":false,"automatic_receipt_recovery":false,"barrier":"after_commit_before_ack"}
+{"variant":"A","case":"before_commit","status":"observed_as_expected","final_stock":3,"receipts":1,"outbox":1,"http_retry":201,"initial_response_bytes":0,"operator_lookup":false,"automatic_receipt_recovery":false,"barrier":"before_commit"}
+{"variant":"A","case":"different_intent","status":"observed_as_expected","final_stock":3,"receipts":1,"outbox":1,"http":[201,409,409,409,409]}
+{"variant":"A","case":"overlap","status":"observed_as_expected","final_stock":3,"receipts":1,"outbox":1,"http":[201,409],"second_process_reached_barrier_while_first_paused":true}
+{"variant":"B","case":"normal","status":"observed_as_expected","final_stock":3,"receipts":1,"outbox":1,"http":[201],"stock_before":5,"stock_after":3}
+{"variant":"B","case":"lost_response","status":"observed_as_expected","final_stock":3,"receipts":1,"outbox":1,"http_retry":200,"initial_response_bytes":0,"operator_lookup":false,"automatic_receipt_recovery":true,"barrier":"after_commit_before_ack"}
+{"variant":"B","case":"before_commit","status":"observed_as_expected","final_stock":3,"receipts":1,"outbox":1,"http_retry":201,"initial_response_bytes":0,"operator_lookup":false,"automatic_receipt_recovery":false,"barrier":"before_commit"}
+{"variant":"B","case":"different_intent","status":"observed_as_expected","final_stock":3,"receipts":1,"outbox":1,"http":[201,409,409,409,409]}
+{"variant":"B","case":"overlap","status":"observed_as_expected","final_stock":3,"receipts":1,"outbox":1,"http":[201,200],"second_process_reached_barrier_while_first_paused":true}
+{"variant":"C","case":"normal","status":"observed_as_expected","final_stock":3,"receipts":1,"outbox":1,"http":[201],"stock_before":5,"stock_after":3}
+{"variant":"C","case":"lost_response","status":"observed_as_expected","final_stock":3,"receipts":1,"outbox":1,"http_retry":409,"initial_response_bytes":0,"operator_lookup":true,"automatic_receipt_recovery":false,"barrier":"after_commit_before_ack"}
+{"variant":"C","case":"before_commit","status":"observed_as_expected","final_stock":3,"receipts":1,"outbox":1,"http_retry":201,"initial_response_bytes":0,"operator_lookup":false,"automatic_receipt_recovery":false,"barrier":"before_commit"}
+{"variant":"C","case":"different_intent","status":"observed_as_expected","final_stock":3,"receipts":1,"outbox":1,"http":[201,409,409,409,409]}
+{"variant":"C","case":"overlap","status":"observed_as_expected","final_stock":3,"receipts":1,"outbox":1,"http":[201,409],"second_process_reached_barrier_while_first_paused":true}

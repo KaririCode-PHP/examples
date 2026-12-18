@@ -43,3 +43,11 @@ jobs:
           printf '%s  %s\n' 'af1dbe384f48608f66f9ab1ede4daa97fa38d9ee409a622127ed3253d8e72e5e' "$kcode" | sha256sum -c -
           composer dump-autoload --no-plugins --no-scripts --no-interaction
           php "$kcode" --no-docker docs:examples:run
+      - name: Verify the Journal checkout journey
+        working-directory: field-guide/labs/checkout-recovery
+        run: |
+          composer validate --strict
+          composer install --no-interaction --no-plugins --no-scripts --prefer-dist
+          composer test
+          composer test:journey > "$RUNNER_TEMP/journal-journey.jsonl"
+          diff -u results/journal-journey/jornada.jsonl "$RUNNER_TEMP/journal-journey.jsonl"

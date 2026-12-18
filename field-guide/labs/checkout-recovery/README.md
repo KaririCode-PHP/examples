@@ -58,3 +58,15 @@ php tests/run.php symfony
 With KaririCode dependencies installed, run `php tests/busy.php kariri`. One worker holds a write transaction while another waits and returns HTTP 503 with `Retry-After: 1`. Release the first worker, then retry to retrieve the original receipt with HTTP 200. This test uses its own temporary database; it does not affect a running demonstration.
 
 [Round 5 report (Portuguese)](results/REPORT.pt-BR.md) and [raw evidence](results/) are the measurements of the same application code before the Journal integration. For publication, the KaririCode manifest adds the required PDO SQLite extension without changing any selected dependency.
+
+## Compare como recuperar o recibo
+
+`composer test:journey` compara três políticas com a mesma confirmação, o mesmo
+banco e cinco cenários. Rejeitar uma repetição preserva a gravação, mas não
+recupera o recibo para o cliente. O mesmo POST pode devolver o recibo original,
+ou o operador local pode consultá-lo via CLI. O segundo caminho não equivale a
+recuperação HTTP automática. A variação da resposta fica no router de teste.
+
+Veja o [protocolo congelado](protocolo.json) e os
+[resultados reproduzíveis](results/journal-journey/README.pt-BR.md).
+Isso testa comportamento funcional, não desempenho nem prontidão de produção.
