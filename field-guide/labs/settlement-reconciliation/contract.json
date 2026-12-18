@@ -1,0 +1,28 @@
+{
+  "id": "KC-EX-R08",
+  "version": "0.1.0",
+  "currency": "BRL",
+  "chunk_rows": 2,
+  "scope": "One synthetic provider account, credits only, bounded local CSV, SQLite and reconciliation decisions only; no money movement or write to a ledger.",
+  "fixture": {
+    "rows": 6,
+    "unique_entries": 5,
+    "duplicate_rows": 1,
+    "expected_statuses": {"E-01":"matched","E-02":"amount_mismatch","E-03":"missing_order","E-04":"matched","E-05":"second_entry_for_order"},
+    "unique_gross_minor": 49000,
+    "unique_fee_minor": 1350,
+    "unique_net_minor": 47650,
+    "matched_net_minor": 14600,
+    "review_net_minor": 33050
+  },
+  "cases": [
+    {"id":"B01","name":"happy path, review queue, exact money and stable reimport"},
+    {"id":"B02","name":"kill in chunk 2 before commit; both checkpoint and rows remain at 2"},
+    {"id":"B03","name":"kill in chunk 2 after commit before output; both checkpoint and rows are at 4"},
+    {"id":"B04","name":"reject changed bytes for same batch without modifying state"},
+    {"id":"B05","name":"reject changed terms for same entry ID, roll back all effects in that chunk"},
+    {"id":"B06","name":"same source bytes under new label and overlap across different reports cannot recount the entry"},
+    {"id":"B07","name":"reject invalid amount, column, format or currency before creating a batch"},
+    {"id":"B08","name":"two workers overlap on the same lot, serialize progress and preserve exact state"}
+  ]
+}

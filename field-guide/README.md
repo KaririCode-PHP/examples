@@ -191,3 +191,10 @@ Telemetry shares the Orders starter's registration observer but is
 console-only. Asking for the router, OpenAPI contract check or build
 verification returns a nonzero unsupported-capability result. It does not
 create an HTTP layer, use Orders' build format or change the global `kcli`.
+
+## Resumable settlement reconciliation
+
+[Run the settlement lab](labs/settlement-reconciliation/README.md) to import a
+synthetic report, inspect review items and prove that a crash does not double
+count settlement entries. It uses KaririCode DataFlow for CSV and a
+transactional checkpoint shared with SQLite results.

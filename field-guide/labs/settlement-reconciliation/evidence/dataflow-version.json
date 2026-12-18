@@ -1,0 +1,86 @@
+{
+  "name": "kariricode/dataflow",
+  "description": "Synchronous ETL/streaming pipelines for PHP 8.4+: immutable records, generator streaming, schema coercion, dead-letter routing, checkpoints, FlatMap/GroupBy/Sort, CSV/JSON/XML/HTTP I/O and KaririCode ecosystem bridges.",
+  "keywords": [
+    "KaririCode",
+    "arfa",
+    "csv",
+    "etl",
+    "groupBy",
+    "http",
+    "json",
+    "pipeline",
+    "schema",
+    "streaming",
+    "transform",
+    "xml"
+  ],
+  "type": "library",
+  "homepage": null,
+  "names": [
+    "kariricode/dataflow"
+  ],
+  "versions": [
+    "v8.1.0"
+  ],
+  "licenses": [
+    {
+      "name": "MIT License",
+      "osi": "MIT",
+      "url": "https://spdx.org/licenses/MIT.html#licenseText"
+    }
+  ],
+  "source": {
+    "type": "git",
+    "url": "https://github.com/KaririCode-PHP/dataflow.git",
+    "reference": "b34bd5ce87851a8b6fe33e57d18eb01d3bf51335"
+  },
+  "dist": {
+    "type": "zip",
+    "url": "https://api.github.com/repos/KaririCode-PHP/dataflow/zipball/b34bd5ce87851a8b6fe33e57d18eb01d3bf51335",
+    "reference": "b34bd5ce87851a8b6fe33e57d18eb01d3bf51335"
+  },
+  "released": "2026-12-18T10:05:25+00:00",
+  "suggests": {
+    "ext-curl": "Recommended by HttpSource for paginated REST API ingestion",
+    "ext-dom": "Required by XmlSource for node-to-array conversion",
+    "ext-xmlreader": "Required by XmlSource for streaming XML ingestion (NF-e, SPED, SOAP)",
+    "ext-xmlwriter": "Required by XmlSink for streaming XML output",
+    "kariricode/async-primitives": "BackoffRetryPolicy, the ecosystem RetryPolicy for withRetry()",
+    "kariricode/cache": "Enables CachedSource with kariricode/cache; any PSR-16 cache works",
+    "kariricode/circuit-breaker": "Enables CircuitBreakerBridge — resilient external-service stages",
+    "kariricode/event-dispatcher": "Enables EventDispatcherBridge — domain events on stage execution",
+    "kariricode/logging": "Enables LoggingBridge — PSR-3 structured logging for stage execution",
+    "kariricode/mapper": "Enables MapperBridge: object → object mapping between pipeline stages",
+    "kariricode/normalizer": "Enables NormalizerBridge (field rules) and ObjectNormalizerBridge (hydrate rows into objects, extract them back)",
+    "kariricode/observability": "Enables ObservabilityBridge — stage-level metrics and tracing",
+    "kariricode/processor-pipeline": "Enables ProcessorPipelineBridge — attribute-driven stage chains",
+    "kariricode/rate-limiter": "Enables RateLimiterBridge — throttled source emission for API pagination",
+    "kariricode/sanitizer": "Enables SanitizerBridge — 33 sanitization rules as a pipeline stage",
+    "kariricode/transformer": "Enables TransformerBridge — 32 transformation rules as a pipeline stage",
+    "kariricode/validator": "Enables ValidatorBridge — 57 validation rules as a pipeline stage"
+  },
+  "support": {
+    "issues": "https://github.com/KaririCode-PHP/dataflow/issues",
+    "source": "https://github.com/KaririCode-PHP/dataflow"
+  },
+  "autoload": {
+    "psr-4": {
+      "KaririCode\\DataFlow\\": "src/"
+    }
+  },
+  "requires": {
+    "ext-json": "*",
+    "kariricode/contract": "^2.13",
+    "kariricode/exception": "^2.0.2",
+    "php": ">=8.4",
+    "psr/event-dispatcher": "^1.0",
+    "psr/log": "^3.0",
+    "psr/simple-cache": "^3.0"
+  },
+  "devRequires": {
+    "symfony/object-mapper": "^8.1",
+    "symfony/property-access": "^8.1",
+    "symfony/serializer": "^8.1"
+  }
+}
