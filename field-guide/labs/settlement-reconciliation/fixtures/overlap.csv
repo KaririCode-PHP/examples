@@ -1,0 +1,3 @@
+entry_id,order_ref,currency,gross_minor,fee_minor,net_minor
+E-04,ORDER-04,BRL,5000,100,4900
+E-06,ORDER-05,BRL,2500,100,2400

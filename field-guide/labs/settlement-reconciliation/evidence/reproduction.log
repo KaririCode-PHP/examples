@@ -1,0 +1,4 @@
+contract.json: OK
+fixtures/overlap.csv: OK
+fixtures/settlement.csv: OK
+All eight results reproduced byte for byte after a fresh dependency install from local Composer cache.

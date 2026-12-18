@@ -1,0 +1,9 @@
+{"contract_sha256":"06a633a0ee036e0833ceb23ec411a1eec1e2ef377ac888bda38461934d6cb935","php":"8.4.28","sqlite":"3.46.1"}
+{"case":"B01","result":"pass","duplicates":1,"unique":5,"gross_minor":49000,"fee_minor":1350,"net_minor":47650,"matched_net_minor":14600,"review_net_minor":33050,"review_entries":3}
+{"case":"B02","result":"pass","phase":"before_commit","checkpoint_before_resume":2,"checkpoint_after_resume":6,"stdout_before_resume_bytes":0}
+{"case":"B03","result":"pass","phase":"after_commit","checkpoint_before_resume":4,"checkpoint_after_resume":6,"stdout_before_resume_bytes":0}
+{"case":"B04","result":"pass","exit":3,"checkpoint":6,"same_snapshot":true}
+{"case":"B05","result":"pass","exit":3,"checkpoint":2,"staged_entry_rolled_back":"E-07"}
+{"case":"B06","result":"pass","same_file_new_label":3,"new_batch_unique_net_minor":2400,"replayed_identity":"E-04"}
+{"case":"B07","result":"pass","rejected_before_writes":["bad_header","bad_currency","bad_scale","bad_fields","bad_net"],"exit":2}
+{"case":"B08","result":"pass","distinct_processes":true,"barriers":["A holds chunk 1 before commit","B entered before acquiring transaction"],"same_report":true}

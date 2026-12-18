@@ -1,0 +1,12 @@
+{
+    "name": "kariricode-examples/reconcilable-settlement",
+    "description": "A restartable settlement report reconciliation fixture with KaririCode DataFlow",
+    "type": "project",
+    "license": "MIT",
+    "require": {
+        "php": "^8.4",
+        "ext-pdo_sqlite": "*",
+        "kariricode/dataflow": "^8.1"
+    },
+    "scripts": { "test": "@php tests/run.php" }
+}

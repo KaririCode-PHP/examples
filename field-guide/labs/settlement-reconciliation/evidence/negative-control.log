@@ -1,0 +1,1 @@
+Disposable negative control: moving checkpoint write after commit and after the crash barrier left durable rows ahead of the checkpoint; B03 detected it. B01 and B02 still passed.

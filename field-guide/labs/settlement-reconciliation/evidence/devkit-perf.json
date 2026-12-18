@@ -1,0 +1,23 @@
+{
+    "schema_version": "1.0",
+    "command": "perf:audit",
+    "revision": "0000000000000000000000000000000000000000",
+    "php_version": "8.4.28",
+    "status": "passed",
+    "exit_code": 0,
+    "findings_count": 0,
+    "findings": [],
+    "metrics": {
+        "scope": [
+            "cli.php",
+            "src/Reconcile.php",
+            "src/Report.php"
+        ],
+        "files_scanned": 3,
+        "duration_ms": 39,
+        "accepted_by_baseline": 0,
+        "stale_baseline": [],
+        "parse_errors": []
+    },
+    "evidence_sha256": "504e68e1f434017495a42c69676cfeb931195a185acbf8ebc8b6541075fb4fd1"
+}
