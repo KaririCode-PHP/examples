@@ -50,6 +50,9 @@ function worker(string $dir, string $name, string $phase = '', ?string $adapter 
     unset($env['PHP_CLI_SERVER_WORKERS']);
     $entry = $adapter === 'kariri' ? 'index.php' : 'adapters/' . $adapter . '/index.php';
     $router = $phase === '' ? $entry : 'tests/router.php';
+    if (defined('JOURNEY_ROUTER')) {
+        $router = JOURNEY_ROUTER;
+    }
     $process = localProcess(['-d', 'display_errors=0', '-d', 'log_errors=1', '-d', 'opcache.enable_cli=0', '-S', $address, $router], $dir . '/php.log', $env);
     $GLOBALS['workers'][] = $process;
     $until = hrtime(true) + 3_000_000_000;

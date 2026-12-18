@@ -18,6 +18,7 @@
     "scripts": {
         "test": [
             "@php tests/run.php"
-        ]
+        ],
+        "test:journey": "@php tests/journey.php 543eb7b13a917b78cfdfb46e856ad4ff0dc9894b3fd5d468091f99d342f7db38"
     }
 }
