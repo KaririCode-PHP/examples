@@ -1,0 +1,31 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types=1);
+
+use KaririCode\Console\Contract\Command;
+use KaririCode\Console\Core\Input\ArgvInput;
+use KaririCode\Console\Core\Output\ConsoleOutput;
+use KaririCode\Console\Provider\ConsoleServiceProvider;
+use KaririCode\DependencyInjection\Core\Container;
+
+require dirname(__DIR__) . '/vendor/autoload.php';
+
+/** @var array{container: Container, commands: list<string>, middleware: list<string>} $services */
+$services = require dirname(__DIR__) . '/config/container.php';
+/** @var list<Command> $commands */
+$commands = require dirname(__DIR__) . '/config/commands.php';
+$application = ConsoleServiceProvider::buildApplication(name: '02-place-order', version: '0.1.0');
+
+foreach ($commands as $command) {
+    $application->add($command);
+}
+
+// The commands of the packages that kcli add installed (config/packages/).
+foreach ($services['commands'] as $id) {
+    $command = $services['container']->get($id);
+    assert($command instanceof Command, $id . ' is not a console command.');
+    $application->add($command);
+}
+
+exit($application->dispatch(new ArgvInput(), new ConsoleOutput()));

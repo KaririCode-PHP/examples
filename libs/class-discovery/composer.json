@@ -1,0 +1,19 @@
+{
+    "name": "kariricode/classdiscovery-example",
+    "description": "Real-world examples for kariricode/class-discovery — validating the discovery library",
+    "type": "project",
+    "license": "MIT",
+    "require": {
+        "php": "^8.4",
+        "kariricode/class-discovery": "^3.2",
+        "kariricode/dependency-injection": "^5.1"
+    },
+    "autoload": {
+        "psr-4": {
+            "KaririCode\\ClassDiscovery\\Example\\": "src/"
+        }
+    },
+    "scripts": {
+        "test": "@php run-all.php"
+    }
+}

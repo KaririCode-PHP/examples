@@ -1,0 +1,7 @@
+/vendor/
+/.env
+/var/*
+!/var/.gitkeep
+/.kcode/
+/.phpunit.cache/
+/.php-cs-fixer.cache

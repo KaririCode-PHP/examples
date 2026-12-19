@@ -1,0 +1,7 @@
+README.md
+config/routes.php
+database/migrations/Migration_20261219_092433_884207.php
+src/Resource/Book/BookRecord.php
+src/Resource/Book/BookStore.php
+src/Resource/Book/BookResource.php
+tests/Resource/BookResourceTest.php

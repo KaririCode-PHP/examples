@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   pull_request:
     paths:
-      - 'results/kc28i/**'
+      - 'evidence/results/kc28i/**'
       - '.github/workflows/http-integration.yml'
 permissions:
   contents: read
@@ -16,7 +16,7 @@ jobs:
         php: ['8.4', '8.5']
     defaults:
       run:
-        working-directory: results/kc28i
+        working-directory: evidence/results/kc28i
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:

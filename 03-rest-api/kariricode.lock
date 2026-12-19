@@ -1,0 +1,19 @@
+{
+    "kariricode/openapi": {
+        "version": "v3.1.0",
+        "files": {
+            "config/packages/openapi.php": "c590cd66b4e32e4e15a74cd863c165ed25cd522003f200b68dc832521e750ea3",
+            "src/Console/OpenApiExportCommand.php": "ba4ba9d3fae615d940e7189064f9e424d7004178188cc9d6a7e14bfa70ea3da8"
+        },
+        "directories": [],
+        "env": []
+    },
+    "kariricode/rest-api": {
+        "version": "v2.3.0",
+        "files": {
+            "config/packages/rest-api.php": "581d27ec98fb94fd86a367aa28838c0c495b18f2ec6763592a648177879242ae"
+        },
+        "directories": [],
+        "env": []
+    }
+}

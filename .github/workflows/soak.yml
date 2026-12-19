@@ -3,12 +3,17 @@ on:
   workflow_dispatch:
   pull_request:
     paths:
-      - 'soak/**'
+      - 'evidence/soak/**'
       - '.github/workflows/soak.yml'
-      - 'starter/runtime/**'
-      - 'framework-orders/composer.lock'
+      - 'evidence/starter/runtime/**'
+      - 'evidence/framework-orders/composer.lock'
 permissions:
   contents: read
+
+# The review records live in evidence/; their commands run from there.
+defaults:
+  run:
+    working-directory: evidence
 jobs:
   measure:
     runs-on: ubuntu-24.04
@@ -36,5 +41,5 @@ jobs:
         if: always()
         with:
           name: worker-${{ matrix.profile }}
-          path: samples.log
+          path: evidence/samples.log
           if-no-files-found: error

@@ -1,0 +1,124 @@
+name: Framework examples
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+env:
+  KCLI_REF: v5.2.0
+  KCLI_SHA: 149a321695e2e90d5c841f68fc3ab175ef4f3476
+
+jobs:
+  example:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        example: [01-first-app, 02-place-order, 03-rest-api, 04-auth, 05-data]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: KaririCode-PHP/cli
+          ref: ${{ env.KCLI_REF }}
+          path: .kcli
+          persist-credentials: false
+      - uses: shivammathur/setup-php@f3e473d116dcccaddc5834248c87452386958240
+        with:
+          php-version: '8.4'
+          extensions: mbstring, intl, pdo_sqlite
+          coverage: none
+          tools: composer:v2
+      - name: Verify the kcli release commit
+        run: test "$(git -C .kcli rev-parse HEAD)" = "$KCLI_SHA"
+      - name: Install kcli
+        run: composer install --working-dir=.kcli --no-dev --no-interaction --no-progress --prefer-dist
+      - name: Write the example again with kcli and compare
+        run: |
+          out="$(mktemp -d "$RUNNER_TEMP/regenerate.XXXXXX")"
+          KCLI_BIN="$GITHUB_WORKSPACE/.kcli/bin/kcli" bash "${{ matrix.example }}/regenerate.sh" "$out"
+          bash tools/compare-generated.sh "$out/${{ matrix.example }}" "${{ matrix.example }}"
+      - name: Install the example from its lock
+        run: composer install --working-dir=${{ matrix.example }} --no-interaction --no-progress --prefer-dist
+      - name: Run the DevKit quality gate
+        working-directory: ${{ matrix.example }}
+        run: |
+          kcode="$RUNNER_TEMP/kcode-1.9.1.phar"
+          curl --fail --silent --show-error --location --retry 2 --max-time 90 \
+            https://github.com/KaririCode-PHP/devkit/releases/download/v1.9.1/kcode.phar -o "$kcode"
+          printf '%s  %s\n' 'af1dbe384f48608f66f9ab1ede4daa97fa38d9ee409a622127ed3253d8e72e5e' "$kcode" | sha256sum -c -
+          php "$kcode" --no-docker init
+          php "$kcode" --no-docker quality
+      - name: Run a flow through the console entry
+        working-directory: ${{ matrix.example }}
+        run: php bin/console subscribe maria@example.com Maria | grep --quiet '"email":"maria@example.com"'
+      - name: Answer the health check over HTTP
+        working-directory: ${{ matrix.example }}
+        run: |
+          php -S 127.0.0.1:8000 -t public >"$RUNNER_TEMP/server.log" 2>&1 &
+          for _ in 1 2 3 4 5; do curl --silent --fail http://127.0.0.1:8000/health >/dev/null && break; sleep 1; done
+          test "$(curl --silent http://127.0.0.1:8000/health)" = '{"status":"ok"}'
+      - name: Export the OpenAPI document again and compare
+        if: matrix.example == '03-rest-api'
+        working-directory: 03-rest-api
+        run: |
+          php bin/console openapi:export --output="$RUNNER_TEMP/openapi.json"
+          diff -u public/openapi.json "$RUNNER_TEMP/openapi.json"
+      - name: Serve the book resource over HTTP
+        if: matrix.example == '03-rest-api'
+        run: |
+          u=http://127.0.0.1:8000
+          status() { curl --silent --output /dev/null --write-out '%{http_code}' "$@"; }
+          test "$(status -X POST $u/books -H 'Content-Type: application/json' -d '{"title":"Dom Casmurro","price":3990}')" = 201
+          tag="$(curl --silent --dump-header - --output /dev/null $u/books/1 | tr -d '\r' | sed -n 's/^[Ee][Tt][Aa][Gg]: //p')"
+          test -n "$tag"
+          test "$(status $u/books/1 -H "If-None-Match: $tag")" = 304
+          test "$(status -X PATCH $u/books/1 -H 'Content-Type: application/merge-patch+json' -H "If-Match: $tag" -d '{"price":4500}')" = 200
+          test "$(status -X PATCH $u/books/1 -H 'Content-Type: application/merge-patch+json' -H "If-Match: $tag" -d '{"price":4900}')" = 412
+          test "$(status -X POST $u/books -H 'Content-Type: application/json' -d '{"title":"Iracema","price":"free"}')" = 422
+          test "$(status -X DELETE $u/books/1)" = 204
+          test "$(status $u/books/1)" = 404
+      - name: Guard the writes of /books with API keys
+        if: matrix.example == '04-auth'
+        working-directory: 04-auth
+        run: |
+          cp .env.example .env
+          u=http://127.0.0.1:8000
+          status() { curl --silent --output /dev/null --write-out '%{http_code}' "$@"; }
+          json='Content-Type: application/json'
+          book='{"title":"Iracema","price":2500}'
+          test "$(status $u/books)" = 200
+          test "$(status -X POST $u/books -H "$json" -d "$book")" = 401
+          test "$(status -X POST $u/books -H "$json" -H 'X-API-Key: wrong' -d "$book")" = 401
+          test "$(status -X POST $u/books -H "$json" -H 'X-API-Key: editor-demo-key' -d "$book")" = 201
+          test "$(status -X DELETE $u/books/1 -H 'X-API-Key: editor-demo-key')" = 403
+          test "$(status -X DELETE $u/books/1 -H 'X-API-Key: admin-demo-key')" = 204
+      - name: Keep the books in the database
+        if: matrix.example == '05-data'
+        working-directory: 05-data
+        run: |
+          kcli() { php "$GITHUB_WORKSPACE/.kcli/bin/kcli" "$@"; }
+          kcli migrate --dry-run | grep 'pending'
+          php -r '$db = new PDO("sqlite:var/app.sqlite"); if ((int) $db->query("SELECT COUNT(*) FROM sqlite_master WHERE type = " . $db->quote("table"))->fetchColumn() !== 0) exit(1);'
+          kcli migrate:status | grep 'pending'
+          kcli migrate | grep 'applied'
+          kcli migrate:status | grep 'Nothing to migrate'
+          u=http://127.0.0.1:8000
+          status() { curl --silent --output /dev/null --write-out '%{http_code}' "$@"; }
+          test "$(status -X POST $u/books -H 'Content-Type: application/json' -d '{"title":"Dom Casmurro","price":3990}')" = 201
+          tag="$(curl --silent --dump-header - --output /dev/null $u/books/1 | tr -d '\r' | sed -n 's/^[Ee][Tt][Aa][Gg]: //p')"
+          test "$(status $u/books/1 -H "If-None-Match: $tag")" = 304
+          test "$(status -X PATCH $u/books/1 -H 'Content-Type: application/merge-patch+json' -H "If-Match: $tag" -d '{"price":4500}')" = 200
+          test "$(status -X PATCH $u/books/1 -H 'Content-Type: application/merge-patch+json' -H "If-Match: $tag" -d '{"price":4900}')" = 412
+          test "$(curl --silent $u/books/1 | grep -o '"price":4500')" = '"price":4500'
+          test "$(status -X DELETE $u/books/1)" = 204
+          test "$(status $u/books/1)" = 404
+          kcli migrate:rollback | grep 'reverted'
+          php -r '$db = new PDO("sqlite:var/app.sqlite"); if ((int) $db->query("SELECT COUNT(*) FROM sqlite_master WHERE name = " . $db->quote("books"))->fetchColumn() !== 0) exit(1);'
+          kcli migrate:status | grep 'pending'
