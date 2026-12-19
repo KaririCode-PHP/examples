@@ -97,6 +97,41 @@ respostas incertas. Um rollback local não desfaz uma cobrança remota.
 
 [Próxima leitura · Quando o sensor pula uma leitura](telemetry.md)
 
+## Monte a fronteira de entrada a partir de uma pasta vazia
+
+Antes de abrir o laboratório de compras, experimente a mesma organização num aplicativo pequeno. Use PHP 8.4+, Composer e **kcli 5.4.0 ou posterior**. O projeto gerado demonstra uma inscrição, não uma compra, e não exige clonar Examples.
+
+```sh
+kcli --version
+kcli new purchase-flow --install
+cd purchase-flow
+composer test
+kcli serve
+```
+
+Em outro terminal, dentro de `purchase-flow`, execute:
+
+```sh
+curl -fsS http://127.0.0.1:8000/subscriptions \
+  -H 'Content-Type: application/json' \
+  --data '{"email":" Ana@Example.COM ","name":" Ana "}'
+php bin/console subscribe ana@example.com Ana
+```
+
+O POST devolve HTTP 200 e `{"email":"ana@example.com","name":"Ana"}`; o comando de console termina com sucesso. Troque o e-mail do POST por `not an email` e use `curl -i` no lugar de `curl -fsS`: preveja o status e confirme que a entrada é rejeitada com HTTP 422 antes de chegar à etapa de negócio.
+
+Abra `src/Flow/Subscribe/` e acompanhe onde cada decisão acontece:
+
+| Arquivo | Responsabilidade |
+| --- | --- |
+| `SubscribeInput.php` | Descreve a entrada e como normalizar e validar seus campos. |
+| `SubscribeFlow.php` | Contém a regra em `handle()`; a demonstração devolve a entrada preparada. |
+| `SubscribeFlowProvider.php` | Conecta a preparação, a etapa de negócio e as duas entradas. O aplicativo o registra em `config/container.php`. |
+| `SubscribeHttp.php` e `SubscribeConsole.php` | Traduzem entradas e resultados na fronteira de cada canal. |
+| `tests/Flow/SubscribeFlowTest.php` | Testa a preparação e as duas formas de chamar o fluxo. |
+
+Se a regra de compra ficar no handler HTTP, um comando do operador pode ignorá-la. Compartilhar o fluxo elimina essa divergência, mas **não** garante idempotência nem transação. O laboratório de compras mostra onde essas garantias são implementadas.
+
 ## Decida antes de repetir a compra
 
 A alternativa mais direta é tratar cada chamada como uma nova compra. Não a implementamos como controle neste ensaio; ela não oferece a garantia exigida para repetir uma operação cujo resultado se perdeu. O caminho testado compara as mesmas informações de compra e devolve o recibo já gravado. A [suíte](../tests/run.php) prova a repetição mesmo com outro preço no catálogo, o conflito com quantidade diferente e o rollback se a gravação falhar. A animação com broker é didática.

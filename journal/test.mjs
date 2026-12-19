@@ -56,13 +56,27 @@ for (const key of labs) {
   }
 }
 
+const freshFlowSnippets = []
+for (const [locale, path] of [
+  ['en', 'articles/en/checkout.md'],
+  ['pt-br', '../field-guide/articles/checkout.md'],
+]) {
+  const source = await readFile(path, 'utf8')
+  freshFlowSnippets.push([...source.matchAll(/^```sh\n[\s\S]*?^```$/gm)].map(([block]) => block))
+  const page = await readFile(`dist/${locale === 'en' ? '' : 'pt-br/'}index.html`, 'utf8')
+  assert.ok(page.includes('kcli new purchase-flow --install'))
+  assert.ok(page.includes('SubscribeFlowProvider.php'))
+}
+assert.equal(freshFlowSnippets[0].length, 2)
+assert.deepEqual(...freshFlowSnippets)
 const recoverySnippets = []
 for (const locale of ['en','pt-BR']) {
   const md = await readFile(`articles/${locale.toLowerCase()}/checkout-recovery.md`, 'utf8')
   recoverySnippets.push([...md.matchAll(/^```sh\n[\s\S]*?^```$/gm)].map(([block]) => block))
   const prefix = locale === 'en' ? '' : 'pt-br/'
   const page = await readFile(`dist/${prefix}checkout-recovery.html`, 'utf8')
-  assert.match(page, /git checkout --detach [a-f0-9]{40}/)
+  assert.match(page, /revision=&#39;[a-f0-9]{40}&#39;/)
+  assert.ok(page.includes('https://codeload.github.com/KaririCode-PHP/examples/tar.gz/'))
   assert.ok(!page.includes('{{examples-revision}}'))
   assert.ok(page.includes('/field-guide/labs/checkout-recovery/src/Checkout.php'))
   assert.match(page, /href="index.html">/)

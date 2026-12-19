@@ -22,12 +22,16 @@ If the requirement is **for the client to recover the receipt without help**, ch
 
 ## Run it and get the same receipt back
 
-You need Git, PHP 8.4+, PDO SQLite, Composer 2, and a Linux terminal for the tests that terminate worker processes. Check the extension with `php --ri pdo_sqlite`. The server is for local use only.
+You need PHP 8.4+, PDO SQLite, Composer 2, curl, tar, and a Linux terminal for the tests that terminate worker processes. Check the extension with `php --ri pdo_sqlite`. The server is for local use only.
 
 ```sh
-git clone https://github.com/KaririCode-PHP/examples.git kariricode-examples
-cd kariricode-examples
-git checkout --detach {{examples-revision}}
+revision='{{examples-revision}}'
+work=$(mktemp -d)
+curl -fL "https://codeload.github.com/KaririCode-PHP/examples/tar.gz/$revision" \
+  -o "$work/examples.tar.gz"
+mkdir "$work/examples"
+tar -xzf "$work/examples.tar.gz" -C "$work/examples" --strip-components=1
+cd "$work/examples"
 cd field-guide/labs/checkout-recovery
 composer install --no-interaction --no-plugins --no-scripts
 php demo.php init checkout.sqlite
