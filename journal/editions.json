@@ -83,5 +83,17 @@
       "checkout-recovery"
     ],
     "episodeId": "stock-last-unit"
+  },
+  {
+    "key": "settlement-reconciliation",
+    "episodeId": "settlement-reconciliation",
+    "featured": false,
+    "interactive": true,
+    "lab": false,
+    "difficulty": "intermediate",
+    "related": [
+      "stock-last-unit",
+      "checkout-recovery"
+    ]
   }
 ]

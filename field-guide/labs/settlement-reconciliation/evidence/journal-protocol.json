@@ -1,0 +1,16 @@
+{
+  "cases": [
+    "b01",
+    "b02",
+    "b03",
+    "b04",
+    "b05",
+    "b06",
+    "b07",
+    "b08"
+  ],
+  "source_contract_sha256": "06a633a0ee036e0833ceb23ec411a1eec1e2ef377ac888bda38461934d6cb935",
+  "source_observations_sha256": "a59c1a742090b3859eba9ae10bfaf4c1eca6aafaa0cdcf914a5a48e544bcce86",
+  "scope": "One synthetic provider account, credits only, bounded local CSV, SQLite and reconciliation decisions only; no money movement or write to a ledger.",
+  "description": "Projection of the frozen KC-EX-R08 contract and recorded test output; not a fresh run."
+}
