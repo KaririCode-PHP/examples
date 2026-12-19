@@ -57,11 +57,11 @@ examples/
 ├── field-guide/                three domain workflows in SQLite
 ├── journal/                    tutorials paired with interactive models
 ├── adoption/                   the adoption guide, KC-25
-├── transformer-example/        6 examples · 32 rules
-├── sanitizer-example/          6 examples · 33 rules
-├── validator-example/          6 examples · 57 rules
-├── dotenv-example/             8 examples · the v5 workflows
-├── classdiscovery-example/     13 examples · every scanner and filter
+├── libs/transformer/           6 examples · 32 rules
+├── libs/sanitizer/             6 examples · 33 rules
+├── libs/validator/             6 examples · 57 rules
+├── libs/dotenv/                8 examples · the v5 workflows
+├── libs/class-discovery/       13 examples · every scanner and filter
 ├── comparison/                 T-23, paired HTTP comparison
 ├── persistent/                 KC-28E and KC-28I, persistent HTTP on loopback
 ├── soak/                       KC-28F, ReleaseWorker stability

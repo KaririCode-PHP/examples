@@ -1,7 +1,7 @@
 # Class discovery and service lifetimes
 
 Run `composer install` and `composer test` here with PHP 8.4 or 8.5.
-The [catalog](../README.md#classdiscovery-example) lists all thirteen scripts.
+The [catalog](../../README.md#class-discovery) lists all thirteen scripts.
 
 1. [Scan tokens](examples/01-basic-file-scanner.php) to list declarations
    without loading application classes.

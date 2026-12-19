@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "475de51cb84cb72e6136b617a0080443",
+    "content-hash": "8bd03f3f786eee545094c33c6c47ef03",
     "packages": [
         {
             "name": "kariricode/contract",
@@ -76,16 +76,16 @@
         },
         {
             "name": "kariricode/exception",
-            "version": "v2.2.1",
+            "version": "v2.2.2",
             "source": {
                 "type": "git",
                 "url": "https://github.com/KaririCode-PHP/exception.git",
-                "reference": "e557b80c1a4b3cf772e82aff3f8e7450fa1397bf"
+                "reference": "968966f8e5256bf7da01eb15bcd453126c6d57b2"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/KaririCode-PHP/exception/zipball/e557b80c1a4b3cf772e82aff3f8e7450fa1397bf",
-                "reference": "e557b80c1a4b3cf772e82aff3f8e7450fa1397bf",
+                "url": "https://api.github.com/repos/KaririCode-PHP/exception/zipball/968966f8e5256bf7da01eb15bcd453126c6d57b2",
+                "reference": "968966f8e5256bf7da01eb15bcd453126c6d57b2",
                 "shasum": ""
             },
             "require": {
@@ -142,8 +142,8 @@
                 "issues": "https://github.com/KaririCode-PHP/exception/issues",
                 "source": "https://github.com/KaririCode-PHP/exception"
             },
-            "time": "2026-12-17T17:27:28+00:00",
-            "published-time": "2026-12-17T17:28:55+00:00"
+            "time": "2026-12-18T14:46:26+00:00",
+            "published-time": "2026-12-18T15:07:19+00:00"
         },
         {
             "name": "kariricode/property-inspector",
@@ -219,16 +219,16 @@
         },
         {
             "name": "kariricode/transformer",
-            "version": "v4.1.0",
+            "version": "v4.2.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/KaririCode-PHP/transformer.git",
-                "reference": "694bbaa74157b9f2caa6c66c1d965186bbc59ea8"
+                "reference": "c0f0e96c44e2877dcc54fe871d6053127b745410"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/KaririCode-PHP/transformer/zipball/694bbaa74157b9f2caa6c66c1d965186bbc59ea8",
-                "reference": "694bbaa74157b9f2caa6c66c1d965186bbc59ea8",
+                "url": "https://api.github.com/repos/KaririCode-PHP/transformer/zipball/c0f0e96c44e2877dcc54fe871d6053127b745410",
+                "reference": "c0f0e96c44e2877dcc54fe871d6053127b745410",
                 "shasum": ""
             },
             "require": {
@@ -251,6 +251,9 @@
                         "version": "5.0"
                     },
                     "spec": "4.8.1",
+                    "providers": [
+                        "KaririCode\\Transformer\\Provider\\TransformerServiceProvider"
+                    ],
                     "error-code-range": "TRF 3400–3499"
                 },
                 "branch-alias": {
@@ -291,8 +294,8 @@
                 "security": "https://github.com/KaririCode-PHP/transformer/security/policy",
                 "source": "https://github.com/KaririCode-PHP/transformer"
             },
-            "time": "2026-12-17T22:58:05+00:00",
-            "published-time": "2026-12-17T22:59:37+00:00"
+            "time": "2026-12-18T10:06:24+00:00",
+            "published-time": "2026-12-18T10:20:17+00:00"
         }
     ],
     "packages-dev": [],

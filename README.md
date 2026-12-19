@@ -25,19 +25,20 @@ You need PHP 8.4 or 8.5 and Composer 2.
 
 ## Library examples
 
-Each folder runs one script per rule of its library. After `composer install`
-in a folder, the snippet below runs from the repository root.
+Each folder under `libs/` pins one library in its `composer.lock`.
+`composer install` and `composer test` in a folder run its scripts with
+assertions on, as CI does; the snippets below run from the repository root.
 
 ### Transformer
 
-[transformer-example](transformer-example), kariricode/transformer:
+[libs/transformer](libs/transformer), kariricode/transformer:
 
 ```php
-require getcwd() . '/transformer-example/vendor/autoload.php';
+require getcwd() . '/libs/transformer/vendor/autoload.php';
 
 use KaririCode\Transformer\Core\TransformerEngine;
 
-$engine = new TransformerEngine();       // the 32 built-in rules
+$engine = new TransformerEngine();
 $result = $engine->transform(
     ['name' => 'hello world', 'cpf' => '123.456.789-09'],
     ['name' => ['camel_case'], 'cpf' => ['cpf_to_digits']],
@@ -53,14 +54,14 @@ $result->transformationCount();        // 2
 
 ### Sanitizer
 
-[sanitizer-example](sanitizer-example), kariricode/sanitizer:
+[libs/sanitizer](libs/sanitizer), kariricode/sanitizer:
 
 ```php
-require getcwd() . '/sanitizer-example/vendor/autoload.php';
+require getcwd() . '/libs/sanitizer/vendor/autoload.php';
 
 use KaririCode\Sanitizer\Core\SanitizerEngine;
 
-$engine = new SanitizerEngine();         // the 33 built-in rules
+$engine = new SanitizerEngine();
 $result = $engine->sanitize(
     ['name' => '  walmir silva  ', 'price' => '-5'],
     [
@@ -75,14 +76,14 @@ $result->modifiedFields();   // ['name', 'price']
 
 ### Validator
 
-[validator-example](validator-example), kariricode/validator:
+[libs/validator](libs/validator), kariricode/validator:
 
 ```php
-require getcwd() . '/validator-example/vendor/autoload.php';
+require getcwd() . '/libs/validator/vendor/autoload.php';
 
 use KaririCode\Validator\Core\ValidatorEngine;
 
-$engine = new ValidatorEngine();         // the 52 aliases
+$engine = new ValidatorEngine();
 $result = $engine->validate(
     ['email' => 'ana@example', 'age' => 17],
     ['email' => ['required', 'email'], 'age' => ['integer', ['range', ['min' => 18]]]],
@@ -97,17 +98,17 @@ $result->firstErrorFor('email')?->errorCode;  // 'string.email'
 
 ### Dotenv
 
-[dotenv-example](dotenv-example), kariricode/dotenv:
+[libs/dotenv](libs/dotenv), kariricode/dotenv:
 
 ```php
-require getcwd() . '/dotenv-example/vendor/autoload.php';
+require getcwd() . '/libs/dotenv/vendor/autoload.php';
 
 use KaririCode\Dotenv\Dotenv;
 use KaririCode\Dotenv\Enum\LoadMode;
 use KaririCode\Dotenv\ValueObject\DotenvConfiguration;
 use function KaririCode\Dotenv\env;
 
-$dotenv = new Dotenv(getcwd() . '/dotenv-example', new DotenvConfiguration(
+$dotenv = new Dotenv(getcwd() . '/libs/dotenv', new DotenvConfiguration(
     loadMode: LoadMode::Overwrite,
     typeCasting: true,
 ));
@@ -120,10 +121,10 @@ env('MISSING', 'default'); // 'default' — never throws
 
 ### Class discovery
 
-[classdiscovery-example](classdiscovery-example), kariricode/class-discovery:
+[libs/class-discovery](libs/class-discovery), kariricode/class-discovery:
 
 ```php
-require getcwd() . '/classdiscovery-example/vendor/autoload.php';
+require getcwd() . '/libs/class-discovery/vendor/autoload.php';
 
 use KaririCode\ClassDiscovery\Example\Attribute\Route;
 use KaririCode\ClassDiscovery\Core\Filter\AttributeFilter;
@@ -132,7 +133,7 @@ use KaririCode\ClassDiscovery\Core\Scanner\FileScanner;
 $scanner = new FileScanner();                            // token-based, loads nothing
 $scanner->addFilter(new AttributeFilter(Route::class));  // the attribute's FQCN
 
-$result = $scanner->scan([getcwd() . '/classdiscovery-example/src/Controller']);
+$result = $scanner->scan([getcwd() . '/libs/class-discovery/src/Controller']);
 
 foreach ($result as $fqcn => $meta) {
     // $meta->filePath, $meta->attributes, $meta->methods, $meta->isFinal, ...

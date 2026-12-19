@@ -4,13 +4,13 @@ Exemplos prontos para validar a implementação do `kariricode/sanitizer` 2.2 em
 Juntos, os seis scripts exercitam as **33 regras** da biblioteca; o 06 sozinho também roda
 todas e confere a lista contra o registro do engine.
 
-O projeto instala `kariricode/sanitizer` 3.1.0 e `kariricode/property-inspector`
-3.0.0 pelo Composer. Execute `composer test` após a instalação para verificar os seis exemplos.
+O projeto instala `kariricode/sanitizer` 3.2.0 e `kariricode/property-inspector`
+4.1.1 pelo Composer. Execute `composer test` após a instalação para verificar os seis exemplos.
 
 ## Estrutura
 
 ```
-sanitizer-example/
+libs/sanitizer/
 ├── composer.json
 ├── src/
 │   └── Support/
@@ -34,6 +34,7 @@ php examples/03-brazilian-documents.php
 php examples/04-product-import.php
 php examples/05-engine-api.php
 php examples/06-all-rules-coverage.php
+composer test     # the six scripts, with assertions on, as CI runs them
 ```
 
 Ou todos de uma vez (para no primeiro que falhar):

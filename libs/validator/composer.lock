@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "34726537bba7ca2b90afd33a3d2b5344",
+    "content-hash": "6e8eb3e2c2cccd7f482e0e733e11267a",
     "packages": [
         {
             "name": "kariricode/contract",
@@ -76,16 +76,16 @@
         },
         {
             "name": "kariricode/exception",
-            "version": "v2.2.1",
+            "version": "v2.2.2",
             "source": {
                 "type": "git",
                 "url": "https://github.com/KaririCode-PHP/exception.git",
-                "reference": "e557b80c1a4b3cf772e82aff3f8e7450fa1397bf"
+                "reference": "968966f8e5256bf7da01eb15bcd453126c6d57b2"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/KaririCode-PHP/exception/zipball/e557b80c1a4b3cf772e82aff3f8e7450fa1397bf",
-                "reference": "e557b80c1a4b3cf772e82aff3f8e7450fa1397bf",
+                "url": "https://api.github.com/repos/KaririCode-PHP/exception/zipball/968966f8e5256bf7da01eb15bcd453126c6d57b2",
+                "reference": "968966f8e5256bf7da01eb15bcd453126c6d57b2",
                 "shasum": ""
             },
             "require": {
@@ -142,8 +142,8 @@
                 "issues": "https://github.com/KaririCode-PHP/exception/issues",
                 "source": "https://github.com/KaririCode-PHP/exception"
             },
-            "time": "2026-12-17T17:27:28+00:00",
-            "published-time": "2026-12-17T17:28:55+00:00"
+            "time": "2026-12-18T14:46:26+00:00",
+            "published-time": "2026-12-18T15:07:19+00:00"
         },
         {
             "name": "kariricode/property-inspector",
@@ -218,17 +218,17 @@
             "published-time": "2026-12-17T18:23:34+00:00"
         },
         {
-            "name": "kariricode/sanitizer",
-            "version": "v3.1.0",
+            "name": "kariricode/validator",
+            "version": "v4.2.0",
             "source": {
                 "type": "git",
-                "url": "https://github.com/KaririCode-PHP/sanitizer.git",
-                "reference": "62a8b12c5e110d160cf8c1e7df854e6e91ad3230"
+                "url": "https://github.com/KaririCode-PHP/validator.git",
+                "reference": "88c1521ea191383b12e54bb95c96dbef010992a8"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/KaririCode-PHP/sanitizer/zipball/62a8b12c5e110d160cf8c1e7df854e6e91ad3230",
-                "reference": "62a8b12c5e110d160cf8c1e7df854e6e91ad3230",
+                "url": "https://api.github.com/repos/KaririCode-PHP/validator/zipball/88c1521ea191383b12e54bb95c96dbef010992a8",
+                "reference": "88c1521ea191383b12e54bb95c96dbef010992a8",
                 "shasum": ""
             },
             "require": {
@@ -237,7 +237,7 @@
                 "php": "^8.4"
             },
             "suggest": {
-                "kariricode/property-inspector": "Implements the kariricode/contract PropertyInspector and PropertyChangeApplier that AttributeSanitizer reads #[Sanitize] attributes and writes sanitized copies with (^4.0)"
+                "kariricode/property-inspector": "Implements the kariricode/contract PropertyInspector that AttributeValidator reads #[Validate] attributes with (^4.0)"
             },
             "type": "library",
             "extra": {
@@ -251,15 +251,18 @@
                         "version": "5.0"
                     },
                     "spec": "4.8.1",
-                    "error-code-range": "SAN 3300–3399"
+                    "providers": [
+                        "KaririCode\\Validator\\Provider\\ValidatorServiceProvider"
+                    ],
+                    "error-code-range": "VAL 3200–3299"
                 },
                 "branch-alias": {
-                    "dev-main": "3.x-dev"
+                    "dev-main": "4.x-dev"
                 }
             },
             "autoload": {
                 "psr-4": {
-                    "KaririCode\\Sanitizer\\": "src/"
+                    "KaririCode\\Validator\\": "src/"
                 }
             },
             "notification-url": "https://packagist.org/downloads/",
@@ -274,25 +277,25 @@
                     "role": "Lead Architect"
                 }
             ],
-            "description": "Rule-based data sanitization for PHP 8.4: 33 built-in rules (strings, HTML, numbers, types, dates, filters and Brazilian document formats, the alphanumeric CNPJ included), nested field paths, a record of every change, attribute-driven sanitization of readonly DTOs through the kariricode/contract Inspection ports, and a Processor for kariricode/processor-pipeline.",
-            "homepage": "https://github.com/KaririCode-PHP/sanitizer",
+            "description": "Rule-based data validation for PHP 8.4: 57 built-in rules (strings, numbers, dates, collections, cross-field, financial and Brazilian documents, including the alphanumeric CNPJ), collect-all results, localized messages, attribute-driven validation through the kariricode/contract Inspection ports, and a Processor for kariricode/processor-pipeline.",
+            "homepage": "https://github.com/KaririCode-PHP/validator",
             "keywords": [
                 "KaririCode",
                 "attributes",
+                "cnpj",
+                "cpf",
                 "dto",
-                "filter",
-                "normalization",
-                "sanitization",
-                "sanitizer",
-                "xss"
+                "rules",
+                "validation",
+                "validator"
             ],
             "support": {
-                "issues": "https://github.com/KaririCode-PHP/sanitizer/issues",
-                "security": "https://github.com/KaririCode-PHP/sanitizer/security/policy",
-                "source": "https://github.com/KaririCode-PHP/sanitizer"
+                "issues": "https://github.com/KaririCode-PHP/validator/issues",
+                "security": "https://github.com/KaririCode-PHP/validator/security/policy",
+                "source": "https://github.com/KaririCode-PHP/validator"
             },
-            "time": "2026-12-17T22:50:26+00:00",
-            "published-time": "2026-12-17T22:51:19+00:00"
+            "time": "2026-12-18T10:06:30+00:00",
+            "published-time": "2026-12-18T10:20:30+00:00"
         }
     ],
     "packages-dev": [],

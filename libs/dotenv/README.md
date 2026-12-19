@@ -63,7 +63,7 @@ One library. **Zero manual casting. Zero undefined key warnings. Zero plaintext 
 
 ```bash
 git clone https://github.com/KaririCode-PHP/examples.git
-cd examples/dotenv-example
+cd examples/libs/dotenv
 composer install
 ```
 
@@ -253,7 +253,7 @@ $report = $dotenv->debug();
 ## Project Structure
 
 ```
-dotenv-example/
+libs/dotenv/
 ├── .env                   # Base variables (committed)
 ├── .env.local             # Local overrides (gitignored)
 ├── .env.schema            # Declarative validation schema
