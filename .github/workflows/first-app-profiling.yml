@@ -1,0 +1,48 @@
+name: First app profiling evidence
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: first-app-profiling-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  sample:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@f3e473d116dcccaddc5834248c87452386958240
+        with:
+          php-version: '8.4'
+          extensions: mbstring, excimer-1.2.3
+          coverage: none
+          tools: composer:v2
+        env:
+          fail-fast: 'true'
+      - name: Install the existing first-app lock
+        run: composer install --working-dir=01-first-app --no-interaction --no-progress --prefer-dist --no-scripts --no-plugins
+      - name: Reject missing profiling evidence
+        run: |
+          code=0
+          php -n tools/assurance/first-app-profile.php > "$RUNNER_TEMP/no-profiler.txt" 2>&1 || code=$?
+          test "$code" -eq 2
+          grep -Fq 'profiling evidence not collected' "$RUNNER_TEMP/no-profiler.txt"
+      - name: Verify and record native stack sampling
+        run: |
+          set -o pipefail
+          php -l tools/assurance/first-app-profile.php
+          php tools/assurance/first-app-profile.php | tee "$RUNNER_TEMP/first-app-profiling.json"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: first-app-profiling
+          path: ${{ runner.temp }}/first-app-profiling.json
+          if-no-files-found: error
+          retention-days: 14
