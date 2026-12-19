@@ -1,0 +1,112 @@
+{
+    "_readme": [
+        "This file locks the dependencies of your project to a known state",
+        "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
+        "This file is @generated automatically"
+    ],
+    "content-hash": "fbbcdbe463fc2f541de800a3604acfc0",
+    "packages": [],
+    "packages-dev": [
+        {
+            "name": "kariricode/devkit",
+            "version": "v1.9.2",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/KaririCode-PHP/devkit.git",
+                "reference": "ef4659b3c33aaf1be2fa0f9276b1090ed725b395"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/KaririCode-PHP/devkit/zipball/ef4659b3c33aaf1be2fa0f9276b1090ed725b395",
+                "reference": "ef4659b3c33aaf1be2fa0f9276b1090ed725b395",
+                "shasum": ""
+            },
+            "require": {
+                "php": ">=8.4"
+            },
+            "require-dev": {
+                "friendsofphp/php-cs-fixer": "^3.64",
+                "phpstan/phpstan": "^2.0",
+                "phpunit/phpunit": "^12.5.8",
+                "rector/rector": "^2.0",
+                "vimeo/psalm": "^6.0"
+            },
+            "bin": [
+                "bin/kcode"
+            ],
+            "type": "library",
+            "extra": {
+                "kariricode": {
+                    "arfa": {
+                        "level": 1,
+                        "version": "1.3"
+                    },
+                    "asvs": {
+                        "level": 1
+                    },
+                    "spec": "4.8.1"
+                },
+                "branch-alias": {
+                    "dev-main": "1.0.x-dev"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "KaririCode\\Devkit\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Walmir Silva",
+                    "email": "walmir.silva@kariricode.org"
+                }
+            ],
+            "description": "Framework-independent PHP quality toolchain and container runtime for Composer projects. One global `kcode` CLI provisions PHPUnit, PHPStan, PHP-CS-Fixer, Rector and Psalm into .kcode/ on demand and runs them on the host or in a generated PHP container — no require-dev entries, no per-component Docker files.",
+            "homepage": "https://kariricode.org",
+            "keywords": [
+                "KaririCode",
+                "PHPStan",
+                "cli",
+                "code-quality",
+                "code-style",
+                "container",
+                "coverage",
+                "developer-tools",
+                "devkit",
+                "docker",
+                "linting",
+                "phar",
+                "php-cs-fixer",
+                "php84",
+                "phpunit",
+                "psalm",
+                "quality",
+                "rector",
+                "refactoring",
+                "static-analysis",
+                "testing",
+                "toolchain"
+            ],
+            "support": {
+                "issues": "https://github.com/KaririCode-PHP/devkit/issues",
+                "source": "https://github.com/KaririCode-PHP/devkit/tree/v1.9.2"
+            },
+            "time": "2026-12-18T15:20:06+00:00",
+            "published-time": "2026-12-18T17:34:49+00:00"
+        }
+    ],
+    "aliases": [],
+    "minimum-stability": "stable",
+    "stability-flags": {},
+    "prefer-stable": false,
+    "prefer-lowest": false,
+    "platform": {
+        "php": "^8.4"
+    },
+    "platform-dev": {},
+    "plugin-api-version": "2.11.0"
+}

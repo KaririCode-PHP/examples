@@ -8,5 +8,12 @@
     },
     "config": {
         "allow-plugins": false
+    },
+    "scripts": {
+        "profiling:audit": "kcode --no-docker perf:audit tools/assurance",
+        "profiling:first-app": "@php tools/assurance/first-app-profile.php"
+    },
+    "require-dev": {
+        "kariricode/devkit": "~1.9.2"
     }
 }

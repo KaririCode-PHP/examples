@@ -27,6 +27,15 @@ jobs:
           tools: composer:v2
         env:
           fail-fast: 'true'
+      - name: Install and audit the workspace DevKit
+        run: |
+          composer install --no-interaction --no-progress --prefer-dist --no-scripts --no-plugins
+          composer validate --strict
+          composer audit --locked --abandoned=fail
+          php vendor/bin/kcode --no-docker init
+          cmp devkit.lock .kcode/composer.lock
+          composer audit --locked --abandoned=fail --working-dir=.kcode
+          composer profiling:audit
       - name: Install the existing first-app lock
         run: composer install --working-dir=01-first-app --no-interaction --no-progress --prefer-dist --no-scripts --no-plugins
       - name: Reject missing profiling evidence
@@ -39,7 +48,7 @@ jobs:
         run: |
           set -o pipefail
           php -l tools/assurance/first-app-profile.php
-          php tools/assurance/first-app-profile.php | tee "$RUNNER_TEMP/first-app-profiling.json"
+          composer --no-interaction run --quiet profiling:first-app | tee "$RUNNER_TEMP/first-app-profiling.json"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: first-app-profiling
