@@ -29,7 +29,9 @@ function waitFor(Closure $ready, string $message): void
 
 if (($argv[1] ?? null) === '--contender') {
     $schema = $argv[2] ?? '';
-    requireResult($argc === 3 && preg_match('/\Areservation_lab_[a-f0-9]{16}\z/', $schema) === 1, 'Invalid isolated contender schema.');
+    $requestId = $argv[3] ?? '';
+    requireResult($argc === 4 && preg_match('/\Areservation_lab_[a-f0-9]{16}\z/', $schema) === 1, 'Invalid isolated contender schema.');
+    requireResult(in_array($requestId, ['race-a', 'race-b'], true), 'Invalid isolated contender intent.');
     $db = LabDatabase::connect();
     LabDatabase::useSchema($db, $schema);
     $db->exec("SET lock_timeout = '12s'");
@@ -38,11 +40,14 @@ if (($argv[1] ?? null) === '--contender') {
     $label->execute(['label' => $schema . '_contender']);
     $label->closeCursor();
 
-    fwrite(STDOUT, LabDatabase::service($db)->reserve('race-b', 1) . "\n");
+    fwrite(STDOUT, LabDatabase::service($db)->reserve($requestId, 1) . "\n");
     exit(0);
 }
 
-requireResult($argc === 1, 'Run verify-concurrency.php without arguments.');
+$sameKey = $argc === 2 && $argv[1] === '--same-key';
+requireResult($argc === 1 || $sameKey, 'Run verify-concurrency.php with no arguments or --same-key.');
+$contenderId = $sameKey ? 'race-a' : 'race-b';
+$expectedOutcome = $sameKey ? 'replayed' : 'out_of_stock';
 $db = LabDatabase::connect();
 $observer = LabDatabase::connect();
 $observer->exec("SET statement_timeout = '2s'");
@@ -73,10 +78,11 @@ try {
         $observer,
         $blocked,
         $parentPid,
+        $contenderId,
     ): void {
         requireResult(LabDatabase::snapshot($observer) === [1, 0, 0], 'Flush must remain invisible to another connection.');
         $process = proc_open(
-            [PHP_BINARY, __FILE__, '--contender', $schema],
+            [PHP_BINARY, __FILE__, '--contender', $schema, $contenderId],
             [0 => ['file', '/dev/null', 'r'], 1 => ['pipe', 'w'], 2 => ['pipe', 'w']],
             $pipes,
         );
@@ -104,7 +110,7 @@ try {
     $exitCode = proc_close($process);
     $process = null;
 
-    requireResult($exitCode === 0 && $out === "out_of_stock\n" && $err === '', 'The second reservation must refuse cleanly after the first commits.');
+    requireResult($exitCode === 0 && $out === $expectedOutcome . "\n" && $err === '', 'The contender must report the expected outcome after the first commits.');
     requireResult(LabDatabase::snapshot($observer) === [0, 1, 1], 'Durable state must be one reservation, one outbox row and zero remaining stock.');
     $reservation = $observer->query('SELECT id, quantity FROM reservations')->fetch(PDO::FETCH_ASSOC);
     $event = $observer->query('SELECT event_id, event_type, payload FROM orm_outbox')->fetch(PDO::FETCH_ASSOC);
@@ -125,4 +131,4 @@ try {
     $db->exec("DROP SCHEMA {$schema} CASCADE");
 }
 
-fwrite(STDOUT, "PASS wait_observed=1 first=reserved second=out_of_stock stock=0 reservations=1 outbox=1\n");
+fwrite(STDOUT, "PASS wait_observed=1 first=reserved second={$expectedOutcome} stock=0 reservations=1 outbox=1\n");

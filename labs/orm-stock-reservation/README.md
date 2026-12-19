@@ -94,7 +94,21 @@ state and refuses. The observer checks the winning reservation, its single
 outbox record, and the payload. No request state is shared, and the verifier
 does not change the manual inventory.
 
-This is one observed schedule, on PostgreSQL with a row lock. It tests neither
+Now send the **same intent and quantity** twice. Should the second request be
+refused for empty stock, or recognized as a replay?
+
+```sh
+docker compose run --rm -T app php bin/verify-concurrency.php --same-key
+# PASS wait_observed=1 first=reserved second=replayed stock=0 reservations=1 outbox=1
+```
+
+Both runs use the same PostgreSQL lock barrier and a new schema. The same-key
+request must recognize the committed reservation before evaluating available
+stock. Its result is a replay, not a second reservation or outbox record.
+Changing the payload under the same key is a different case; the sequential
+verifier covers the conflict, but this concurrency verifier does not race it.
+
+These are two observed schedules, on PostgreSQL with a row lock. They test neither
 throughput nor optimistic locking, broker delivery, or other database engines.
 For a transfer exercise, add a second SKU: what must change about the lock key,
 and which invariants should stay the same?
