@@ -1,0 +1,17 @@
+{
+    "name": "kariricode/example-refund-minor-units",
+    "description": "An exact proportional refund in integer minor units.",
+    "type": "project",
+    "license": "MIT",
+    "require": {
+        "php": "^8.4",
+        "kariricode/validator": "~4.2.0"
+    },
+    "scripts": {
+        "test": "@php verify.php"
+    },
+    "config": {
+        "allow-plugins": false,
+        "sort-packages": true
+    }
+}

@@ -1,0 +1,17 @@
+{
+    "name": "kariricode/example-catalog-cache-invalidation",
+    "description": "A controlled late cache fill after a catalog withdrawal.",
+    "type": "project",
+    "license": "MIT",
+    "require": {
+        "php": "^8.4",
+        "kariricode/cache": "~6.1.0"
+    },
+    "scripts": {
+        "test": "@php verify.php"
+    },
+    "config": {
+        "allow-plugins": false,
+        "sort-packages": true
+    }
+}

@@ -71,5 +71,41 @@
       "checkout-recovery"
     ],
     "episodeId": "conflito"
+  },
+  {
+    "key": "stock-last-unit",
+    "featured": false,
+    "interactive": true,
+    "lab": false,
+    "difficulty": "intermediate",
+    "related": [
+      "checkout",
+      "checkout-recovery"
+    ],
+    "episodeId": "stock-last-unit"
+  },
+  {
+    "key": "settlement-reconciliation",
+    "episodeId": "settlement-reconciliation",
+    "featured": false,
+    "interactive": true,
+    "lab": false,
+    "difficulty": "intermediate",
+    "related": [
+      "stock-last-unit",
+      "checkout-recovery"
+    ]
+  },
+  {
+    "key": "catalog-stale-price",
+    "episodeId": "catalog-stale-price",
+    "featured": false,
+    "interactive": true,
+    "lab": false,
+    "difficulty": "intermediate",
+    "related": [
+      "workspace",
+      "stock-last-unit"
+    ]
   }
 ]

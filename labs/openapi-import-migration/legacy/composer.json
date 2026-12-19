@@ -1,0 +1,14 @@
+{
+  "name": "kariricode/example-openapi-import-migration-legacy",
+  "description": "OpenAPI 1 runtime for the migration control.",
+  "type": "project",
+  "license": "MIT",
+  "require": {
+    "php": "^8.4",
+    "kariricode/openapi": "~1.0.1"
+  },
+  "config": {
+    "allow-plugins": false,
+    "sort-packages": true
+  }
+}

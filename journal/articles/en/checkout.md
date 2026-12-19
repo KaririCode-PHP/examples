@@ -34,6 +34,41 @@ Only successful purchases leave receipts. A declined purchase can succeed after 
 
 [Next · A missing sensor reading](telemetry.md)
 
+## Build the transport boundary from an empty directory
+
+Try the same organization in a small application before opening the purchase lab. Use PHP 8.4+, Composer, and **kcli 5.4.0 or later**. The scaffold creates a subscription example, not a checkout, and needs no Examples clone.
+
+```sh
+kcli --version
+kcli new purchase-flow --install
+cd purchase-flow
+composer test
+kcli serve
+```
+
+In a second terminal, from `purchase-flow`, run:
+
+```sh
+curl -fsS http://127.0.0.1:8000/subscriptions \
+  -H 'Content-Type: application/json' \
+  --data '{"email":" Ana@Example.COM ","name":" Ana "}'
+php bin/console subscribe ana@example.com Ana
+```
+
+The POST returns HTTP 200 and `{"email":"ana@example.com","name":"Ana"}`; the console command exits successfully. Replace the email in the POST with `not an email` and use `curl -i` instead of `curl -fsS`: predict the status, then verify that the input is rejected with HTTP 422 before the business stage runs.
+
+Open `src/Flow/Subscribe/` and trace where each decision belongs:
+
+| File | Responsibility |
+| --- | --- |
+| `SubscribeInput.php` | Describes the input and its sanitization and validation. |
+| `SubscribeFlow.php` | Owns the business rule in `handle()`; the demo returns the prepared input. |
+| `SubscribeFlowProvider.php` | Wires preparation, the business stage, and both entry points. The application registers it in `config/container.php`. |
+| `SubscribeHttp.php` and `SubscribeConsole.php` | Translate inputs and results at their respective boundaries. |
+| `tests/Flow/SubscribeFlowTest.php` | Tests preparation and both ways to call the flow. |
+
+If you put the purchase rule in the HTTP handler, an operator command could bypass it. A shared flow removes that source of divergence, but it does **not** provide idempotency or a transaction by itself. The purchase lab demonstrates where those guarantees actually live.
+
 ## Decide before retrying the purchase
 
 The simplest design would treat every call as a new purchase. That design is not a tested control in this lab; it offers no guarantee for retrying an operation whose response was lost. The tested design matches the purchase details and returns the saved receipt. The [suite](../tests/run.php) verifies replay after a catalog price change, a conflict after a quantity change, and rollback when writing the receipt fails. The broker animation is illustrative.

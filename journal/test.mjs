@@ -1,3 +1,4 @@
+import { reconcileJournalEvidence } from './settlement-evidence.mjs'
 import { hydrateCheckoutEvidence } from './checkout-journey-evidence.mjs'
 import "./visualizer/test.mjs"
 import assert from 'node:assert/strict'
@@ -56,13 +57,27 @@ for (const key of labs) {
   }
 }
 
+const freshFlowSnippets = []
+for (const [locale, path] of [
+  ['en', 'articles/en/checkout.md'],
+  ['pt-br', '../field-guide/articles/checkout.md'],
+]) {
+  const source = await readFile(path, 'utf8')
+  freshFlowSnippets.push([...source.matchAll(/^```sh\n[\s\S]*?^```$/gm)].map(([block]) => block))
+  const page = await readFile(`dist/${locale === 'en' ? '' : 'pt-br/'}index.html`, 'utf8')
+  assert.ok(page.includes('kcli new purchase-flow --install'))
+  assert.ok(page.includes('SubscribeFlowProvider.php'))
+}
+assert.equal(freshFlowSnippets[0].length, 2)
+assert.deepEqual(...freshFlowSnippets)
 const recoverySnippets = []
 for (const locale of ['en','pt-BR']) {
   const md = await readFile(`articles/${locale.toLowerCase()}/checkout-recovery.md`, 'utf8')
   recoverySnippets.push([...md.matchAll(/^```sh\n[\s\S]*?^```$/gm)].map(([block]) => block))
   const prefix = locale === 'en' ? '' : 'pt-br/'
   const page = await readFile(`dist/${prefix}checkout-recovery.html`, 'utf8')
-  assert.match(page, /git checkout --detach [a-f0-9]{40}/)
+  assert.match(page, /revision=&#39;[a-f0-9]{40}&#39;/)
+  assert.ok(page.includes('https://codeload.github.com/KaririCode-PHP/examples/tar.gz/'))
   assert.ok(!page.includes('{{examples-revision}}'))
   assert.ok(page.includes('/field-guide/labs/checkout-recovery/src/Checkout.php'))
   assert.match(page, /href="index.html">/)
@@ -89,6 +104,82 @@ const recoveryEvidence = await readFile('../field-guide/labs/checkout-recovery/r
 const recoverySpec = JSON.parse(await readFile('checkout-recovery.json', 'utf8'))
 assert.throws(() => hydrateCheckoutEvidence(recoverySpec, recoveryEvidence
   .replace('"http_retry":200', '"http_retry":409')), /claims no longer match/)
+
+const stockEvidence = (await readFile('../labs/orm-stock-reservation/evidence/last-unit/observations.jsonl', 'utf8'))
+  .trim().split('\n').map(line => JSON.parse(line))
+const stockProtocol = JSON.parse(await readFile('../labs/orm-stock-reservation/evidence/last-unit/protocol.json', 'utf8'))
+assert.deepEqual(stockEvidence.map(row => row.case), stockProtocol.cases)
+const stockSnippets = []
+for (const locale of ['en', 'pt-BR']) {
+  const scene = editions(locale).find(({key}) => key === 'stock-last-unit')
+  const rendered = await readFile('dist/' + (locale === 'en' ? '' : 'pt-br/') + scene.file, 'utf8')
+  const md = await readFile('articles/' + locale.toLowerCase() + '/stock-last-unit.md', 'utf8')
+  stockSnippets.push(md.match(/^```sh\n[\s\S]*?^```$/m)?.[0])
+  assert.match(rendered, /data-journal-episode="stock-last-unit"/)
+  assert.match(rendered, /out_of_stock/)
+  assert.match(rendered, /replayed/)
+  assert.match(rendered, /verify-concurrency.php --same-key/)
+  assert.ok(!md.includes('git clone'))
+  assert.deepEqual(Object.values(scene.cases).map(steps => steps.at(-1)[2]), stockEvidence.map(row => row.second))
+}
+assert.ok(stockSnippets[0])
+assert.deepEqual(...stockSnippets)
+
+
+const settlementRoot = '../field-guide/labs/settlement-reconciliation/'
+const settlementContract = await readFile(settlementRoot + 'contract.json', 'utf8')
+const settlementRaw = await readFile(settlementRoot + 'evidence/results.jsonl', 'utf8')
+const projected = reconcileJournalEvidence(settlementContract, settlementRaw)
+assert.equal(projected.protocol, await readFile(settlementRoot + 'evidence/journal-protocol.json', 'utf8'))
+assert.equal(projected.record, await readFile(settlementRoot + 'evidence/journal-protocol.sha256', 'utf8'))
+assert.equal(projected.rows, await readFile(settlementRoot + 'evidence/journal-observations.jsonl', 'utf8'))
+assert.throws(() => reconcileJournalEvidence(settlementContract + ' ', settlementRaw), /different contract/)
+assert.throws(() => reconcileJournalEvidence(settlementContract, settlementRaw.replace('"result":"pass"', '"result":"fail"')), /recorded cases/)
+const settlement = projected.rows.trim().split('\n').map(line => JSON.parse(line))
+const [totals, before, after] = settlement
+assert.equal(totals.matched_net_minor + totals.review_net_minor, totals.net_minor)
+assert.deepEqual([before.checkpoint_before_resume, after.checkpoint_before_resume], [2, 4])
+assert.deepEqual([before.checkpoint_after_resume, after.checkpoint_after_resume], [6, 6])
+for (const locale of ['en', 'pt-BR']) {
+  const s = editions(locale).find(({key}) => key === 'settlement-reconciliation')
+  const cases = Object.values(s.cases)
+  const pattern = locale === 'en' ? 'Resume from ' : 'Retomar do cursor '
+  assert.deepEqual(cases.map(steps => steps.at(-2)[2]), [before, after].map(r => pattern + r.checkpoint_before_resume))
+  assert.deepEqual(cases.map(steps => steps.at(-1)[2]), [before, after].map(r => 'Cursor ' + r.checkpoint_after_resume))
+  const page = await readFile('dist/' + (locale === 'en' ? '' : 'pt-br/') + s.file, 'utf8')
+  assert.match(page, /data-journal-episode="settlement-reconciliation"/)
+  assert.match(page, /php cli.php inspect recon.sqlite BATCH-01/)
+  assert.match(page, /negative-control\.log/)
+}
+
+const catalog = JSON.parse(await readFile('evidence/catalog-stale-price.json', 'utf8'))
+const { control_without_precondition: blind, guarded_with_if_match: guarded, exported_openapi: contract } = catalog.observed
+assert.equal(blind.first_status, guarded.first_status)
+assert.equal(blind.final_price, guarded.final_price)
+assert.deepEqual(contract, { operation_id: 'books.update', if_match_documented: true, response_412_documented: true })
+const catalogBlocks = []
+for (const locale of ['en', 'pt-BR']) {
+  const scene = editions(locale).find(({key}) => key === 'catalog-stale-price')
+  const [unconditional, conditional] = Object.values(scene.cases)
+  const units = locale === 'en' ? 'cents' : 'centavos'
+  assert.deepEqual(unconditional.slice(1).map(step => step[3]), [
+    'HTTP ' + blind.first_status, 'HTTP ' + blind.stale_status, blind.price_after_stale + ' ' + units,
+  ])
+  assert.deepEqual(conditional.slice(1).map(step => step[3]), [
+    'HTTP ' + guarded.first_status, 'HTTP ' + guarded.stale_status, guarded.price_after_stale + ' ' + units,
+    'HTTP ' + guarded.refresh_status, guarded.final_price + ' ' + units,
+  ])
+  const page = await readFile('dist/' + (locale === 'en' ? '' : 'pt-br/') + scene.file, 'utf8')
+  const md = await readFile('articles/' + locale.toLowerCase() + '/catalog-stale-price.md', 'utf8')
+  assert.match(page, /data-journal-episode="catalog-stale-price"/)
+  assert.match(page, /If-Match/)
+  const block = md.match(/^```sh\n([\s\S]*?)^```$/m)?.[1]
+  assert.ok(block?.includes('revision=' + catalog.source.commit))
+  assert.ok(block?.includes('php ../tools/catalog-edit-probe.php'))
+  assert.ok(md.includes('/actions/runs/' + catalog.source.run + '/job/' + catalog.source.job))
+  catalogBlocks.push(block)
+}
+assert.deepEqual(...catalogBlocks)
 
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH })
 try {

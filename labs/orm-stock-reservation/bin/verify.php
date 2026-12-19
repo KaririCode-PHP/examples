@@ -49,6 +49,8 @@ try {
 
     expect(LabDatabase::service($db)->reserve('order-102', 2) === 'reserved', 'Retry of the rolled-back request must succeed.');
     expect(LabDatabase::snapshot($observer) === [1, 2, 2], 'Unexpected final inventory, reservation or outbox count.');
+    expect(LabDatabase::service($db)->reserve('order-103', 2) === 'out_of_stock', 'A valid quantity above the remaining stock must be refused.');
+    expect(LabDatabase::snapshot($observer) === [1, 2, 2], 'Insufficient stock must leave the durable state unchanged.');
     $rows = $observer->query('SELECT event_id, event_type, payload FROM orm_outbox ORDER BY event_id')->fetchAll(PDO::FETCH_ASSOC);
     expect(array_column($rows, 'event_id') === ['reservation:order-101', 'reservation:order-102'], 'Unexpected event identities.');
     foreach ($rows as $event) {

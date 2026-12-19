@@ -22,12 +22,16 @@ Se o requisito é **o cliente recuperar o recibo sem ajuda**, escolha B. C pode 
 
 ## Execute e veja o recibo voltar
 
-Você precisa de Git, PHP 8.4+, PDO SQLite, Composer 2 e um terminal Linux para executar os testes que encerram processos. Confirme a extensão com `php --ri pdo_sqlite`. O servidor é apenas local.
+Você precisa de PHP 8.4+, PDO SQLite, Composer 2, curl, tar e um terminal Linux para executar os testes que encerram processos. Confirme a extensão com `php --ri pdo_sqlite`. O servidor é apenas local.
 
 ```sh
-git clone https://github.com/KaririCode-PHP/examples.git kariricode-examples
-cd kariricode-examples
-git checkout --detach {{examples-revision}}
+revision='{{examples-revision}}'
+work=$(mktemp -d)
+curl -fL "https://codeload.github.com/KaririCode-PHP/examples/tar.gz/$revision" \
+  -o "$work/examples.tar.gz"
+mkdir "$work/examples"
+tar -xzf "$work/examples.tar.gz" -C "$work/examples" --strip-components=1
+cd "$work/examples"
 cd field-guide/labs/checkout-recovery
 composer install --no-interaction --no-plugins --no-scripts
 php demo.php init checkout.sqlite

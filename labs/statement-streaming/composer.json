@@ -1,0 +1,17 @@
+{
+    "name": "kariricode/example-statement-streaming",
+    "description": "Stream a monthly statement without publishing partial files.",
+    "type": "project",
+    "license": "MIT",
+    "require": {
+        "php": "^8.4",
+        "kariricode/dataflow": "~8.1.0"
+    },
+    "scripts": {
+        "test": "@php verify.php"
+    },
+    "config": {
+        "allow-plugins": false,
+        "sort-packages": true
+    }
+}

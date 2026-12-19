@@ -1,0 +1,8 @@
+{"case":"b01","result":"pass","duplicates":1,"unique":5,"gross_minor":49000,"fee_minor":1350,"net_minor":47650,"matched_net_minor":14600,"review_net_minor":33050,"review_entries":3,"status":"observed_as_expected","original_case":"B01"}
+{"case":"b02","result":"pass","phase":"before_commit","checkpoint_before_resume":2,"checkpoint_after_resume":6,"stdout_before_resume_bytes":0,"status":"observed_as_expected","original_case":"B02"}
+{"case":"b03","result":"pass","phase":"after_commit","checkpoint_before_resume":4,"checkpoint_after_resume":6,"stdout_before_resume_bytes":0,"status":"observed_as_expected","original_case":"B03"}
+{"case":"b04","result":"pass","exit":3,"checkpoint":6,"same_snapshot":true,"status":"observed_as_expected","original_case":"B04"}
+{"case":"b05","result":"pass","exit":3,"checkpoint":2,"staged_entry_rolled_back":"E-07","status":"observed_as_expected","original_case":"B05"}
+{"case":"b06","result":"pass","same_file_new_label":3,"new_batch_unique_net_minor":2400,"replayed_identity":"E-04","status":"observed_as_expected","original_case":"B06"}
+{"case":"b07","result":"pass","rejected_before_writes":["bad_header","bad_currency","bad_scale","bad_fields","bad_net"],"exit":2,"status":"observed_as_expected","original_case":"B07"}
+{"case":"b08","result":"pass","distinct_processes":true,"barriers":["A holds chunk 1 before commit","B entered before acquiring transaction"],"same_report":true,"status":"observed_as_expected","original_case":"B08"}
