@@ -10,7 +10,7 @@ anyone reads, an editor key adds and updates, only an admin key removes.
 ```bash
 composer install
 cp .env.example .env   # BOOKS_EDITOR_KEY and BOOKS_ADMIN_KEY, demo values
-composer serve
+kcli serve
 ```
 
 In another terminal:

@@ -59,7 +59,7 @@ final readonly class BookResource
 
     public static function create(?BookStore $store = null): self
     {
-        return new self(store: $store ?? BookStore::create(), flow: BookFlow::create());
+        return new self(store: $store ?? BookStore::create(), flow: BookFlowProvider::standalone());
     }
 
     /** GET /books: one page, with its first, prev, next and last links. */

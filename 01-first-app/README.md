@@ -8,7 +8,7 @@ console command both run it.
 
 ```bash
 composer install
-composer serve
+kcli serve
 ```
 
 In another terminal:
@@ -36,12 +36,26 @@ php bin/console subscribe maria@example.com Maria
 composer test
 ```
 
+For the same four quality checks as the generator matrix, install
+[KaririCode DevKit](https://github.com/KaririCode-PHP/devkit) and run:
+
+```bash
+kcode --no-docker init
+kcode --no-docker quality
+```
+
+PHPStan runs at its maximum level and Psalm at level 1, on both
+application source and tests. The HTTP smoke test exercises the boot
+files separately. DevKit keeps its toolchain in the ignored `.kcode/`
+directory and uses the generated PHPUnit configuration.
+
 ## Where things are
 
 | Path | What it holds |
 |---|---|
-| `src/Flow/Subscribe/SubscribeFlow.php` | The flow; the business rule goes in `handle()` |
+| `src/Flow/Subscribe/SubscribeFlow.php` | The business stage; the rule goes in `handle()` |
 | `src/Flow/Subscribe/SubscribeInput.php` | The input and its sanitizer and validator attributes |
+| `src/Flow/Subscribe/SubscribeFlowProvider.php` | Composition of the preparation, business stage and edges |
 | `src/Flow/Subscribe/SubscribeHttp.php` | The HTTP edge: JSON in, JSON or Problem Details out |
 | `src/Flow/Subscribe/SubscribeConsole.php` | The console edge |
 | `config/routes.php`, `config/commands.php` | Which edges the application serves |
@@ -83,4 +97,4 @@ kcli make:flow PlaceOrder --fields=sku:string,quantity:int --http=POST:/orders -
 ```
 
 Then add `->post('/orders', PlaceOrderHttp::class)` to `config/routes.php`
-and `PlaceOrderConsole::create()` to `config/commands.php`.
+and `PlaceOrderConsole::class` to `config/commands.php`. Add `new PlaceOrderFlowProvider()` to `$providers` in `config/container.php`, and import each class in its config file.

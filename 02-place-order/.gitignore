@@ -1,5 +1,7 @@
 /vendor/
 /.env
+/.env.*
+!/.env.example
 /var/*
 !/var/.gitkeep
 /.kcode/

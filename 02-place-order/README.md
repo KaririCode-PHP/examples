@@ -9,7 +9,7 @@ order priced in cents. The same flow answers `POST /orders` and the
 
 ```bash
 composer install
-composer serve
+kcli serve
 ```
 
 In another terminal:
@@ -43,13 +43,16 @@ Then these changes by hand, listed in [EDITED](EDITED):
 | File | Change |
 |---|---|
 | `src/Flow/PlaceOrder/PlaceOrderInput.php` | `sku` is required, trimmed and upper-cased |
-| `src/Flow/PlaceOrder/PlaceOrderFlow.php` | the catalog, the SKU check in `validate()` and the price in `handle()` |
+| `src/Flow/PlaceOrder/PlaceOrderFlow.php` | the catalog and the price calculation; no HTTP, console or container code |
+| `src/Flow/PlaceOrder/PlaceOrderFlowProvider.php` | prepares the input, rejects an unknown SKU and gives both edges the same flow |
 | `src/Flow/PlaceOrder/PlacedOrder.php` | new: what the flow returns |
 | `tests/Flow/PlaceOrderFlowTest.php` | the price and the two rejections |
-| `config/routes.php`, `config/commands.php` | one line each for the new edges |
+| `config/container.php` | registers `new PlaceOrderFlowProvider()` alongside the existing provider |
+| `config/routes.php`, `config/commands.php` | point to `PlaceOrderHttp::class` and `PlaceOrderConsole::class` |
 
-The check of the catalog lives in `validate()`, so an unknown SKU is a 422
-like any other invalid field; `handle()` only runs on an input it can price.
+Try changing the price of `KC-MUG` and run the same order over HTTP and the
+console. Both return the new total. Then send an unknown SKU: the provider
+rejects it before `handle()` runs; the HTTP adapter returns 422.
 
 CI runs [regenerate.sh](regenerate.sh) in an empty directory and checks
 that every file kcli writes, except those in `EDITED`, matches this one.

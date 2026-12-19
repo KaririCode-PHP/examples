@@ -57,7 +57,7 @@ final readonly class BookResource
         private RequestPageLinks $pages = new RequestPageLinks(),
         private ProblemDetails $problems = new ProblemDetails(),
     ) {
-        $this->flow = BookFlow::create();
+        $this->flow = BookFlowProvider::standalone();
     }
 
     /** GET /books: one page, with its first, prev, next and last links. */

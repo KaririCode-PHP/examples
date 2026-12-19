@@ -14,7 +14,7 @@ Use KaririCode CLI 5.2.0 or newer. Run these commands from `05-data/`.
 composer install
 kcli migrate --dry-run  # preview pending migrations
 kcli migrate   # creates var/app.sqlite and the books table
-composer serve
+kcli serve
 ```
 
 In another terminal, the requests of 03-rest-api answer the same, and the

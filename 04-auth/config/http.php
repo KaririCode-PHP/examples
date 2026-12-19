@@ -25,21 +25,30 @@ $packages = array_map(static function (string $id) use ($services): MiddlewareIn
 
 // Every failure becomes RFC 9457 Problem Details: 404 and 405 from the
 // router, 422 from a flow, 500 for the rest, which is also logged. A route
-// points to a class, or to [the class, one of its methods]: a class with
-// create() is built by it, any other comes from the container.
+// points to a class, or to [the class, one of its methods]: a callable
+// static create() takes precedence; otherwise use the container.
 return new HttpKernel(
     handler: new RouterRequestHandler(
         router: $routes,
         resolver: static function (mixed $handler) use ($services): mixed {
-            [$class, $method] = is_array($handler) && array_is_list($handler) && count($handler) === 2 ? $handler : [$handler, null];
+            $pair = is_array($handler) && array_is_list($handler) && count($handler) === 2;
+            /** @var mixed $class */
+            $class = $pair ? $handler[0] : $handler;
 
             if (! is_string($class) || ! class_exists($class)) {
                 return $handler;
             }
 
-            $instance = method_exists($class, 'create') ? $class::create() : $services['container']->get($class);
+            $factory = [$class, 'create'];
+            if (method_exists($class, 'create') && is_callable($factory)) {
+                /** @var mixed $instance */
+                $instance = $factory();
+            } else {
+                /** @var mixed $instance */
+                $instance = $services['container']->get($class);
+            }
 
-            return $method === null ? $instance : [$instance, $method];
+            return $pair && $handler[1] !== null ? [$instance, $handler[1]] : $instance;
         },
     ),
     middleware: [

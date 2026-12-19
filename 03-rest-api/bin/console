@@ -13,11 +13,13 @@ require dirname(__DIR__) . '/vendor/autoload.php';
 
 /** @var array{container: Container, commands: list<string>, middleware: list<string>} $services */
 $services = require dirname(__DIR__) . '/config/container.php';
-/** @var list<Command> $commands */
+/** @var list<Command|class-string> $commands */
 $commands = require dirname(__DIR__) . '/config/commands.php';
 $application = ConsoleServiceProvider::buildApplication(name: '03-rest-api', version: '0.1.0');
 
-foreach ($commands as $command) {
+foreach ($commands as $entry) {
+    $command = is_string($entry) ? $services['container']->get($entry) : $entry;
+    assert($command instanceof Command);
     $application->add($command);
 }
 

@@ -10,7 +10,7 @@ The OpenAPI document of every route is [public/openapi.json](public/openapi.json
 
 ```bash
 composer install
-composer serve
+kcli serve
 ```
 
 In another terminal:
@@ -32,11 +32,11 @@ curl -s -X POST http://127.0.0.1:8000/books \
   -H 'Content-Type: application/json' -d '{"title": "Iracema", "price": "free"}'
 # 422 {"errors":[{"detail":"The price must be a whole number.","pointer":"#/price","code":"type"}], ...}
 
-curl -s 'http://127.0.0.1:8000/books?page[size]=1' -H 'Accept: application/vnd.api+json'
+curl -gs 'http://127.0.0.1:8000/books?page[size]=1' -H 'Accept: application/vnd.api+json'
 # JSON:API: the page of books with its self, first and last links
 
-php bin/console openapi:export
-# wrote public/openapi.json
+kcli openapi:export --output=public/openapi.json
+# Regenerates the OpenAPI contract from the application routes.
 ```
 
 The books are kept in `var/data/books.json`; `BookStore` says how to move
@@ -58,12 +58,13 @@ Then these changes by hand, listed in [EDITED](EDITED):
 |---|---|
 | `config/routes.php` | the five lines that `kcli make:resource` printed |
 | `src/Console/OpenApiExportCommand.php` | the title and version of the API |
-| `public/openapi.json` | written by `php bin/console openapi:export` |
+| `public/openapi.json` | written by `kcli openapi:export` |
 
 CI runs [regenerate.sh](regenerate.sh) in an empty directory and checks
 that every file kcli writes, except those in `EDITED`, matches this one. It
-also exports the OpenAPI document again and compares it with the committed
-one, and runs the requests above against `php -S`.
+also calls `kcli openapi:export` and compares its output with the committed
+contract. This command comes from the OpenAPI recipe; without it, the CLI
+has no project export command to delegate to.
 
 ## Test
 

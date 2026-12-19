@@ -22,12 +22,12 @@ use KaririCode\Framework\Integration\Console\FlowCommand;
  */
 final readonly class SubscribeConsole
 {
-    public static function create(?Flow $flow = null): FlowCommand
+    public static function create(Flow $flow): FlowCommand
     {
         return new FlowCommand(
             name: 'subscribe',
             description: 'Runs the Subscribe flow.',
-            edge: new FlowEdge(flow: $flow ?? SubscribeFlow::create(), decode: self::decode(...), encode: self::encode(...)),
+            edge: new FlowEdge(flow: $flow, decode: self::decode(...), encode: self::encode(...)),
             configure: static function (InputDefinition $definition): void {
                 $definition->addArgument(new ArgumentDescriptor(name: 'email', description: 'email (string)', required: true));
                 $definition->addArgument(new ArgumentDescriptor(name: 'name', description: 'name (string)', required: true));

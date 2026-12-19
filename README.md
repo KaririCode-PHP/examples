@@ -10,23 +10,37 @@ and CI checks on every change that they still match what kcli writes.
 | Example | What it shows |
 |---|---|
 | [01-first-app](01-first-app) | What `kcli new` writes: a health check and a first flow served over HTTP and the console, with tests |
-| [02-place-order](02-place-order) | A second flow from `kcli make:flow` with a business rule: a catalog check and a price |
-| [03-rest-api](03-rest-api) | A REST resource from `kcli make:resource`: pages, ETags, 304, merge patch with If-Match and 412, problem details, and its OpenAPI document |
+| [02-place-order](02-place-order) | A second flow from `kcli make:flow`: one catalog and pricing rule, shared by HTTP and the console |
+| [03-rest-api](03-rest-api) | A REST resource from `kcli make:resource`: pages, ETags, 304, merge patch with If-Match and 412, problem details, and its OpenAPI document, rebuilt with `kcli openapi:export` |
 | [04-auth](04-auth) | The same API with its writes guarded: API keys from kariricode/authenticator and a policy of kariricode/authorization; 401 and 403 as problem details |
 | [05-data](05-data) | The same API on a database with kariricode/orm: a migration, an entity and a store on the ORM session, built by the container |
 
 ```bash
 git clone https://github.com/KaririCode-PHP/examples.git
 cd examples/01-first-app
-composer install && composer serve
+composer install
+kcli serve
 ```
 
 Then, in another terminal, `curl http://127.0.0.1:8000/health` answers
 `{"status":"ok"}`. Each example's README has the rest of its requests.
 
-You need PHP 8.4 or 8.5 and Composer 2. To regenerate the framework
-examples or run the migration commands in 05-data, use KaririCode CLI 5.2.0
-or newer. CI regenerates against the 5.2.0 release.
+You need PHP 8.4 or 8.5, Composer 2, and KaririCode CLI 5.4.0 or newer.
+Install the CLI with `composer global require 'kariricode/cli:^5.4'` and put
+the directory printed by `composer global config bin-dir --absolute` on your PATH.
+
+You can also try the first flow without cloning this repository:
+
+```bash
+kcli doctor
+kcli new catalog --install
+cd catalog
+kcli serve
+```
+
+Use `kcli new catalog --preset=api` instead to start with a read-only book
+catalog and the official REST and OpenAPI recipes. Example 03 goes further:
+it adds writes, ETags, and conditional updates to a generated resource.
 
 ## Reserve stock on PostgreSQL
 
