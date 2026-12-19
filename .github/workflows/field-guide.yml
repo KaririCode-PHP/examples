@@ -27,7 +27,7 @@ jobs:
           tools: composer:v2
       - name: Run the domain studies and all five library series
         run: |
-          for dir in field-guide field-guide/labs/settlement-reconciliation classdiscovery-example dotenv-example sanitizer-example transformer-example validator-example; do
+          for dir in field-guide field-guide/labs/settlement-reconciliation libs/class-discovery libs/dotenv libs/sanitizer libs/transformer libs/validator; do
             echo "::group::$dir"
             composer -d "$dir" validate --strict
             composer -d "$dir" install --no-interaction --no-plugins --no-scripts --prefer-dist

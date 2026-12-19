@@ -30,6 +30,7 @@ php examples/03-product-import.php
 php examples/04-data-pipeline.php
 php examples/05-content-management.php
 php examples/06-all-rules.php       # smoke test — all 32 rules, every output checked (exit 1 on a failure)
+composer test     # the six scripts, with assertions on, as CI runs them
 ```
 
 ## Examples

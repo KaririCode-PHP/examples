@@ -10,7 +10,7 @@ O projeto instala `kariricode/sanitizer` 3.1.0 e `kariricode/property-inspector`
 ## Estrutura
 
 ```
-sanitizer-example/
+libs/sanitizer/
 ├── composer.json
 ├── src/
 │   └── Support/
@@ -34,6 +34,7 @@ php examples/03-brazilian-documents.php
 php examples/04-product-import.php
 php examples/05-engine-api.php
 php examples/06-all-rules-coverage.php
+composer test     # the six scripts, with assertions on, as CI runs them
 ```
 
 Ou todos de uma vez (para no primeiro que falhar):
