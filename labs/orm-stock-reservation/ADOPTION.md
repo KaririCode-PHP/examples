@@ -34,7 +34,17 @@ verify human authorship or score the written review. CI uses one verified databa
 run to exercise the three evidence formats, not to represent three independent
 users. It also confirms that changing the outbox count breaks the check.
 
-### Record separately
+### Observe an external developer
+
+Do not guide the participant through the terminal. Record a fresh or cached setup
+label, time spent on image/dependency downloads, and elapsed time from opening
+the entry guide to the first `reserved` response. Five minutes is a target for
+the first reservation, not a maximum for the whole review. Record any help you
+gave and mark assisted runs separately.
+
+Before showing the explanation, ask the participant to inspect stock and
+repeat the same request. For the first-change exercise, give them a separate
+copy so modifications do not change the verifier used by the adoption checker.
 
 - First successful reservation and what blocked it, if anything.
 - Whether the participant could explain the replay, conflict and forced rollback.

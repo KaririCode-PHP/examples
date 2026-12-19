@@ -2,28 +2,58 @@
 
 A customer can retry an order after a timeout. Your service must not subtract the stock twice. If the write fails after changing stock, it must not leave a reservation or an event behind. This lab shows both outcomes with KaririCode ORM 8.1.2 and a disposable PostgreSQL database.
 
-## Run it
+## Make your first reservation
 
-You need Git, Docker Engine or Docker Desktop, and Docker Compose v2. In a fresh terminal (skip the clone if you already have the repository):
+You need Git, Docker Engine or Docker Desktop, and Docker Compose v2.
+If you already cloned the examples repository, skip the clone command.
 
 ```sh
 docker compose version
 git clone https://github.com/KaririCode-PHP/examples.git
 cd examples/labs/orm-stock-reservation
-docker compose run --build --rm -T app
+
+docker compose run --build --rm -T app php bin/reservation.php init
 ```
 
-Success prints:
+`init` returns `{"outcome":"ready"}`. It creates the lab schema and seeds the
+five units on the first run only. Repeating it does not reset existing reservations.
 
-```text
-PASS stock=1 reservations=2 outbox=2
-```
-
-The first run pulls images and installs the locked dependencies while building. Those downloads can dominate setup time. Docker starts the disposable database for you; no database port is published. To stop it and discard its contents:
+Reserve two units and inspect the committed state:
 
 ```sh
-docker compose down
+docker compose run --rm -T app php bin/reservation.php reserve order-101 2
+# {"outcome":"reserved"}
+docker compose run --rm -T app php bin/reservation.php status
+# {"stock":3,"reservations":1,"outbox":1}
 ```
+
+Now repeat the exact request and inspect the state again:
+
+```sh
+docker compose run --rm -T app php bin/reservation.php reserve order-101 2
+# {"outcome":"replayed"}
+docker compose run --rm -T app php bin/reservation.php status
+# {"stock":3,"reservations":1,"outbox":1}
+```
+
+These outputs assume a fresh lab. On a reused lab, the first request can already
+be a replay. PostgreSQL has no published port. The first run pulls images and
+installs locked dependencies while building, so record download time separately
+when testing onboarding.
+
+## See a write roll back
+
+The automatic verifier runs in a **separate, temporary schema**. It deliberately
+fails after the stock, reservation and outbox have been written inside the same
+transaction. It does not touch your manual inventory.
+
+```sh
+docker compose run --rm -T app
+# PASS stock=1 reservations=2 outbox=2
+```
+
+When you are finished, `docker compose down` stops this lab and discards its
+ephemeral database. Use it and then `init` only when you want a fresh lab.
 
 ## Follow the inventory
 
@@ -44,9 +74,9 @@ Open [ReserveStock](src/ReserveStock.php) for the rule, transaction and request-
 
 This is a single-SKU, single-warehouse learning lab, not a production API or a claim about tenant isolation or concurrent throughput. Fixture setup and its artificial failure live in the verifier, not in the business rule. Outbox rows are persisted; the lab does not publish them to a broker. PostgreSQL's unauthenticated fixture is restricted to the internal Compose network.
 
-### Native verifier for CI
+### Native verifier for advanced use
 
-With PHP 8.4+, `pdo_pgsql`, Composer and a **dedicated disposable** local database called `orm_reservation_lab`, the same entry point is:
+The automatic verifier can also run without Compose. With PHP 8.4+, `pdo_pgsql`, Composer and a **dedicated disposable** local database called `orm_reservation_lab`, the same entry point is:
 
 ```sh
 composer install --no-interaction --no-plugins --no-scripts
