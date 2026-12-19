@@ -1,0 +1,28 @@
+{
+  "source": {
+    "commit": "d46b012aa5f1ce645d9fb0a4da1f9baf431ec66f",
+    "run": 50544480643,
+    "job": 155959458979
+  },
+  "observed": {
+    "control_without_precondition": {
+      "first_status": 200,
+      "stale_status": 200,
+      "price_after_stale": 4900,
+      "refresh_status": null,
+      "final_price": 4900
+    },
+    "guarded_with_if_match": {
+      "first_status": 200,
+      "stale_status": 412,
+      "price_after_stale": 4500,
+      "refresh_status": 200,
+      "final_price": 4900
+    },
+    "exported_openapi": {
+      "operation_id": "books.update",
+      "if_match_documented": true,
+      "response_412_documented": true
+    }
+  }
+}

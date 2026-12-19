@@ -138,6 +138,35 @@ for (const locale of ['en', 'pt-BR']) {
   assert.match(page, /negative-control\.log/)
 }
 
+const catalog = JSON.parse(await readFile('evidence/catalog-stale-price.json', 'utf8'))
+const { control_without_precondition: blind, guarded_with_if_match: guarded, exported_openapi: contract } = catalog.observed
+assert.equal(blind.first_status, guarded.first_status)
+assert.equal(blind.final_price, guarded.final_price)
+assert.deepEqual(contract, { operation_id: 'books.update', if_match_documented: true, response_412_documented: true })
+const catalogBlocks = []
+for (const locale of ['en', 'pt-BR']) {
+  const scene = editions(locale).find(({key}) => key === 'catalog-stale-price')
+  const [unconditional, conditional] = Object.values(scene.cases)
+  const units = locale === 'en' ? 'cents' : 'centavos'
+  assert.deepEqual(unconditional.slice(1).map(step => step[3]), [
+    'HTTP ' + blind.first_status, 'HTTP ' + blind.stale_status, blind.price_after_stale + ' ' + units,
+  ])
+  assert.deepEqual(conditional.slice(1).map(step => step[3]), [
+    'HTTP ' + guarded.first_status, 'HTTP ' + guarded.stale_status, guarded.price_after_stale + ' ' + units,
+    'HTTP ' + guarded.refresh_status, guarded.final_price + ' ' + units,
+  ])
+  const page = await readFile('dist/' + (locale === 'en' ? '' : 'pt-br/') + scene.file, 'utf8')
+  const md = await readFile('articles/' + locale.toLowerCase() + '/catalog-stale-price.md', 'utf8')
+  assert.match(page, /data-journal-episode="catalog-stale-price"/)
+  assert.match(page, /If-Match/)
+  const block = md.match(/^```sh\n([\s\S]*?)^```$/m)?.[1]
+  assert.ok(block?.includes('revision=' + catalog.source.commit))
+  assert.ok(block?.includes('php ../tools/catalog-edit-probe.php'))
+  assert.ok(md.includes('/actions/runs/' + catalog.source.run + '/job/' + catalog.source.job))
+  catalogBlocks.push(block)
+}
+assert.deepEqual(...catalogBlocks)
+
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH })
 try {
   for (const width of [1280, 390]) {

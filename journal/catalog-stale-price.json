@@ -1,0 +1,213 @@
+{
+  "key": "catalog-stale-price",
+  "version": 1,
+  "meta": {
+    "en": {
+      "category": "Retail operations",
+      "tag": "Conditional writes",
+      "title": "Two editors changed one price. Who wins?",
+      "deck": "Compare a silent overwrite with an explicit decision after a failed precondition. Then replay the HTTP requests on your computer.",
+      "scope": "The steps replay observations from a sequential PHP test against a local JSON store. The browser does not run the API.",
+      "prompt": "Both editors opened the price at 39.90. Ana saves 45.00. Bruno, still on the old screen, saves 49.00. What should the API return, and what should the next GET show?"
+    },
+    "pt-BR": {
+      "category": "Operações de varejo",
+      "tag": "Escritas condicionais",
+      "title": "Dois editores mudaram o mesmo preço. Quem vence?",
+      "deck": "Compare uma sobrescrita silenciosa com uma decisão explícita após uma precondição falhar. Depois reproduza os pedidos HTTP no seu computador.",
+      "scope": "Os passos mostram resultados de um teste sequencial em PHP, com um arquivo JSON local. O navegador não executa a API.",
+      "prompt": "Os dois abriram o preço de R$ 39,90. Ana salva R$ 45,00. Bruno, ainda na tela antiga, salva R$ 49,00. O que a API deve responder e qual preço o próximo GET deve mostrar?"
+    }
+  },
+  "nodes": {
+    "editors": {
+      "type": "client",
+      "en": [
+        "Ana and Bruno",
+        "Catalog editors",
+        "Both read 3,990 minor units and the same ETag."
+      ],
+      "pt-BR": [
+        "Ana e Bruno",
+        "Editores do catálogo",
+        "Os dois leem 3.990 centavos e o mesmo ETag."
+      ]
+    },
+    "api": {
+      "type": "worker",
+      "en": [
+        "Books API",
+        "KaririCode RestApi",
+        "Checks If-Match before applying the PATCH."
+      ],
+      "pt-BR": [
+        "API de livros",
+        "KaririCode RestApi",
+        "Verifica If-Match antes de aplicar o PATCH."
+      ]
+    },
+    "store": {
+      "type": "database",
+      "en": [
+        "BookStore",
+        "Local JSON file",
+        "A new GET shows what was actually written."
+      ],
+      "pt-BR": [
+        "BookStore",
+        "Arquivo JSON local",
+        "Um novo GET mostra o que foi realmente gravado."
+      ]
+    }
+  },
+  "events": {
+    "read": {
+      "from": "api",
+      "to": "editors",
+      "kind": "return",
+      "en": [
+        "Both read the same book",
+        "3,990 cents",
+        "Both editors start with the same ETag."
+      ],
+      "pt-BR": [
+        "Os dois leem o mesmo livro",
+        "3.990 centavos",
+        "Ambos começam com o mesmo ETag."
+      ]
+    },
+    "first": {
+      "from": "editors",
+      "to": "api",
+      "kind": "request",
+      "en": [
+        "Ana saves 4,500 cents",
+        "HTTP 200",
+        "The price and its ETag change."
+      ],
+      "pt-BR": [
+        "Ana salva 4.500 centavos",
+        "HTTP 200",
+        "O preço e o ETag mudam."
+      ]
+    },
+    "old-blind": {
+      "from": "editors",
+      "to": "api",
+      "kind": "request",
+      "en": [
+        "Bruno saves without If-Match",
+        "HTTP 200",
+        "His old screen does not stop the update."
+      ],
+      "pt-BR": [
+        "Bruno salva sem If-Match",
+        "HTTP 200",
+        "A tela antiga não impede a gravação."
+      ]
+    },
+    "lost-price": {
+      "from": "store",
+      "to": "api",
+      "kind": "return",
+      "en": [
+        "Next GET",
+        "4900 cents",
+        "Ana's saved price was silently overwritten."
+      ],
+      "pt-BR": [
+        "Próximo GET",
+        "4900 centavos",
+        "O preço salvo por Ana foi sobrescrito sem aviso."
+      ]
+    },
+    "old-guarded": {
+      "from": "editors",
+      "to": "api",
+      "kind": "request",
+      "en": [
+        "Bruno sends the old ETag",
+        "HTTP 412",
+        "The API refuses to write."
+      ],
+      "pt-BR": [
+        "Bruno envia o ETag antigo",
+        "HTTP 412",
+        "A API recusa a gravação."
+      ]
+    },
+    "kept-price": {
+      "from": "store",
+      "to": "api",
+      "kind": "return",
+      "en": [
+        "Next GET",
+        "4500 cents",
+        "Ana's price and ETag are unchanged."
+      ],
+      "pt-BR": [
+        "Próximo GET",
+        "4500 centavos",
+        "O preço e o ETag de Ana continuam intactos."
+      ]
+    },
+    "confirmed": {
+      "from": "editors",
+      "to": "api",
+      "kind": "request",
+      "en": [
+        "Bruno rereads and confirms",
+        "HTTP 200",
+        "He explicitly sends the new ETag."
+      ],
+      "pt-BR": [
+        "Bruno relê e confirma",
+        "HTTP 200",
+        "Ele envia o ETag novo após decidir."
+      ]
+    },
+    "final": {
+      "from": "store",
+      "to": "api",
+      "kind": "return",
+      "en": [
+        "Final GET",
+        "4900 cents",
+        "The same final price, but not the same decision."
+      ],
+      "pt-BR": [
+        "GET final",
+        "4900 centavos",
+        "O mesmo preço final, mas não a mesma decisão."
+      ]
+    }
+  },
+  "scenarios": [
+    {
+      "name": {
+        "en": "Without a precondition",
+        "pt-BR": "Sem precondição"
+      },
+      "steps": [
+        "read",
+        "first",
+        "old-blind",
+        "lost-price"
+      ]
+    },
+    {
+      "name": {
+        "en": "With If-Match",
+        "pt-BR": "Com If-Match"
+      },
+      "steps": [
+        "read",
+        "first",
+        "old-guarded",
+        "kept-price",
+        "confirmed",
+        "final"
+      ]
+    }
+  ]
+}

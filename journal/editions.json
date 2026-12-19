@@ -95,5 +95,17 @@
       "stock-last-unit",
       "checkout-recovery"
     ]
+  },
+  {
+    "key": "catalog-stale-price",
+    "episodeId": "catalog-stale-price",
+    "featured": false,
+    "interactive": true,
+    "lab": false,
+    "difficulty": "intermediate",
+    "related": [
+      "workspace",
+      "stock-last-unit"
+    ]
   }
 ]
