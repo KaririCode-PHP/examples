@@ -10,7 +10,7 @@ permissions:
 env:
   # kariricode/cli with kcli new, make:flow, add and remove (KaririCode-PHP/cli#18, #19).
   # Move to the 5.1.0 tag once it is released.
-  KCLI_REF: 9ba1ae117b0a595f95559d472edd75f477c950f3
+  KCLI_REF: c1349a43f61981fe2cd7f131e482c6093bd4b930
 
 jobs:
   example:
