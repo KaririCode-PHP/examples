@@ -19,6 +19,11 @@ while IFS= read -r -d '' file; do
     if [[ -f "$edited" ]] && grep -qxF "$path" "$edited"; then
         continue
     fi
+    # A file the example's .gitignore keeps out of the repository, such as
+    # var/.gitkeep of a recipe, is not compared either.
+    if git -C "$committed" check-ignore -q -- "$path"; then
+        continue
+    fi
     if ! diff -u --label "committed/$path" --label "kcli/$path" "$committed/$path" "$file"; then
         status=1
     fi
