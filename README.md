@@ -28,6 +28,15 @@ You need PHP 8.4 or 8.5 and Composer 2. To regenerate the framework
 examples or run the migration commands in 05-data, use KaririCode CLI 5.2.0
 or newer. CI regenerates against the 5.2.0 release.
 
+## Reserve stock on PostgreSQL
+
+The [stock reservation lab](labs/orm-stock-reservation) starts with five units. It
+reserves two, retries the same request without charging stock twice, and forces a
+failure after the ORM flush so you can see stock and the outbox roll back together.
+It uses KaririCode ORM and a disposable PostgreSQL database, without changing the
+generated 05-data example. The lab includes DevKit prompts for a blind adoption
+review.
+
 ## Library examples
 
 Each folder under `libs/` pins one library in its `composer.lock`.

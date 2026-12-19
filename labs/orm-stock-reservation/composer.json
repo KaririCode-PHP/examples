@@ -1,0 +1,16 @@
+{
+    "name": "kariricode-example/orm-stock-reservation",
+    "description": "Runnable PostgreSQL reservation and transactional outbox lab",
+    "type": "project",
+    "license": "MIT",
+    "require": {
+        "php": "^8.4",
+        "ext-pdo_pgsql": "*",
+        "kariricode/orm": "^8.1.2"
+    },
+    "autoload": {
+        "psr-4": {
+            "ReservationLab\\": "src/"
+        }
+    }
+}

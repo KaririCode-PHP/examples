@@ -1,0 +1,66 @@
+name: ORM reservation adoption
+on:
+  pull_request:
+    paths:
+      - 'labs/orm-stock-reservation/**'
+      - '.github/workflows/orm-reservation-adoption.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'labs/orm-stock-reservation/**'
+      - '.github/workflows/orm-reservation-adoption.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: labs/orm-stock-reservation
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@f3e473d116dcccaddc5834248c87452386958240
+        with:
+          php-version: '8.4'
+          coverage: none
+          tools: none
+      - name: Check the example source and the locked ORM release
+        run: |
+          find src bin -name '*.php' -print0 | xargs -0 -n1 php -l
+          php -l adoption.php
+          jq -e '.packages | any(.name == "kariricode/orm" and .source.reference == "53b4b062e9d85c704fc373abee9b9b028b730f50")' composer.lock
+          docker compose config --format json | jq -e '[.services[] | (.ports // [])[]] | length == 0'
+      - name: Run the documented PostgreSQL journey
+        run: |
+          docker compose config --quiet
+          docker compose build app
+          docker compose run --rm -T app > "$RUNNER_TEMP/reservation.stdout"
+          cat "$RUNNER_TEMP/reservation.stdout"
+      - name: Verify DevKit adoption evidence
+        run: |
+          kcode="$RUNNER_TEMP/kcode-1.9.2.phar"
+          curl --fail --silent --show-error --location --retry 2 --max-time 90 \
+            https://github.com/KaririCode-PHP/devkit/releases/download/v1.9.2/kcode.phar -o "$kcode"
+          printf '%s  %s\n' 'cee83f3c58eb1dd0724752041eabfd6f5345f34e0c09a22847621c91c29e40b3' "$kcode" | sha256sum -c -
+          revision="$(git rev-parse HEAD)"
+          scenario="$RUNNER_TEMP/scenario.json"
+          php adoption.php scenario "$revision" > "$scenario"
+          for profile in junior mid senior; do
+            php "$kcode" adoption:review plan "$scenario" "$profile" > "$RUNNER_TEMP/$profile-plan.json"
+            php adoption.php evidence "$revision" "$profile" 0 "$RUNNER_TEMP/reservation.stdout" > "$RUNNER_TEMP/$profile-evidence.json"
+            php "$kcode" adoption:review check "$scenario" "$profile" "$RUNNER_TEMP/$profile-evidence.json"
+          done
+          # A deliberately duplicated outbox event must fail the evidence checker.
+          sed 's/outbox=2/outbox=3/' "$RUNNER_TEMP/reservation.stdout" > "$RUNNER_TEMP/bad.stdout"
+          php adoption.php evidence "$revision" senior 0 "$RUNNER_TEMP/bad.stdout" > "$RUNNER_TEMP/bad-evidence.json"
+          status=0
+          php "$kcode" adoption:review check "$scenario" senior "$RUNNER_TEMP/bad-evidence.json" || status=$?
+          test "$status" -eq 1
+      - name: Remove the ephemeral database
+        if: always()
+        run: docker compose down --volumes --remove-orphans
