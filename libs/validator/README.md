@@ -1,7 +1,7 @@
 # KaririCode Validator — Examples
 
 Real-world examples for [`kariricode/validator`](https://github.com/KaririCode-PHP/validator)
-**4.1.0**: 57 rules, 52 of them registered by alias and 5 built in code.
+**4.2.0**: 57 rules, 52 of them registered by alias and 5 built in code.
 
 ## Requirements
 
