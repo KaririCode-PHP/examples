@@ -1,0 +1,67 @@
+{
+    "openapi": "3.1.2",
+    "info": {
+        "title": "Books API",
+        "version": "1.0.0"
+    },
+    "paths": {
+        "/health": {
+            "get": {}
+        },
+        "/subscriptions": {
+            "post": {}
+        },
+        "/books": {
+            "get": {
+                "operationId": "books.list"
+            },
+            "post": {
+                "operationId": "books.add"
+            }
+        },
+        "/books/{id}": {
+            "get": {
+                "operationId": "books.show",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 0
+                        }
+                    }
+                ]
+            },
+            "delete": {
+                "operationId": "books.remove",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 0
+                        }
+                    }
+                ]
+            },
+            "patch": {
+                "operationId": "books.update",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 0
+                        }
+                    }
+                ]
+            }
+        }
+    }
+}
