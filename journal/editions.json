@@ -71,5 +71,17 @@
       "checkout-recovery"
     ],
     "episodeId": "conflito"
+  },
+  {
+    "key": "stock-last-unit",
+    "featured": false,
+    "interactive": true,
+    "lab": false,
+    "difficulty": "intermediate",
+    "related": [
+      "checkout",
+      "checkout-recovery"
+    ],
+    "episodeId": "stock-last-unit"
   }
 ]

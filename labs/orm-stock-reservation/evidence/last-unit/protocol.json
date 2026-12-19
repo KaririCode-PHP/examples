@@ -1,0 +1,27 @@
+{
+  "cases": [
+    "distinct_intent",
+    "same_intent"
+  ],
+  "subject": "Last-unit concurrency, PostgreSQL 17",
+  "expectations": {
+    "distinct_intent": {
+      "wait_observed": 1,
+      "first": "reserved",
+      "second": "out_of_stock",
+      "stock": 0,
+      "reservations": 1,
+      "outbox": 1
+    },
+    "same_intent": {
+      "wait_observed": 1,
+      "first": "reserved",
+      "second": "replayed",
+      "stock": 0,
+      "reservations": 1,
+      "outbox": 1
+    }
+  },
+  "basis": "https://github.com/KaririCode-PHP/examples/blob/db0f0431a8b4d5af0d26604e52e042be1da5bda6/.github/workflows/orm-reservation-adoption.yml#L64",
+  "description": "Canonical extraction of the two assertions committed in the workflow before the linked run. This file records that prior protocol; it is not a new preregistration or a load test."
+}

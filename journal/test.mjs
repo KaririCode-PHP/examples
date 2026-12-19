@@ -90,6 +90,26 @@ const recoverySpec = JSON.parse(await readFile('checkout-recovery.json', 'utf8')
 assert.throws(() => hydrateCheckoutEvidence(recoverySpec, recoveryEvidence
   .replace('"http_retry":200', '"http_retry":409')), /claims no longer match/)
 
+const stockEvidence = (await readFile('../labs/orm-stock-reservation/evidence/last-unit/observations.jsonl', 'utf8'))
+  .trim().split('\n').map(line => JSON.parse(line))
+const stockProtocol = JSON.parse(await readFile('../labs/orm-stock-reservation/evidence/last-unit/protocol.json', 'utf8'))
+assert.deepEqual(stockEvidence.map(row => row.case), stockProtocol.cases)
+const stockSnippets = []
+for (const locale of ['en', 'pt-BR']) {
+  const scene = editions(locale).find(({key}) => key === 'stock-last-unit')
+  const rendered = await readFile('dist/' + (locale === 'en' ? '' : 'pt-br/') + scene.file, 'utf8')
+  const md = await readFile('articles/' + locale.toLowerCase() + '/stock-last-unit.md', 'utf8')
+  stockSnippets.push(md.match(/^```sh\n[\s\S]*?^```$/m)?.[0])
+  assert.match(rendered, /data-journal-episode="stock-last-unit"/)
+  assert.match(rendered, /out_of_stock/)
+  assert.match(rendered, /replayed/)
+  assert.match(rendered, /verify-concurrency.php --same-key/)
+  assert.ok(!md.includes('git clone'))
+  assert.deepEqual(Object.values(scene.cases).map(steps => steps.at(-1)[2]), stockEvidence.map(row => row.second))
+}
+assert.ok(stockSnippets[0])
+assert.deepEqual(...stockSnippets)
+
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH })
 try {
   for (const width of [1280, 390]) {

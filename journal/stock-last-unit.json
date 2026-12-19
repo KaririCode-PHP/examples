@@ -1,0 +1,215 @@
+{
+  "version": 1,
+  "key": "stock-last-unit",
+  "meta": {
+    "en": {
+      "category": "Commerce",
+      "tag": "Concurrency and replay",
+      "title": "Two requests for the last unit",
+      "deck": "Only one unit remains. Follow two PostgreSQL transactions, then run the same PHP lab to see why a retry and a new order produce different answers.",
+      "scope": "This is a visual model of two schedules observed in the PHP and PostgreSQL lab. It does not run PHP or measure latency in your browser.",
+      "prompt": "The first request has flushed but not committed. What does a separate observer see, and should a second request for the same order be rejected when stock is zero?"
+    },
+    "pt-BR": {
+      "category": "Comércio",
+      "tag": "Concorrência e repetição",
+      "title": "Dois pedidos pela última unidade",
+      "deck": "Só resta uma unidade. Acompanhe duas transações no PostgreSQL e rode o laboratório em PHP para ver por que repetir um pedido não equivale a fazer outro.",
+      "scope": "A cena representa dois fluxos observados no laboratório em PHP e PostgreSQL. Não executa PHP no navegador nem mede latência.",
+      "prompt": "O primeiro pedido fez flush, mas ainda não confirmou a transação. O que outra conexão vê? Se a segunda tentativa repetir o pedido, o saldo zero deve barrá-la?"
+    }
+  },
+  "nodes": {
+    "a": {
+      "type": "worker",
+      "en": [
+        "Request A",
+        "PHP process",
+        "Locks the stock row, writes the reservation and commits."
+      ],
+      "pt-BR": [
+        "Pedido A",
+        "Processo PHP",
+        "Trava a linha do estoque, grava a reserva e confirma a transação."
+      ]
+    },
+    "db": {
+      "type": "database",
+      "en": [
+        "PostgreSQL",
+        "Durable state",
+        "A separate connection observes only committed rows."
+      ],
+      "pt-BR": [
+        "PostgreSQL",
+        "Estado durável",
+        "Uma conexão separada observa apenas os dados confirmados."
+      ]
+    },
+    "b": {
+      "type": "worker",
+      "en": [
+        "Request B",
+        "Independent PHP process",
+        "Waits for A and then checks the request key."
+      ],
+      "pt-BR": [
+        "Pedido B",
+        "Outro processo PHP",
+        "Espera A e depois confere a chave do pedido."
+      ]
+    }
+  },
+  "events": {
+    "start": {
+      "from": "a",
+      "to": "db",
+      "kind": "request",
+      "en": [
+        "A requests one unit",
+        "race-a · quantity 1",
+        "A holds the stock row lock. The committed state is 1 unit, 0 reservations and 0 outbox rows."
+      ],
+      "pt-BR": [
+        "A pede uma unidade",
+        "race-a · quantidade 1",
+        "A trava a linha do estoque. O estado confirmado é 1 unidade, 0 reservas e 0 registros no outbox."
+      ]
+    },
+    "flushed": {
+      "from": "db",
+      "to": "a",
+      "kind": "return",
+      "en": [
+        "A flushes without committing",
+        "Observer: 1 · 0 · 0",
+        "A has issued the writes. A different connection still sees the previous committed state."
+      ],
+      "pt-BR": [
+        "A grava sem fazer commit",
+        "Observador: 1 · 0 · 0",
+        "A executou as escritas. Outra conexão ainda vê o estado confirmado anterior."
+      ]
+    },
+    "distinct": {
+      "from": "b",
+      "to": "db",
+      "kind": "request",
+      "en": [
+        "B sends a new request",
+        "race-b · quantity 1",
+        "This key represents a different purchase."
+      ],
+      "pt-BR": [
+        "B envia um novo pedido",
+        "race-b · quantidade 1",
+        "A chave representa uma compra diferente."
+      ]
+    },
+    "same": {
+      "from": "b",
+      "to": "db",
+      "kind": "request",
+      "en": [
+        "B repeats the same request",
+        "race-a · quantity 1",
+        "The request key and quantity match A."
+      ],
+      "pt-BR": [
+        "B repete o mesmo pedido",
+        "race-a · quantidade 1",
+        "A chave e a quantidade são as mesmas de A."
+      ]
+    },
+    "wait": {
+      "from": "db",
+      "to": "b",
+      "kind": "return",
+      "en": [
+        "The database reports a wait",
+        "B waits for A",
+        "The verifier observes PostgreSQL blocking B on A before it lets A commit."
+      ],
+      "pt-BR": [
+        "O banco confirma a espera",
+        "B espera por A",
+        "O verificador observa o bloqueio de B por A no PostgreSQL antes de permitir o commit."
+      ]
+    },
+    "commit": {
+      "from": "a",
+      "to": "db",
+      "kind": "request",
+      "en": [
+        "A commits",
+        "Observer: 0 · 1 · 1",
+        "The unit is gone. The reservation and one outbox row are now visible to another connection."
+      ],
+      "pt-BR": [
+        "A faz commit",
+        "Observador: 0 · 1 · 1",
+        "A unidade foi reservada. A reserva e um registro no outbox ficam visíveis para outra conexão."
+      ]
+    },
+    "reject": {
+      "from": "db",
+      "to": "b",
+      "kind": "error",
+      "en": [
+        "New request refused",
+        "out_of_stock",
+        "Its key has no reservation and stock is zero. There is no second write."
+      ],
+      "pt-BR": [
+        "Novo pedido recusado",
+        "out_of_stock",
+        "Essa chave ainda não tem reserva e o saldo é zero. Nenhuma segunda gravação acontece."
+      ]
+    },
+    "replay": {
+      "from": "db",
+      "to": "b",
+      "kind": "return",
+      "en": [
+        "Earlier result recognized",
+        "replayed",
+        "The committed reservation matches this intent before stock is checked. There is no second write."
+      ],
+      "pt-BR": [
+        "Resultado anterior reconhecido",
+        "replayed",
+        "A reserva confirmada corresponde ao pedido antes da checagem do saldo. Nada é gravado de novo."
+      ]
+    }
+  },
+  "scenarios": [
+    {
+      "name": {
+        "en": "Another order",
+        "pt-BR": "Outro pedido"
+      },
+      "steps": [
+        "start",
+        "flushed",
+        "distinct",
+        "wait",
+        "commit",
+        "reject"
+      ]
+    },
+    {
+      "name": {
+        "en": "Same order and quantity",
+        "pt-BR": "Mesmo pedido e quantidade"
+      },
+      "steps": [
+        "start",
+        "flushed",
+        "same",
+        "wait",
+        "commit",
+        "replay"
+      ]
+    }
+  ]
+}
