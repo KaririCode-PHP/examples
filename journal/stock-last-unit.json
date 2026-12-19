@@ -156,13 +156,13 @@
       "to": "b",
       "kind": "error",
       "en": [
-        "New request refused",
         "out_of_stock",
+        "New request refused",
         "Its key has no reservation and stock is zero. There is no second write."
       ],
       "pt-BR": [
-        "Novo pedido recusado",
         "out_of_stock",
+        "Novo pedido recusado",
         "Essa chave ainda não tem reserva e o saldo é zero. Nenhuma segunda gravação acontece."
       ]
     },
@@ -171,13 +171,13 @@
       "to": "b",
       "kind": "return",
       "en": [
-        "Earlier result recognized",
         "replayed",
+        "Earlier result recognized",
         "The committed reservation matches this intent before stock is checked. There is no second write."
       ],
       "pt-BR": [
-        "Resultado anterior reconhecido",
         "replayed",
+        "Resultado anterior reconhecido",
         "A reserva confirmada corresponde ao pedido antes da checagem do saldo. Nada é gravado de novo."
       ]
     }
