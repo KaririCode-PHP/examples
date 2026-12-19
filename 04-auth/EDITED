@@ -1,0 +1,7 @@
+README.md
+.env.example
+config/routes.php
+config/packages/auth.php
+src/Auth/AuthServiceProvider.php
+src/Auth/BookPolicy.php
+tests/Auth/BookPolicyTest.php
