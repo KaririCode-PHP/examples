@@ -1,0 +1,7 @@
+{"php":"8.4.29","sqlite":"3.46.1"}
+{"policy":"read_then_unconditional_write","schedule":"ana_first","outcomes":{"ana":"applied","bruno":"applied"},"price":4900,"version":3}
+{"policy":"read_then_unconditional_write","schedule":"bruno_first","outcomes":{"ana":"applied","bruno":"applied"},"price":4500,"version":3}
+{"policy":"read_then_unconditional_write","schedule":"both_ready","outcomes":{"ana":"applied","bruno":"applied"},"price":4500,"version":3}
+{"policy":"atomic_version_predicate","schedule":"ana_first","outcomes":{"ana":"applied","bruno":"stale"},"price":4500,"version":2}
+{"policy":"atomic_version_predicate","schedule":"bruno_first","outcomes":{"ana":"stale","bruno":"applied"},"price":4900,"version":2}
+{"policy":"atomic_version_predicate","schedule":"both_ready","outcomes":{"ana":"applied","bruno":"stale"},"price":4500,"version":2}
