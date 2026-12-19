@@ -21,11 +21,11 @@ if ($mode === 'scenario' && count($argv) === 3) {
         'entry' => 'labs/orm-stock-reservation/README.md',
         'profiles' => [
             'junior' => [
-                'Start from the entry guide only. Run the example; find the receipt and the remaining stock.',
+                'Start from the entry guide only. Initialize the lab, make the first reservation and inspect the remaining stock.',
                 'Record elapsed time, the first blocker and whether downloads were cold or cached.',
             ],
             'mid' => [
-                'Explain what changes on the first reservation, an identical replay and an altered-payload conflict.',
+                'Repeat your reservation, inspect stock and explain why the replay did not decrement it. Predict the effect of changing the quantity under the same request key.',
                 'Find the quantity rule. Explain one test you would add after changing it. Run the original verifier on an unmodified checkout.',
             ],
             'senior' => [

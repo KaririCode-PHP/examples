@@ -41,6 +41,23 @@ jobs:
           docker compose build app
           docker compose run --rm -T app > "$RUNNER_TEMP/reservation.stdout"
           cat "$RUNNER_TEMP/reservation.stdout"
+      - name: Reserve and replay from separate console runs
+        run: |
+          manual() { docker compose run --rm -T app php bin/reservation.php "$@"; }
+          test "$(manual init)" = '{"outcome":"ready"}'
+          test "$(manual status)" = '{"stock":5,"reservations":0,"outbox":0}'
+          test "$(manual reserve order-101 2)" = '{"outcome":"reserved"}'
+          test "$(manual status)" = '{"stock":3,"reservations":1,"outbox":1}'
+          test "$(manual reserve order-101 2)" = '{"outcome":"replayed"}'
+          test "$(manual reserve order-101 1)" = '{"outcome":"conflict"}'
+          test "$(manual init)" = '{"outcome":"ready"}'
+          test "$(manual status)" = '{"stock":3,"reservations":1,"outbox":1}'
+          status=0
+          manual reserve order-101 02 > "$RUNNER_TEMP/manual-invalid.stdout" || status=$?
+          test "$status" -eq 2
+          test ! -s "$RUNNER_TEMP/manual-invalid.stdout"
+          test "$(docker compose run --rm -T app)" = "PASS stock=1 reservations=2 outbox=2"
+          test "$(manual status)" = '{"stock":3,"reservations":1,"outbox":1}'
       - name: Verify DevKit adoption evidence
         run: |
           kcode="$RUNNER_TEMP/kcode-1.9.2.phar"
