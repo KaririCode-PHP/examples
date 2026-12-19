@@ -8,3 +8,5 @@ if [[ -n "${KCLI_BIN:-}" ]]; then kcli() { php "$KCLI_BIN" "$@"; }; fi
 
 cd "${1:?empty directory}"
 kcli new 01-first-app
+cd 01-first-app
+composer require --dev 'kariricode/observability:^6.1' --no-interaction --no-progress --no-scripts --no-plugins --no-update

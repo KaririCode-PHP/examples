@@ -16,6 +16,7 @@
         "kariricode/validator": "^4.2"
     },
     "require-dev": {
+        "kariricode/observability": "^6.1",
         "phpunit/phpunit": "^11.5"
     },
     "autoload": {
