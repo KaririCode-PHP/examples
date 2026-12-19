@@ -1,0 +1,25 @@
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: orm_reservation_lab
+      POSTGRES_HOST_AUTH_METHOD: trust
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d orm_reservation_lab"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+    networks: [lab]
+  app:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      RESERVATION_LAB_HOST: db
+    networks: [lab]
+networks:
+  lab:
+    internal: true
