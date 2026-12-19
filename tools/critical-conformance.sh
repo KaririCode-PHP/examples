@@ -25,9 +25,10 @@ git ls-files -z -- 01-first-app 02-place-order 03-rest-api 04-auth 05-data labs 
   done > "$evidence/php-lint.txt"
 
 status=0
+git ls-files -- 01-first-app 02-place-order 03-rest-api 04-auth 05-data labs field-guide/labs |
+  sed -n 's|/composer\.lock$||p' > "$evidence/scopes.txt"
 printf 'package\tmanifest\taudit\tsbom\tspec_check\n' > "$evidence/results.tsv"
-while IFS= read -r lock; do
-  dir="${lock%/composer.lock}"
+while IFS= read -r dir; do
   name="${dir//\//_}"
   out="$evidence/$name"
   mkdir -p "$out"
@@ -48,7 +49,7 @@ while IFS= read -r lock; do
     if (( b == 0 )); then
       jq -e '.bomFormat == "CycloneDX" and (.components | type == "array")' "$out/sbom.cdx.json" >/dev/null || b=$?
     fi
-    # This is a declarations/configuration diagnostic, not an ASVS claim:
+    # This report is an input to admission, not an ASVS claim:
     # keep the exact status visible separately from the executable safety gates.
     php "$kcode" --no-docker spec:check --json > "$out/spec-check.json" 2> "$out/spec-check.stderr.txt" || s=$?
     if ! jq -e --argjson s "$s" '.exit_code == $s and (.checks | type == "array")' "$out/spec-check.json" >/dev/null; then
@@ -58,7 +59,7 @@ while IFS= read -r lock; do
     printf '%s\t%d\t%d\t%d\t%d\n' "$dir" "$v" "$a" "$b" "$s" >> "$evidence/results.tsv"
     (( v == 0 && a == 0 && b == 0 ))
   ) || status=1
-done < <(git ls-files -- 01-first-app 02-place-order 03-rest-api 04-auth 05-data labs field-guide/labs | grep '/composer\.lock$')
+done < "$evidence/scopes.txt"
 read -r inventoried failed_specs < <(awk -F '\t' 'NR > 1 {count++; if ($5 != 0) failed++} END {print count+0, failed+0}' "$evidence/results.tsv")
 if (( inventoried == 0 )); then
   echo 'No tracked dependency scopes were audited.' >&2
@@ -72,5 +73,6 @@ else
   echo 'Formal certification not established by this job: review analyser, security and manual evidence.' |
     tee "$evidence/certification.txt"
 fi
-# The official declarative result has its own column; an exit 0 here means critical safety only.
+# Independently evaluate application eligibility. Do not short-circuit collection.
+php tools/conformance-admission.php "$evidence/scopes.txt" "$evidence" || status=1
 exit "$status"

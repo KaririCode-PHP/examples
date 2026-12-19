@@ -18,7 +18,7 @@ Run the critical evidence step on PHP 8.4 or 8.5 with the pinned DevKit and Comp
 bash tools/critical-conformance.sh /absolute/path/to/kcode.phar /absolute/path/to/evidence
 ```
 
-The workflow archives the revision, runtime versions, dependency reports, SBOMs, and each project's official `spec:check` JSON. Do not interpret “critical safety and Spec evidence” as “Spec certification.” The final column states the **actual** `spec:check` exit for each project, and the JSON gives every missing declaration or configuration.
+The workflow archives the revision, runtime versions, dependency reports, SBOMs, and each project's official `spec:check` JSON. Do not interpret “critical safety and Spec evidence” as “Spec certification.” The final column states the **actual** `spec:check` exit for each project, and the JSON gives every missing declaration or configuration. The [scope catalog](conformance-scopes.json) must match every audited Composer lock, and `scope-admission.json` records the result by scope. A missing report or an application that fails its official checks makes this workflow fail, after collecting evidence. The thirteen non-application diagnostics remain visible and never substitute for their functional or safety checks. See the [application assurance review](application-assurance.md) for evidence and open controls.
 
 ## Certification blockers, not exceptions
 

@@ -1,0 +1,113 @@
+{
+  "schema_version": 1,
+  "scopes": [
+    {
+      "path": "01-first-app",
+      "kind": "application",
+      "behavior_workflow": ".github/workflows/framework-examples.yml",
+      "reason": "First HTTP and console application; pipeline, routes, and HTTP inputs."
+    },
+    {
+      "path": "02-place-order",
+      "kind": "application",
+      "behavior_workflow": ".github/workflows/framework-examples.yml",
+      "reason": "Order pricing teaches transport parity and rejection of an unknown SKU."
+    },
+    {
+      "path": "03-rest-api",
+      "kind": "application",
+      "behavior_workflow": ".github/workflows/framework-examples.yml",
+      "reason": "Catalog CRUD and conditional writes; HTTP and local file storage."
+    },
+    {
+      "path": "04-auth",
+      "kind": "application",
+      "behavior_workflow": ".github/workflows/framework-examples.yml",
+      "reason": "Catalog authorization with synthetic credentials; not a production identity system."
+    },
+    {
+      "path": "05-data",
+      "kind": "application",
+      "behavior_workflow": ".github/workflows/framework-examples.yml",
+      "reason": "Database-backed catalog, conditional writes, and migration lifecycle."
+    },
+    {
+      "path": "field-guide/labs/checkout-recovery/adapters/laravel",
+      "kind": "comparator",
+      "behavior_workflow": ".github/workflows/field-guide.yml",
+      "reason": "Locked external framework baseline for checkout parity; no KaririCode certification claim."
+    },
+    {
+      "path": "field-guide/labs/checkout-recovery/adapters/symfony",
+      "kind": "comparator",
+      "behavior_workflow": ".github/workflows/field-guide.yml",
+      "reason": "Locked external framework baseline for checkout parity; no KaririCode certification claim."
+    },
+    {
+      "path": "field-guide/labs/checkout-recovery",
+      "kind": "lab",
+      "behavior_workflow": ".github/workflows/field-guide.yml",
+      "reason": "Checkout replay/reconciliation under controlled failure; not a payment service."
+    },
+    {
+      "path": "field-guide/labs/settlement-reconciliation",
+      "kind": "lab",
+      "behavior_workflow": ".github/workflows/field-guide.yml",
+      "reason": "Resumable reconciliation with synthetic input; not an operator-facing settlement platform."
+    },
+    {
+      "path": "labs/address-read-after-write",
+      "kind": "lab",
+      "behavior_workflow": ".github/workflows/address-read-after-write.yml",
+      "reason": "Local separate databases model stale reads; no replication topology is certified."
+    },
+    {
+      "path": "labs/catalog-cache-invalidation",
+      "kind": "lab",
+      "behavior_workflow": ".github/workflows/catalog-cache-invalidation.yml",
+      "reason": "Deterministic late-fill schedule; no distributed cache topology is certified."
+    },
+    {
+      "path": "labs/graphql-order-history",
+      "kind": "lab",
+      "behavior_workflow": ".github/workflows/graphql-order-history.yml",
+      "reason": "Batching with query-count and representation equivalence; no public GraphQL service is certified."
+    },
+    {
+      "path": "labs/openapi-import-migration",
+      "kind": "lab",
+      "behavior_workflow": ".github/workflows/openapi-import-migration.yml",
+      "reason": "Actual migration of two imports, bounded subprocess and idempotence."
+    },
+    {
+      "path": "labs/openapi-import-migration/legacy",
+      "kind": "legacy-fixture",
+      "behavior_workflow": ".github/workflows/openapi-import-migration.yml",
+      "reason": "Frozen historical API consumer used as the negative control; not a maintained application."
+    },
+    {
+      "path": "labs/orm-stock-reservation",
+      "kind": "lab",
+      "behavior_workflow": ".github/workflows/orm-reservation-adoption.yml",
+      "reason": "Real PostgreSQL reservation race and replay; not a deployed inventory system."
+    },
+    {
+      "path": "labs/refund-minor-units",
+      "kind": "lab",
+      "behavior_workflow": ".github/workflows/refund-minor-units.yml",
+      "reason": "Exact minor-unit arithmetic and permutation checks; no processor integration."
+    },
+    {
+      "path": "labs/refund-trace",
+      "kind": "lab",
+      "behavior_workflow": ".github/workflows/refund-trace.yml",
+      "reason": "Synthetic retry trace serialization and context reset; no broker or payment service."
+    },
+    {
+      "path": "labs/statement-streaming",
+      "kind": "lab",
+      "behavior_workflow": ".github/workflows/statement-streaming.yml",
+      "reason": "Stream cancellation and atomic output comparison; no hosted statement endpoint."
+    }
+  ]
+}

@@ -1,4 +1,4 @@
-name: Critical safety and Spec evidence
+name: Critical safety and application admission
 on:
   pull_request:
   push:
@@ -28,6 +28,8 @@ jobs:
         run: |
           curl --fail --silent --show-error --location --retry 2 --max-time 90 \
             https://github.com/KaririCode-PHP/devkit/releases/download/v1.9.1/kcode.phar -o "$RUNNER_TEMP/kcode.phar"
+      - name: Check fail-closed admission controls
+        run: php tools/test-conformance-admission.php
       - name: Audit the candidate and collect official evidence
         run: bash tools/critical-conformance.sh "$RUNNER_TEMP/kcode.phar" "$RUNNER_TEMP/critical-evidence"
       - name: Upload dependency and specification evidence
@@ -41,6 +43,8 @@ jobs:
             ${{ runner.temp }}/critical-evidence/composer.txt
             ${{ runner.temp }}/critical-evidence/results.tsv
             ${{ runner.temp }}/critical-evidence/certification.txt
+            ${{ runner.temp }}/critical-evidence/scopes.txt
+            ${{ runner.temp }}/critical-evidence/scope-admission.json
             ${{ runner.temp }}/critical-evidence/*/audit.json
             ${{ runner.temp }}/critical-evidence/*/sbom.cdx.json
             ${{ runner.temp }}/critical-evidence/*/spec-check.json
