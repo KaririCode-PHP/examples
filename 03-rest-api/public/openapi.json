@@ -59,8 +59,30 @@
                             "type": "integer",
                             "minimum": 0
                         }
+                    },
+                    {
+                        "name": "If-Match",
+                        "in": "header",
+                        "description": "Send the ETag from GET using the same representation. If omitted, the update is unconditional.",
+                        "schema": {
+                            "type": "string"
+                        }
                     }
-                ]
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Book updated."
+                    },
+                    "404": {
+                        "description": "Book not found."
+                    },
+                    "412": {
+                        "description": "The supplied ETag no longer matches. The book is unchanged. Read the current book before retrying."
+                    },
+                    "422": {
+                        "description": "The proposed book fields failed validation."
+                    }
+                }
             }
         }
     }

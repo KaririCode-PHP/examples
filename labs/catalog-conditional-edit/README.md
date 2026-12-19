@@ -27,6 +27,6 @@ The probe compares the same HTTP sequence with and without a precondition:
 | No precondition | 200 | 200 | 4,900 | Not needed; A's change was overwritten |
 | `If-Match` from the observed ETag | 200 | 412 | 4,500 | 200 with the new ETag and explicit resubmission |
 
-The probe checks the next GET rather than trusting the status alone. In the conditional case it also verifies that the rejected edit does not change the ETag. It reports separately whether the exported OpenAPI operation advertises the request header and 412 response; byte-for-byte regeneration of a document does not establish that it describes every observed behavior.
+The probe checks the next GET rather than trusting the status alone. In the conditional case it also verifies that the rejected edit does not change the ETag. It also fails if the exported OpenAPI operation does not describe the optional string header and the observed 200, 404, 412 and 422 responses; byte-for-byte regeneration of a document does not establish that it describes every observed behavior.
 
 Do not treat the example's local file store or this sequential stale-client scenario as an atomic compare-and-swap under truly overlapping writes. No load, database locking, or benchmark claim. Next condition: both editors send their PATCH at the same instant; what would have to be enforced in the persistence layer?

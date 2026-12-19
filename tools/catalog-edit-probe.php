@@ -104,6 +104,14 @@ function measureOutcome(bool $conditional): array
         expect(!$conditional || $refresh === 200, 'An explicit edit using the refreshed version must succeed.');
         $final = readBook($path);
         expect($final['price'] === 4900, 'Expected the final intended price.');
+        if ($conditional) {
+            $invalid = request('PATCH', $path, [
+                'Content-Type: application/merge-patch+json',
+                'If-Match: ' . $final['etag'],
+            ], ['price' => 'free']);
+            expect($invalid['status'] === 422, 'A current edit with invalid fields must be rejected.');
+            expect(readBook($path) === $final, 'Field validation must not change the price or ETag.');
+        }
 
         return [
             'first_status' => $first,
@@ -114,6 +122,9 @@ function measureOutcome(bool $conditional): array
         ];
     } finally {
         expect(request('DELETE', $path)['status'] === 204, 'Could not remove the probe fixture.');
+        if ($conditional) {
+            expect(edit($path, 4900, null) === 404, 'An edit of the deleted fixture must return 404.');
+        }
     }
 }
 
@@ -125,17 +136,26 @@ function publishedContract(): array
     $spec = json_decode((string) $source, true, flags: JSON_THROW_ON_ERROR);
     $operation = $spec['paths']['/books/{id}']['patch'] ?? null;
     expect(is_array($operation) && ($operation['operationId'] ?? null) === 'books.update', 'The PATCH operation is missing.');
-    $ifMatch = false;
+    $ifMatch = null;
     foreach ($operation['parameters'] ?? [] as $parameter) {
         if (($parameter['in'] ?? '') === 'header' && strtolower((string) ($parameter['name'] ?? '')) === 'if-match') {
-            $ifMatch = true;
+            expect($ifMatch === null, 'The contract declares If-Match more than once.');
+            $ifMatch = $parameter;
         }
+    }
+
+    // The unguarded control succeeds, so this header must remain optional.
+    expect(is_array($ifMatch) && ($ifMatch['schema']['type'] ?? null) === 'string'
+        && ($ifMatch['required'] ?? false) === false, 'Document If-Match as an optional string header.');
+    foreach ([200, 404, 412, 422] as $status) {
+        expect(is_string($operation['responses'][$status]['description'] ?? null)
+            && trim($operation['responses'][$status]['description']) !== '', "Document the observed PATCH response $status.");
     }
 
     return [
         'operation_id' => 'books.update',
-        'if_match_documented' => $ifMatch,
-        'response_412_documented' => isset($operation['responses']['412']),
+        'if_match_documented' => true,
+        'response_412_documented' => true,
     ];
 }
 
