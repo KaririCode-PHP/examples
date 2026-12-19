@@ -13,8 +13,8 @@ use KaririCode\Framework\Enum\Environment;
 
 // The services of the application: .env first, then one file per package
 // in config/packages/ (kcli add writes it, kcli remove deletes it), each
-// returning its providers and its commands, then the providers that the
-// installed packages declare in their composer.json.
+// returning its providers, commands and HTTP middleware, then the
+// providers that the installed packages declare in their composer.json.
 $root = dirname(__DIR__);
 $dotenv = new Dotenv($root);
 $dotenv->safeLoad();
@@ -22,14 +22,16 @@ $environment = new DotenvEnvironmentResolver($dotenv);
 
 $providers = [];
 $commands = [];
+$middleware = [];
 $packages = glob(__DIR__ . '/packages/*.php');
 
 foreach ($packages === false ? [] : $packages as $file) {
-    /** @var Closure(EnvironmentResolver): array{providers?: list<ServiceProvider>, commands?: list<string>} $package */
+    /** @var Closure(EnvironmentResolver): array{providers?: list<ServiceProvider>, commands?: list<string>, middleware?: list<string>} $package */
     $package = require $file;
     $declared = $package($environment);
     array_push($providers, ...$declared['providers'] ?? []);
     array_push($commands, ...$declared['commands'] ?? []);
+    array_push($middleware, ...$declared['middleware'] ?? []);
 }
 
 $container = new Container();
@@ -40,4 +42,4 @@ Application::create(
     providers: PackageManifest::fromComposer($root)->providers(...$providers),
 )->boot();
 
-return ['container' => $container, 'commands' => $commands];
+return ['container' => $container, 'commands' => $commands, 'middleware' => $middleware];

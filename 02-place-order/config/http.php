@@ -2,24 +2,47 @@
 
 declare(strict_types=1);
 
+use KaririCode\DependencyInjection\Core\Container;
 use KaririCode\Framework\Core\Http\HttpKernel;
 use KaririCode\Http\Core\Middleware\ProblemDetailsMiddleware;
 use KaririCode\Http\Integration\RouterRequestHandler;
 use KaririCode\Router\Core\RouteRegistry;
+use Psr\Http\Server\MiddlewareInterface;
 
 /** @var RouteRegistry $routes */
 $routes = require __DIR__ . '/routes.php';
 
+/** @var array{container: Container, commands: list<string>, middleware: list<string>} $services */
+$services = require __DIR__ . '/container.php';
+
+// The middleware of the packages that kcli add installed (config/packages/).
+$packages = array_map(static function (string $id) use ($services): MiddlewareInterface {
+    $middleware = $services['container']->get($id);
+    assert($middleware instanceof MiddlewareInterface, $id . ' is not a PSR-15 middleware.');
+
+    return $middleware;
+}, $services['middleware']);
+
 // Every failure becomes RFC 9457 Problem Details: 404 and 405 from the
-// router, 422 from a flow, 500 for the rest, which is also logged.
+// router, 422 from a flow, 500 for the rest, which is also logged. A route
+// points to a class with create(), or to [that class, one of its methods].
 return new HttpKernel(
     handler: new RouterRequestHandler(
         router: $routes,
-        resolver: static fn (mixed $handler): mixed => is_string($handler) && method_exists($handler, 'create') ? $handler::create() : $handler,
+        resolver: static function (mixed $handler): mixed {
+            [$class, $method] = is_array($handler) && array_is_list($handler) && count($handler) === 2 ? $handler : [$handler, null];
+
+            if (! is_string($class) || ! class_exists($class) || ! method_exists($class, 'create')) {
+                return $handler;
+            }
+
+            return $method === null ? $class::create() : [$class::create(), $method];
+        },
     ),
     middleware: [
         new ProblemDetailsMiddleware(report: static function (Throwable $error): void {
             error_log((string) $error);
         }),
+        ...$packages,
     ],
 );

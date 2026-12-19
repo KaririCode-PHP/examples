@@ -45,7 +45,7 @@ composer test
 | `src/Flow/Subscribe/SubscribeHttp.php` | The HTTP edge: JSON in, JSON or Problem Details out |
 | `src/Flow/Subscribe/SubscribeConsole.php` | The console edge |
 | `config/routes.php`, `config/commands.php` | Which edges the application serves |
-| `config/http.php` | The HTTP pipeline: Problem Details, then the router |
+| `config/http.php` | The HTTP pipeline: Problem Details, the middleware of the packages, then the router |
 | `public/index.php`, `bin/console` | The HTTP and console entries |
 | `config/container.php`, `config/packages/` | The services: `.env`, then one file per package that kcli add installed |
 | `tests/Flow/SubscribeFlowTest.php` | The flow and both edges, on the real packages |
@@ -63,6 +63,17 @@ php bin/console migrate
 `config/packages/orm.php`, the `database/migrations` and `var` directories,
 and the database variables in `.env.example`. `kariricode.lock` records
 what it wrote; `kcli remove orm` takes it back out.
+
+## Add a resource
+
+```bash
+kcli add rest-api
+kcli make:resource Book --fields=title:string,price:int
+```
+
+Then add the five lines that `kcli make:resource` prints to
+`config/routes.php`: `/books` lists and adds, `/books/{id}` shows,
+updates and removes, in HAL, JSON:API or JSON, with ETags and pages.
 
 ## Add a flow
 

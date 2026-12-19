@@ -11,7 +11,7 @@ use KaririCode\DependencyInjection\Core\Container;
 
 require dirname(__DIR__) . '/vendor/autoload.php';
 
-/** @var array{container: Container, commands: list<string>} $services */
+/** @var array{container: Container, commands: list<string>, middleware: list<string>} $services */
 $services = require dirname(__DIR__) . '/config/container.php';
 /** @var list<Command> $commands */
 $commands = require dirname(__DIR__) . '/config/commands.php';
