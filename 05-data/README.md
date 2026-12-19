@@ -8,9 +8,12 @@ reads and writes through the ORM session. The resource itself is the one
 
 ## Run
 
+Use KaririCode CLI 5.2.0 or newer. Run these commands from `05-data/`.
+
 ```bash
 composer install
-php bin/console migrate   # creates var/app.sqlite and the books table
+kcli migrate --dry-run  # preview pending migrations
+kcli migrate   # creates var/app.sqlite and the books table
 composer serve
 ```
 
@@ -22,9 +25,14 @@ curl -s -X POST http://127.0.0.1:8000/books \
   -H 'Content-Type: application/json' -d '{"title": "Dom Casmurro", "price": 3990}'
 # 201 {"title":"Dom Casmurro","price":3990,"_links":{"self":{"href":"/books/1"}}}
 
-php bin/console migrate:status     # nothing left to apply
-php bin/console migrate:rollback   # drops the table again
+kcli migrate:status     # nothing left to apply
 ```
+
+Use `kcli migrate --dry-run` to preview a fresh schema without creating the
+migration history table. `kcli migrate:status` may initialize that table.
+
+On a disposable database, `kcli migrate:rollback` reverts the most recent
+migration. Here it drops the books table and any books stored in it.
 
 `DATABASE_URL`, `DATABASE_USER` and `DATABASE_PASSWORD` in `.env` choose
 another database. The migration uses SQLite's `AUTOINCREMENT`; adjust its
@@ -36,9 +44,9 @@ SQL for MySQL or PostgreSQL.
 kcli new 05-data
 cd 05-data
 kcli add rest-api
-kcli add orm
+kcli add orm:^8.1.1
 kcli make:resource Book --fields=title:string,price:int
-php bin/console make:migration "Create the books table"
+kcli make:migration "Create the books table"
 ```
 
 Then these changes by hand, listed in [EDITED](EDITED):

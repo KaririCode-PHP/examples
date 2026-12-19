@@ -24,7 +24,9 @@ composer install && composer serve
 Then, in another terminal, `curl http://127.0.0.1:8000/health` answers
 `{"status":"ok"}`. Each example's README has the rest of its requests.
 
-You need PHP 8.4 or 8.5 and Composer 2.
+You need PHP 8.4 or 8.5 and Composer 2. To regenerate the framework
+examples or run the migration commands in 05-data, use KaririCode CLI 5.2.0
+or newer. CI regenerates against the 5.2.0 release.
 
 ## Library examples
 

@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "ef7b95134d18f758b2161356d74491b0",
+    "content-hash": "b215c203be36a230f18e36e5f5eb3ff0",
     "packages": [
         {
             "name": "kariricode/console",
@@ -679,16 +679,16 @@
         },
         {
             "name": "kariricode/orm",
-            "version": "v7.1.0",
+            "version": "v8.1.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/KaririCode-PHP/orm.git",
-                "reference": "a0280e422b0fb5b53c28f85ba9105bfe2987bcc8"
+                "reference": "baeb99a1910cdbb9b77cb3d86bc405ba72e34413"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/KaririCode-PHP/orm/zipball/a0280e422b0fb5b53c28f85ba9105bfe2987bcc8",
-                "reference": "a0280e422b0fb5b53c28f85ba9105bfe2987bcc8",
+                "url": "https://api.github.com/repos/KaririCode-PHP/orm/zipball/baeb99a1910cdbb9b77cb3d86bc405ba72e34413",
+                "reference": "baeb99a1910cdbb9b77cb3d86bc405ba72e34413",
                 "shasum": ""
             },
             "require": {
@@ -738,7 +738,7 @@
                     "error-code-range": "5200–5399"
                 },
                 "branch-alias": {
-                    "dev-main": "7.x-dev"
+                    "dev-main": "8.x-dev"
                 }
             },
             "autoload": {
@@ -753,10 +753,10 @@
             "description": "KaririCode ORM — PHP 8.4 Data Mapper: readonly entities, Unit of Work with optimistic locking, PostgreSQL RLS / MySQL tenancy, cursor pagination, CQRS read models and a transactional outbox. ARFA 1.3 · Spec V4.3.3.",
             "support": {
                 "issues": "https://github.com/KaririCode-PHP/orm/issues",
-                "source": "https://github.com/KaririCode-PHP/orm/tree/v7.1.0"
+                "source": "https://github.com/KaririCode-PHP/orm/tree/v8.1.1"
             },
-            "time": "2026-12-19T00:37:45+00:00",
-            "published-time": "2026-12-19T08:46:17+00:00"
+            "time": "2026-12-19T13:12:47+00:00",
+            "published-time": "2026-12-19T13:17:45+00:00"
         },
         {
             "name": "kariricode/property-inspector",
