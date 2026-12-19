@@ -5,7 +5,9 @@
          cacheDirectory=".phpunit.cache"
          colors="true"
          failOnRisky="true"
-         failOnWarning="true">
+         failOnWarning="true"
+         failOnNotice="true"
+         failOnDeprecation="true">
     <testsuites>
         <testsuite name="application">
             <directory>tests</directory>

@@ -34,6 +34,5 @@ final readonly class PlaceOrderInput
         public string $sku,
         #[Validate('required', 'positive')]
         public int $quantity,
-    ) {
-    }
+    ) {}
 }

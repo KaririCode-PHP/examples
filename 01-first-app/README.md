@@ -47,7 +47,9 @@ kcode --no-docker quality
 PHPStan runs at its maximum level and Psalm at level 1, on both
 application source and tests. The HTTP smoke test exercises the boot
 files separately. DevKit keeps its toolchain in the ignored `.kcode/`
-directory and uses the generated PHPUnit configuration.
+directory. Commit `devkit.lock` with the root tool configurations so the
+same check uses the same versions on another machine. The scaffold does
+not attest to ARFA or ASVS compliance.
 
 ## Where things are
 

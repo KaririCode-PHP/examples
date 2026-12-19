@@ -16,8 +16,7 @@ final readonly class BookStore
 {
     public function __construct(
         private string $file,
-    ) {
-    }
+    ) {}
 
     public static function create(): self
     {

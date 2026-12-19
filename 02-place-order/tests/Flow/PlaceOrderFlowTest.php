@@ -34,8 +34,8 @@ final class PlaceOrderFlowTest extends TestCase
         $unknown = PlaceOrderFlowProvider::standalone()->run(['sku' => 'KC-HAT', 'quantity' => 1]);
         $none = PlaceOrderFlowProvider::standalone()->run(['sku' => 'KC-MUG', 'quantity' => 0]);
 
-        self::assertSame(['unknown'], array_map(static fn (\KaririCode\Framework\Core\Preparation\PreparationError $error): string => $error->code, $unknown->errors));
-        self::assertSame(['quantity'], array_map(static fn (\KaririCode\Framework\Core\Preparation\PreparationError $error): string => $error->field, $none->errors));
+        self::assertSame(['unknown'], array_map(static fn(\KaririCode\Framework\Core\Preparation\PreparationError $error): string => $error->code, $unknown->errors));
+        self::assertSame(['quantity'], array_map(static fn(\KaririCode\Framework\Core\Preparation\PreparationError $error): string => $error->field, $none->errors));
     }
 
     #[Test]
@@ -44,7 +44,7 @@ final class PlaceOrderFlowTest extends TestCase
         $result = PlaceOrderFlowProvider::standalone()->run(['sku' => [], 'quantity' => []]);
 
         self::assertTrue($result->isRejected());
-        self::assertSame(['sku', 'quantity'], array_map(static fn (\KaririCode\Framework\Core\Preparation\PreparationError $error): string => $error->field, $result->errors));
+        self::assertSame(['sku', 'quantity'], array_map(static fn(\KaririCode\Framework\Core\Preparation\PreparationError $error): string => $error->field, $result->errors));
     }
 
     #[Test]

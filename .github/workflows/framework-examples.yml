@@ -10,8 +10,8 @@ permissions:
 env:
   # Pre-release validation: replace this commit pin with the published tag and
   # its verified target before marking this pull request ready.
-  KCLI_REF: 59c2a0da134d373a1942477e8b7331bec48bdbf6
-  KCLI_SHA: 59c2a0da134d373a1942477e8b7331bec48bdbf6
+  KCLI_REF: 47beaa8df1e6e34c4682f1f38f62fe9a606c4a69
+  KCLI_SHA: 47beaa8df1e6e34c4682f1f38f62fe9a606c4a69
   KCLI_VERSION: 5.4.0
 
 jobs:
@@ -41,7 +41,7 @@ jobs:
       - name: Verify the pinned kcli commit
         run: test "$(git -C .kcli rev-parse HEAD)" = "$KCLI_SHA"
       - name: Install kcli
-        run: composer install --working-dir=.kcli --no-dev --no-interaction --no-progress --prefer-dist
+        run: composer install --working-dir=.kcli --no-dev --no-interaction --no-progress --prefer-dist --no-scripts --no-plugins
       - name: Verify the CLI version
         run: test "$(php .kcli/bin/kcli --version)" = "KaririCode CLI $KCLI_VERSION"
       - name: Write the example again with kcli and compare
@@ -50,7 +50,7 @@ jobs:
           KCLI_BIN="$GITHUB_WORKSPACE/.kcli/bin/kcli" bash "${{ matrix.example }}/regenerate.sh" "$out"
           bash tools/compare-generated.sh "$out/${{ matrix.example }}" "${{ matrix.example }}"
       - name: Install the example from its lock
-        run: composer install --working-dir=${{ matrix.example }} --no-interaction --no-progress --prefer-dist
+        run: composer install --working-dir=${{ matrix.example }} --no-interaction --no-progress --prefer-dist --no-scripts --no-plugins
       - name: Run the DevKit quality gate
         working-directory: ${{ matrix.example }}
         run: |
@@ -59,7 +59,10 @@ jobs:
             https://github.com/KaririCode-PHP/devkit/releases/download/v1.9.1/kcode.phar -o "$kcode"
           printf '%s  %s\n' 'af1dbe384f48608f66f9ab1ede4daa97fa38d9ee409a622127ed3253d8e72e5e' "$kcode" | sha256sum -c -
           php "$kcode" --no-docker init
-          php "$kcode" --no-docker quality
+          cmp devkit.lock .kcode/composer.lock
+          composer audit --locked --abandoned=fail --working-dir=.kcode
+          php "$kcode" --no-docker quality --json > "$RUNNER_TEMP/quality.json" || { cat "$RUNNER_TEMP/quality.json"; exit 1; }
+          jq -e '.passed and ([.tools[] | select(.status == "passed") | .tool] | sort == ["cs-fixer", "phpstan", "phpunit", "psalm"])' "$RUNNER_TEMP/quality.json"
       - name: Run a flow through the console entry
         working-directory: ${{ matrix.example }}
         run: php bin/console subscribe maria@example.com Maria | grep --quiet '"email":"maria@example.com"'

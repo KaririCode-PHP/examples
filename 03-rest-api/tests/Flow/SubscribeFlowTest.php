@@ -34,7 +34,7 @@ final class SubscribeFlowTest extends TestCase
         $result = SubscribeFlowProvider::standalone()->run(['email' => [], 'name' => []]);
 
         self::assertTrue($result->isRejected());
-        self::assertSame(['email', 'name'], array_map(static fn (\KaririCode\Framework\Core\Preparation\PreparationError $error): string => $error->field, $result->errors));
+        self::assertSame(['email', 'name'], array_map(static fn(\KaririCode\Framework\Core\Preparation\PreparationError $error): string => $error->field, $result->errors));
     }
 
     #[Test]

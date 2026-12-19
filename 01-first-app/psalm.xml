@@ -1,0 +1,11 @@
+<?xml version="1.0"?>
+<psalm errorLevel="1"
+       resolveFromConfigFile="true"
+       findUnusedCode="false"
+       cacheDirectory=".kcode/build/psalm"
+       xmlns="https://getpsalm.org/schema/config">
+    <projectFiles>
+        <directory name="src"/>
+        <directory name="tests"/>
+    </projectFiles>
+</psalm>

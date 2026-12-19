@@ -32,9 +32,7 @@ final readonly class BookFlowProvider implements ServiceProvider
     }
 
     #[\Override]
-    public function boot(): void
-    {
-    }
+    public function boot(): void {}
 
     private static function fromContainer(BindableContainer $services): Flow
     {
@@ -60,10 +58,10 @@ final readonly class BookFlowProvider implements ServiceProvider
     {
         return new Flow(
             preparation: new Preparation(
-                sanitize: static fn (array $payload): BookInput|array => self::sanitize($payload, $sanitizer),
-                validate: static fn (BookInput|array $clean): ValidationResult|array => $clean instanceof BookInput ? $validator->validate($clean) : $clean,
-                transform: static fn (mixed $clean): mixed => $clean,
-                construct: static fn (mixed $ready): mixed => $ready,
+                sanitize: static fn(array $payload): BookInput|array => self::sanitize($payload, $sanitizer),
+                validate: static fn(BookInput|array $clean): ValidationResult|array => $clean instanceof BookInput ? $validator->validate($clean) : $clean,
+                transform: static fn(mixed $clean): mixed => $clean,
+                construct: static fn(mixed $ready): mixed => $ready,
             ),
             pipeline: new StatePipeline([Stage::data('handle', BookFlow::handle(...))]),
             retention: RetentionPolicy::disabled(),

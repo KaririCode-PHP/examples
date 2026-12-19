@@ -26,6 +26,6 @@ final class BookFlowTest extends TestCase
         $result = BookFlowProvider::standalone()->run(['title' => [], 'price' => []]);
 
         self::assertTrue($result->isRejected());
-        self::assertSame(['title', 'price'], array_map(static fn (\KaririCode\Framework\Core\Preparation\PreparationError $error): string => $error->field, $result->errors));
+        self::assertSame(['title', 'price'], array_map(static fn(\KaririCode\Framework\Core\Preparation\PreparationError $error): string => $error->field, $result->errors));
     }
 }

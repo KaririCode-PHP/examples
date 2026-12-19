@@ -22,7 +22,18 @@ The workflow archives the revision, runtime versions, dependency reports, SBOMs,
 
 ## Certification blockers, not exceptions
 
-A scan of the source candidate found missing ARFA/ASVS declarations and missing committed analyser, style or PHPUnit configuration. Adding badges or empty declarations would not establish those claims. These findings remain blockers to full certification even when the narrower safety step passes.
+All five application scaffolds now commit a DevKit lock, strict PHPUnit
+settings, PHPStan max, Psalm level 1 and PER Coding Style configuration.
+The generation workflow compares the files with a clean CLI regeneration,
+checks that DevKit uses the committed lock, audits it and requires results
+from all four tools. It pins an unreleased CLI commit for validation.
+
+App metadata still does not declare ARFA or ASVS levels. The other
+thirteen Composer scopes (standalone labs, the legacy OpenAPI fixture
+and checkout comparators included) have not inherited the application
+toolchain. Keep their diagnostic results visible and determine
+applicability before assigning a component-level requirement. Adding
+badges or empty declarations cannot establish a conformance claim.
 
 - For distributable components, run the full §29.1 matrix with a pinned toolchain lock, PHPStan max, Psalm 1, no baseline, style, complexity, tests and mutation; add §24 provider evidence, threat coverage and manual G3. A declarative `spec:check` is not a test runner.
 - For educational fixtures, do not claim a component error-code range, an ASVS level, broker/replica qualification, or production readiness merely because a fixture is executable. A full analyser pass for their application code is a separate requirement that is not discharged by lint. No suppression or threshold now substitutes for it.

@@ -29,14 +29,12 @@ final readonly class SubscribeFlowProvider implements ServiceProvider
     public function register(BindableContainer $container): void
     {
         $container->bind(abstract: self::FLOW, concrete: self::fromContainer(...), singleton: true);
-        $container->bind(abstract: SubscribeHttp::class, concrete: static fn (BindableContainer $services): SubscribeHttp => new SubscribeHttp(self::resolveFlow($services)), singleton: true);
-        $container->bind(abstract: SubscribeConsole::class, concrete: static fn (BindableContainer $services): \KaririCode\Framework\Integration\Console\FlowCommand => SubscribeConsole::create(self::resolveFlow($services)), singleton: true);
+        $container->bind(abstract: SubscribeHttp::class, concrete: static fn(BindableContainer $services): SubscribeHttp => new SubscribeHttp(self::resolveFlow($services)), singleton: true);
+        $container->bind(abstract: SubscribeConsole::class, concrete: static fn(BindableContainer $services): \KaririCode\Framework\Integration\Console\FlowCommand => SubscribeConsole::create(self::resolveFlow($services)), singleton: true);
     }
 
     #[\Override]
-    public function boot(): void
-    {
-    }
+    public function boot(): void {}
 
     private static function resolveFlow(BindableContainer $services): Flow
     {
@@ -70,10 +68,10 @@ final readonly class SubscribeFlowProvider implements ServiceProvider
     {
         return new Flow(
             preparation: new Preparation(
-                sanitize: static fn (array $payload): SubscribeInput|array => self::sanitize($payload, $sanitizer),
-                validate: static fn (SubscribeInput|array $clean): ValidationResult|array => $clean instanceof SubscribeInput ? $validator->validate($clean) : $clean,
-                transform: static fn (mixed $clean): mixed => $clean,
-                construct: static fn (mixed $ready): mixed => $ready,
+                sanitize: static fn(array $payload): SubscribeInput|array => self::sanitize($payload, $sanitizer),
+                validate: static fn(SubscribeInput|array $clean): ValidationResult|array => $clean instanceof SubscribeInput ? $validator->validate($clean) : $clean,
+                transform: static fn(mixed $clean): mixed => $clean,
+                construct: static fn(mixed $ready): mixed => $ready,
             ),
             pipeline: new StatePipeline([Stage::data('handle', SubscribeFlow::handle(...))]),
             retention: RetentionPolicy::disabled(),

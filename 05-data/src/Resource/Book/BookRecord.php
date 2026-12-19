@@ -20,6 +20,5 @@ final class BookRecord implements Entity
         public string $title,
         #[ORM\Column]
         public int $price,
-    ) {
-    }
+    ) {}
 }

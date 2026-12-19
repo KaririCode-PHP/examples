@@ -2,17 +2,13 @@
 
 declare(strict_types=1);
 
-use KaririCode\DependencyInjection\Core\Container;
 use KaririCode\Framework\Core\Http\HttpKernel;
 use KaririCode\Http\Core\Middleware\ProblemDetailsMiddleware;
 use KaririCode\Http\Integration\RouterRequestHandler;
-use KaririCode\Router\Core\RouteRegistry;
 use Psr\Http\Server\MiddlewareInterface;
 
-/** @var RouteRegistry $routes */
 $routes = require __DIR__ . '/routes.php';
 
-/** @var array{container: Container, commands: list<string>, middleware: list<string>} $services */
 $services = require __DIR__ . '/container.php';
 
 // The middleware of the packages that kcli add installed (config/packages/).

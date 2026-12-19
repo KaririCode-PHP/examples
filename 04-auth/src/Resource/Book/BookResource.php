@@ -54,8 +54,7 @@ final readonly class BookResource
         private Preconditions $preconditions = new Preconditions(),
         private RequestPageLinks $pages = new RequestPageLinks(),
         private ProblemDetails $problems = new ProblemDetails(),
-    ) {
-    }
+    ) {}
 
     public static function create(?BookStore $store = null): self
     {

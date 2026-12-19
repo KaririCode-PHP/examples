@@ -29,14 +29,12 @@ final readonly class PlaceOrderFlowProvider implements ServiceProvider
     public function register(BindableContainer $container): void
     {
         $container->bind(abstract: self::FLOW, concrete: self::fromContainer(...), singleton: true);
-        $container->bind(abstract: PlaceOrderHttp::class, concrete: static fn (BindableContainer $services): PlaceOrderHttp => new PlaceOrderHttp(self::resolveFlow($services)), singleton: true);
-        $container->bind(abstract: PlaceOrderConsole::class, concrete: static fn (BindableContainer $services): \KaririCode\Framework\Integration\Console\FlowCommand => PlaceOrderConsole::create(self::resolveFlow($services)), singleton: true);
+        $container->bind(abstract: PlaceOrderHttp::class, concrete: static fn(BindableContainer $services): PlaceOrderHttp => new PlaceOrderHttp(self::resolveFlow($services)), singleton: true);
+        $container->bind(abstract: PlaceOrderConsole::class, concrete: static fn(BindableContainer $services): \KaririCode\Framework\Integration\Console\FlowCommand => PlaceOrderConsole::create(self::resolveFlow($services)), singleton: true);
     }
 
     #[\Override]
-    public function boot(): void
-    {
-    }
+    public function boot(): void {}
 
     private static function resolveFlow(BindableContainer $services): Flow
     {
@@ -70,10 +68,10 @@ final readonly class PlaceOrderFlowProvider implements ServiceProvider
     {
         return new Flow(
             preparation: new Preparation(
-                sanitize: static fn (array $payload): PlaceOrderInput|array => self::sanitize($payload, $sanitizer),
-                validate: static fn (PlaceOrderInput|array $clean): ValidationResult|array => $clean instanceof PlaceOrderInput ? self::validate($clean, $validator) : $clean,
-                transform: static fn (mixed $clean): mixed => $clean,
-                construct: static fn (mixed $ready): mixed => $ready,
+                sanitize: static fn(array $payload): PlaceOrderInput|array => self::sanitize($payload, $sanitizer),
+                validate: static fn(PlaceOrderInput|array $clean): ValidationResult|array => $clean instanceof PlaceOrderInput ? self::validate($clean, $validator) : $clean,
+                transform: static fn(mixed $clean): mixed => $clean,
+                construct: static fn(mixed $ready): mixed => $ready,
             ),
             pipeline: new StatePipeline([Stage::data('handle', PlaceOrderFlow::handle(...))]),
             retention: RetentionPolicy::disabled(),

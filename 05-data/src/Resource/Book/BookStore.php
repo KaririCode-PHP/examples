@@ -18,8 +18,7 @@ final readonly class BookStore
 {
     public function __construct(
         private Session $session,
-    ) {
-    }
+    ) {}
 
     /** @return array<int, array<string, mixed>> every record by id, oldest first */
     public function all(): array
