@@ -11,6 +11,7 @@ and CI checks on every change that they still match what kcli writes.
 |---|---|
 | [01-first-app](01-first-app) | What `kcli new` writes: a health check and a first flow served over HTTP and the console, with tests |
 | [02-place-order](02-place-order) | A second flow from `kcli make:flow` with a business rule: a catalog check and a price |
+| [03-rest-api](03-rest-api) | A REST resource from `kcli make:resource`: pages, ETags, 304, merge patch with If-Match and 412, problem details, and its OpenAPI document |
 
 ```bash
 git clone https://github.com/KaririCode-PHP/examples.git

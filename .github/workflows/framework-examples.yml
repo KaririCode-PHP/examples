@@ -19,7 +19,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        example: [01-first-app, 02-place-order]
+        example: [01-first-app, 02-place-order, 03-rest-api]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -63,3 +63,23 @@ jobs:
           php -S 127.0.0.1:8000 -t public >"$RUNNER_TEMP/server.log" 2>&1 &
           for _ in 1 2 3 4 5; do curl --silent --fail http://127.0.0.1:8000/health >/dev/null && break; sleep 1; done
           test "$(curl --silent http://127.0.0.1:8000/health)" = '{"status":"ok"}'
+      - name: Export the OpenAPI document again and compare
+        if: matrix.example == '03-rest-api'
+        working-directory: 03-rest-api
+        run: |
+          php bin/console openapi:export --output="$RUNNER_TEMP/openapi.json"
+          diff -u public/openapi.json "$RUNNER_TEMP/openapi.json"
+      - name: Serve the book resource over HTTP
+        if: matrix.example == '03-rest-api'
+        run: |
+          u=http://127.0.0.1:8000
+          status() { curl --silent --output /dev/null --write-out '%{http_code}' "$@"; }
+          test "$(status -X POST $u/books -H 'Content-Type: application/json' -d '{"title":"Dom Casmurro","price":3990}')" = 201
+          tag="$(curl --silent --dump-header - --output /dev/null $u/books/1 | tr -d '\r' | sed -n 's/^[Ee][Tt][Aa][Gg]: //p')"
+          test -n "$tag"
+          test "$(status $u/books/1 -H "If-None-Match: $tag")" = 304
+          test "$(status -X PATCH $u/books/1 -H 'Content-Type: application/merge-patch+json' -H "If-Match: $tag" -d '{"price":4500}')" = 200
+          test "$(status -X PATCH $u/books/1 -H 'Content-Type: application/merge-patch+json' -H "If-Match: $tag" -d '{"price":4900}')" = 412
+          test "$(status -X POST $u/books -H 'Content-Type: application/json' -d '{"title":"Iracema","price":"free"}')" = 422
+          test "$(status -X DELETE $u/books/1)" = 204
+          test "$(status $u/books/1)" = 404

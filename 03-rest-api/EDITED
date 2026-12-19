@@ -1,0 +1,4 @@
+README.md
+config/routes.php
+src/Console/OpenApiExportCommand.php
+public/openapi.json
