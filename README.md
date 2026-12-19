@@ -13,6 +13,7 @@ and CI checks on every change that they still match what kcli writes.
 | [02-place-order](02-place-order) | A second flow from `kcli make:flow` with a business rule: a catalog check and a price |
 | [03-rest-api](03-rest-api) | A REST resource from `kcli make:resource`: pages, ETags, 304, merge patch with If-Match and 412, problem details, and its OpenAPI document |
 | [04-auth](04-auth) | The same API with its writes guarded: API keys from kariricode/authenticator and a policy of kariricode/authorization; 401 and 403 as problem details |
+| [05-data](05-data) | The same API on a database with kariricode/orm: a migration, an entity and a store on the ORM session, built by the container |
 
 ```bash
 git clone https://github.com/KaririCode-PHP/examples.git

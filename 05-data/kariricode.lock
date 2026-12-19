@@ -1,0 +1,25 @@
+{
+    "kariricode/orm": {
+        "version": "v7.1.0",
+        "files": {
+            "config/packages/orm.php": "a00b715f2d12e9d5117199f9e955cde33fc979dfde943cf0c4fb53f44d895501"
+        },
+        "directories": [
+            "database/migrations",
+            "var"
+        ],
+        "env": [
+            "DATABASE_URL",
+            "DATABASE_USER",
+            "DATABASE_PASSWORD"
+        ]
+    },
+    "kariricode/rest-api": {
+        "version": "v2.3.0",
+        "files": {
+            "config/packages/rest-api.php": "581d27ec98fb94fd86a367aa28838c0c495b18f2ec6763592a648177879242ae"
+        },
+        "directories": [],
+        "env": []
+    }
+}
