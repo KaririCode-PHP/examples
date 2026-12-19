@@ -27,6 +27,7 @@ After the fixture catches up, ordinary replica reads return the new address. The
 Within the same request, a shared request-local router naturally routes reads after the write to the primary. For a confirmation in a **new** request, default stickiness has no knowledge of the previous write. Pin that confirmation explicitly if the business requires the latest committed address:
 
 ```php
+// illustrative
 $connection->ensureConnectedToPrimary();
 try {
     $confirmation = address($connection);

@@ -1,0 +1,76 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+repo="$(git rev-parse --show-toplevel)"
+cd "$repo"
+kcode="$(realpath "$1")"
+evidence="$(realpath -m "$2")"
+mkdir -p "$evidence"
+readonly expected_devkit=af1dbe384f48608f66f9ab1ede4daa97fa38d9ee409a622127ed3253d8e72e5e
+printf '%s  %s\n' "$expected_devkit" "$kcode" | sha256sum -c -
+git rev-parse HEAD > "$evidence/revision.txt"
+php --version > "$evidence/php.txt"
+composer --version > "$evidence/composer.txt"
+php "$kcode" --no-docker secret:scan --self-test > "$evidence/secret-self-test.txt"
+php "$kcode" --no-docker secret:scan > "$evidence/secret-scan.txt"
+
+# Track the scope by source path, not by the files an installer happened to create.
+git ls-files -z -- 01-first-app 02-place-order 03-rest-api 04-auth 05-data labs field-guide/labs tools/catalog-edit-probe.php |
+  while IFS= read -r -d '' file; do
+    case "$file" in
+      *.php|01-first-app/bin/console|02-place-order/bin/console|03-rest-api/bin/console|04-auth/bin/console|05-data/bin/console)
+        php -l "$file"
+        ;;
+    esac
+  done > "$evidence/php-lint.txt"
+
+status=0
+printf 'package\tmanifest\taudit\tsbom\tspec_check\n' > "$evidence/results.tsv"
+while IFS= read -r lock; do
+  dir="${lock%/composer.lock}"
+  name="${dir//\//_}"
+  out="$evidence/$name"
+  mkdir -p "$out"
+  (
+    cd "$dir"
+    declare -a flags=(--strict --no-check-publish)
+    case "$dir" in
+      field-guide/labs/checkout-recovery/adapters/laravel|field-guide/labs/checkout-recovery/adapters/symfony)
+        # These are frozen comparator fixtures. Only best-practice constraint
+        # warnings are disabled; schema, lock integrity and audit still block.
+        flags+=(--no-check-all)
+        ;;
+    esac
+    v=0 a=0 b=0 s=0
+    composer validate "${flags[@]}" > "$out/validate.txt" 2>&1 || v=$?
+    composer audit --locked --abandoned=fail --format=json > "$out/audit.json" 2> "$out/audit.stderr.txt" || a=$?
+    php "$kcode" --no-docker sbom "$out/sbom.cdx.json" > "$out/sbom.txt" 2>&1 || b=$?
+    if (( b == 0 )); then
+      jq -e '.bomFormat == "CycloneDX" and (.components | type == "array")' "$out/sbom.cdx.json" >/dev/null || b=$?
+    fi
+    # This is a declarations/configuration diagnostic, not an ASVS claim:
+    # keep the exact status visible separately from the executable safety gates.
+    php "$kcode" --no-docker spec:check --json > "$out/spec-check.json" 2> "$out/spec-check.stderr.txt" || s=$?
+    if ! jq -e --argjson s "$s" '.exit_code == $s and (.checks | type == "array")' "$out/spec-check.json" >/dev/null; then
+      echo "Missing or invalid official spec:check report for $dir" >&2
+      exit 1
+    fi
+    printf '%s\t%d\t%d\t%d\t%d\n' "$dir" "$v" "$a" "$b" "$s" >> "$evidence/results.tsv"
+    (( v == 0 && a == 0 && b == 0 ))
+  ) || status=1
+done < <(git ls-files -- 01-first-app 02-place-order 03-rest-api 04-auth 05-data labs field-guide/labs | grep '/composer\.lock$')
+read -r inventoried failed_specs < <(awk -F '\t' 'NR > 1 {count++; if ($5 != 0) failed++} END {print count+0, failed+0}' "$evidence/results.tsv")
+if (( inventoried == 0 )); then
+  echo 'No tracked dependency scopes were audited.' >&2
+  exit 1
+fi
+cat "$evidence/results.tsv"
+if (( failed_specs > 0 )); then
+  printf 'Formal certification BLOCKED: %s of %s official specification checks did not pass.\n' "$failed_specs" "$inventoried" |
+    tee "$evidence/certification.txt"
+else
+  echo 'Formal certification not established by this job: review analyser, security and manual evidence.' |
+    tee "$evidence/certification.txt"
+fi
+# The official declarative result has its own column; an exit 0 here means critical safety only.
+exit "$status"

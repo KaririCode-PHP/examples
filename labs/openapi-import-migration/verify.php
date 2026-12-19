@@ -13,19 +13,44 @@ function verify(mixed $expected, mixed $value, string $message): void
 }
 
 /** @return array{exit:int,stdout:string} */
-function runFixture(string $autoload, string $file): array
+function runFixture(string $autoload, string $file, int $budgetNs = 5_000_000_000): array
 {
-    $process = proc_open([PHP_BINARY, __DIR__ . '/fixtures/render.php', $autoload, $file],
-        [0 => ['file', '/dev/null', 'r'], 1 => ['pipe', 'w'], 2 => ['pipe', 'w']], $pipes);
+    $stdout = tmpfile();
+    if ($stdout === false) {
+        throw new RuntimeException('Could not allocate output for the checked-in fixture.');
+    }
+    $stderr = tmpfile();
+    if ($stderr === false) {
+        fclose($stdout);
+        throw new RuntimeException('Could not allocate diagnostics for the checked-in fixture.');
+    }
+    // These paths are chosen by the verifier; there is no public runner for arbitrary source.
+    $command = [PHP_BINARY, '-r', 'require $argv[1]; echo require $argv[2];', $autoload, $file];
+    $process = proc_open($command, [0 => ['file', '/dev/null', 'r'], 1 => $stdout, 2 => $stderr], $pipes);
     if (!is_resource($process)) {
+        fclose($stdout);
+        fclose($stderr);
         throw new RuntimeException('Could not run the checked-in fixture.');
     }
-    $out = stream_get_contents($pipes[1]);
-    stream_get_contents($pipes[2]);
-    fclose($pipes[1]);
-    fclose($pipes[2]);
+    try {
+        $deadline = hrtime(true) + $budgetNs;
+        do {
+            $state = proc_get_status($process);
+            if (!$state['running']) {
+                rewind($stdout);
 
-    return ['exit' => proc_close($process), 'stdout' => (string) $out];
+                return ['exit' => $state['exitcode'], 'stdout' => (string) stream_get_contents($stdout)];
+            }
+            usleep(10_000);
+        } while (hrtime(true) < $deadline);
+
+        proc_terminate($process, 9);
+        throw new RuntimeException('The checked-in fixture exceeded its execution deadline.');
+    } finally {
+        proc_close($process);
+        fclose($stdout);
+        fclose($stderr);
+    }
 }
 
 $before = __DIR__ . '/fixtures/before.php';
@@ -65,6 +90,13 @@ try {
     $spec = json_decode($new['stdout'], true, flags: JSON_THROW_ON_ERROR);
     verify('Books API', $spec['info']['title'] ?? null, 'The API title must survive');
     verify('3.1.2', $spec['openapi'] ?? null, 'The OpenAPI version must survive');
+    file_put_contents($temp, '<?php while (true) { usleep(10000); }');
+    try {
+        runFixture($newLoader, $temp, budgetNs: 250_000_000);
+        throw new LogicException('A stalled fixture unexpectedly returned.');
+    } catch (RuntimeException $error) {
+        verify('The checked-in fixture exceeded its execution deadline.', $error->getMessage(), 'A stalled child must be stopped');
+    }
     echo json_encode(['edits' => $plan['edits'], 'second_pass_edits' => 0, 'review_reasons' => $held['review'],
         'document_equal' => true, 'document_sha256' => hash('sha256', $new['stdout'])], JSON_THROW_ON_ERROR) . PHP_EOL;
 } finally {

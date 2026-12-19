@@ -23,6 +23,7 @@ The lock pins KaririCode Cache 6.1.0 at `338fcca73df63bebb447889f8f616a480191d07
 ## Where the tag has to be read
 
 ```php
+// illustrative
 $listing = $cache->remember('catalog:sku-17', $readSource, tags: ['catalog:products']);
 ```
 

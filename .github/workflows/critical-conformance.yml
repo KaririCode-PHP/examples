@@ -1,0 +1,47 @@
+name: Critical safety and Spec evidence
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      matrix:
+        php: ['8.4', '8.5']
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@f3e473d116dcccaddc5834248c87452386958240
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: mbstring, intl, pdo_sqlite
+          coverage: none
+          tools: composer:v2
+      - name: Fetch the pinned DevKit
+        run: |
+          curl --fail --silent --show-error --location --retry 2 --max-time 90 \
+            https://github.com/KaririCode-PHP/devkit/releases/download/v1.9.1/kcode.phar -o "$RUNNER_TEMP/kcode.phar"
+      - name: Audit the candidate and collect official evidence
+        run: bash tools/critical-conformance.sh "$RUNNER_TEMP/kcode.phar" "$RUNNER_TEMP/critical-evidence"
+      - name: Upload dependency and specification evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: critical-evidence-php-${{ matrix.php }}
+          path: |
+            ${{ runner.temp }}/critical-evidence/revision.txt
+            ${{ runner.temp }}/critical-evidence/php.txt
+            ${{ runner.temp }}/critical-evidence/composer.txt
+            ${{ runner.temp }}/critical-evidence/results.tsv
+            ${{ runner.temp }}/critical-evidence/certification.txt
+            ${{ runner.temp }}/critical-evidence/*/audit.json
+            ${{ runner.temp }}/critical-evidence/*/sbom.cdx.json
+            ${{ runner.temp }}/critical-evidence/*/spec-check.json
+          retention-days: 14

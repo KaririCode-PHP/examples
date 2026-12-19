@@ -37,6 +37,7 @@ The count includes the initial order query, not fixture setup. Both implementati
 The [KaririCode DataLoader](https://github.com/KaririCode-PHP/graphql/blob/9f94407fccb918427e87a8864dc473f5f47eb71d/docs/adr/ADR-006-deferred-values-and-batching.md) queues the key when the resolver calls `load()`. The GraphQL executor completes the level before fetching the queued keys. The batch function maps rows back by shipment ID, so SQL row order and missing IDs do not rearrange the response.
 
 ```php
+// illustrative
 // Build the context once, before executing the operation.
 $request = new OrderHistoryRequest($history, size: 50, batch: true);
 $response = $executor->execute($operation, context: $request)->toResponse();
