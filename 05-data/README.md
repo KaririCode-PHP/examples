@@ -8,7 +8,9 @@ reads and writes through the ORM session. The resource itself is the one
 
 ## Run
 
-Use KaririCode CLI 5.2.0 or newer. Run these commands from `05-data/`.
+Use KaririCode CLI 5.4.0 or newer. The checked-in lock installs ORM 8.1.2.
+Run these commands from `05-data/`; leave the database options in
+`.env.example` empty to use SQLite.
 
 ```bash
 composer install

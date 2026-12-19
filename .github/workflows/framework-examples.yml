@@ -10,8 +10,8 @@ permissions:
 env:
   # Pre-release validation: replace this commit pin with the published tag and
   # its verified target before marking this pull request ready.
-  KCLI_REF: 0b382dc2073c2e6c2789b955c8131b9534639bbb
-  KCLI_SHA: 0b382dc2073c2e6c2789b955c8131b9534639bbb
+  KCLI_REF: 84f16bc22db6b8dc782015c6c3da5a619ce48cfa
+  KCLI_SHA: 84f16bc22db6b8dc782015c6c3da5a619ce48cfa
   KCLI_VERSION: 5.4.0
 
 jobs:

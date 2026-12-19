@@ -92,6 +92,7 @@ final readonly class BookStore
     /** @param array<string, mixed> $fields */
     private static function title(array $fields): string
     {
+        /** @var mixed $title The store receives fields after HTTP preparation. */
         $title = $fields['title'] ?? null;
 
         return \is_string($title) ? $title : '';
@@ -100,6 +101,7 @@ final readonly class BookStore
     /** @param array<string, mixed> $fields */
     private static function price(array $fields): int
     {
+        /** @var mixed $price The store receives fields after HTTP preparation. */
         $price = $fields['price'] ?? null;
 
         return \is_int($price) ? $price : 0;

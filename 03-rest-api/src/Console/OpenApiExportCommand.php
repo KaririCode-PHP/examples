@@ -60,8 +60,7 @@ final class OpenApiExportCommand implements Command
             return ExitCode::DataError;
         }
 
-        $target = $input->getOption('output', 'public/openapi.json');
-        $target = \is_string($target) && $target !== '' ? $target : 'public/openapi.json';
+        $target = self::outputPath($input->getOption('output', 'public/openapi.json'));
         if ($target === '-') {
             $output->writeln(AnsiFormatter::escape($json));
 
@@ -77,6 +76,11 @@ final class OpenApiExportCommand implements Command
         $output->writeln('<info>  wrote</info>  ' . AnsiFormatter::escape($target));
 
         return ExitCode::Success;
+    }
+
+    private static function outputPath(mixed $option): string
+    {
+        return \is_string($option) && $option !== '' ? $option : 'public/openapi.json';
     }
 
     /** The API as a whole: its title and version, and its servers and security schemes. */

@@ -16,17 +16,27 @@ kcli serve
 In another terminal:
 
 ```bash
-curl -si -X POST http://127.0.0.1:8000/books \
+base=http://127.0.0.1:8000
+headers="$(mktemp)"
+curl -si -D "$headers" -X POST "$base/books" \
   -H 'Content-Type: application/json' -d '{"title": " Dom Casmurro ", "price": 3990}'
-# 201, Location: /books/1, ETag: "QOZYPP7u..."
-# {"title":"Dom Casmurro","price":3990,"_links":{"self":{"href":"/books/1"}}}
+# 201 with Location and ETag; the title is trimmed.
 
-curl -si http://127.0.0.1:8000/books/1 -H 'If-None-Match: "QOZYPP7u..."'
+book="$(tr -d '\r' <"$headers" | awk 'tolower($1) == "location:" {print $2}')"
+curl -sS -D "$headers" -o /dev/null "$base$book"
+etag="$(tr -d '\r' <"$headers" | awk 'tolower($1) == "etag:" {print $2}')"
+rm "$headers"
+
+curl -si "$base$book" -H "If-None-Match: $etag"
 # 304 Not Modified
 
-curl -si -X PATCH http://127.0.0.1:8000/books/1 -H 'If-Match: "QOZYPP7u..."' \
+curl -si -X PATCH "$base$book" -H "If-Match: $etag" \
   -H 'Content-Type: application/merge-patch+json' -d '{"price": 4500}'
-# 200 with a new ETag; the same request again answers 412, REST_4520
+# 200 with a new ETag.
+
+curl -si -X PATCH "$base$book" -H "If-Match: $etag" \
+  -H 'Content-Type: application/merge-patch+json' -d '{"price": 4900}'
+# 412 Precondition Failed: the old ETag no longer matches.
 
 curl -s -X POST http://127.0.0.1:8000/books \
   -H 'Content-Type: application/json' -d '{"title": "Iracema", "price": "free"}'
