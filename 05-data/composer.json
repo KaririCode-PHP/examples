@@ -1,0 +1,45 @@
+{
+    "name": "app/05-data",
+    "description": "A KaririCode application",
+    "type": "project",
+    "license": "proprietary",
+    "require": {
+        "php": "^8.4",
+        "kariricode/console": "^6.1",
+        "kariricode/dependency-injection": "^5.1",
+        "kariricode/dotenv": "^5.1",
+        "kariricode/framework": "^6.3",
+        "kariricode/http": "^6.1",
+        "kariricode/orm": "^7.1",
+        "kariricode/property-inspector": "^4.1",
+        "kariricode/rest-api": "^2.3",
+        "kariricode/router": "^6.0",
+        "kariricode/sanitizer": "^3.2",
+        "kariricode/validator": "^4.2"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^11.5"
+    },
+    "autoload": {
+        "psr-4": {
+            "App\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "App\\Tests\\": "tests/"
+        }
+    },
+    "scripts": {
+        "serve": [
+            "Composer\\Config::disableProcessTimeout",
+            "@php -S 127.0.0.1:8000 -t public"
+        ],
+        "test": "phpunit"
+    },
+    "config": {
+        "sort-packages": true
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true
+}
