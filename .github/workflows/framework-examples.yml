@@ -1,0 +1,65 @@
+name: Framework examples
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+env:
+  # kariricode/cli with kcli new, make:flow, add and remove (KaririCode-PHP/cli#18, #19).
+  # Move to the 5.1.0 tag once it is released.
+  KCLI_REF: c1349a43f61981fe2cd7f131e482c6093bd4b930
+
+jobs:
+  example:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        example: [01-first-app, 02-place-order]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: KaririCode-PHP/cli
+          ref: ${{ env.KCLI_REF }}
+          path: .kcli
+          persist-credentials: false
+      - uses: shivammathur/setup-php@f3e473d116dcccaddc5834248c87452386958240
+        with:
+          php-version: '8.4'
+          extensions: mbstring, intl
+          coverage: none
+          tools: composer:v2
+      - name: Install kcli
+        run: composer install --working-dir=.kcli --no-dev --no-interaction --no-progress --prefer-dist
+      - name: Write the example again with kcli and compare
+        run: |
+          out="$(mktemp -d "$RUNNER_TEMP/regenerate.XXXXXX")"
+          KCLI_BIN="$GITHUB_WORKSPACE/.kcli/bin/kcli" bash "${{ matrix.example }}/regenerate.sh" "$out"
+          bash tools/compare-generated.sh "$out/${{ matrix.example }}" "${{ matrix.example }}"
+      - name: Install the example from its lock
+        run: composer install --working-dir=${{ matrix.example }} --no-interaction --no-progress --prefer-dist
+      - name: Run the DevKit quality gate
+        working-directory: ${{ matrix.example }}
+        run: |
+          kcode="$RUNNER_TEMP/kcode-1.9.1.phar"
+          curl --fail --silent --show-error --location --retry 2 --max-time 90 \
+            https://github.com/KaririCode-PHP/devkit/releases/download/v1.9.1/kcode.phar -o "$kcode"
+          printf '%s  %s\n' 'af1dbe384f48608f66f9ab1ede4daa97fa38d9ee409a622127ed3253d8e72e5e' "$kcode" | sha256sum -c -
+          php "$kcode" --no-docker init
+          php "$kcode" --no-docker quality
+      - name: Run a flow through the console entry
+        working-directory: ${{ matrix.example }}
+        run: php bin/console subscribe maria@example.com Maria | grep --quiet '"email":"maria@example.com"'
+      - name: Answer the health check over HTTP
+        working-directory: ${{ matrix.example }}
+        run: |
+          php -S 127.0.0.1:8000 -t public >"$RUNNER_TEMP/server.log" 2>&1 &
+          for _ in 1 2 3 4 5; do curl --silent --fail http://127.0.0.1:8000/health >/dev/null && break; sleep 1; done
+          test "$(curl --silent http://127.0.0.1:8000/health)" = '{"status":"ok"}'

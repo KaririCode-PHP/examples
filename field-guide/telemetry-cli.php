@@ -72,7 +72,7 @@ try {
         telemetryReply(['ok' => true]);
     }
     require __DIR__ . '/bootstrap.php';
-    require __DIR__ . '/../starter/runtime/BootInventory.php';
+    require __DIR__ . '/../evidence/starter/runtime/BootInventory.php';
 
     $path = $command === 'run' ? realpath($argv[4]) : false;
     if ($command === 'run' && ($path === false || !is_file($path))) {

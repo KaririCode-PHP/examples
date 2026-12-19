@@ -6,6 +6,11 @@ on:
 
 permissions:
   contents: read
+
+# The review records live in evidence/; their commands run from there.
+defaults:
+  run:
+    working-directory: evidence
 jobs:
   guides:
     runs-on: ubuntu-24.04
