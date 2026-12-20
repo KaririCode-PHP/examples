@@ -55,16 +55,23 @@ final class FailClosedHttpTest extends TestCase
     {
         $file = tempnam(sys_get_temp_dir(), 'books-patch-');
         self::assertIsString($file);
+        $auditFile = $file . '.audit';
         try {
             self::assertNotFalse(file_put_contents($file, '{"next":1,"records":[]}'));
             $store = new BookStore($file);
             $original = ['title' => 'Original Book', 'price' => 2500];
+            $other = ['title' => 'Unrelated Book', 'price' => 1500];
+            $otherId = $store->add($other);
             $id = $store->add($original);
             $digest = hash_file('sha256', $file);
             self::assertIsString($digest);
             $readerKey = bin2hex(random_bytes(16));
             $editorKey = bin2hex(random_bytes(16));
-            $kernel = self::catalogKernel($store, $readerKey, $editorKey);
+            $unknownKey = bin2hex(random_bytes(16));
+            $kernel = self::catalogKernel($store, [
+                'reader' => ['key' => $readerKey, 'roles' => ['reader']],
+                'editor' => ['key' => $editorKey, 'roles' => ['editor']],
+            ], $auditFile);
             $path = '/books/' . $id;
             $initial = $kernel->handle(new ServerRequest('GET', $path));
             self::assertSame(200, $initial->getStatusCode());
@@ -74,11 +81,12 @@ final class FailClosedHttpTest extends TestCase
             $headers = ['Content-Type' => 'application/merge-patch+json', 'If-Match' => $tag];
             $patch = '{"title":"Revised Book"}';
 
-            foreach ([401 => $headers, 403 => $headers + ['X-API-Key' => $readerKey]] as $status => $requestHeaders) {
+            foreach ([[401, $headers], [401, $headers + ['X-API-Key' => $unknownKey]], [403, $headers + ['X-API-Key' => $readerKey]]] as [$status, $requestHeaders]) {
                 $denial = $kernel->handle(new ServerRequest('PATCH', $path, $requestHeaders, Stream::fromString($patch)));
                 self::assertSame($status, $denial->getStatusCode());
                 self::assertSame('application/problem+json', $denial->getHeaderLine('Content-Type'));
                 self::assertStringNotContainsString($readerKey, (string) $denial->getBody());
+                self::assertStringNotContainsString($unknownKey, (string) $denial->getBody());
                 self::assertStringNotContainsString('Revised Book', (string) $denial->getBody());
                 self::assertSame($digest, hash_file('sha256', $file));
                 self::assertSame($original, new BookStore($file)->find($id));
@@ -92,23 +100,108 @@ final class FailClosedHttpTest extends TestCase
             ));
             self::assertSame(200, $edited->getStatusCode());
             self::assertSame(['title' => 'Revised Book', 'price' => 2500], new BookStore($file)->find($id));
+            self::assertSame($other, new BookStore($file)->find($otherId));
+            self::assertCatalogAudit($auditFile, [$unknownKey, $readerKey, $editorKey], (string) $id);
+        } finally {
+            unlink($file);
+            if (is_file($auditFile)) {
+                unlink($auditFile);
+            }
+        }
+    }
+
+    #[Test]
+    public function editorsCreateBooksButOnlyAdminsCanDeleteThem(): void
+    {
+        $file = tempnam(sys_get_temp_dir(), 'books-role-');
+        self::assertIsString($file);
+        try {
+            self::assertNotFalse(file_put_contents($file, '{"next":1,"records":[]}'));
+            $store = new BookStore($file);
+            $editor = bin2hex(random_bytes(16));
+            $admin = bin2hex(random_bytes(16));
+            $kernel = self::catalogKernel($store, [
+                'editor' => ['key' => $editor, 'roles' => ['editor']],
+                'admin' => ['key' => $admin, 'roles' => ['editor', 'admin']],
+            ]);
+            $created = $kernel->handle(new ServerRequest(
+                'POST',
+                '/books',
+                ['X-API-Key' => $editor, 'Content-Type' => 'application/json'],
+                Stream::fromString('{"title":"New Book","price":2500}'),
+            ));
+            self::assertSame(201, $created->getStatusCode());
+            $path = $created->getHeaderLine('Location');
+            self::assertSame('/books/1', $path);
+            $denied = $kernel->handle(new ServerRequest('DELETE', $path, ['X-API-Key' => $editor]));
+            self::assertSame(403, $denied->getStatusCode());
+            self::assertSame([1 => ['title' => 'New Book', 'price' => 2500]], new BookStore($file)->all());
+            $deleted = $kernel->handle(new ServerRequest('DELETE', $path, ['X-API-Key' => $admin]));
+            self::assertSame(204, $deleted->getStatusCode());
+            self::assertSame([], new BookStore($file)->all());
         } finally {
             unlink($file);
         }
     }
 
-    private static function catalogKernel(BookStore $store, string $readerKey, string $editorKey): HttpKernel
+    /** @param list<string> $credentials */
+    private static function assertCatalogAudit(string $path, array $credentials, string $bookId): void
+    {
+        $log = file_get_contents($path);
+        self::assertIsString($log);
+        foreach ($credentials as $credential) {
+            self::assertStringNotContainsString($credential, $log);
+        }
+        self::assertStringNotContainsString('Revised Book', $log);
+        $authentication = [];
+        $decisions = [];
+        $authenticatedTraces = [];
+        $authenticatedDecisionTraces = [];
+        foreach (explode("\n", trim($log)) as $line) {
+            /** @var array{level: string, 'trace.id'?: string, context?: array<string, string|bool>} $entry */
+            $entry = json_decode($line, true, flags: JSON_THROW_ON_ERROR);
+            $context = $entry['context'] ?? [];
+            $type = $context['event.type'] ?? '';
+            if (is_string($type) && str_starts_with($type, 'authn.')) {
+                $authentication[] = [$type, $entry['level'], $context['authn.scheme'] ?? null, $context['authn.reason'] ?? null];
+            }
+            if ($type === 'authn.succeeded') {
+                $trace = $entry['trace.id'] ?? '';
+                self::assertNotSame('', $trace);
+                $authenticatedTraces[] = $trace;
+            }
+            if ($type === 'authz.decision') {
+                $decisions[] = [$context['authz.decision'] ?? null, $context['authz.action'] ?? null, $context['authz.resource_type'] ?? null, $context['authz.resource_id'] ?? null];
+                if (($context['actor.anonymous'] ?? null) === false) {
+                    $authenticatedDecisionTraces[] = $entry['trace.id'] ?? null;
+                }
+            }
+        }
+        self::assertSame([
+            ['authn.failed', 'Warning', 'ApiKey', 'InvalidApiKey'],
+            ['authn.succeeded', 'Info', 'ApiKey', null],
+            ['authn.succeeded', 'Info', 'ApiKey', null],
+        ], $authentication);
+        self::assertSame([
+            ['Denied', 'book.update', 'book', $bookId],
+            ['Denied', 'book.update', 'book', $bookId],
+            ['Granted', 'book.update', 'book', $bookId],
+        ], $decisions);
+        self::assertSame($authenticatedTraces, $authenticatedDecisionTraces);
+    }
+
+    /** @param array<string, array{key: string, roles: list<string>}> $keys */
+    private static function catalogKernel(BookStore $store, array $keys, string $auditFile = 'php://memory'): HttpKernel
     {
         $container = new Container();
-        self::provider()->register($container);
-        new AuthServiceProvider([
-            'reader' => ['key' => $readerKey, 'roles' => ['reader']],
-            'editor' => ['key' => $editorKey, 'roles' => ['editor']],
-        ])->register($container);
+        self::provider($auditFile)->register($container);
+        new AuthServiceProvider($keys)->register($container);
         $authn = $container->get(HttpAuthenticationMiddleware::class);
         $authz = $container->get(AuthorizationMiddleware::class);
+        $tracing = $container->get(TracingMiddleware::class);
         self::assertInstanceOf(HttpAuthenticationMiddleware::class, $authn);
         self::assertInstanceOf(AuthorizationMiddleware::class, $authz);
+        self::assertInstanceOf(TracingMiddleware::class, $tracing);
         /** @var mixed $routes */
         $routes = require \dirname(__DIR__, 2) . '/config/routes.php';
         self::assertInstanceOf(RouteRegistry::class, $routes);
@@ -118,10 +211,12 @@ final class FailClosedHttpTest extends TestCase
             router: $routes,
             resolver: static fn(mixed $handler): mixed => match ($handler) {
                 [BookResource::class, 'show'] => $resource->show(...),
+                [BookResource::class, 'add'] => $resource->add(...),
                 [BookResource::class, 'update'] => $resource->update(...),
+                [BookResource::class, 'remove'] => $resource->remove(...),
                 default => $handler,
             },
-        ), [new ProblemDetailsMiddleware(), $authn, $authz]);
+        ), [new ProblemDetailsMiddleware(), $tracing, $authn, $authz]);
     }
 
     #[Test]
@@ -196,11 +291,11 @@ final class FailClosedHttpTest extends TestCase
         self::assertProblemWithoutWrite($response, $writes);
     }
 
-    private static function provider(): ObservabilityServiceProvider
+    private static function provider(string $stream = 'php://memory'): ObservabilityServiceProvider
     {
         return new ObservabilityServiceProvider([
             'service_name' => 'books-fail-closed-assurance',
-            'logging' => ['stream' => 'php://memory'],
+            'logging' => ['stream' => $stream],
         ]);
     }
 
