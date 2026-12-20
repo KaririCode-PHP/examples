@@ -1,15 +1,33 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-repo="$(git rev-parse --show-toplevel)"
-cd "$repo"
-kcode="$(realpath "$1")"
-evidence="$(realpath -m "$2")"
 arfa="${3:---arfa=required}"
-if [[ $# -gt 3 || ( "$arfa" != '--arfa=required' && "$arfa" != '--arfa=optional' ) ]]; then
+if [[ $# -lt 2 || $# -gt 3 || ( "$arfa" != '--arfa=required' && "$arfa" != '--arfa=optional' ) ]]; then
   echo 'Usage: critical-conformance.sh KCODE_PHAR EVIDENCE_DIR [--arfa=required|optional]' >&2
   exit 2
 fi
+
+repo="$(git rev-parse --show-toplevel)"
+cd "$repo"
+revision="$(git rev-parse --verify HEAD)"
+expected_revision="${KCODE_EXPECTED_REVISION-$revision}"
+readonly revision expected_revision
+
+assert_candidate() {
+  if [[ "$expected_revision" != "$(git rev-parse --verify HEAD)" ]]; then
+    echo 'Checkout does not match the expected admission revision.' >&2
+    exit 2
+  fi
+  local changes
+  if ! changes="$(git status --porcelain=v1 --untracked-files=all)" || [[ -n "$changes" ]]; then
+    echo 'Admission requires a clean checkout.' >&2
+    exit 2
+  fi
+}
+
+assert_candidate
+kcode="$(realpath "$1")"
+evidence="$(realpath -m "$2")"
 if [[ "$evidence" == "$repo" || "$evidence" == "$repo/"* ]]; then
   echo 'Evidence must be written outside the candidate checkout.' >&2
   exit 2
@@ -22,7 +40,7 @@ if [[ -n "$existing" ]]; then
 fi
 readonly expected_devkit=af1dbe384f48608f66f9ab1ede4daa97fa38d9ee409a622127ed3253d8e72e5e
 printf '%s  %s\n' "$expected_devkit" "$kcode" | sha256sum -c -
-git rev-parse HEAD > "$evidence/revision.txt"
+printf '%s\n' "$revision" > "$evidence/revision.txt"
 php --version > "$evidence/php.txt"
 composer --version > "$evidence/composer.txt"
 php "$kcode" --no-docker secret:scan --self-test > "$evidence/secret-self-test.txt"
@@ -98,6 +116,7 @@ else
   echo 'Formal certification not established by this job: review analyser, security and manual evidence.' |
     tee "$evidence/certification.txt"
 fi
+assert_candidate
 # Independently evaluate application eligibility. Do not short-circuit collection.
 php tools/conformance-admission.php "$evidence/scopes.txt" "$evidence" "$arfa" || status=1
 exit "$status"

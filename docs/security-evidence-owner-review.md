@@ -105,7 +105,15 @@ Both jobs actually checked out `3a1f6981fc95f1b110a508cf6b2dd2ea5cb35d10`,
 the test merge into base `5eafcfbb93e6a9c13b20b2bf564109280124b9eb`.
 Use the actual checkout SHA in `revision.txt` and the source archive digest for
 the reviewed run. Head, base and test merge must be recorded separately; if
-the candidate changes, collect new evidence. The [GitHub required-check
+the candidate changes, collect new evidence.
+
+The public workflow checks out the event's exact `github.sha` and supplies it
+as `KCODE_EXPECTED_REVISION` to the collector. For an independent assessment,
+supply that variable from the trusted job's reviewed candidate SHA, not from
+a file in the checkout. The collector rejects a mismatched or dirty checkout
+before running and rechecks it before writing the combined decision. This
+guards against mistakes and workspace drift; it is not a substitute for a
+trusted runner or the authorized publisher. The [GitHub required-check
 documentation](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/troubleshooting-required-status-checks)
 describes when the test merge status takes precedence.
 

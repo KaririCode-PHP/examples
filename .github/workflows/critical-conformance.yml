@@ -19,6 +19,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
+          ref: ${{ github.sha }}
       - uses: shivammathur/setup-php@f3e473d116dcccaddc5834248c87452386958240
         with:
           php-version: ${{ matrix.php }}
@@ -30,9 +31,13 @@ jobs:
           curl --fail --silent --show-error --location --retry 2 --max-time 90 \
             https://github.com/KaririCode-PHP/devkit/releases/download/v1.9.1/kcode.phar -o "$RUNNER_TEMP/kcode.phar"
       - name: Check fail-closed admission controls
-        run: php tools/test-conformance-admission.php
+        run: |
+          php tools/test-conformance-admission.php
+          bash tools/test-conformance-checkout.sh
       - name: Audit the candidate and collect official evidence
         id: admission
+        env:
+          KCODE_EXPECTED_REVISION: ${{ github.sha }}
         run: bash tools/critical-conformance.sh "$RUNNER_TEMP/kcode.phar" "$RUNNER_TEMP/critical-evidence" --arfa=optional
       - name: Explain incomplete admission without exposing scanner output
         if: failure() && steps.admission.outcome == 'failure'
