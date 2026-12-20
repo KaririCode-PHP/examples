@@ -14,11 +14,7 @@ Escolha uma estratégia no diagrama e avance até a última etapa. Antes de troc
 | B · Devolver o original | O cliente recebe HTTP 200 e o mesmo recibo, pelo próprio POST. | 3 unidades, 1 recibo, 1 registro |
 | C · Consultar pelo CLI | O cliente recebe HTTP 409. Um operador recupera o recibo pelo terminal. | 3 unidades, 1 recibo, 1 registro |
 
-Se o requisito é **o cliente recuperar o recibo sem ajuda**, escolha B. C pode servir como contingência para o operador que tem acesso local ao banco, não como substituto ao POST. A e C não são algoritmos diferentes de gravação: rejeitam do mesmo jeito no HTTP; o caminho do operador é que muda. Nenhum dos resultados mede latência ou capacidade.
-
-**Mude uma condição:** chegou uma segunda entrega com outro valor e a mesma identidade de pagamento. Você ainda devolveria o recibo? Neste contrato, não: é conflito, e o valor gravado não muda. Não confunda uma mensagem repetida com uma intenção diferente.
-
-[Veja os 15 resultados brutos](https://github.com/KaririCode-PHP/examples/blob/{{examples-revision}}/field-guide/labs/checkout-recovery/results/journal-journey-002/jornada.jsonl). A projeção que diferencia A de B fica no [adaptador de teste em PHP](https://github.com/KaririCode-PHP/examples/blob/{{examples-revision}}/field-guide/labs/checkout-recovery/tests/JourneyHttp.php). O código de aplicação e a transação são os mesmos nas três alternativas.
+[Veja os 15 resultados brutos](https://github.com/KaririCode-PHP/examples/blob/{{examples-revision}}/field-guide/labs/checkout-recovery/results/journal-journey-002/jornada.jsonl). Antes de trocar de estratégia, preveja qual delas deixa o cliente concluir sem ajuda.
 
 ## Execute e veja o recibo voltar
 
@@ -64,6 +60,22 @@ A suíte usa um banco descartável e processos próprios. **No caso P02**, ela m
 
 O KaririCode inicializa a aplicação, resolve o handler e roteia o HTTP. [O caso de uso](https://github.com/KaririCode-PHP/examples/blob/{{examples-revision}}/field-guide/labs/checkout-recovery/src/Checkout.php) decide com base no pagamento estável, não no identificador da entrega. A loja, o provedor e o tipo de operação vêm da fixture no servidor; o dinheiro é representado em centavos. Pedido, estoque, recibo e outbox entram na mesma transação. O HTTP só confirma depois do commit.
 
+O [adaptador de teste em PHP](https://github.com/KaririCode-PHP/examples/blob/{{examples-revision}}/field-guide/labs/checkout-recovery/tests/JourneyHttp.php) guarda o único código que muda entre as estratégias. A e C transformam o 200 da repetição em 409 `already_confirmed`; B devolve o recibo original:
+
+```php
+return $status === 200 && $this->variant !== 'B'
+    ? [409, ['error' => 'already_confirmed']]
+    : [$status, $body];
+```
+
+O código de aplicação e a transação são os mesmos nas três alternativas.
+
 Em produção, ainda faltam autenticar o provedor, verificar o vínculo entre pagamento e loja, tratar a publicação da outbox e homologar no ambiente real. A consulta deste laboratório tem uma guarda contra escrita na conexão SQLite, não isolamento de arquivo ou uma política de acesso do operador.
 
-[Veja a animação do checkout](checkout.md) para visualizar a perda da resposta. A animação ilustra a ideia; quem comprova este caso são os testes. [Abra o protocolo e os dados da comparação](https://github.com/KaririCode-PHP/examples/tree/{{examples-revision}}/field-guide/labs/checkout-recovery/results): KaririCode, Laravel e Symfony recuperaram o recibo com a mesma lógica de negócio. O ensaio sequencial local **não mede capacidade de produção**.
+[Veja a animação do checkout](checkout.md) para visualizar a perda da resposta. A animação ilustra a ideia; quem comprova este caso são os testes. [Abra o protocolo e os dados da comparação](https://github.com/KaririCode-PHP/examples/tree/{{examples-revision}}/field-guide/labs/checkout-recovery/results): KaririCode, Laravel e Symfony recuperaram o recibo com a mesma lógica de negócio.
+
+## Decida quem recupera o recibo
+
+As três estratégias terminaram com o mesmo estado gravado: três unidades, um recibo e um registro de saída. Só mudou o caminho do cliente até o recibo. Se o requisito é **o cliente recuperar o recibo sem ajuda**, escolha B. C pode servir como contingência para o operador que tem acesso local ao banco, não como substituto ao POST. A e C não são algoritmos diferentes de gravação: rejeitam do mesmo jeito no HTTP; o caminho do operador é que muda. Nenhum dos resultados mede latência, e o ensaio sequencial local **não mede capacidade de produção**.
+
+**Mude uma condição:** chegou uma segunda entrega com outro valor e a mesma identidade de pagamento. Você ainda devolveria o recibo? Faça sua previsão e [confira o conflito](checkout-conflict.md).

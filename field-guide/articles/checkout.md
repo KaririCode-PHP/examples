@@ -95,10 +95,10 @@ e os recibos usam a mesma transação SQLite. Uma adquirente externa exigiria
 identidade de pagamento no provedor, reconciliação e recuperação de
 respostas incertas. Um rollback local não desfaz uma cobrança remota.
 
-[Próxima leitura · Quando o sensor pula uma leitura](telemetry.md)
-
 ## Decida antes de repetir a compra
 
-A alternativa mais direta é tratar cada chamada como uma nova compra. Não a implementamos como controle neste ensaio; ela não oferece a garantia exigida para repetir uma operação cujo resultado se perdeu. O caminho testado compara as mesmas informações de compra e devolve o recibo já gravado. A [suíte](../tests/run.php) prova a repetição mesmo com outro preço no catálogo, o conflito com quantidade diferente e o rollback se a gravação falhar. A animação com broker é didática.
+A alternativa mais direta é tratar cada chamada como uma nova compra. Não a implementamos como controle neste ensaio; ela não oferece a garantia exigida para repetir uma operação cujo resultado se perdeu. O caminho testado compara as mesmas informações de compra e devolve o recibo já gravado. Se uma nova tentativa pode seguir uma resposta perdida, compare comprador, chave e itens e devolva o recibo gravado em vez de cobrar de novo. A [suíte](../tests/run.php) prova a repetição mesmo com outro preço no catálogo, o conflito com quantidade diferente e o rollback se a gravação falhar. A animação com broker é didática.
 
 Agora imagine que uma segunda compra intencional tem exatamente os mesmos produtos. Como o comprador indica que quer comprar de novo, em vez de repetir a primeira? Use uma nova identidade de operação; coincidência de itens não basta.
+
+[Próxima leitura · Quando o sensor pula uma leitura](telemetry.md)

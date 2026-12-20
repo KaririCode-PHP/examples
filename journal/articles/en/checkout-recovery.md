@@ -14,11 +14,7 @@ Choose a strategy in the diagram and advance to its last step. Before switching,
 | B · Return the original | The client gets HTTP 200 and the same receipt from the POST. | 3 units, 1 receipt, 1 row |
 | C · Look up through the CLI | The client gets HTTP 409. An operator recovers the receipt in the terminal. | 3 units, 1 receipt, 1 row |
 
-If the requirement is **for the client to recover the receipt without help**, choose B. C can serve as a fallback for an operator with local database access, not as a substitute for the POST. A and C use the same write and HTTP rejection; only the operator workflow differs. None of these results measures latency or capacity.
-
-**Change one condition:** the second delivery changes the amount but keeps the payment identity. Would you still replay the receipt? Not under this contract: the request conflicts, and the saved amount stays unchanged. A repeated message is not necessarily a repeat of the same intent.
-
-[Inspect all 15 raw results](https://github.com/KaririCode-PHP/examples/blob/{{examples-revision}}/field-guide/labs/checkout-recovery/results/journal-journey-002/jornada.jsonl). The response mapping that distinguishes A from B lives in the [PHP test adapter](https://github.com/KaririCode-PHP/examples/blob/{{examples-revision}}/field-guide/labs/checkout-recovery/tests/JourneyHttp.php). Application code and the transaction are shared across all three alternatives.
+[Inspect all 15 raw results](https://github.com/KaririCode-PHP/examples/blob/{{examples-revision}}/field-guide/labs/checkout-recovery/results/journal-journey-002/jornada.jsonl). Before you switch strategies, predict which one lets the client finish without help.
 
 ## Run it and get the same receipt back
 
@@ -64,6 +60,22 @@ The suite creates its own workers and disposable database. **In P02**, a barrier
 
 KaririCode boots the application, resolves the handler, and routes the HTTP request. [The use case](https://github.com/KaririCode-PHP/examples/blob/{{examples-revision}}/field-guide/labs/checkout-recovery/src/Checkout.php) makes its decision using a stable payment ID, not the delivery ID. Merchant, provider, and operation type come from the server fixture, and the amount is an integer in cents. The order, stock, receipt, and outbox commit in one transaction. HTTP acknowledges only after that commit.
 
+The [PHP test adapter](https://github.com/KaririCode-PHP/examples/blob/{{examples-revision}}/field-guide/labs/checkout-recovery/tests/JourneyHttp.php) holds the only code that differs between the strategies. A and C turn the replayed 200 into 409 `already_confirmed`; B passes the original receipt through:
+
+```php
+return $status === 200 && $this->variant !== 'B'
+    ? [409, ['error' => 'already_confirmed']]
+    : [$status, $body];
+```
+
+Application code and the transaction are shared across all three alternatives.
+
 Production still requires provider authentication, verification that the payment belongs to the merchant, outbox publication, and validation in the real environment. The operator lookup blocks writes on its SQLite connection; it is not file-level isolation or an operator access policy.
 
-[Play the checkout animation](checkout.md) to visualize the lost response. The animation illustrates the idea; the tests provide the evidence for this case. [Read the protocol and raw results](https://github.com/KaririCode-PHP/examples/tree/{{examples-revision}}/field-guide/labs/checkout-recovery/results): KaririCode, Laravel, and Symfony all recovered the receipt with the same business logic. The local sequential trial **does not measure production capacity**.
+[Play the checkout animation](checkout.md) to visualize the lost response. The animation illustrates the idea; the tests provide the evidence for this case. [Read the protocol and raw results](https://github.com/KaririCode-PHP/examples/tree/{{examples-revision}}/field-guide/labs/checkout-recovery/results): KaririCode, Laravel, and Symfony all recovered the receipt with the same business logic.
+
+## Decide who recovers the receipt
+
+The three strategies ended with the same durable state: three units, one receipt and one outbox row. Only the client's path to the receipt changed. If the requirement is **for the client to recover the receipt without help**, choose B. C can serve as a fallback for an operator with local database access, not as a substitute for the POST. A and C use the same write and HTTP rejection; only the operator workflow differs. None of these results measures latency, and the local sequential trial **does not measure production capacity**.
+
+**Change one condition:** the second delivery changes the amount but keeps the payment identity. Would you still replay the receipt? Predict it, then [check the conflict](checkout-conflict.md).
