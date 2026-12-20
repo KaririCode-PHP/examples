@@ -1,0 +1,306 @@
+{
+  "key": "catalog-cache-invalidation",
+  "version": 1,
+  "meta": {
+    "en": {
+      "category": "Retail operations",
+      "tag": "Cache invalidation",
+      "title": "A withdrawn product came back from the cache",
+      "deck": "A read that began before the withdrawal can fill the cache after it. Compare deleting the key with tagging the read and see which lookup still sells it.",
+      "scope": "The PHP fixture orders the reads in one process over ArrayAdapter. Network caches, parallel workers and backend costs are not modeled.",
+      "prompt": "The operator withdraws SKU 17 while a storefront read is still in flight. After that read fills the cache, what will the next lookup return?"
+    },
+    "pt-BR": {
+      "category": "Operações de varejo",
+      "tag": "Invalidação de cache",
+      "title": "O produto saiu do catálogo e voltou pelo cache",
+      "deck": "Uma leitura anterior à retirada pode preencher o cache depois dela. Compare apagar a chave com marcar a leitura e veja qual consulta ainda vende o item.",
+      "scope": "A fixture em PHP ordena as leituras num único processo com ArrayAdapter. Cache em rede, workers paralelos e custo de backend ficam fora.",
+      "prompt": "O operador retira o SKU 17 enquanto uma leitura da loja ainda está em andamento. Depois que essa leitura preencher o cache, o que a próxima consulta devolve?"
+    }
+  },
+  "nodes": {
+    "shop": {
+      "type": "client",
+      "en": [
+        "Storefront",
+        "Reads SKU 17",
+        "Asks the cache for the listing."
+      ],
+      "pt-BR": [
+        "Loja",
+        "Lê o SKU 17",
+        "Pede o anúncio ao cache."
+      ]
+    },
+    "cache": {
+      "type": "server",
+      "en": [
+        "Product cache",
+        "KaririCode Cache · TagAwareCache",
+        "Fills missing entries from the catalog."
+      ],
+      "pt-BR": [
+        "Cache de produtos",
+        "KaririCode Cache · TagAwareCache",
+        "Preenche entradas ausentes a partir do catálogo."
+      ]
+    },
+    "catalog": {
+      "type": "database",
+      "en": [
+        "Catalog",
+        "Authoritative listing",
+        "Knows whether SKU 17 is still for sale."
+      ],
+      "pt-BR": [
+        "Catálogo",
+        "Anúncio de referência",
+        "Sabe se o SKU 17 ainda está à venda."
+      ]
+    },
+    "operator": {
+      "type": "client",
+      "en": [
+        "Operator",
+        "Back office",
+        "Withdraws SKU 17 while a fill is running."
+      ],
+      "pt-BR": [
+        "Operador",
+        "Retaguarda",
+        "Retira o SKU 17 com um preenchimento em andamento."
+      ]
+    }
+  },
+  "events": {
+    "lookup": {
+      "from": "shop",
+      "to": "cache",
+      "kind": "request",
+      "en": [
+        "Look up SKU 17",
+        "miss",
+        "The first reader finds no entry and starts a fill."
+      ],
+      "pt-BR": [
+        "Consulta o SKU 17",
+        "ausente",
+        "O primeiro leitor não encontra a entrada e inicia um preenchimento."
+      ]
+    },
+    "read": {
+      "from": "cache",
+      "to": "catalog",
+      "kind": "request",
+      "en": [
+        "Read the listing",
+        "available",
+        "The fill reads the catalog before the withdrawal."
+      ],
+      "pt-BR": [
+        "Lê o anúncio",
+        "disponível",
+        "O preenchimento lê o catálogo antes da retirada."
+      ]
+    },
+    "withdraw": {
+      "from": "operator",
+      "to": "catalog",
+      "kind": "request",
+      "en": [
+        "Withdraw SKU 17",
+        "withdrawn",
+        "The catalog changes while the fill is still running."
+      ],
+      "pt-BR": [
+        "Retira o SKU 17",
+        "retirado",
+        "O catálogo muda com o preenchimento ainda em andamento."
+      ]
+    },
+    "drop-key": {
+      "from": "catalog",
+      "to": "cache",
+      "kind": "request",
+      "en": [
+        "Delete the key",
+        "deleted",
+        "The key is gone, but the old fill has not stored its value yet."
+      ],
+      "pt-BR": [
+        "Apaga a chave",
+        "apagada",
+        "A chave some, mas o preenchimento antigo ainda não gravou."
+      ]
+    },
+    "drop-tag": {
+      "from": "catalog",
+      "to": "cache",
+      "kind": "request",
+      "en": [
+        "Invalidate the tag",
+        "new generation",
+        "Entries stored under the old generation are rejected on read."
+      ],
+      "pt-BR": [
+        "Invalida a tag",
+        "nova geração",
+        "Entradas da geração antiga são recusadas na leitura."
+      ]
+    },
+    "late-fill": {
+      "from": "catalog",
+      "to": "cache",
+      "kind": "return",
+      "en": [
+        "Late fill",
+        "available",
+        "The old read stores its snapshot after the change."
+      ],
+      "pt-BR": [
+        "Preenchimento tardio",
+        "disponível",
+        "A leitura antiga grava sua cópia depois da mudança."
+      ]
+    },
+    "late-tag": {
+      "from": "catalog",
+      "to": "cache",
+      "kind": "return",
+      "en": [
+        "Fill, then tag",
+        "current generation",
+        "setTagged() attaches the new generation to an old value."
+      ],
+      "pt-BR": [
+        "Grava e marca",
+        "geração atual",
+        "setTagged() associa a geração nova a um valor antigo."
+      ]
+    },
+    "late-old": {
+      "from": "catalog",
+      "to": "cache",
+      "kind": "return",
+      "en": [
+        "Late fill",
+        "old generation",
+        "remember() captured the generation before the read."
+      ],
+      "pt-BR": [
+        "Preenchimento tardio",
+        "geração antiga",
+        "remember() capturou a geração antes da leitura."
+      ]
+    },
+    "next": {
+      "from": "shop",
+      "to": "cache",
+      "kind": "request",
+      "en": [
+        "Next lookup",
+        "GET",
+        "Another reader asks for SKU 17."
+      ],
+      "pt-BR": [
+        "Próxima consulta",
+        "GET",
+        "Outro leitor pede o SKU 17."
+      ]
+    },
+    "stale-hit": {
+      "from": "cache",
+      "to": "shop",
+      "kind": "return",
+      "en": [
+        "Cached listing",
+        "available",
+        "A later reader sees a withdrawn product as available."
+      ],
+      "pt-BR": [
+        "Anúncio em cache",
+        "disponível",
+        "Um leitor posterior vê como disponível um produto retirado."
+      ]
+    },
+    "miss": {
+      "from": "cache",
+      "to": "shop",
+      "kind": "return",
+      "en": [
+        "Old entry rejected",
+        "miss",
+        "The old generation is refused, so the reader reloads."
+      ],
+      "pt-BR": [
+        "Entrada antiga recusada",
+        "ausente",
+        "A geração antiga é recusada e o leitor recarrega."
+      ]
+    },
+    "reload": {
+      "from": "cache",
+      "to": "catalog",
+      "kind": "request",
+      "en": [
+        "Reload SKU 17",
+        "withdrawn",
+        "The new fill reads the withdrawn listing."
+      ],
+      "pt-BR": [
+        "Recarrega o SKU 17",
+        "retirado",
+        "O novo preenchimento lê o anúncio retirado."
+      ]
+    }
+  },
+  "scenarios": [
+    {
+      "name": {
+        "en": "Delete the key",
+        "pt-BR": "Apagar a chave"
+      },
+      "steps": [
+        "lookup",
+        "read",
+        "withdraw",
+        "drop-key",
+        "late-fill",
+        "next",
+        "stale-hit"
+      ]
+    },
+    {
+      "name": {
+        "en": "Tag after the read",
+        "pt-BR": "Marcar depois da leitura"
+      },
+      "steps": [
+        "lookup",
+        "read",
+        "withdraw",
+        "drop-tag",
+        "late-tag",
+        "next",
+        "stale-hit"
+      ]
+    },
+    {
+      "name": {
+        "en": "Tag around the read",
+        "pt-BR": "Marcar em volta da leitura"
+      },
+      "steps": [
+        "lookup",
+        "read",
+        "withdraw",
+        "drop-tag",
+        "late-old",
+        "next",
+        "miss",
+        "reload"
+      ]
+    }
+  ]
+}
