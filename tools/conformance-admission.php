@@ -142,25 +142,31 @@ function securityStatus(?int $exit): string
     };
 }
 
-/**
- * @return array{blockers: list<string>, arfa_declaration: string}
- */
-function assessApplication(array $report, bool $optional): array
+/** @return array<string, array<string, mixed>> */
+function officialChecks(array $rows): array
 {
     $checks = [];
-    foreach ($report['checks'] as $check) {
+    foreach ($rows as $check) {
         $name = $check['check'] ?? null;
         $status = $check['status'] ?? null;
-        if (!is_string($name) || isset($checks[$name]) || !in_array($status, ['passed', 'warning', 'failed', 'incomplete'], true)) {
+        if (!is_array($check) || !is_string($name) || $name === '' || isset($checks[$name])
+            || !in_array($status, ['passed', 'warning', 'failed', 'incomplete'], true)) {
             throw new RuntimeException('Invalid or duplicate official check.');
         }
-
         $checks[$name] = $check;
     }
 
+    return $checks;
+}
+
+/**
+ * @return array{blockers: list<string>, arfa_declaration: string}
+ */
+function assessApplication(array $checks, int $exit, bool $optional): array
+{
     $arfa = $checks[ARFA_CHECK] ?? [];
     $undeclared = ($arfa['status'] ?? null) === 'failed' && ($arfa['message'] ?? null) === ARFA_UNDECLARED;
-    $waiveMissing = $optional && $undeclared && $report['exit_code'] === 1;
+    $waiveMissing = $optional && $undeclared && $exit === 1;
     $failures = [];
     foreach ([...CONFIGURATION_CHECKS, ASVS_CHECK, ARFA_CHECK] as $required) {
         if ($required === ARFA_CHECK && $waiveMissing) {
@@ -177,7 +183,7 @@ function assessApplication(array $report, bool $optional): array
             $otherOfficialFailure = true;
         }
     }
-    if ($otherOfficialFailure || ($report['exit_code'] !== 0 && !$waiveMissing)) {
+    if ($otherOfficialFailure || ($exit !== 0 && !$waiveMissing)) {
         $failures[] = 'official-spec-verdict';
     }
 
@@ -189,6 +195,16 @@ function assessApplication(array $report, bool $optional): array
             default => 'blocked',
         },
     ];
+}
+
+/** Non-application configuration failures are diagnostics; a missing verdict is not. */
+function scopeDiagnosticComplete(array $checks, int $exit): bool
+{
+    $statuses = array_column($checks, 'status');
+
+    return in_array($exit, [0, 1], true)
+        && !in_array('incomplete', $statuses, true)
+        && (($exit === 1) === in_array('failed', $statuses, true));
 }
 
 try {
@@ -227,9 +243,13 @@ try {
         }
 
         $application = $scope['kind'] === 'application';
-        $verdict = $application ? assessApplication($report, $optional) : ['blockers' => [], 'arfa_declaration' => 'not-an-application'];
+        $checks = officialChecks($report['checks']);
+        $verdict = $application ? assessApplication($checks, $result['spec'], $optional) : ['blockers' => [], 'arfa_declaration' => 'not-an-application'];
         $declarationFailures = $verdict['blockers'];
         $failures = $declarationFailures;
+        if (!$application && !scopeDiagnosticComplete($checks, $result['spec'])) {
+            $failures[] = 'scope-spec-diagnostic-incomplete';
+        }
         foreach (['manifest', 'audit', 'sbom'] as $control) {
             if ($result[$control] !== 0) {
                 $failures[] = 'supply-chain-' . $control;

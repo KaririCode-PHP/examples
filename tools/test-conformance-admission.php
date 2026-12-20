@@ -101,6 +101,37 @@ try {
     expectExit($root, $dir, 1, 'laboratory dependency audit remains mandatory');
     $results['labs/address-read-after-write'][2] = 0;
 
+    $labPath = 'labs/address-read-after-write';
+    $labFile = $dir . '/labs_address-read-after-write/spec-check.json';
+    $lab = json_decode((string) file_get_contents($labFile), true, flags: JSON_THROW_ON_ERROR);
+    foreach ([0, 1, 2] as $exit) {
+        $incompleteLab = $lab;
+        $incompleteLab['exit_code'] = $exit;
+        if ($exit === 1) {
+            $incompleteLab['checks'][0]['status'] = 'incomplete';
+        }
+        writeFixture($labFile, $incompleteLab);
+        $results[$labPath][4] = $exit;
+        $writeResults();
+        expectExit($root, $dir, 1, 'a non-application diagnostic must be complete and consistent (exit ' . $exit . ')');
+        $summary = json_decode((string) file_get_contents($dir . '/scope-admission.json'), true, flags: JSON_THROW_ON_ERROR);
+        $scopes = array_column($summary['scopes'], null, 'path');
+        if ($summary['critical_gate'] !== 'blocked'
+            || $summary['application_admission'] !== 'passed-local-checks-only'
+            || $scopes[$labPath]['blockers'] !== ['scope-spec-diagnostic-incomplete']
+            || $scopes[$labPath]['official_exit'] !== $exit) {
+            throw new RuntimeException('The incomplete diagnostic was not isolated to its own scope.');
+        }
+    }
+    $duplicates = $lab;
+    $duplicates['checks'][] = $duplicates['checks'][0];
+    writeFixture($labFile, $duplicates);
+    $results[$labPath][4] = $lab['exit_code'];
+    $writeResults();
+    expectExit($root, $dir, 2, 'a non-application diagnostic rejects duplicate official checks');
+    writeFixture($labFile, $lab);
+    $writeResults();
+
     $results['01-first-app'][5] = 'not-an-application';
     $writeResults();
     expectExit($root, $dir, 2, 'a generated application cannot be omitted from security');
