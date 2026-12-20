@@ -16,7 +16,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 697ceb169159d1ed8e5d86956a0312cb6f8e4ee6
+          ref: 4fa44a30d186627e01252702348d29d47b6c48e1
           path: candidate
           persist-credentials: false
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -54,9 +54,10 @@ jobs:
           set -euo pipefail
           shared="$RUNNER_TEMP/auth-native"
           export PATH="$shared/bin:$PATH"
-          test "$(git -C candidate rev-parse HEAD)" = 697ceb169159d1ed8e5d86956a0312cb6f8e4ee6
+          test "$(git -C candidate rev-parse HEAD)" = 4fa44a30d186627e01252702348d29d47b6c48e1
+          printf 'Candidate revision: %s\n' "$(git -C candidate rev-parse HEAD)"
           gate=0
-          for app in 01-first-app 02-place-order 03-rest-api 04-auth 05-data; do
+          for app in 04-auth 01-first-app 02-place-order 03-rest-api 05-data; do
             printf 'Application: %s\n' "$app"
             t="$shared/$app"
             mkdir -m 700 "$t" "$t/inputs" "$t/evidence"
@@ -111,7 +112,7 @@ jobs:
                 printf 'No provider report was written.\n'
                 exit 2
               fi
-              jq -e '.context.revision == "697ceb169159d1ed8e5d86956a0312cb6f8e4ee6" and .context.dirty == false' "$report" >/dev/null || exit 2
+              jq -e '.context.revision == "4fa44a30d186627e01252702348d29d47b6c48e1" and .context.dirty == false' "$report" >/dev/null || exit 2
               jq -r '.reports[] | [.provider, .status, (.findings | length)] | @tsv' "$report"
               python3.12 - "$report" <<'PY' || exit 2
           import hashlib, json, pathlib, re, sys
