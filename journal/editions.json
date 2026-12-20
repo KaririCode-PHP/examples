@@ -179,5 +179,17 @@
       "workspace",
       "catalog-stale-price"
     ]
+  },
+  {
+    "key": "refund-minor-unit-allocation",
+    "episodeId": "refund-minor-unit-allocation",
+    "featured": false,
+    "interactive": true,
+    "lab": false,
+    "difficulty": "introductory",
+    "related": [
+      "refund-trace-propagation",
+      "settlement-reconciliation"
+    ]
   }
 ]
