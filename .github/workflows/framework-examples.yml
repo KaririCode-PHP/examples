@@ -146,13 +146,22 @@ jobs:
           u=http://127.0.0.1:8000
           status() { curl --silent --output /dev/null --write-out '%{http_code}' "$@"; }
           json='Content-Type: application/json'
-          book='{"title":"Iracema","price":2500}'
+          book='{"title":"audit-private-fixture","price":2500}'
           test "$(status $u/books)" = 200
           test "$(status -X POST $u/books -H "$json" -d "$book")" = 401
-          test "$(status -X POST $u/books -H "$json" -H 'X-API-Key: wrong' -d "$book")" = 401
+          test "$(status -X POST $u/books -H "$json" -H 'X-API-Key: invalid-audit-fixture-key' -d "$book")" = 401
           test "$(status -X POST $u/books -H "$json" -H 'X-API-Key: editor-demo-key' -d "$book")" = 201
           test "$(status -X DELETE $u/books/1 -H 'X-API-Key: editor-demo-key')" = 403
           test "$(status -X DELETE $u/books/1 -H 'X-API-Key: admin-demo-key')" = 204
+          php ../tools/assurance/auth-audit.php "$RUNNER_TEMP/server.log"
+          negative_log="$RUNNER_TEMP/auth-audit-negative.log"
+          cp "$RUNNER_TEMP/server.log" "$negative_log"
+          printf '%s\n' 'invalid-audit-fixture-key' >> "$negative_log"
+          code=0
+          php ../tools/assurance/auth-audit.php "$negative_log" > "$RUNNER_TEMP/auth-audit-negative.txt" 2>&1 || code=$?
+          test "$code" = 2
+          grep -Fx 'A credential or request field was copied into the server log.' "$RUNNER_TEMP/auth-audit-negative.txt"
+          rm -f -- "$negative_log"
       - name: Keep the books in the database
         if: matrix.example == '05-data'
         working-directory: 05-data

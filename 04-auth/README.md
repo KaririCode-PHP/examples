@@ -39,13 +39,21 @@ error="invalid_token"`.
 
 ## How it works
 
-`config/packages/auth.php` reads the two keys from `.env` and adds two
+`config/packages/auth.php` reads the two keys from `.env` and adds tracing and the two security
 middleware to the HTTP pipeline. `HttpAuthenticationMiddleware`, in its
 optional mode, turns `X-API-Key` into an identity with roles and lets a
 request without a key through as anonymous. `AuthorizationMiddleware` asks
 `BookPolicy` about POST, PATCH and DELETE of `/books` and lets every other
 request through. A denial becomes problem details: 401 for an anonymous
 caller, 403 for a known one.
+
+The Observability provider writes structured security events to the server
+log. A presented key creates an authentication success or failure event;
+the authorizer records the write decision using its existing logging bridge.
+The two events carry the same trace and span IDs for a request that reaches
+both. The configured API keys, request bodies and authentication diagnostics
+are not audit fields. Public reads without a key are not login attempts;
+an anonymous write is still recorded as a denial.
 
 ## How it was built
 
@@ -55,6 +63,7 @@ cd 04-auth
 kcli add rest-api
 kcli add authenticator
 kcli add authorization
+composer require "kariricode/observability:^6.1.0"
 kcli make:resource Book --fields=title:string,price:int
 ```
 
@@ -63,8 +72,9 @@ Then these changes by hand, listed in [EDITED](EDITED):
 | File | Change |
 |---|---|
 | `config/routes.php` | the five lines that `kcli make:resource` printed |
-| `config/packages/auth.php` | new: the keys and the two middleware |
-| `src/Auth/AuthServiceProvider.php` | new: builds the two middleware |
+| `config/packages/auth.php` | new: the keys, Observability provider and middleware order |
+| `src/Auth/AuthServiceProvider.php` | new: wires tracing, authentication and authorization |
+| `src/Auth/AuditedAuthenticator.php` | new: audits the package decision without logging credential input |
 | `src/Auth/BookPolicy.php`, `tests/Auth/BookPolicyTest.php` | new: who may do what, and its test |
 | `.env.example` | the two demo keys |
 

@@ -14,4 +14,5 @@ cd 04-auth
 kcli add rest-api
 kcli add authenticator
 kcli add authorization
+composer require "kariricode/observability:^6.1.0" --no-update --no-interaction
 kcli make:resource Book --fields=title:string,price:int

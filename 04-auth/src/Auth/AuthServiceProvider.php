@@ -19,6 +19,9 @@ use KaririCode\Contract\DI\BindableContainer;
 use KaririCode\Contract\DI\ServiceProvider;
 use KaririCode\Contract\Security\Identity;
 use KaririCode\Http\Core\Factory\HttpFactory;
+use KaririCode\Observability\Contract\Logger;
+use KaririCode\Observability\Contract\Tracer;
+use KaririCode\Observability\Core\Middleware\TracingMiddleware;
 use Psr\Http\Message\ServerRequestInterface;
 
 /**
@@ -38,32 +41,51 @@ final readonly class AuthServiceProvider implements ServiceProvider
     #[\Override]
     public function register(BindableContainer $container): void
     {
-        $container->instance(HttpAuthenticationMiddleware::class, new HttpAuthenticationMiddleware(
-            authenticator: new AuthenticationPipeline(
-                extractor: new HttpCredentialExtractor(),
-                validator: ApiKeyValidator::fromPlaintext($this->keys),
-                identityProvider: new ClaimsIdentityProvider(),
+        $container->bind(TracingMiddleware::class, static function () use ($container): TracingMiddleware {
+            $tracer = $container->get(Tracer::class);
+            if (!$tracer instanceof Tracer) {
+                throw new \LogicException('The Observability provider must bind a tracer.');
+            }
+
+            return new TracingMiddleware($tracer);
+        }, singleton: true);
+
+        $container->bind(HttpAuthenticationMiddleware::class, fn(): HttpAuthenticationMiddleware => new HttpAuthenticationMiddleware(
+            authenticator: new AuditedAuthenticator(
+                inner: new AuthenticationPipeline(
+                    extractor: new HttpCredentialExtractor(),
+                    validator: ApiKeyValidator::fromPlaintext($this->keys),
+                    identityProvider: new ClaimsIdentityProvider(),
+                ),
+                logger: self::logger($container->get(Logger::class)),
             ),
             responseFactory: new HttpFactory(),
             optional: true,
             realm: 'books',
-        ));
-        $container->instance(AuthorizationMiddleware::class, new AuthorizationMiddleware(
-            authorizer: new LayeredAuthorizer(
-                policies: new PolicyRegistry()->withTypePolicy('book', new BookPolicy()),
-                audit: new LoggingBridge(
-                    info: static function (): void {},
-                    warning: static function (string $message): void {
-                        error_log($message);
-                    },
+        ), singleton: true);
+
+        $container->bind(AuthorizationMiddleware::class, static function () use ($container): AuthorizationMiddleware {
+            $logger = self::logger($container->get(Logger::class));
+
+            return new AuthorizationMiddleware(
+                authorizer: new LayeredAuthorizer(
+                    policies: new PolicyRegistry()->withTypePolicy('book', new BookPolicy()),
+                    audit: new LoggingBridge(info: $logger->info(...), warning: $logger->warning(...)),
                 ),
-            ),
-            context: self::context(...),
-        ));
+                context: self::context(...),
+            );
+        }, singleton: true);
     }
 
     #[\Override]
     public function boot(): void {}
+
+    private static function logger(mixed $service): Logger
+    {
+        return $service instanceof Logger
+            ? $service
+            : throw new \LogicException('The Observability provider must bind a logger.');
+    }
 
     /** What the request asks to do with a book, or null for the requests that need no decision. */
     private static function context(ServerRequestInterface $request, Identity $identity): ?AuthorizationContext

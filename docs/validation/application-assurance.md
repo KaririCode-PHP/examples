@@ -186,6 +186,19 @@ not automatically exempt from an application's assessment.
 | 04 Auth | Credential boundary and action-level authorization | `BookPolicyTest` checks role decisions. CI verifies anonymous and invalid-key rejection, denial of an editor's deletion, and permitted admin deletion with synthetic keys. | Production key issuance, rotation, storage, transport and full identity control review. |
 | 05 Data | Persistent state and conditional writes | `BookResourceTest` verifies input rejection and stale-version refusal. CI checks that migration preview does not create tables, exercises the SQLite CRUD path, and verifies rollback. | Production DB privileges, isolation and error/log handling. |
 
+### 04 Auth: security-event evidence
+
+The actual example now writes structured authentication and authorization
+events through KaririCode Observability, not through the test-only observer.
+[The HTTP log verifier](../../tools/assurance/auth-audit.php) checks an
+invalid key, an anonymous write denial, an editor permitted to add a
+book but denied deletion, and an admin allowed to delete it. It checks
+same-request trace/span linkage and absence of the fixture credentials and
+body marker in the server log. This is evidence for the example's API-key
+flow against ASVS 5.0.0 16.3.1 and 16.3.2, not an application-wide verdict.
+Deployment controls for protected log storage/transport, real credential
+issuance and rotation still require separate evidence.
+
 This is a test-to-risk crosswalk, not a list of ASVS controls that have
 passed in full. [OWASP ASVS 5.0.0](https://github.com/OWASP/ASVS/releases/tag/v5.0.0)
 requires review of applicable requirements against the actual deployment

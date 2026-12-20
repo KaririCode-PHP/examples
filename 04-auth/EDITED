@@ -3,5 +3,6 @@ README.md
 config/routes.php
 config/packages/auth.php
 src/Auth/AuthServiceProvider.php
+src/Auth/AuditedAuthenticator.php
 src/Auth/BookPolicy.php
 tests/Auth/BookPolicyTest.php
