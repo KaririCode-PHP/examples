@@ -87,3 +87,52 @@ trusted assessment out of band; do not copy the owner files into the PR
 or inject them into the public workflow. For a single-app assessment, use
 the direct `composer security` run described above.
 
+## 4. Match the GitHub check to the evaluated tree
+
+The [admission run for PR #85](https://github.com/KaririCode-PHP/examples/actions/runs/50616675776)
+was associated with PR head `63f6f72ca3a72a03e450aac5e2a9656a55481d30`.
+Both jobs actually checked out `3a1f6981fc95f1b110a508cf6b2dd2ea5cb35d10`,
+the test merge into base `5eafcfbb93e6a9c13b20b2bf564109280124b9eb`.
+Use the actual checkout SHA in `revision.txt` and the source archive digest for
+the reviewed run. Head, base and test merge must be recorded separately; if
+the candidate changes, collect new evidence. The [GitHub required-check
+documentation](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/troubleshooting-required-status-checks)
+describes when the test merge status takes precedence.
+
+An owner or repository administrator must identify the authorized isolated
+runner and the approved publishing identity, and verify the effective branch
+protection, including inherited rules. A successful private run alone does
+not satisfy the existing public workflow. If an existing trusted publisher is
+available, confirm the intended check name, GitHub App source and commit with
+the administrator before it publishes a result. It must validate the source
+identity and complete, approved provider and applicability evidence before
+publishing. Keep publishing credentials out of the job that installs or runs
+the candidate. Do not make the public workflow privileged or replace failing
+checks with manual success. Until an approved path exists, preserve the denial.
+
+## 5. Initial ASVS review queue
+
+The rows below are review leads, not a completed applicability map or
+approval. Start with ASVS 5.0.0 Level 1 as a planning target only; the owner
+must confirm the target and deployment boundary separately for each app.
+The behavior evidence is from the [Framework examples run](https://github.com/KaririCode-PHP/examples/actions/runs/50616675817)
+on the test merge above. Validate all other requirements against the
+[official ASVS 5.0.0 catalog](https://github.com/OWASP/ASVS/releases/tag/v5.0.0),
+with an identified reviewer and evidence for each applicable control.
+
+| App and boundary | ASVS 5.0.0 | Applicable because | Observed and still open |
+| --- | --- | --- | --- |
+| `01-first-app`: HTTP error responses | 16.5.1 | External callers receive responses from the exception boundary. | Local generic-response fail-closed checks provide partial evidence; verify production diagnostics and every public entry point. |
+| `02-place-order`: HTTP and console order inputs | 2.2.1 | SKU and quantity arrive from outside the use case. | The workflow checks transport parity and HTTP 422 for an unknown SKU. Review the complete accepted ranges and validation of all inbound shapes. |
+| `03-rest-api`: catalog mutations | 8.2.1 | This example exposes operations that add, edit or delete data. | The workflow proves stale-write handling, not function authorization. Decide the deployment trust boundary; ETags alone do not authorize mutations. |
+| `04-auth`: catalog permissions | 8.2.1 | Public reads and restricted writes have different policies. | See the [route worksheet](04-auth-asvs-evidence-worksheet.md) for the observed denials and real persistence checks. Review other requirements and deployment controls separately. |
+| `05-data`: API writes and database lifecycle | 8.2.1 | Mutations and migration controls operate on persistent data. | The workflow exercises storage, preview, and rollback. Verify which principals may write or run migrations in the target deployment; local lifecycle checks are not access-control evidence. |
+
+The tested manifests, dependency audits and SBOMs passed for all 18 scopes
+on both PHP minors. The five generated apps have the required root quality
+configuration but lack ARFA and ASVS declarations; ARFA is optional in the
+educational admission comparator, not in the official `spec:check` verdict.
+The other 13 scopes also lack component quality declarations or root configs.
+Their behavioral runs are distinct evidence; no ASVS applicability decision
+or KaririCode certification is inferred for a lab, comparator, or fixture.
+

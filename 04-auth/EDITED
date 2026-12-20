@@ -7,3 +7,5 @@ src/Auth/AuditedAuthenticator.php
 src/Auth/BookPolicy.php
 tests/Auth/BookPolicyTest.php
 tests/Auth/FailClosedHttpTest.php
+tests/Flow/SubscribeFlowTest.php
+tests/Resource/BookResourceTest.php
