@@ -1,0 +1,4 @@
+{"policy":"delete_key","old_request":"available","next_get":"available","after_refresh":"withdrawn","source_reads":2}
+{"policy":"tag_at_write_time","old_request":"available","next_get":"available","after_refresh":"withdrawn","source_reads":2}
+{"policy":"tag_before_read","old_request":"available","next_get":"miss","after_refresh":"withdrawn","source_reads":2}
+{"policy":"tag_with_intervening_refresh","old_request":"available","next_get":"miss","after_refresh":"withdrawn","source_reads":3}
