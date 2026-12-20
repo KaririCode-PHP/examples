@@ -32,10 +32,10 @@ Replace Ana’s identifier with `leo`. Leo has BRL 1. No attempt should consume 
 
 Only successful purchases leave receipts. A declined purchase can succeed after a top-up. The wallet, stock and receipts share a SQLite transaction. An external payment provider needs its own payment identity and reconciliation for uncertain outcomes. A local rollback cannot reverse a remote charge.
 
-[Next · A missing sensor reading](telemetry.md)
-
 ## Decide before retrying the purchase
 
-The simplest design would treat every call as a new purchase. That design is not a tested control in this lab; it offers no guarantee for retrying an operation whose response was lost. The tested design matches the purchase details and returns the saved receipt. The [suite](../tests/run.php) verifies replay after a catalog price change, a conflict after a quantity change, and rollback when writing the receipt fails. The broker animation is illustrative.
+The simplest design would treat every call as a new purchase. That design is not a tested control in this lab; it offers no guarantee for retrying an operation whose response was lost. The tested design matches the purchase details and returns the saved receipt. If a retry can follow a lost response, match the buyer, the purchase key and the items, then return the saved receipt instead of charging again. The [suite](../tests/run.php) verifies replay after a catalog price change, a conflict after a quantity change, and rollback when writing the receipt fails. The broker animation is illustrative.
 
 Suppose the buyer intentionally makes a second purchase with exactly the same items. How do they distinguish it from a retry? Use a different operation identity; matching items are not enough.
+
+[Next · A missing sensor reading](telemetry.md)
