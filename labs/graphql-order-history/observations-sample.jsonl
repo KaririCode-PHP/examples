@@ -1,0 +1,4 @@
+{"orders":1,"individual_selects":2,"batched_selects":2,"distinct_shipment_keys":1,"nullable_shipments":0}
+{"orders":10,"individual_selects":11,"batched_selects":2,"distinct_shipment_keys":8,"nullable_shipments":1}
+{"orders":50,"individual_selects":51,"batched_selects":2,"distinct_shipment_keys":8,"nullable_shipments":5}
+{"bounded_batch_sizes":[3,3,2],"bounded_selects":4,"no_shipment_selects":1,"next_request_sees_updated_tracking":true}

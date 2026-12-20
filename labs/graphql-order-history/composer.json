@@ -1,0 +1,18 @@
+{
+    "name": "kariricode/example-graphql-order-history",
+    "description": "A bounded GraphQL order history with batched optional shipments.",
+    "type": "project",
+    "license": "MIT",
+    "require": {
+        "php": "^8.4",
+        "ext-pdo_sqlite": "*",
+        "kariricode/graphql": "~6.0.1"
+    },
+    "scripts": {
+        "test": "@php verify.php"
+    },
+    "config": {
+        "allow-plugins": false,
+        "sort-packages": true
+    }
+}
