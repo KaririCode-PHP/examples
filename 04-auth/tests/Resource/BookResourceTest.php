@@ -56,6 +56,103 @@ final class BookResourceTest extends TestCase
     }
 
     #[Test]
+    public function cacheRevalidationAndConditionalRemovalPreserveOtherBooks(): void
+    {
+        $store = new BookStore($this->file);
+        $first = $store->add(['title' => 'Caminhos', 'price' => 3200]);
+        $other = ['title' => 'Memórias', 'price' => 4500];
+        $second = $store->add($other);
+        $resource = BookResource::create($store);
+        $path = '/books/' . $first;
+        $shown = $resource->show(self::request('GET', $path, headers: ['Accept' => 'application/json'])->withAttribute('id', $first));
+        $tag = $shown->getHeaderLine('ETag');
+        self::assertNotSame('', $tag);
+        $cached = $resource->show(self::request('GET', $path, headers: ['Accept' => 'application/json', 'If-None-Match' => $tag])->withAttribute('id', $first));
+        self::assertSame(304, $cached->getStatusCode());
+        self::assertSame('', (string) $cached->getBody());
+        $removed = $resource->remove(self::request('DELETE', $path, headers: ['Accept' => 'application/json', 'If-Match' => $tag])->withAttribute('id', $first));
+        self::assertSame(204, $removed->getStatusCode());
+        self::assertSame('', (string) $removed->getBody());
+        self::assertSame([$second => $other], new BookStore($this->file)->all());
+        self::assertSame($second + 1, new BookStore($this->file)->add(['title' => 'Next', 'price' => 100]));
+    }
+
+    #[Test]
+    public function aCorruptCatalogIsNeverOverwrittenByAnAdd(): void
+    {
+        $corrupt = '{"next":3,"records":';
+        self::assertNotFalse(file_put_contents($this->file, $corrupt));
+        $resource = BookResource::create(new BookStore($this->file));
+
+        try {
+            $resource->add(self::request('POST', '/books', ['title' => 'Book', 'price' => 100]));
+            self::fail('The unreadable catalog must not be replaced with a new one.');
+        } catch (\JsonException) {
+            self::assertSame($corrupt, file_get_contents($this->file));
+        }
+    }
+
+    #[Test]
+    public function onlyWellFormedRecordsAreReturnedFromAnExistingCatalog(): void
+    {
+        $valid = ['title' => 'Valid Book', 'price' => 2500];
+        self::assertNotFalse(file_put_contents($this->file, json_encode([
+            'next' => 8,
+            'records' => ['notes' => ['title' => 'Metadata'], 2 => 'not a record', 7 => $valid],
+        ], JSON_THROW_ON_ERROR)));
+
+        $store = new BookStore($this->file);
+        self::assertSame([7 => $valid], $store->all());
+        self::assertSame($valid, $store->find(7));
+        self::assertNull($store->find(2));
+        self::assertSame(8, $store->add(['title' => 'Next Book', 'price' => 3000]));
+    }
+
+    #[Test]
+    public function aNewCatalogCanCreateItsDirectoryAndBeReopened(): void
+    {
+        $directory = $this->file . '.data';
+        $file = $directory . '/catalog.json';
+        $book = ['title' => 'Memórias', 'price' => 2500];
+
+        try {
+            self::assertSame(1, new BookStore($file)->add($book));
+            self::assertFileExists($file);
+            self::assertSame($book, new BookStore($file)->find(1));
+        } finally {
+            if (is_file($file)) {
+                unlink($file);
+            }
+            if (is_dir($directory)) {
+                rmdir($directory);
+            }
+        }
+    }
+
+    #[Test]
+    public function theJsonApiRepresentationIdentifiesTheBookAndLinksToIt(): void
+    {
+        $store = new BookStore($this->file);
+        $fields = ['title' => 'Memórias', 'price' => 2500];
+        $key = $store->add($fields);
+        $response = BookResource::create($store)->show(self::request(
+            'GET',
+            '/books/' . $key,
+            headers: ['Accept' => 'application/vnd.api+json'],
+        )->withAttribute('id', $key));
+
+        self::assertSame('application/vnd.api+json', $response->getHeaderLine('Content-Type'));
+        /** @var array{data: array<string, mixed>} $document */
+        $document = json_decode((string) $response->getBody(), true, flags: JSON_THROW_ON_ERROR);
+        self::assertSame([
+            'type' => 'books',
+            'id' => (string) $key,
+            'attributes' => $fields,
+            'links' => ['self' => '/books/' . $key],
+        ], $document['data']);
+    }
+
+    #[Test]
     public function answersAnInvalidRecordWith422(): void
     {
         $response = BookResource::create(new BookStore($this->file))->add(self::request('POST', '/books', ['title' => [], 'price' => []]));
@@ -133,6 +230,18 @@ final class BookResourceTest extends TestCase
     }
 
     #[Test]
+    public function aMissingOrMalformedRouteIdentifierDoesNotSelectTheFirstBook(): void
+    {
+        $store = new BookStore($this->file);
+        self::assertSame(1, $store->add(['title' => 'Book', 'price' => 100]));
+        $resource = BookResource::create($store);
+        $request = self::request('GET', '/books/unknown');
+
+        self::assertSame(404, $resource->show($request)->getStatusCode());
+        self::assertSame(404, $resource->show($request->withAttribute('id', 'unknown'))->getStatusCode());
+    }
+
+    #[Test]
     public function theCatalogUsesItsDefaultPageAndCapsClientPageSize(): void
     {
         $records = [];
@@ -142,7 +251,13 @@ final class BookResourceTest extends TestCase
         self::assertNotFalse(file_put_contents($this->file, json_encode(['next' => 102, 'records' => $records], JSON_THROW_ON_ERROR)));
         $resource = BookResource::create(new BookStore($this->file));
         $request = self::request('GET', '/books', headers: ['Accept' => 'application/hal+json']);
-        foreach ([[[], 20, 'Book 1', 'Book 20'], [['size' => 1, 'number' => 2], 1, 'Book 2', 'Book 2'], [['size' => 1000], 100, 'Book 1', 'Book 100']] as [$page, $count, $first, $last]) {
+        $pages = [
+            [[], 20, 'Book 1', 'Book 20'],
+            [['size' => 1, 'number' => 2], 1, 'Book 2', 'Book 2'],
+            [['size' => 0, 'number' => -1], 20, 'Book 1', 'Book 20'],
+            [['size' => 1000], 100, 'Book 1', 'Book 100'],
+        ];
+        foreach ($pages as [$page, $count, $first, $last]) {
             $response = $resource->list($request->withQueryParams(['page' => $page]));
             self::assertSame(200, $response->getStatusCode());
             /** @var array{_embedded: array{books: list<array{title: string}>}} $body */
