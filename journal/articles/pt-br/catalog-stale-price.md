@@ -2,7 +2,9 @@
 
 Ana e Bruno abrem o mesmo livro a R$ 39,90. Às 10h05 Ana muda para R$ 45,00. Bruno não viu a alteração e envia R$ 49,00 da tela original. A pergunta de negócio não é “qual número devemos salvar?”. É **“qual preço o editor viu antes de tomar a decisão?”**
 
-Antes de avançar no diagrama, preveja a resposta para Bruno e o preço que um GET separado vai ler. Depois compare:
+## A última gravação vence ou vale o que o editor viu?
+
+Antes de avançar no diagrama, preveja a resposta para Bruno e o preço que um GET separado vai ler. Salvar sem condição parece inofensivo, porque o último editor sempre consegue gravar. Depois compare:
 
 | Política | Ana salva R$ 45,00 | Bruno envia R$ 49,00 da tela antiga | Próximo GET |
 | --- | --- | --- | --- |
@@ -37,11 +39,11 @@ Use um shell POSIX, PHP 8.4+, Composer 2, curl e tar. Deixe a porta local 8000 l
 )
 ```
 
-Leia `stale_status` e `price_after_stale`, não apenas `final_price`. O script também verifica se o OpenAPI exportado documenta o cabeçalho opcional `If-Match` e as respostas observadas.
+Leia `stale_status` e `price_after_stale`, não apenas `final_price`. O script também verifica se o OpenAPI exportado documenta o cabeçalho opcional `If-Match` e as respostas observadas. Veja o [script PHP](https://github.com/KaririCode-PHP/examples/blob/d46b012aa5f1ce645d9fb0a4da1f9baf431ec66f/tools/catalog-edit-probe.php), o [OpenAPI exportado](https://github.com/KaririCode-PHP/examples/blob/d46b012aa5f1ce645d9fb0a4da1f9baf431ec66f/03-rest-api/public/openapi.json) e a [execução no CI](https://github.com/KaririCode-PHP/examples/actions/runs/50544480643/job/155959458979).
 
 ## Onde o KaririCode entra
 
-No [handler PATCH real](https://github.com/KaririCode-PHP/examples/blob/d46b012aa5f1ce645d9fb0a4da1f9baf431ec66f/03-rest-api/src/Resource/Book/BookResource.php), o RestApi compara a precondição com a representação atual. Só então o `PatchBody` e o fluxo do Framework interpretam e validam os novos valores. Quem grava os valores aceitos é a aplicação.
+O RestApi compara a precondição com a representação atual. Só então o `PatchBody` e o fluxo do Framework interpretam e validam os novos valores. Quem grava os valores aceitos é a aplicação. Estas são as duas linhas do [handler PATCH real](https://github.com/KaririCode-PHP/examples/blob/d46b012aa5f1ce645d9fb0a4da1f9baf431ec66f/03-rest-api/src/Resource/Book/BookResource.php):
 
 ```php
 $this->preconditions->assert($request, $this->tag($request, $id, $current));
@@ -50,8 +52,8 @@ $result = $this->flow->run($this->patch->apply($request, $current));
 
 Os atributos OpenAPI desse método anunciam a opção e o `412`; não aplicam a regra. Use a mesma representação no cabeçalho `Accept` do GET e do PATCH: o ETag é calculado a partir da representação da resposta.
 
-## Mude a regra
+## Decida quando uma edição pode sobrescrever
 
-Se toda edição de catálogo tiver que considerar o preço atual, em que ponto você recusaria uma gravação sem `If-Match`? O exemplo permite essa gravação; exigir o cabeçalho é outra política de negócio. Se duas gravações realmente se sobrepuserem, checar o ETag e gravar um arquivo em passos separados não dá garantia atômica. Em produção, faça a comparação de versão na própria escrita do banco (por exemplo, uma atualização com a versão esperada no predicado) e trate o caso de nenhuma linha alterada. Essa alternativa **não foi medida aqui**.
+O script observou os dois caminhos: a edição incondicional sobrescreveu o preço de Ana, e o ETag antigo recebeu 412 e manteve R$ 45,00. Se editores podem agir sobre uma tela desatualizada, envie o ETag que eles leram e rejeite a divergência com 412. O exemplo é sequencial, sem alegação de desempenho ou de testes com escritas simultâneas. Checar o ETag e gravar um arquivo em passos separados não dá garantia atômica: se duas gravações realmente se sobrepuserem, faça a comparação de versão na própria escrita do banco (por exemplo, uma atualização com a versão esperada no predicado) e trate o caso de nenhuma linha alterada. Essa alternativa **não foi medida aqui**.
 
-[Script PHP](https://github.com/KaririCode-PHP/examples/blob/d46b012aa5f1ce645d9fb0a4da1f9baf431ec66f/tools/catalog-edit-probe.php) · [OpenAPI exportado](https://github.com/KaririCode-PHP/examples/blob/d46b012aa5f1ce645d9fb0a4da1f9baf431ec66f/03-rest-api/public/openapi.json) · [Execução no CI](https://github.com/KaririCode-PHP/examples/actions/runs/50544480643/job/155959458979). O exemplo é sequencial, sem alegação de desempenho ou de testes com escritas simultâneas.
+**Mude a regra:** se toda edição de catálogo tiver que considerar o preço atual, em que ponto você recusaria uma gravação sem `If-Match`? O exemplo permite essa gravação; exigir o cabeçalho é outra política de negócio.
