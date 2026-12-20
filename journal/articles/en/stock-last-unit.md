@@ -39,7 +39,7 @@ Look for `wait_observed=1`, followed by `second=out_of_stock` in one run and `se
 The [reservation service](https://github.com/KaririCode-PHP/examples/blob/db0f0431a8b4d5af0d26604e52e042be1da5bda6/labs/orm-stock-reservation/src/ReserveStock.php) uses a KaririCode ORM session and a PostgreSQL row lock. Inside the transaction, it looks up the request key before checking the available stock:
 
 ```php
-// ReserveStock::reserve(), inside the ORM transaction
+$this->connection->fetchOne('SELECT id FROM stock WHERE id = :id FOR UPDATE', ['id' => 1]);
 $previous = $session->getRepository(Reservation::class)->find($requestId);
 if ($previous instanceof Reservation) {
     return $previous->quantity === $quantity ? 'replayed' : 'conflict';

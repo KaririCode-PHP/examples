@@ -12,6 +12,8 @@ use KaririCode\Hateoas\Core\Pagination\Page;
 use KaririCode\Hateoas\Core\Resource\Resource;
 use KaririCode\Hateoas\Core\Resource\ResourceCollection;
 use KaririCode\Http\Core\Problem\ProblemDetails;
+use KaririCode\OpenApi\Attribute as OA;
+use KaririCode\OpenApi\Enum\ParameterLocation;
 use KaririCode\RestApi\Core\JsonBody;
 use KaririCode\RestApi\Core\PatchBody;
 use KaririCode\RestApi\Core\Preconditions;
@@ -99,6 +101,15 @@ final readonly class BookResource
     }
 
     /** PATCH /books/{id}: a JSON merge patch or a JSON Patch; 404, 412 or 422 when refused. */
+    #[OA\Parameter(
+        'If-Match',
+        ParameterLocation::Header,
+        description: 'Send the ETag from GET using the same representation. If omitted, the update is unconditional.',
+    )]
+    #[OA\Response(200, 'Book updated.')]
+    #[OA\Response(404, 'Book not found.')]
+    #[OA\Response(412, 'The supplied ETag no longer matches. The book is unchanged. Read the current book before retrying.')]
+    #[OA\Response(422, 'The proposed book fields failed validation.')]
     public function update(ServerRequestInterface $request): ResponseInterface
     {
         $id = self::id($request);

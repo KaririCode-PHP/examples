@@ -84,6 +84,9 @@ jobs:
           test "$(status -X POST $u/books -H 'Content-Type: application/json' -d '{"title":"Iracema","price":"free"}')" = 422
           test "$(status -X DELETE $u/books/1)" = 204
           test "$(status $u/books/1)" = 404
+      - name: Compare stale catalog edits and audit the published operation
+        if: matrix.example == '03-rest-api'
+        run: php tools/catalog-edit-probe.php
       - name: Guard the writes of /books with API keys
         if: matrix.example == '04-auth'
         working-directory: 04-auth

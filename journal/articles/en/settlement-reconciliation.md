@@ -36,7 +36,7 @@ The first report has five unique entries and one repeat. The total counted once 
 
 ## The CSV reader and the transaction have different jobs
 
-KaririCode DataFlow 8.1.0 `CsvSource` reads a temporary copy. The application binds the batch to the file's digest and saves entry decisions and the source cursor in the same SQLite transaction. This is the relevant part of [the actual transaction](https://github.com/KaririCode-PHP/examples/blob/e4376546a7af4b9f7edd2152283f5bdd49948391/field-guide/labs/settlement-reconciliation//src/Reconcile.php):
+KaririCode DataFlow 8.1.0 `CsvSource` reads a temporary copy. The application binds the batch to the file's digest and saves entry decisions and the source cursor in the same SQLite transaction. This is the relevant part of [the actual transaction](https://github.com/KaririCode-PHP/examples/blob/e4376546a7af4b9f7edd2152283f5bdd49948391/field-guide/labs/settlement-reconciliation/src/Reconcile.php):
 
 ```php
 $start = $this->checkpoint($id, $report);
@@ -51,7 +51,7 @@ if ($end > $start) {
 $this->db->exec('COMMIT');
 ```
 
-The [negative control](https://github.com/KaririCode-PHP/examples/blob/e4376546a7af4b9f7edd2152283f5bdd49948391/field-guide/labs/settlement-reconciliation//evidence/negative-control.log) separates those writes and leaves durable rows ahead of the cursor. The verifier detects it. Compare the two observed interruptions in the [raw results](https://github.com/KaririCode-PHP/examples/blob/e4376546a7af4b9f7edd2152283f5bdd49948391/field-guide/labs/settlement-reconciliation//evidence/results.jsonl) and read the [frozen test contract](https://github.com/KaririCode-PHP/examples/blob/e4376546a7af4b9f7edd2152283f5bdd49948391/field-guide/labs/settlement-reconciliation//contract.json).
+The [negative control](https://github.com/KaririCode-PHP/examples/blob/e4376546a7af4b9f7edd2152283f5bdd49948391/field-guide/labs/settlement-reconciliation/evidence/negative-control.log) separates those writes and leaves durable rows ahead of the cursor. The verifier detects it. Compare the two observed interruptions in the [raw results](https://github.com/KaririCode-PHP/examples/blob/e4376546a7af4b9f7edd2152283f5bdd49948391/field-guide/labs/settlement-reconciliation/evidence/results.jsonl) and read the [frozen test contract](https://github.com/KaririCode-PHP/examples/blob/e4376546a7af4b9f7edd2152283f5bdd49948391/field-guide/labs/settlement-reconciliation/contract.json).
 
 **Change one condition:** the provider corrects an amount under an existing entry ID. Is that just a resend? No. The fixture rejects different file bytes under the same batch label and rolls back the current chunk if an existing entry comes with different values. Earlier commits survive. Designing a correction policy that preserves the original evidence is a separate problem.
 

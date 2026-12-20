@@ -39,7 +39,7 @@ Procure `wait_observed=1`, seguido de `second=out_of_stock` numa execução e `s
 O [serviço de reserva](https://github.com/KaririCode-PHP/examples/blob/db0f0431a8b4d5af0d26604e52e042be1da5bda6/labs/orm-stock-reservation/src/ReserveStock.php) usa uma sessão do KaririCode ORM e um bloqueio de linha do PostgreSQL. Dentro da transação, ele procura a chave do pedido antes de conferir o saldo:
 
 ```php
-// ReserveStock::reserve(), dentro da transação ORM
+$this->connection->fetchOne('SELECT id FROM stock WHERE id = :id FOR UPDATE', ['id' => 1]);
 $previous = $session->getRepository(Reservation::class)->find($requestId);
 if ($previous instanceof Reservation) {
     return $previous->quantity === $quantity ? 'replayed' : 'conflict';

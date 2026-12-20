@@ -7,6 +7,8 @@ import { resolve } from 'node:path'
 import { chromium } from 'playwright'
 import { editions, validateEditions } from './stories.mjs'
 import { english } from './english.mjs'
+import { verifyExcerpts } from './excerpts.mjs'
+import { readdir } from 'node:fs/promises'
 
 const allEditions = editions()
 assert.equal(new Set(allEditions.map(e => e.episodeId)).size, allEditions.length,
@@ -55,6 +57,24 @@ for (const key of labs) {
     const rendered = await readFile(`dist/${locale === 'en' ? '' : 'pt-br/'}${file}`, 'utf8')
     assert.equal((rendered.match(/<h1[\s>]/g) ?? []).length, 1, `${locale}: ${key}`)
   }
+}
+
+// KC-JRN-SPEC-001: PHP shown in an article is part of the linked source, the same in both languages.
+for (const file of await readdir('articles/en')) {
+  const en = await readFile('articles/en/' + file, 'utf8')
+  const phpBlocks = md => [...md.matchAll(/^```php\n[\s\S]*?^```$/gm)].map(([block]) => block)
+  verifyExcerpts(en, '..', 'en/' + file)
+  const pt = await readFile('articles/pt-br/' + file, 'utf8').catch(() => null)
+  if (pt !== null) {
+    verifyExcerpts(pt, '..', 'pt-br/' + file)
+    assert.deepEqual(phpBlocks(pt), phpBlocks(en), file + ': PHP excerpts must match in EN and PT-BR')
+  }
+}
+for (const key of ['checkout-confirmation', 'checkout-conflict', 'checkout-recovery']) {
+  const md = await readFile(`articles/en/${key}.md`, 'utf8')
+  assert.ok(verifyExcerpts(md, '..', key) > 0, key + ': shows the PHP that changes the behavior')
+  assert.throws(() => verifyExcerpts(md.replace(/^(```php\n.*)$/m, '$1 '), '..', key), /verbatim/,
+    key + ': an edited excerpt must be rejected')
 }
 
 const recoverySnippets = []

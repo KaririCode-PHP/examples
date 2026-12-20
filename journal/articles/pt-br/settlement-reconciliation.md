@@ -36,7 +36,7 @@ O primeiro relatório tem cinco entradas distintas e uma repetida. Contadas uma 
 
 ## O leitor entende o CSV; o banco decide o que ficou
 
-O `CsvSource` do KaririCode DataFlow 8.1.0 lê uma cópia temporária. A aplicação vincula o lote ao hash do arquivo e grava as decisões e o cursor na mesma transação SQLite. Veja o trecho da [transação real](https://github.com/KaririCode-PHP/examples/blob/e4376546a7af4b9f7edd2152283f5bdd49948391/field-guide/labs/settlement-reconciliation//src/Reconcile.php):
+O `CsvSource` do KaririCode DataFlow 8.1.0 lê uma cópia temporária. A aplicação vincula o lote ao hash do arquivo e grava as decisões e o cursor na mesma transação SQLite. Veja o trecho da [transação real](https://github.com/KaririCode-PHP/examples/blob/e4376546a7af4b9f7edd2152283f5bdd49948391/field-guide/labs/settlement-reconciliation/src/Reconcile.php):
 
 ```php
 $start = $this->checkpoint($id, $report);
@@ -51,7 +51,7 @@ if ($end > $start) {
 $this->db->exec('COMMIT');
 ```
 
-No [controle negativo](https://github.com/KaririCode-PHP/examples/blob/e4376546a7af4b9f7edd2152283f5bdd49948391/field-guide/labs/settlement-reconciliation//evidence/negative-control.log), separar essas escritas deixou registros gravados à frente do cursor. O teste detectou o problema. Compare as duas interrupções nos [resultados brutos](https://github.com/KaririCode-PHP/examples/blob/e4376546a7af4b9f7edd2152283f5bdd49948391/field-guide/labs/settlement-reconciliation//evidence/results.jsonl) e confira o [contrato congelado](https://github.com/KaririCode-PHP/examples/blob/e4376546a7af4b9f7edd2152283f5bdd49948391/field-guide/labs/settlement-reconciliation//contract.json).
+No [controle negativo](https://github.com/KaririCode-PHP/examples/blob/e4376546a7af4b9f7edd2152283f5bdd49948391/field-guide/labs/settlement-reconciliation/evidence/negative-control.log), separar essas escritas deixou registros gravados à frente do cursor. O teste detectou o problema. Compare as duas interrupções nos [resultados brutos](https://github.com/KaririCode-PHP/examples/blob/e4376546a7af4b9f7edd2152283f5bdd49948391/field-guide/labs/settlement-reconciliation/evidence/results.jsonl) e confira o [contrato congelado](https://github.com/KaririCode-PHP/examples/blob/e4376546a7af4b9f7edd2152283f5bdd49948391/field-guide/labs/settlement-reconciliation/contract.json).
 
 **Mude uma condição:** o provedor corrige um valor, mas mantém a identidade da entrada. Isso é só um reenvio? Não. O laboratório rejeita bytes diferentes sob o mesmo lote e desfaz o bloco atual se uma identidade conhecida vier com outros valores. Os commits anteriores ficam. Como registrar uma correção sem apagar a evidência original é outra decisão.
 

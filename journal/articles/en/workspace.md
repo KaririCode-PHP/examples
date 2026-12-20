@@ -32,10 +32,10 @@ The [tests](../tests/run.php) revoke Ana’s permission after the first write an
 
 The database is disposable. Production authentication, durable auditing and shared-database access policy require separate validation.
 
-[Next · A purchase retry](checkout.md)
-
 ## Decide when the second edit may write
 
-The simplest policy would let the last write win. We did not measure it here; it would not protect the earlier edit. The tested design checks the version and authorization as part of the write. The [suite](../tests/run.php) verifies that an old version does not overwrite the new one and revocation blocks an edit. The diagram illustrates the contention; it does not establish distributed behavior.
+The simplest policy would let the last write win. We did not measure it here; it would not protect the earlier edit. The tested design checks the version and authorization as part of the write. If two editors can submit the same version, make the version and the permission conditions of the write itself. The [suite](../tests/run.php) verifies that an old version does not overwrite the new one and revocation blocks an edit. The diagram illustrates the contention; it does not establish distributed behavior.
 
 Suppose the product needs collaborative editing of independent fields. A full-version conflict can get in the way. Which changes would your business allow you to merge automatically? Do not remove authorization checks for convenience.
+
+[Next · A purchase retry](checkout.md)
