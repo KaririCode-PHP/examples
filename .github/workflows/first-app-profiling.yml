@@ -48,10 +48,31 @@ jobs:
         run: |
           set -o pipefail
           php -l tools/assurance/first-app-profile.php
-          composer --no-interaction run --quiet profiling:first-app | tee "$RUNNER_TEMP/first-app-profiling.json"
+          composer --no-interaction --no-ansi run profiling:first-app | tee "$RUNNER_TEMP/first-app-profiling.json"
+          jq -e '[.windows[].status] == [200, 422, 200] and all(.windows[]; .kernel_stack_samples > 0)' "$RUNNER_TEMP/first-app-profiling.json"
+      - name: Verify request attribution and reject wrong span IDs
+        run: |
+          set -o pipefail
+          php -l tools/assurance/first-app-request-profile.php
+          for attempt in 1 2 3; do
+            composer --no-interaction --no-ansi run profiling:requests > "$RUNNER_TEMP/request-profile-$attempt.json"
+            jq -e '(.requests == (.sampled_requests + .unsampled_requests)) and (.sampled_200 > 0 and .sampled_422 > 0)' "$RUNNER_TEMP/request-profile-$attempt.json"
+          done
+          code=0
+          php tools/assurance/first-app-request-profile.php negative > "$RUNNER_TEMP/request-negative.txt" 2>&1 || code=$?
+          test "$code" -eq 2
+          grep -Fq 'Sample assigned to the wrong HTTP request.' "$RUNNER_TEMP/request-negative.txt"
+      - name: Measure sampling overhead in fresh paired processes
+        run: |
+          composer --no-interaction --no-ansi run profiling:overhead > "$RUNNER_TEMP/profiling-overhead.json"
+          jq -e '(.pairs | length) == 12 and all(.pairs[]; .on.requests == .off.requests)' "$RUNNER_TEMP/profiling-overhead.json"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: first-app-profiling
-          path: ${{ runner.temp }}/first-app-profiling.json
+          path: |
+            ${{ runner.temp }}/first-app-profiling.json
+            ${{ runner.temp }}/request-profile-*.json
+            ${{ runner.temp }}/request-negative.txt
+            ${{ runner.temp }}/profiling-overhead.json
           if-no-files-found: error
           retention-days: 14

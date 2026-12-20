@@ -68,6 +68,43 @@ success path and a handled failure through the generated application, not
 merely the presence of a telemetry dependency. Do not add an ARFA level
 while P5 remains open.
 
+### Request-level attribution and paired overhead pilot
+
+The [per-request proof](../../tools/assurance/first-app-request-profile.php)
+uses the same unmodified PSR-15 kernel and interleaves HTTP 200, 422 and
+200 outcomes. Excimer 1.2.3 flushes synchronously in the sampling event
+when the buffer reaches one stack ([upstream implementation](https://github.com/wikimedia/php-excimer/blob/1.2.3/excimer.c)).
+The callback reads the active span, verifies the sampled stack contains
+the kernel, and records only request sequence, IDs and observation time
+in process memory. It then checks against the independently recorded
+request timeline and context. Idle/non-kernel samples are not attributed.
+The negative control substitutes another request's span ID and must fail.
+Only the coverage counts, not trace IDs, leave the process.
+
+Local PHP 8.4.28 / Excimer 1.2.3 at 5 ms, 12 proof runs: **215 of
+43,200 requests** had a sampled kernel stack (180 successful, 35 rejected);
+the other 42,985 are explicitly unsampled. No cross-request attribution
+was accepted. This is neither one profile per request nor a production
+exported observability claim.
+
+For cost, `composer profiling:overhead` runs 12 alternating AB/BA pairs
+in fresh PHP processes, with 300 warmup and 3,600 measured requests per
+arm. Both arms use the same statuses, kernel, tracer and request loop.
+The instrumented arm additionally enables native sampling and attribution.
+Wall/CPU cover the complete batch; per-request percentiles measure the
+in-process interval around kernel handling, not client/network latency.
+On this machine, the medians of paired changes were **+5.91% CPU,
++4.43% wall, +2.66% p50, +9.19% p95, +1.75% p99**. Pair ranges crossed
+zero; p99 alone ranged from −26.18% to +81.26%. Do not use the pilot as a
+production overhead ceiling or select a default sampling interval from it.
+
+The workflow validates each JSON artifact before uploading it. Composer's
+quiet mode suppresses script output and is intentionally not used.
+The next experiment should exercise the actual target runtime under
+representative request durations and concurrency, after agreeing the
+overhead budget. The other applications, runtime deployment, end-to-end
+four-signal export and ASVS remain open.
+
 ## Security boundaries and current evidence
 
 The local caller and these applications are separate trust zones. Request
