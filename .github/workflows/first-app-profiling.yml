@@ -56,7 +56,12 @@ jobs:
           php -l tools/assurance/first-app-request-profile.php
           for attempt in 1 2 3; do
             composer --no-interaction --no-ansi run profiling:requests > "$RUNNER_TEMP/request-profile-$attempt.json"
-            jq -e '(.requests == (.sampled_requests + .unsampled_requests)) and (.sampled_200 > 0 and .sampled_422 > 0)' "$RUNNER_TEMP/request-profile-$attempt.json"
+            jq -e '
+              .responses_200 > 0 and .responses_200 == .responses_422
+              and .requests == (.responses_200 + .responses_422)
+              and .requests == (.sampled_requests + .unsampled_requests)
+              and .sampled_200 > 0 and .sampled_422 > 0
+            ' "$RUNNER_TEMP/request-profile-$attempt.json"
           done
           code=0
           php tools/assurance/first-app-request-profile.php negative > "$RUNNER_TEMP/request-negative.txt" 2>&1 || code=$?

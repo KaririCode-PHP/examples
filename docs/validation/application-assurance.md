@@ -139,8 +139,12 @@ while P5 remains open.
 ### Request-level attribution and paired overhead pilot
 
 The [per-request proof](../../tools/assurance/first-app-request-profile.php)
-uses the same unmodified PSR-15 kernel, obtains the tracer from the Observability provider, and interleaves HTTP 200, 422 and
-200 outcomes. Excimer 1.2.3 flushes synchronously in the sampling event
+uses the same unmodified PSR-15 kernel and obtains the tracer from the
+Observability provider. It runs a fixed window of 3,600 requests for HTTP 200
+and another of 3,600 for HTTP 422 at the same 5 ms cadence. The CI still
+requires a native kernel sample from each class in every proof run.
+The paired overhead and cadence experiments keep their original interleaved
+200/422/200 workload. Excimer 1.2.3 flushes synchronously in the sampling event
 when the buffer reaches one stack ([upstream implementation](https://github.com/wikimedia/php-excimer/blob/1.2.3/excimer.c)).
 The callback reads the active span, verifies the sampled stack contains
 the kernel, and records only request sequence, IDs and observation time
@@ -154,6 +158,14 @@ Historical pilot before provider composition, PHP 8.4.28 / Excimer 1.2.3 at 5 ms
 the other 42,985 are explicitly unsampled. No cross-request attribution
 was accepted. This is neither one profile per request nor a production
 exported observability claim.
+
+The [CI run that exposed the coverage gap](https://github.com/KaririCode-PHP/examples/actions/runs/50618975934/job/156192051217)
+passed two mixed proofs but failed the third because one response class was
+unsampled. In a local paired check (Linux, PHP 8.4.28, Excimer 1.2.3, one
+logical CPU), both schedules passed 20/20 proofs. The minimum and median
+sampled HTTP 422 counts rose from 1 and 4 to 3 and 8 with the fixed windows.
+This is descriptive evidence, not a guarantee against sampling variance.
+The deliberately wrong span ID still failed.
 
 For cost, `composer profiling:overhead` runs 12 alternating AB/BA pairs
 in fresh PHP processes, with 300 warmup and 3,600 measured requests per

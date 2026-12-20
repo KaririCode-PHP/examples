@@ -74,17 +74,19 @@ function sampler(Tracer $tracer, RequestWindow $window, int $period): ExcimerPro
 }
 
 /** @return array{status:int,payload:string} */
-function caseAt(int $sequence): array
+function caseAt(int $sequence, bool $stratified): array
 {
-    return $sequence % 3 === 1
+    $invalid = $stratified ? $sequence >= REQUESTS : $sequence % 3 === 1;
+
+    return $invalid
         ? ['status' => 422, 'payload' => '{"email":[],"name":"Synthetic"}']
         : ['status' => 200, 'payload' => '{"email":"demo@example.invalid","name":"Synthetic"}'];
 }
 
 /** @return array{start:int,end:int,trace:string,span:string,status:int} */
-function request(HttpKernel $kernel, Tracer $tracer, RequestWindow $window, int $sequence): array
+function request(HttpKernel $kernel, Tracer $tracer, RequestWindow $window, int $sequence, bool $stratified = false): array
 {
-    $case = caseAt($sequence);
+    $case = caseAt($sequence, $stratified);
     $span = $tracer->startSpan('assurance.subscription.request');
     $begin = hrtime(true);
     $window->sequence = $sequence;
@@ -161,6 +163,11 @@ function runArm(bool $on, bool $negative, bool $requireBothStatuses, int $period
         request($kernel, $tracer, $window, $i);
     }
 
+    // Attribution proof uses a fixed consecutive window for each status.
+    // Do not give the shorter 422 path only every third chance to be sampled.
+    // The performance arms keep the original interleaved workload and size.
+    $stratified = $requireBothStatuses || $negative;
+    $requestCount = $stratified ? 2 * REQUESTS : REQUESTS;
     $sampler = $on ? sampler($tracer, $window, $period) : null;
     $records = [];
     $durations = [];
@@ -168,8 +175,8 @@ function runArm(bool $on, bool $negative, bool $requireBothStatuses, int $period
     $wall = hrtime(true);
     $sampler?->start();
     try {
-        for ($i = 0; $i < REQUESTS; ++$i) {
-            $record = request($kernel, $tracer, $window, $i);
+        for ($i = 0; $i < $requestCount; ++$i) {
+            $record = request($kernel, $tracer, $window, $i, $stratified);
             $records[$i] = $record;
             $durations[] = ($record['end'] - $record['start']) / 1000;
         }
@@ -182,15 +189,18 @@ function runArm(bool $on, bool $negative, bool $requireBothStatuses, int $period
 
     if ($negative) {
         verify($window->samples !== [], 'No native sample for the negative control.');
-        $other = ($window->samples[0]['sequence'] + 1) % REQUESTS;
+        $other = ($window->samples[0]['sequence'] + 1) % $requestCount;
         $window->samples[0]['span'] = $records[$other]['span'];
     }
 
-    verify(count(array_unique(array_column($records, 'trace'))) === REQUESTS, 'Two requests shared a trace.');
-    $coverage = $on ? assertAttribution($window, $records, $requireBothStatuses) : ['sampled_requests' => 0, 'unsampled_requests' => REQUESTS];
+    verify(count(array_unique(array_column($records, 'trace'))) === $requestCount, 'Two requests shared a trace.');
+    $coverage = $on ? assertAttribution($window, $records, $requireBothStatuses) : ['sampled_requests' => 0, 'unsampled_requests' => $requestCount];
+
+    $statuses = $stratified ? array_count_values(array_column($records, 'status')) : [];
 
     return [
-        'requests' => REQUESTS,
+        'requests' => $requestCount,
+        ...($stratified ? ['responses_200' => $statuses[200] ?? 0, 'responses_422' => $statuses[422] ?? 0] : []),
         'wall_us' => $elapsed,
         'cpu_us' => $cpu,
         'p50_us' => percentile($durations, 0.50),
