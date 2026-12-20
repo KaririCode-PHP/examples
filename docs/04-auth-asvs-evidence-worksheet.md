@@ -73,8 +73,8 @@ authorization bypass. The production PHP code and dependency locks are unchanged
 | Local line coverage | 89.88% (231/257) | 93.77% (241/257) | `04-auth/src`, same environment, PHPUnit 11.5.58 with PCOV; diagnostic, not release attestation |
 | Static analysis and style | Green on PHP 8.4 CI | Green on both auth CI jobs | Pinned DevKit `quality`: PHPStan max, Psalm 1, PHP-CS-Fixer and PHPUnit |
 | Complexity | Production source unchanged | 60 methods within budget, zero accepted breaches | DevKit `complexity`, `04-auth` |
-| Performance | Production source unchanged | No findings in 21 source files | DevKit `perf:audit`, `04-auth`; static audit, not a latency benchmark |
-| Mutations | Not established | Not measured | Infection is not in the locked app/toolchain; no mutation score or equivalent claimed |
+| Performance | Production source unchanged | No findings in 21 source files; one instruction lane passed; no attributable HTTP speed change | DevKit `perf:audit`, `perf:cachegrind` and paired loopback benchmark, detailed below |
+| Mutations | 46.59% MSI / 53.21% covered MSI | 51.81% MSI / 56.58% covered MSI; failed | Infection 0.35.10 on PHP 8.4.28, all `04-auth/src`, minimum 80% on both; details below |
 | Architecture and dependencies | Existing architecture | No new production lines, classes, interfaces or dependencies | Three changed files relative to both parents' combined content: test, README and CI matrix |
 | Manifest, dependency audit and SBOM | 18/18 passed for each PHP | 18/18 passed for each PHP | `results.tsv` in both critical-admission artifacts; includes five apps, ten labs, two comparators and one legacy fixture |
 | Spec and ASVS | Blocked | Blocked | `spec:check` exit 1 in all 18 scopes. ASVS exit 2 in five applications; other scopes are not app assessments or declared conformant. |
@@ -85,9 +85,68 @@ anonymous edit without changing the persisted file, and 200 for the editor
 with the new value on disk. The read-only credential exists only in the
 test: no new role configuration or production route was added.
 
-**NO-GO.** Run the six official providers on the approved isolated runner
+**NO-GO.** Mutation remains below the required floor. Run the six official providers on the approved isolated runner
 and review application applicability, including deployment controls, for the
 final source revision. The public check cannot infer approval from an
 out-of-band run: the owner must establish how the required check receives a
 reviewed, revision-bound result without exposing private inputs. No ASVS
 level, approval, release, or merge is implied.
+
+## Follow-up: mutation and measured performance
+
+Compared [`f2123ae`](https://github.com/KaririCode-PHP/examples/commit/f2123aef9da46050099739c8635a2e80ac4621c3)
+with [`6a00cae`](https://github.com/KaririCode-PHP/examples/commit/6a00caed7b93cfa0e80df11e52e5c7a05944afac)
+on the same shared Linux x86-64 host, AMD EPYC 9V74, PHP 8.4.28.
+Application source, runtime configuration, public entry point and Composer
+lock were identical. These follow-up measurements are local to PHP 8.4;
+they are not executions on PHP 8.5 or additions to the CI workflow.
+
+### Mutation gate: failed in both revisions
+
+Infection 0.35.10, PHPUnit 11.5.58 and PCOV ran via pinned DevKit 1.9.1 with
+`kcode --no-docker run infection --threads=1 --with-uncovered`, on the full
+`04-auth/src` tree, with `minMsi` and `minCoveredMsi` both set to 80 as in
+[Specification 4.8.1 §19.4](https://github.com/KaririCode-PHP/specification/blob/v4.8.1/spec/03-Code-Standardization.md#194-mutation-testing).
+Infection was installed to an isolated QA toolchain; no app dependency or
+repository lock was changed for the assessment.
+
+| Revision | Generated | Killed | Survived | Uncovered | MSI | Covered MSI | Exit |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| A | 249 | 116 | 102 | 31 | 46.59% | 53.21% | 1 |
+| B | 249 | 129 | 99 | 21 | 51.81% | 56.58% | 1 |
+
+Zero errors, syntax errors, timeouts, skipped or ignored mutants in either
+arm. No equivalent-mutant classification was claimed. Prioritize missing
+behavior assertions and review equivalence rather than narrowing the source
+or reducing either threshold.
+
+### Performance: no speed claim
+
+The DevKit `perf:cachegrind` steady-pass lane exercised a real catalog read
+with an immutable seed, Valgrind 3.24.0 and OPcache. Baseline **527,541**
+instructions, candidate **527,422** (−0.023%), baseline repeat **527,314**.
+The candidate was inside the 1% limit and inside the observed baseline
+variation. This was a temporary measured lane, not a committed performance
+baseline or an approval for other routes and runtimes.
+
+The ordinary HTTP workload used one serial loopback client, the PHP
+development server, OPcache/JIT off and tmpfs-backed BookStore. Each route had
+12 alternating AB/BA pairs, 30 discarded warm-up requests and 250 measured
+requests per arm in each pair. All **12,000 measured requests** returned
+valid HTTP 200 responses; GET representations matched and every PATCH arm
+ended with the expected persisted catalog.
+
+| Route | p50 A → B (ms) | p95 A → B (ms) | p99 A → B (ms) |
+| --- | ---: | ---: | ---: |
+| GET /books | 21.82 → 21.45 | 33.31 → 32.46 | 41.98 → 40.06 |
+| Authorized PATCH /books/1 | 22.71 → 22.25 | 28.37 → 27.44 | 31.99 → 33.85 |
+
+The table reports medians of per-run percentiles. Paired 95% bootstrap
+intervals for both p95 and both p99 comparisons include zero. The PATCH p99
+column increased while the median of paired p99 effects was −1.08%; these
+are different summaries of variable runs. Neither is evidence of an
+attributable performance change in identical runtime code. This is not
+concurrent throughput, TLS, or production-capacity evidence.
+
+Reproduction bundle: `KaririCode-Examples-85-Mutation-Benchmark.zip`;
+SHA-256 `0e03cab76360afd945ed1c5d149de50e9258b1063981bce050260ac8204ec6ff`.
