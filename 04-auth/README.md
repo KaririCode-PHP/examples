@@ -13,9 +13,13 @@ cp .env.example .env   # BOOKS_EDITOR_KEY and BOOKS_ADMIN_KEY, demo values
 kcli serve
 ```
 
-In another terminal:
+In another terminal, from the application directory, read the local demo keys
+from `.env` rather than copying credential values into commands:
 
 ```bash
+editor_header="X-API-Key: $(sed -n 's/^BOOKS_EDITOR_KEY=//p' .env)"
+admin_header="X-API-Key: $(sed -n 's/^BOOKS_ADMIN_KEY=//p' .env)"
+
 curl -s http://127.0.0.1:8000/books
 # 200: the reads need no key
 
@@ -23,14 +27,14 @@ curl -si -X POST http://127.0.0.1:8000/books \
   -H 'Content-Type: application/json' -d '{"title": "Iracema", "price": 2500}'
 # 401 {"title":"Unauthorized","detail":"The request is not authenticated.","code":"AZ_7371", ...}
 
-curl -si -X POST http://127.0.0.1:8000/books -H 'X-API-Key: editor-demo-key' \
+curl -si -X POST http://127.0.0.1:8000/books -H "$editor_header" \
   -H 'Content-Type: application/json' -d '{"title": "Iracema", "price": 2500}'
 # 201, Location: /books/1
 
-curl -si -X DELETE http://127.0.0.1:8000/books/1 -H 'X-API-Key: editor-demo-key'
+curl -si -X DELETE http://127.0.0.1:8000/books/1 -H "$editor_header"
 # 403 {"title":"Forbidden","detail":"The caller may not perform this operation.","code":"AZ_7370", ...}
 
-curl -si -X DELETE http://127.0.0.1:8000/books/1 -H 'X-API-Key: admin-demo-key'
+curl -si -X DELETE http://127.0.0.1:8000/books/1 -H "$admin_header"
 # 204
 ```
 
