@@ -51,6 +51,38 @@ jobs:
           bash tools/compare-generated.sh "$out/${{ matrix.example }}" "${{ matrix.example }}"
       - name: Install the example from its lock
         run: composer install --working-dir=${{ matrix.example }} --no-interaction --no-progress --prefer-dist --no-scripts --no-plugins
+      - name: Correlate Observability signals for this application
+        env:
+          EXAMPLE: ${{ matrix.example }}
+        run: |
+          set -euo pipefail
+          composer install --no-interaction --no-progress --prefer-dist --no-scripts --no-plugins
+          if [[ "$EXAMPLE" == '04-auth' ]]; then
+            (umask 077; set -o noclobber; printf '%s\n' APP_ENV=local BOOKS_EDITOR_KEY=fixture-editor-not-a-production-key BOOKS_ADMIN_KEY=fixture-admin-not-a-production-key > "$EXAMPLE/.env")
+            trap 'rm -f -- "$EXAMPLE/.env"' EXIT
+          elif [[ "$EXAMPLE" == '05-data' ]]; then
+            database_dir="$(mktemp -d "$RUNNER_TEMP/observability.XXXXXX")"
+            trap 'rm -f -- "$database_dir"/observability-fixture.sqlite{,-wal,-shm,-journal}; rmdir "$database_dir"' EXIT
+            export OBSERVABILITY_FIXTURE_DB="$database_dir/observability-fixture.sqlite"
+            (umask 077; set -o noclobber; printf '%s\n' APP_ENV=local "DATABASE_URL=sqlite:$OBSERVABILITY_FIXTURE_DB" > "$EXAMPLE/.env")
+            trap 'rm -f -- "$EXAMPLE/.env" "$database_dir"/observability-fixture.sqlite{,-wal,-shm,-journal}; rmdir "$database_dir"' EXIT
+            (cd "$EXAMPLE"; php "$GITHUB_WORKSPACE/.kcli/bin/kcli" migrate)
+          fi
+          php tools/assurance/generated-app-observability.php "$EXAMPLE" | tee "$RUNNER_TEMP/observability-evidence.json"
+          jq -e --arg app "$EXAMPLE" '
+            .app == $app and .verified_signals == ["traces", "metrics", "logs"]
+            and .production_claim == false and (.statuses | length) == 2
+          ' "$RUNNER_TEMP/observability-evidence.json"
+          code=0
+          php tools/assurance/generated-app-observability.php "$EXAMPLE" --negative > "$RUNNER_TEMP/observability-negative.txt" 2>&1 || code=$?
+          test "$code" = 2
+          grep -Fx 'Exemplar did not link to the correct request span.' "$RUNNER_TEMP/observability-negative.txt"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: observability-evidence-${{ matrix.example }}
+          path: ${{ runner.temp }}/observability-evidence.json
+          if-no-files-found: error
+          retention-days: 14
       - name: Run the DevKit quality gate
         working-directory: ${{ matrix.example }}
         run: |

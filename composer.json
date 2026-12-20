@@ -10,6 +10,7 @@
         "allow-plugins": false
     },
     "scripts": {
+        "observability:verify": "@php tools/assurance/generated-app-observability.php",
         "profiling:audit": "kcode --no-docker perf:audit tools/assurance",
         "profiling:first-app": "@php tools/assurance/first-app-profile.php",
         "profiling:requests": "@php tools/assurance/first-app-request-profile.php proof",
@@ -17,6 +18,7 @@
         "profiling:recommend": "@php tools/assurance/first-app-request-profile.php recommend"
     },
     "require-dev": {
-        "kariricode/devkit": "~1.9.2"
+        "kariricode/devkit": "~1.9.2",
+        "kariricode/observability": "6.1.0"
     }
 }

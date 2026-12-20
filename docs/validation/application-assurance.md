@@ -19,7 +19,35 @@ requests. Core is the assessment target, not the achieved level.
 | P2 synchronous composition | `SubscribeFlowProvider` wires preparation and a synchronous stage. The flow tests in all five apps run real payloads and reject malformed field types. | Demonstrated for the sample flow only |
 | P3 adaptive control | These examples do not claim adaptive control. Core treats this capability as recommended; the examples must not market it as implemented. | Not demonstrated |
 | P4 protocol independence | Each `SubscribeFlowTest` exercises the HTTP adapter and the console adapter. The order workflow also compares the same successful order over HTTP and the console. | Demonstrated for those use cases only |
-| P5 correlated observability | A health check, error response, or warning logger does not prove the four correlated signals specified by KaririCode §3 P5. The first-app assurance experiment correlates tracing, metrics and logs for two HTTP outcomes. A separate native sampler now demonstrates the fourth signal for controlled batches, not default runtime instrumentation. The separate refund trace lab does not qualify the other apps. | Open in 5/5 |
+| P5 correlated observability | A health check, error response, or warning logger does not prove the four correlated signals specified by KaririCode §3 P5. The generated-app matrix correlates tracing, metrics and logs for two HTTP outcomes in each application. A separate native sampler now demonstrates the fourth signal for controlled batches, not default runtime instrumentation. The separate refund trace lab does not qualify the other apps. | Open in 5/5 |
+
+### Generated application correlation matrix
+
+The [shared probe](../../tools/assurance/generated-app-observability.php)
+boots each real HTTP kernel with the standard Observability provider and
+tracing middleware. The workspace lock supplies Observability 6.1.0 for
+the probe; the other applications do not gain a runtime dependency.
+The observation layer records a metric exemplar and an enriched log for
+each response. It verifies both against the span, rejects a link to the
+other request, checks fixture fields and the synthetic API key do not
+appear in the captured signals, and checks the context is clean afterward.
+
+| Application | Accepted outcome | Rejected outcome |
+| --- | --- | --- |
+| 01 First app | Subscription accepted (200) | Invalid email type (422) |
+| 02 Place order | Known SKU priced (200) | Unknown SKU (422) |
+| 03 REST API | Book added (201) | Invalid price type (422) |
+| 04 Auth | Synthetic editor key permits a write (201) | Missing key (401) |
+| 05 Data | Book persisted in a migrated temporary SQLite database (201) | Invalid price type (422) |
+
+This matrix verifies three signals and never starts a profiler. It is
+not a P5 or ASVS admission claim, and does not configure monitoring in
+the examples' production entry points. Run
+`composer observability:verify -- 02-place-order` after installing both
+locks to replay the order case. The workflow prepares synthetic credentials
+and a migrated SQLite file for 04 and 05, and retains only the outcome JSON.
+The optional native stack proof
+below remains scoped to the first application.
 
 ### First-app pilot
 
