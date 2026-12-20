@@ -5,13 +5,12 @@ declare(strict_types=1);
 use KaririCode\Framework\Core\Http\HttpKernel;
 use KaririCode\Http\Core\Message\ServerRequest;
 use KaririCode\Http\Core\Message\Stream;
-use KaririCode\Observability\Configuration\TracerOptions;
 use KaririCode\Observability\Contract\Exporter;
 use KaririCode\Observability\Core\Logging\StructuredLogger;
 use KaririCode\Observability\Core\Metrics\Exemplar;
 use KaririCode\Observability\Core\Metrics\MetricRegistry;
 use KaririCode\Observability\Core\Tracing\Span;
-use KaririCode\Observability\Core\Tracing\Tracer;
+use KaririCode\Observability\Provider\ObservabilityServiceProvider;
 use KaririCode\Observability\ValueObject\LogEntry;
 
 if (!extension_loaded('excimer')) {
@@ -75,9 +74,15 @@ $exports = new class implements Exporter {
     public function shutdown(): void {}
 };
 
-$tracer = new Tracer(exporter: $exports, options: new TracerOptions(batchSize: 1));
-$logger = new StructuredLogger(tracer: $tracer);
-$metrics = new MetricRegistry();
+$provider = new ObservabilityServiceProvider([
+    'service_name' => 'first-app-profiling-assurance',
+    'tracing' => ['exporter' => $exports, 'batch_size' => 1],
+    'logging' => ['stream' => 'php://memory'],
+]);
+$tracer = $provider->tracerFactory();
+$logger = $provider->loggerFactory();
+$metrics = $provider->metricCollectorFactory();
+check($logger instanceof StructuredLogger && $metrics instanceof MetricRegistry, 'Expected the provider defaults.');
 $logs = [];
 $logger->addHandler(static function (LogEntry $log) use (&$logs): void {
     $logs[] = $log;

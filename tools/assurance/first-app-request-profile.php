@@ -5,7 +5,8 @@ declare(strict_types=1);
 use KaririCode\Framework\Core\Http\HttpKernel;
 use KaririCode\Http\Core\Message\ServerRequest;
 use KaririCode\Http\Core\Message\Stream;
-use KaririCode\Observability\Core\Tracing\Tracer;
+use KaririCode\Observability\Contract\Tracer;
+use KaririCode\Observability\Provider\ObservabilityServiceProvider;
 
 const PERIOD_MS = 5;
 const REQUESTS = 3600;
@@ -153,7 +154,8 @@ function runArm(bool $on, bool $negative, bool $requireBothStatuses, int $period
 {
     $kernel = require dirname(__DIR__, 2) . '/01-first-app/config/http.php';
     verify($kernel instanceof HttpKernel, 'Expected the actual first-app HTTP kernel.');
-    $tracer = new Tracer();
+    $provider = new ObservabilityServiceProvider(['service_name' => 'first-app-profiling-assurance']);
+    $tracer = $provider->tracerFactory();
     $window = new RequestWindow();
     for ($i = 0; $i < 300; ++$i) {
         request($kernel, $tracer, $window, $i);

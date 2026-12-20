@@ -7,14 +7,19 @@ namespace App\Tests\Assurance;
 use KaririCode\Framework\Core\Http\HttpKernel;
 use KaririCode\Http\Core\Message\ServerRequest;
 use KaririCode\Http\Core\Message\Stream;
-use KaririCode\Observability\Configuration\TracerOptions;
+use KaririCode\Contract\Context\ContextStorage;
+use KaririCode\DependencyInjection\Core\Container;
 use KaririCode\Observability\Contract\Exporter;
+use KaririCode\Observability\Contract\Logger;
+use KaririCode\Observability\Contract\MetricCollector;
+use KaririCode\Observability\Contract\Tracer;
 use KaririCode\Observability\Core\Logging\StructuredLogger;
 use KaririCode\Observability\Core\Metrics\Exemplar;
 use KaririCode\Observability\Core\Metrics\MetricRegistry;
+use KaririCode\Observability\Core\Middleware\TracingMiddleware;
+use KaririCode\Observability\Core\Tracing\CurrentContext;
 use KaririCode\Observability\Core\Tracing\Span;
-use KaririCode\Observability\Core\Tracing\Tracer;
-use KaririCode\Observability\Enum\SpanKind;
+use KaririCode\Observability\Provider\ObservabilityServiceProvider;
 use KaririCode\Observability\ValueObject\LogEntry;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
@@ -55,9 +60,23 @@ final class RequestCorrelationTest extends TestCase
             public function shutdown(): void {}
         };
 
-        $tracer = new Tracer(exporter: $spans, options: new TracerOptions(batchSize: 1));
-        $metrics = new MetricRegistry();
-        $logger = new StructuredLogger(tracer: $tracer);
+        $provider = new ObservabilityServiceProvider([
+            'service_name' => 'first-app-assurance',
+            'tracing' => ['exporter' => $spans, 'batch_size' => 1],
+            'logging' => ['stream' => 'php://memory'],
+        ]);
+        $container = new Container();
+        $provider->register($container);
+        $provider->boot();
+
+        $tracer = $container->get(Tracer::class);
+        $context = $container->get(ContextStorage::class);
+        $metrics = $container->get(MetricCollector::class);
+        $logger = $container->get(Logger::class);
+        self::assertInstanceOf(Tracer::class, $tracer);
+        self::assertInstanceOf(ContextStorage::class, $context);
+        self::assertInstanceOf(MetricRegistry::class, $metrics);
+        self::assertInstanceOf(StructuredLogger::class, $logger);
         $logs = [];
         $logger->addHandler(static function (LogEntry $entry) use (&$logs): void {
             $logs[] = $entry;
@@ -65,7 +84,10 @@ final class RequestCorrelationTest extends TestCase
 
         $realKernel = require __DIR__ . '/../../config/http.php';
         self::assertInstanceOf(HttpKernel::class, $realKernel);
-        $kernel = new HttpKernel($realKernel, [self::observer($tracer, $metrics, $logger)]);
+        $kernel = new HttpKernel($realKernel, [
+            new TracingMiddleware($tracer),
+            self::observer($context, $metrics, $logger),
+        ]);
         $sentinel = 'synthetic-privacy-sentinel';
         $cases = [
             [200, ['email' => $sentinel . '@example.invalid', 'name' => $sentinel]],
@@ -81,6 +103,7 @@ final class RequestCorrelationTest extends TestCase
             ));
             self::assertSame($expectedStatus, $response->getStatusCode());
             self::assertNull($tracer->activeSpan());
+            self::assertNull(CurrentContext::of($context));
         }
 
         self::assertCount(2, $spans->records);
@@ -105,7 +128,9 @@ final class RequestCorrelationTest extends TestCase
             self::assertSame($span->traceId, $log->traceId);
             self::assertSame($span->spanId, $log->spanId);
             self::assertSame($status, $span->attributes['http.response.status_code']);
-            self::assertSame(['status' => $status], $log->context);
+            self::assertSame($status, $log->context['status']);
+            self::assertArrayHasKey('hostname', $log->context);
+            self::assertArrayHasKey('pid', $log->context);
             self::assertSame(['status' => (string) $status], $matching[0]->labels);
             self::assertStringNotContainsString($sentinel, json_encode(
                 [$span->name, $span->attributes, $span->events, $log->message, $log->context, $matching[0]->labels],
@@ -114,40 +139,37 @@ final class RequestCorrelationTest extends TestCase
         }
     }
 
-    private static function observer(Tracer $tracer, MetricRegistry $metrics, StructuredLogger $logger): MiddlewareInterface
+    private static function observer(ContextStorage $context, MetricRegistry $metrics, Logger $logger): MiddlewareInterface
     {
-        return new readonly class ($tracer, $metrics, $logger) implements MiddlewareInterface {
+        return new readonly class ($context, $metrics, $logger) implements MiddlewareInterface {
             public function __construct(
-                private Tracer $tracer,
+                private ContextStorage $context,
                 private MetricRegistry $metrics,
-                private StructuredLogger $logger,
+                private Logger $logger,
             ) {}
 
             #[\Override]
             public function process(ServerRequestInterface $request, RequestHandlerInterface $handler): ResponseInterface
             {
-                // This adapter surrounds a single known operation in an isolated proof.
-                // Telemetry takes no path, query string, request body, or headers.
-                $span = $this->tracer->startSpan('subscriptions.create', SpanKind::Server);
                 $started = hrtime(true);
+                $response = $handler->handle($request);
+                $status = $response->getStatusCode();
+                $elapsed = (float) (hrtime(true) - $started) / 1e9;
+                $context = CurrentContext::of($this->context)
+                    ?? throw new \LogicException('TracingMiddleware must run before the fixture observer.');
+                $exemplar = Exemplar::fromContext($context->traceId, $context->spanId, $elapsed)
+                    ?? throw new \LogicException('The request span must have valid IDs.');
+                // The stock metrics middleware records HTTP rollups. This fixture adds
+                // one subscription-specific histogram with a trace/span exemplar.
+                $this->metrics->histogramWithExemplar(
+                    'subscriptions.request.duration_seconds',
+                    $elapsed,
+                    ['status' => (string) $status],
+                    $exemplar,
+                );
+                $this->logger->info('Subscription request completed', ['status' => $status]);
 
-                try {
-                    $response = $handler->handle($request);
-                    $status = $response->getStatusCode();
-                    $elapsed = (float) (hrtime(true) - $started) / 1e9;
-                    $span->setAttribute('http.response.status_code', $status);
-                    $this->metrics->histogramWithExemplar(
-                        'subscriptions.request.duration_seconds',
-                        $elapsed,
-                        ['status' => (string) $status],
-                        new Exemplar($span->traceId, $span->spanId, $elapsed),
-                    );
-                    $this->logger->info('Subscription request completed', ['status' => $status]);
-
-                    return $response;
-                } finally {
-                    $span->end();
-                }
+                return $response;
             }
         };
     }
