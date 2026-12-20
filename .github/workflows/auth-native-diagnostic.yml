@@ -152,6 +152,30 @@ jobs:
               printf 'Semgrep direct diagnostic exit: %s; stderr bytes: %s\n' "$scan_rc" "$(wc -c < "$t/semgrep-raw.stderr")"
               jq -r '[.version, (.results|length), (.errors|length), (.paths.scanned|length), (.skipped_rules|length)] | @tsv' "$t/semgrep-raw.json" || exit 2
               jq -r '.errors[] | [(.type | tostring), (.path // "none"), (.spans[0].start.line // 0)] | @tsv' "$t/semgrep-raw.json" | grep -E '^[A-Za-z ()_]+[[:space:]]+(src/[A-Za-z0-9/_.-]+\.php|tests/[A-Za-z0-9/_.-]+\.php|none)[[:space:]]+[0-9]+$' || true
+              python3.12 - "$t" <<'PY' || exit 2
+          from pathlib import Path
+          import sys
+          target = Path(sys.argv[1])
+          original = Path("tests/OpenApiExportTest.php").read_text()
+          arrow = "static fn(): null => null"
+          attributed = "#[Operation(operationId: 'duplicate.example')] " + arrow
+          assert original.count(arrow) == 2 and original.count(attributed) == 1
+          variants = {
+              "original": original,
+              "nullable-type": original.replace(arrow, "static fn(): ?string => null"),
+              "closure-attribute": original.replace(attributed, "#[Operation(operationId: 'duplicate.example')] static function (): null { return null; }"),
+              "both": original.replace(attributed, "#[Operation(operationId: 'duplicate.example')] static function (): ?string { return null; }").replace(arrow, "static fn(): ?string => null"),
+          }
+          for name, data in variants.items():
+              (target / (name + ".php")).write_text(data)
+          PY
+              for variant in original nullable-type closure-attribute both; do
+                exit_code=0
+                php -l "$t/$variant.php" >/dev/null || exit 2
+                "$t/semgrep/bin/semgrep" scan --json --quiet --error --metrics=off --disable-version-check --no-rewrite-rule-ids --disable-nosem --no-git-ignore --max-target-bytes=0 --config="$GITHUB_WORKSPACE/devkit-reference/resources/security/semgrep-php.yaml" "$t/$variant.php" > "$t/$variant.json" 2> "$t/$variant.stderr" || exit_code=$?
+                printf 'Parser fixture %s exit=%s ' "$variant" "$exit_code"
+                jq -r '[.version, (.errors|length), (.paths.scanned|length)] | @tsv' "$t/$variant.json" || exit 2
+              done
               exit "$rc"
             ) || gate=1
           done
