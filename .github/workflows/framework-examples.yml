@@ -16,12 +16,17 @@ env:
 
 jobs:
   example:
+    name: example (${{ matrix.example }}${{ matrix.php == '8.5' && ', PHP 8.5' || '' }})
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
         example: [01-first-app, 02-place-order, 03-rest-api, 04-auth, 05-data]
+        php: ['8.4']
+        include:
+          - example: 04-auth
+            php: '8.5'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -34,7 +39,7 @@ jobs:
           persist-credentials: false
       - uses: shivammathur/setup-php@f3e473d116dcccaddc5834248c87452386958240
         with:
-          php-version: '8.4'
+          php-version: ${{ matrix.php }}
           extensions: mbstring, intl, pdo_sqlite
           coverage: none
           tools: composer:v2
@@ -79,7 +84,7 @@ jobs:
           grep -Fx 'Exemplar did not link to the correct request span.' "$RUNNER_TEMP/observability-negative.txt"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: observability-evidence-${{ matrix.example }}
+          name: observability-evidence-${{ matrix.example }}${{ matrix.php == '8.5' && '-php85' || '' }}
           path: ${{ runner.temp }}/observability-evidence.json
           if-no-files-found: error
           retention-days: 14

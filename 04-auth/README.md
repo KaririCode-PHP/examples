@@ -51,6 +51,10 @@ request without a key through as anonymous. `AuthorizationMiddleware` asks
 request through. A denial becomes problem details: 401 for an anonymous
 caller, 403 for a known one.
 
+`POST /subscriptions` is a public input-validation demo. It returns normalized
+email and name on success, or 422 Problem Details for invalid input. It does
+not register a subscription, store personal data, or send email.
+
 The Observability provider writes structured security events to the server
 log. A presented key creates an authentication success or failure event;
 the authorizer records the write decision using its existing logging bridge.
