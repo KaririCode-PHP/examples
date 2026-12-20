@@ -1,6 +1,10 @@
 ## O importador parou no meio da conciliação
 
-O financeiro recebe um relatório fictício em BRL com seis registros. Alguns batem com os pedidos; outros vão para revisão. O processo para sem imprimir o resultado. **Antes de avançar no diagrama, faça sua previsão:** você começaria do zero, pularia o segundo bloco ou consultaria o último checkpoint confirmado?
+O financeiro recebe um relatório fictício em BRL com seis registros. Alguns batem com os pedidos; outros vão para revisão. A regra: cada entrada conta uma vez, mesmo quando a importação roda de novo. O processo para sem imprimir o resultado.
+
+## De onde a próxima execução começa?
+
+**Antes de avançar no diagrama, faça sua previsão:** você começaria do zero, pularia o segundo bloco ou consultaria o último checkpoint confirmado? Começar do zero parece seguro, mas conta as entradas de novo, a menos que toda escrita seja idempotente. Pular o segundo bloco pode deixar de fora um bloco que nunca foi confirmado.
 
 | Onde o processo para | O que ficou gravado antes da retomada | O que a próxima execução faz |
 | --- | --- | --- |
@@ -53,6 +57,8 @@ $this->db->exec('COMMIT');
 
 No [controle negativo](https://github.com/KaririCode-PHP/examples/blob/e4376546a7af4b9f7edd2152283f5bdd49948391/field-guide/labs/settlement-reconciliation/evidence/negative-control.log), separar essas escritas deixou registros gravados à frente do cursor. O teste detectou o problema. Compare as duas interrupções nos [resultados brutos](https://github.com/KaririCode-PHP/examples/blob/e4376546a7af4b9f7edd2152283f5bdd49948391/field-guide/labs/settlement-reconciliation/evidence/results.jsonl) e confira o [contrato congelado](https://github.com/KaririCode-PHP/examples/blob/e4376546a7af4b9f7edd2152283f5bdd49948391/field-guide/labs/settlement-reconciliation/contract.json).
 
-**Mude uma condição:** o provedor corrige um valor, mas mantém a identidade da entrada. Isso é só um reenvio? Não. O laboratório rejeita bytes diferentes sob o mesmo lote e desfaz o bloco atual se uma identidade conhecida vier com outros valores. Os commits anteriores ficam. Como registrar uma correção sem apagar a evidência original é outra decisão.
+## Decida de onde a próxima execução começa
 
-**Escopo:** CSV fictício e limitado, SQLite local e dois pontos de interrupção observados. Não medimos desempenho nem testamos formatos reais de provedores, extrato bancário, lançamentos, múltiplas contas ou moedas, execução distribuída ou perda de máquina/disco. A animação explica a evidência; não executa PHP.
+As duas interrupções se comportaram como o previsto: no B02 a execução releu o bloco não confirmado, no B03 continuou depois do bloco confirmado, e as duas retomadas terminaram na posição 6. Se a importação pode parar entre blocos, grave as entradas e o cursor na mesma transação e retome a partir do cursor confirmado. A evidência cobre um CSV fictício e limitado, SQLite local e dois pontos de interrupção observados. Não medimos desempenho nem testamos formatos reais de provedores, extrato bancário, lançamentos, múltiplas contas ou moedas, execução distribuída ou perda de máquina/disco. A animação explica a evidência; não executa PHP.
+
+**Mude uma condição:** o provedor corrige um valor, mas mantém a identidade da entrada. Isso é só um reenvio? O laboratório rejeita bytes diferentes sob o mesmo lote e desfaz o bloco atual se uma identidade conhecida vier com outros valores; os commits anteriores ficam. Como você registraria uma correção sem apagar a evidência original?
