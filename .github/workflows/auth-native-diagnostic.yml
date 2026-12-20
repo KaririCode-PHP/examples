@@ -1,4 +1,4 @@
-name: OpenAPI 3.1.5 REST provider diagnostic
+name: Examples Gitleaks provenance verification
 on:
   push:
     branches: [diagnostic/auth-native-providers]
@@ -56,7 +56,7 @@ jobs:
           export PATH="$shared/bin:$PATH"
           test "$(git -C candidate rev-parse HEAD)" = 697ceb169159d1ed8e5d86956a0312cb6f8e4ee6
           gate=0
-          for app in 03-rest-api; do
+          for app in 01-first-app 02-place-order 03-rest-api 04-auth 05-data; do
             printf 'Application: %s\n' "$app"
             t="$shared/$app"
             mkdir -m 700 "$t" "$t/inputs" "$t/evidence"
@@ -120,11 +120,15 @@ jobs:
           if lock.is_file():
               lines = lock.read_text().splitlines()
               recipes = json.loads(lock.read_text())
-              count = 0
+              bundled = {p["name"]: p for p in json.loads(pathlib.Path("composer.lock").read_text())["packages"]}
+              resolved = {p["name"]: p for p in json.loads(pathlib.Path("vendor/composer/installed.json").read_text())["packages"]}
+              verified = 0
+              reported = 0
               for row in report["reports"]:
                   if row["provider"] != "gitleaks":
                       continue
                   for finding in row["findings"]:
+                      reported += 1
                       i = finding.get("line")
                       if finding["subject"] != lock.name or type(i) is not int or not 1 <= i <= len(lines):
                           continue
@@ -132,10 +136,31 @@ jobs:
                       if not field:
                           continue
                       filename, expected = field.groups()
-                      actual = pathlib.Path(filename)
-                      if any(entry["files"].get(filename) == expected for entry in recipes.values()) and actual.is_file() and hashlib.sha256(actual.read_bytes()).hexdigest() == expected:
-                          count += 1
-              print("Reported lines verified as recipe file digests:", count)
+                      candidates = []
+                      for pkg, entry in recipes.items():
+                          if not re.fullmatch(r'kariricode/[a-z0-9-]+', pkg) or entry["files"].get(filename) != expected:
+                              continue
+                          if pkg not in bundled or pkg not in resolved:
+                              continue
+                          published, installed = bundled[pkg], resolved[pkg]
+                          if entry["version"] != published["version"] or published["version"] != installed["version"]:
+                              continue
+                          if published["source"]["reference"] != installed["source"]["reference"]:
+                              continue
+                          manifest = json.loads(pathlib.Path("vendor", pkg, "composer.json").read_text())
+                          for source, target in manifest.get("extra", {}).get("kariricode", {}).get("recipe", {}).get("files", {}).items():
+                              if target != filename or not re.fullmatch(r'recipe/[A-Za-z0-9_.-]+\.php', source):
+                                  continue
+                              original = pathlib.Path("vendor", pkg, source)
+                              if original.is_file() and hashlib.sha256(original.read_bytes()).hexdigest() == expected:
+                                  candidates.append(pkg)
+                      if len(candidates) == 1:
+                          verified += 1
+                          target = pathlib.Path(filename)
+                          match = "unchanged" if target.is_file() and hashlib.sha256(target.read_bytes()).hexdigest() == expected else "edited-or-absent"
+                          print("Verified recipe digest provenance:", candidates[0], filename, match)
+              print("Verified digest findings:", verified, "of", reported)
+              print("No finding was removed or reclassified by the gate.")
           PY
               exit "$rc"
             ) || gate=1
