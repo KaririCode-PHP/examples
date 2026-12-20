@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "88c1778eba9797ee14bd902395e16fd0",
+    "content-hash": "040d9a4946426323e10776ee917d43f3",
     "packages": [
         {
             "name": "kariricode/console",
@@ -679,16 +679,16 @@
         },
         {
             "name": "kariricode/openapi",
-            "version": "v3.1.4",
+            "version": "v3.1.5",
             "source": {
                 "type": "git",
                 "url": "https://github.com/KaririCode-PHP/openapi.git",
-                "reference": "5a8c0f0b7abc6d9e5262a8a1e28872e5d7857afd"
+                "reference": "9506134eeba3ffe5e46562cb23c02bbb83352c6e"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/KaririCode-PHP/openapi/zipball/5a8c0f0b7abc6d9e5262a8a1e28872e5d7857afd",
-                "reference": "5a8c0f0b7abc6d9e5262a8a1e28872e5d7857afd",
+                "url": "https://api.github.com/repos/KaririCode-PHP/openapi/zipball/9506134eeba3ffe5e46562cb23c02bbb83352c6e",
+                "reference": "9506134eeba3ffe5e46562cb23c02bbb83352c6e",
                 "shasum": ""
             },
             "require": {
@@ -753,8 +753,8 @@
                 "security": "https://github.com/KaririCode-PHP/openapi/security/policy",
                 "source": "https://github.com/KaririCode-PHP/openapi"
             },
-            "time": "2026-12-20T13:08:44+00:00",
-            "published-time": "2026-12-20T13:11:41+00:00"
+            "time": "2026-12-20T14:27:19+00:00",
+            "published-time": "2026-12-20T14:29:15+00:00"
         },
         {
             "name": "kariricode/property-inspector",

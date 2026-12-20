@@ -1,10 +1,10 @@
 {
     "kariricode/openapi": {
-        "version": "v3.1.4",
+        "version": "v3.1.5",
         "files": {
             "config/packages/openapi.php": "c590cd66b4e32e4e15a74cd863c165ed25cd522003f200b68dc832521e750ea3",
             "src/Console/OpenApiExportCommand.php": "04f0fecc6914e047291bfed248170509481ba73d1cb1815d1221a50d196c6cd9",
-            "tests/OpenApiExportTest.php": "06160b9c8f82cb884daefc67fbb3e3554bbf118c52ef0b3b0ed9b064e7dc4e8a"
+            "tests/OpenApiExportTest.php": "4256ee31f50ede6b5e0b59cbd5847d52384aa6e85f9bbdb22abb4040dfe16a3c"
         },
         "directories": [],
         "env": []

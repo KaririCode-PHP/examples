@@ -126,7 +126,7 @@ final class OpenApiExportTest extends TestCase
     public function rejectsDuplicateOperationsWithoutReplacingTheExistingDocument(): void
     {
         self::withOutputRoot(static function (string $root): void {
-            $handler = #[Operation(operationId: 'duplicate.example')] static fn(): null => null;
+            $handler = self::duplicateOperation(...);
             $routes = new RouteRegistry()
                 ->get('/first', $handler, 'first.get')
                 ->get('/second', $handler, 'second.get');
@@ -146,6 +146,12 @@ final class OpenApiExportTest extends TestCase
             self::assertStringNotContainsString('wrote', $message);
             self::assertSame('old', file_get_contents($file));
         });
+    }
+
+    #[Operation(operationId: 'duplicate.example')]
+    private static function duplicateOperation(): null
+    {
+        return null;
     }
 
     /** @param \Closure(string): void $verify */
