@@ -66,6 +66,15 @@ jobs:
         run: |
           composer --no-interaction --no-ansi run profiling:overhead > "$RUNNER_TEMP/profiling-overhead.json"
           jq -e '(.pairs | length) == 12 and all(.pairs[]; .on.requests == .off.requests)' "$RUNNER_TEMP/profiling-overhead.json"
+      - name: Compare profiling cadences and record the opt-in decision
+        run: |
+          composer --no-interaction --no-ansi run profiling:recommend > "$RUNNER_TEMP/profiling-cadences.json"
+          jq -e '
+            .runtime_default == "off" and ([.results[].period_ms] == [5, 20, 50])
+            and all(.results[]; (.measurement.pairs | length) == 12)
+            and (if .candidate_period_ms == null then .recommendation == "on-demand-diagnostics-only"
+                 else .recommendation == "review-target-runtime-canary" end)
+          ' "$RUNNER_TEMP/profiling-cadences.json"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: first-app-profiling
@@ -74,5 +83,6 @@ jobs:
             ${{ runner.temp }}/request-profile-*.json
             ${{ runner.temp }}/request-negative.txt
             ${{ runner.temp }}/profiling-overhead.json
+            ${{ runner.temp }}/profiling-cadences.json
           if-no-files-found: error
           retention-days: 14

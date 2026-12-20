@@ -13,7 +13,8 @@
         "profiling:audit": "kcode --no-docker perf:audit tools/assurance",
         "profiling:first-app": "@php tools/assurance/first-app-profile.php",
         "profiling:requests": "@php tools/assurance/first-app-request-profile.php proof",
-        "profiling:overhead": "@php tools/assurance/first-app-request-profile.php benchmark"
+        "profiling:overhead": "@php tools/assurance/first-app-request-profile.php benchmark",
+        "profiling:recommend": "@php tools/assurance/first-app-request-profile.php recommend"
     },
     "require-dev": {
         "kariricode/devkit": "~1.9.2"

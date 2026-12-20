@@ -11,6 +11,10 @@ const PERIOD_MS = 5;
 const REQUESTS = 3600;
 const PAIRS = 12;
 const PROFILE_EXTENSION = '1.2.3';
+const CANDIDATE_PERIODS = [5, 20, 50];
+const CPU_BUDGET_PERCENT = 3.0;
+const P95_BUDGET_PERCENT = 5.0;
+const RESPONSE_COVERAGE_PAIRS = 9;
 
 /** Context exists only in this synchronous harness, never in application globals. */
 final class RequestWindow
@@ -38,11 +42,11 @@ function isKernelSample(ExcimerLogEntry $sample): bool
     return false;
 }
 
-function sampler(Tracer $tracer, RequestWindow $window): ExcimerProfiler
+function sampler(Tracer $tracer, RequestWindow $window, int $period): ExcimerProfiler
 {
     $sampler = new ExcimerProfiler();
     $sampler->setEventType(EXCIMER_REAL);
-    $sampler->setPeriod(PERIOD_MS / 1000);
+    $sampler->setPeriod($period / 1000);
     $sampler->setMaxDepth(96);
     // Excimer 1.2.3 captures the stack then synchronously calls this callback.
     // A one-record flush avoids assigning a previously captured stack to a later request.
@@ -145,7 +149,7 @@ function assertAttribution(RequestWindow $window, array $records, bool $requireB
     ];
 }
 
-function runArm(bool $on, bool $negative, bool $requireBothStatuses): array
+function runArm(bool $on, bool $negative, bool $requireBothStatuses, int $period): array
 {
     $kernel = require dirname(__DIR__, 2) . '/01-first-app/config/http.php';
     verify($kernel instanceof HttpKernel, 'Expected the actual first-app HTTP kernel.');
@@ -155,7 +159,7 @@ function runArm(bool $on, bool $negative, bool $requireBothStatuses): array
         request($kernel, $tracer, $window, $i);
     }
 
-    $sampler = $on ? sampler($tracer, $window) : null;
+    $sampler = $on ? sampler($tracer, $window, $period) : null;
     $records = [];
     $durations = [];
     $cpu = processCpuUs();
@@ -195,13 +199,13 @@ function runArm(bool $on, bool $negative, bool $requireBothStatuses): array
     ];
 }
 
-function childArm(string $mode): array
+function childArm(string $mode, int $period): array
 {
     $out = tmpfile();
     $err = tmpfile();
     verify(is_resource($out) && is_resource($err), 'Cannot create private output files.');
     $pipes = [];
-    $child = proc_open([PHP_BINARY, __FILE__, $mode], [0 => ['file', '/dev/null', 'r'], 1 => $out, 2 => $err], $pipes);
+    $child = proc_open([PHP_BINARY, __FILE__, $mode, (string) $period], [0 => ['file', '/dev/null', 'r'], 1 => $out, 2 => $err], $pipes);
     verify(is_resource($child), 'Cannot start benchmark arm.');
     $exit = proc_close($child);
     rewind($out);
@@ -214,7 +218,7 @@ function childArm(string $mode): array
     return json_decode($body, true, flags: JSON_THROW_ON_ERROR);
 }
 
-function benchmark(): array
+function benchmark(int $period): array
 {
     $pairs = [];
     $deltas = [];
@@ -223,7 +227,7 @@ function benchmark(): array
         $order = $i % 2 === 0 ? ['off', 'on'] : ['on', 'off'];
         $record = ['order' => $order];
         foreach ($order as $mode) {
-            $record[$mode] = childArm($mode);
+            $record[$mode] = childArm($mode, $period);
         }
         verify($record['on']['requests'] === $record['off']['requests'], 'Measured workloads differed.');
         foreach ($fields as $field) {
@@ -239,16 +243,109 @@ function benchmark(): array
         $summary[$field] = ['paired_median_percent' => ($values[$middle - 1] + $values[$middle]) / 2, 'min_percent' => min($values), 'max_percent' => max($values)];
     }
 
-    return ['method' => 'AB/BA fresh CLI processes, real PSR-15 kernel, 300 warmup requests per arm', 'pairs' => $pairs, 'summary' => $summary];
+    return ['period_ms' => $period, 'method' => 'AB/BA fresh CLI processes, real PSR-15 kernel, 300 warmup requests per arm', 'pairs' => $pairs, 'summary' => $summary];
+}
+
+/** Resample paired deltas, never the individual requests inside an arm. */
+function medianUpperBound(array $deltas): float
+{
+    $rng = new Random\Randomizer(new Random\Engine\Mt19937(34175));
+    $medians = [];
+    $n = count($deltas);
+    for ($draw = 0; $draw < 4096; ++$draw) {
+        $resampled = [];
+        for ($i = 0; $i < $n; ++$i) {
+            $resampled[] = $deltas[$rng->getInt(0, $n - 1)];
+        }
+        sort($resampled, SORT_NUMERIC);
+        $middle = intdiv($n, 2);
+        $medians[] = ($resampled[$middle - 1] + $resampled[$middle]) / 2;
+    }
+
+    return percentile($medians, 0.95);
+}
+
+/** Candidate qualification only: a local result can never turn on app profiling. */
+function evaluateCandidate(array $experiment): array
+{
+    $cpu = [];
+    $p95 = [];
+    $both = 0;
+    $sampled = 0;
+    foreach ($experiment['pairs'] as $pair) {
+        $base = $pair['off'];
+        $variant = $pair['on'];
+        $cpu[] = ($variant['cpu_us'] / $base['cpu_us'] - 1) * 100;
+        $p95[] = ($variant['p95_us'] / $base['p95_us'] - 1) * 100;
+        $sampled += $variant['sampled_requests'];
+        if ($variant['sampled_200'] > 0 && $variant['sampled_422'] > 0) {
+            ++$both;
+        }
+    }
+
+    $cpuUpper = medianUpperBound($cpu);
+    $p95Upper = medianUpperBound($p95);
+    $reasons = [];
+    if ($cpuUpper > CPU_BUDGET_PERCENT) {
+        $reasons[] = 'CPU budget not demonstrated';
+    }
+    if ($p95Upper > P95_BUDGET_PERCENT) {
+        $reasons[] = 'p95 budget not demonstrated';
+    }
+    if ($both < RESPONSE_COVERAGE_PAIRS) {
+        $reasons[] = 'insufficient sampled response diversity';
+    }
+
+    return [
+        'period_ms' => $experiment['period_ms'],
+        'cpu_upper_percent' => $cpuUpper,
+        'p95_upper_percent' => $p95Upper,
+        'pairs_with_both_responses_sampled' => $both,
+        'sampled_requests' => $sampled,
+        'qualifies_for_target_canary' => $reasons === [],
+        'reasons' => $reasons,
+        'measurement' => $experiment,
+    ];
+}
+
+function recommend(): array
+{
+    $results = [];
+    $candidate = null;
+    foreach (CANDIDATE_PERIODS as $period) {
+        $result = evaluateCandidate(benchmark($period));
+        $results[] = $result;
+        if ($result['qualifies_for_target_canary'] && ($candidate === null || $result['sampled_requests'] > $candidate['sampled_requests'])) {
+            $candidate = $result;
+        }
+    }
+
+    return [
+        'runtime_default' => 'off',
+        'recommendation' => $candidate === null ? 'on-demand-diagnostics-only' : 'review-target-runtime-canary',
+        'candidate_period_ms' => $candidate['period_ms'] ?? null,
+        'budgets' => ['cpu_upper_percent' => CPU_BUDGET_PERCENT, 'p95_upper_percent' => P95_BUDGET_PERCENT, 'minimum_response_coverage_pairs' => RESPONSE_COVERAGE_PAIRS, 'paired_bootstrap_draws' => 4096],
+        'results' => $results,
+    ];
 }
 
 try {
     verify(extension_loaded('excimer') && phpversion('excimer') === PROFILE_EXTENSION, 'Excimer 1.2.3 is required.');
     $mode = $argv[1] ?? 'proof';
-    verify($argc <= 2 && in_array($mode, ['proof', 'negative', 'benchmark', 'on', 'off'], true), 'Unknown profiling mode.');
+    $period = $argv[2] ?? (string) PERIOD_MS;
+    verify($argc <= 3 && in_array($mode, ['proof', 'negative', 'benchmark', 'recommend', 'on', 'off'], true), 'Unknown profiling mode.');
+    verify(in_array($period, ['5', '20', '50'], true), 'Use a configured profiling period: 5, 20 or 50 ms.');
     require dirname(__DIR__, 2) . '/01-first-app/vendor/autoload.php';
-    $result = $mode === 'benchmark' ? benchmark() : runArm($mode !== 'off', $mode === 'negative', $mode === 'proof');
-    echo json_encode(['php' => PHP_VERSION, 'excimer' => phpversion('excimer'), 'period_ms' => PERIOD_MS, ...$result], JSON_THROW_ON_ERROR | JSON_PRETTY_PRINT) . "\n";
+    $result = match ($mode) {
+        'recommend' => recommend(),
+        'benchmark' => benchmark((int) $period),
+        default => runArm($mode !== 'off', $mode === 'negative', $mode === 'proof', (int) $period),
+    };
+    $metadata = ['php' => PHP_VERSION, 'excimer' => phpversion('excimer')];
+    if ($mode !== 'recommend') {
+        $metadata['period_ms'] = (int) $period;
+    }
+    echo json_encode([...$metadata, ...$result], JSON_THROW_ON_ERROR | JSON_PRETTY_PRINT) . "\n";
 } catch (Throwable $error) {
     fwrite(STDERR, $error->getMessage() . "\n");
     exit(2);

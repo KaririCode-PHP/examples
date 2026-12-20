@@ -105,6 +105,37 @@ representative request durations and concurrency, after agreeing the
 overhead budget. The other applications, runtime deployment, end-to-end
 four-signal export and ASVS remain open.
 
+### Solution for this workload: on-demand profiling, off by default
+
+Run `composer profiling:recommend` to reproduce the decision. The command
+compares 5, 20 and 50 ms against independent, profiler-off controls. For
+each cadence it takes 12 AB/BA pairs at the same request counts and
+uses a seeded, 4,096-draw paired bootstrap of the median. The one-sided
+95th percentile of those bootstrap medians must be no more than **+3%
+process CPU** and **+5% p95**; both response classes must be sampled in at
+least **9 of 12** profiled arms. These are screening limits chosen for
+this pilot, not a production SLO or simultaneous confidence claim across
+three candidates. They do not change based on the outcome.
+
+[Raw machine evidence, PHP 8.4.28 / Excimer 1.2.3](evidence/first-app-profiling-cadences-php84.json):
+
+| Period | CPU upper bound | p95 upper bound | Arms sampling 200 and 422 | Eligible for target canary |
+| --- | ---: | ---: | ---: | --- |
+| 5 ms | +2.03% | +7.47% | 12/12 | No: p95 |
+| 20 ms | +11.92% | +28.46% | 8/12 | No |
+| 50 ms | +3.60% | +5.22% | 1/12 | No |
+
+The non-monotonic cost estimates are not evidence that a slower sampler
+is intrinsically more expensive; the local process and scheduler are
+noisy. Lower frequency also missed the rejected response in most 50 ms
+runs. Default application behavior therefore stays **off**, with profiling
+available in a bounded, explicitly initiated diagnostic run (the
+`profiling:requests` Composer command for this app; the DevKit CLI
+collector for trusted local workload scripts). A passing local screen
+would only nominate a target-runtime canary; it would not enable the
+profiler or approve release. Keep traces, metrics and logs separate from
+optional profiler admission. This result does not close P5 or ASVS.
+
 ## Security boundaries and current evidence
 
 The local caller and these applications are separate trust zones. Request
