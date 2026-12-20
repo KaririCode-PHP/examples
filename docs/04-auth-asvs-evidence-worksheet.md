@@ -4,7 +4,7 @@ Status: **draft, partial, not an attestation**. This worksheet is for owner
 review, not a policy input. The selected level, deployment scope, signed-off
 applicability and final verdict are all open.
 
-Inspected candidate: [`36d793e`](https://github.com/KaririCode-PHP/examples/tree/36d793e516fb4d2e30efedd8f52d05a50a21453a/04-auth).
+Inspected candidate: [`7987b6b`](https://github.com/KaririCode-PHP/examples/tree/7987b6bedb8faa500c1c63016c6799506d80189b/04-auth).
 Standard: [OWASP ASVS 5.0.0](https://github.com/OWASP/ASVS/releases/tag/v5.0.0).
 Runner instructions: [owner review](security-evidence-owner-review.md).
 
@@ -33,11 +33,11 @@ narrower purpose and do not replace that route-level evidence.
 | --- | --- | --- |
 | `GET /health` | Public health response | The Framework examples workflow checks the expected body. |
 | `GET /books` | Public list | The same workflow checks anonymous HTTP 200. |
-| `GET /books/{id}` | Public read by ID | The policy maps no GET action; record a separate anonymous known-ID and unknown-ID assertion for this app. |
+| `GET /books/{id}` | Public read by ID | The [route integration](../04-auth/tests/Auth/FailClosedHttpTest.php) checks anonymous 200 for a stored book and 404 for an unknown ID. |
 | `POST /books` | Editor or admin | Live CI checks no key and invalid key (401) and editor (201); record a separate admin assertion. |
-| `PATCH /books/{id}` | Editor or admin | The unit decision covers editor; route-level allow and deny checks remain open here. Verify that a denied edit leaves state unchanged. |
+| `PATCH /books/{id}` | The editor role; the configured admin also has it | [FailClosedHttpTest](../04-auth/tests/Auth/FailClosedHttpTest.php) runs the registered routes, real authentication, BookPolicy, validation, resource and file store. Anonymous: 401. Authenticated reader fixture: 403. Both denials preserve the file digest and stored record and do not echo the edited title or reader key. Editor: 200 and updated title persisted, with price unchanged. Separate fault-injection cases check that credential or policy exceptions never reach the write handler. |
 | `DELETE /books/{id}` | Admin only | Live CI checks editor denial (403) and admin success (204). |
-| `POST /subscriptions` | Public validation demo; not a persisted subscription | The HTTP edge returns the prepared result. The current stage returns its input, binds no persistence or sender, and the flow disables retention. Confirm public access is intended. If any side effect is added, review abuse controls and privacy before carrying this rationale forward. |
+| `POST /subscriptions` | Public validation demo; not a persisted subscription | The [README](../04-auth/README.md) now describes the public validation boundary and [ApplicationTest](../04-auth/tests/ApplicationTest.php) verifies the normalized response. The flow binds no persistence or sender. If any side effect is added, review abuse controls and privacy before carrying this rationale forward. |
 
 The [HTTP smoke workflow](../.github/workflows/framework-examples.yml) also
 checks the local server log for expected security events without fixture
@@ -47,9 +47,7 @@ is configured safely.
 
 ## Current disposition
 
-At the inspected SHA, [Framework examples](https://github.com/KaririCode-PHP/examples/actions/runs/50612787346)
-passed and [critical admission](https://github.com/KaririCode-PHP/examples/actions/runs/50612787372)
-failed on PHP 8.4 and 8.5. For `04-auth`, manifest validation, dependency
+The [Framework examples run](https://github.com/KaririCode-PHP/examples/actions/runs/50615574436) passed on all six lanes, including auth on PHP 8.4.29 and 8.5.14 (four fail-closed tests and 38 assertions in each auth job). [Critical admission](https://github.com/KaririCode-PHP/examples/actions/runs/50615574502) failed on both versions. For `04-auth`, manifest validation, dependency
 audit, and SBOM generation returned 0; official `spec:check` returned 1 and
 automated security evidence was incomplete (2). See the
 [exploratory six-provider run](validation/examples-asvs-diagnostic-2026-12-20.md)
@@ -59,3 +57,37 @@ scanner run establishes an ASVS level.
 The next owner-reviewed run must bind the policy digests, provider verdicts and
 applicability decisions to the final candidate. Leave unverified controls open;
 do not add an ASVS declaration or merge on these results.
+
+## Closure evidence for the inspected revision
+
+Baseline: [`f2123ae`](https://github.com/KaririCode-PHP/examples/commit/f2123aef9da46050099739c8635a2e80ac4621c3).
+Candidate: [`7987b6b`](https://github.com/KaririCode-PHP/examples/commit/7987b6bedb8faa500c1c63016c6799506d80189b),
+incorporating the current main at `5eafcfb`. The authentication defect was
+missing verification at the HTTP and persistence boundary, not an observed
+authorization bypass. The production PHP code and dependency locks are unchanged.
+
+| Measure | Baseline | Candidate | Scope and evidence |
+| --- | --- | --- | --- |
+| PHPUnit | 20 tests / 57 assertions | 21 / 80 | Local PHP 8.4.28, `04-auth`; candidate all five apps: 69 / 247 |
+| Fail-closed tests | 3 / 15 | 4 / 38 | Pinned DevKit PHPUnit 11.5.56; both auth CI jobs |
+| Local line coverage | 89.88% (231/257) | 93.77% (241/257) | `04-auth/src`, same environment, PHPUnit 11.5.58 with PCOV; diagnostic, not release attestation |
+| Static analysis and style | Green on PHP 8.4 CI | Green on both auth CI jobs | Pinned DevKit `quality`: PHPStan max, Psalm 1, PHP-CS-Fixer and PHPUnit |
+| Complexity | Production source unchanged | 60 methods within budget, zero accepted breaches | DevKit `complexity`, `04-auth` |
+| Performance | Production source unchanged | No findings in 21 source files | DevKit `perf:audit`, `04-auth`; static audit, not a latency benchmark |
+| Mutations | Not established | Not measured | Infection is not in the locked app/toolchain; no mutation score or equivalent claimed |
+| Architecture and dependencies | Existing architecture | No new production lines, classes, interfaces or dependencies | Three changed files relative to both parents' combined content: test, README and CI matrix |
+| Manifest, dependency audit and SBOM | 18/18 passed for each PHP | 18/18 passed for each PHP | `results.tsv` in both critical-admission artifacts; includes five apps, ten labs, two comparators and one legacy fixture |
+| Spec and ASVS | Blocked | Blocked | `spec:check` exit 1 in all 18 scopes. ASVS exit 2 in five applications; other scopes are not app assessments or declared conformant. |
+| CI PHP 8.4 / 8.5 | Critical admission red / red | Critical admission red / red | Separate from both green auth behavior and quality lanes |
+
+The local live server also returned 201 for fixture creation, 401 for an
+anonymous edit without changing the persisted file, and 200 for the editor
+with the new value on disk. The read-only credential exists only in the
+test: no new role configuration or production route was added.
+
+**NO-GO.** Run the six official providers on the approved isolated runner
+and review application applicability, including deployment controls, for the
+final source revision. The public check cannot infer approval from an
+out-of-band run: the owner must establish how the required check receives a
+reviewed, revision-bound result without exposing private inputs. No ASVS
+level, approval, release, or merge is implied.
