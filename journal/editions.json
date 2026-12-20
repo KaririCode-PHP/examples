@@ -167,5 +167,17 @@
       "checkout-recovery",
       "telemetry"
     ]
+  },
+  {
+    "key": "address-read-after-write",
+    "episodeId": "address-read-after-write",
+    "featured": false,
+    "interactive": true,
+    "lab": false,
+    "difficulty": "intermediate",
+    "related": [
+      "workspace",
+      "catalog-stale-price"
+    ]
   }
 ]
