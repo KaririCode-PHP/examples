@@ -143,5 +143,17 @@
       "settlement-reconciliation",
       "telemetry"
     ]
+  },
+  {
+    "key": "openapi-import-migration",
+    "episodeId": "openapi-import-migration",
+    "featured": false,
+    "interactive": true,
+    "lab": false,
+    "difficulty": "intermediate",
+    "related": [
+      "catalog-stale-price",
+      "workspace"
+    ]
   }
 ]
