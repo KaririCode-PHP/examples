@@ -208,3 +208,79 @@ evidence and a verified publishing path are missing. Keep the PR in draft.
 
 Reproduction archive: `KaririCode-Examples-85-Admission-Follow-up.zip`,
 SHA-256 `2b5f7dd30a4e7d4353d0eb673d3860fba013eabda7c5617174eb10ffe8ba16b2`.
+
+## Mutation hardening closure on PHP 8.4
+
+Baseline [`231e50d`](https://github.com/KaririCode-PHP/examples/commit/231e50de9dc6fa5394bc916893c28f56a2d98137)
+was reproduced before editing. The published test revision
+[`acd5acb`](https://github.com/KaririCode-PHP/examples/commit/acd5acbac8b472adf1393fd3ff9481068cd22b48)
+was fetched back and independently rerun. Both used PHP 8.4.28, Infection
+0.35.10, PCOV, and checksum-verified DevKit 1.9.1. The full `04-auth/src`
+universe used `kcode --no-docker run infection --threads=1 --with-uncovered`;
+both thresholds were 80% under [Specification §19.4](https://github.com/KaririCode-PHP/specification/blob/v4.8.1/spec/03-Code-Standardization.md#194-mutation-testing).
+No mutators, source files, or findings were manually excluded.
+
+| Measure | Baseline | Published tests |
+| --- | ---: | ---: |
+| PHPUnit / assertions | 31 / 133 | 45 / 251 |
+| Line coverage (PCOV) | 244/257 (94.94%) | 253/257 (98.44%) |
+| Total / killed / survived / uncovered | 249 / 150 / 80 / 19 | 249 / 200 / 41 / 8 |
+| MSI / covered MSI | 60.24% / 65.22% | 80.32% / 82.99% |
+| Errors, syntax errors, timeouts, ignored and skipped | 0 | 0 |
+| Infection exit / published wall time | 1 / see baseline run | 0 / 23 s |
+
+Observed full-universe iterations: catalog persistence and revalidation
+**159** killed; input and role contracts **170**; JSON:API, directory
+bootstrap and registered console **178**; structured audit **187**; HTTP
+create/delete and registered flow **195**; correlated audit and stored
+record filtering **199**; malformed resource identifier **200**. Test
+contracts, not a production rewrite, account for the changes. The remaining
+41 survivors and eight uncovered mutants remain open; no equivalence
+attestations or complete per-mutant semantic review are claimed.
+
+- [Catalog and book flow](https://github.com/KaririCode-PHP/examples/commit/5a9ead69c521b3a1c4d318055d3e2b3973ed47a5),
+  [subscription](https://github.com/KaririCode-PHP/examples/commit/bc1568a876363a7285e3a3ef71c0fd56f56a882d),
+  [authorization and audit](https://github.com/KaririCode-PHP/examples/commit/acd5acbac8b472adf1393fd3ff9481068cd22b48).
+- The DevKit `quality` run was green (PHPUnit, PHPStan maximum, Psalm 1 and
+  PHP-CS-Fixer). The production complexity scan checked 60 methods with
+  zero accepted breaches; `perf:audit` scanned 21 files with no findings.
+  Secret scanning, both dependency audits and CycloneDX SBOM generation
+  completed locally. `docs:architecture` ran without configured boundary
+  rules, not an architecture admission. The line-coverage measurement is
+  not a branch-coverage attestation.
+- No production PHP class, interface, line, runtime dependency, toolchain
+  lock, or CI gate changed. The test fixture is isolated from deployed
+  credentials. The [published-test CI](https://github.com/KaririCode-PHP/examples/actions/runs/50618838017)
+  exercises PHP 8.4 and 8.5 application quality; the mutation and benchmark
+  measurements in this section are **PHP 8.4 only**.
+- `spec:check` remains nonzero and official `composer security` stops at
+  exit 2 before scanning, without owner-approved inputs. See the
+  [admission run](https://github.com/KaririCode-PHP/examples/actions/runs/50618838002)
+  and [owner handoff](security-evidence-owner-review.md). Passing mutation
+  does not establish ASVS or remove the draft restriction.
+
+### HTTP performance rerun
+
+Retained the previous 14,400 measured requests as separate evidence. The
+repeat compares the baseline with an intermediate test snapshot; its runtime
+files and Composer manifests also match the published test SHA byte for byte.
+Six AB/BA pairs per scenario, 100 measured requests per arm, PHP 8.4.28
+loopback on a shared host, 2,400 HTTP 200 responses and zero errors. GET
+response bytes and the PATCH catalog's final persisted records matched.
+
+| Scenario | p50 A → B (ms) | p95 A → B (ms) | p99 A → B (ms) | Observed serial requests/s A → B |
+| --- | ---: | ---: | ---: | ---: |
+| GET | 23.26 → 21.23 | 34.15 → 29.65 | 36.97 → 37.53 | 39.40 → 44.14 |
+| Authorized PATCH | 23.12 → 24.58 | 29.65 → 32.18 | 34.00 → 39.59 | 41.17 → 38.85 |
+
+Shared-host variability and identical runtime prevent attribution. Serial
+client rate is not throughput capacity. PHP 8.5 timing and app RSS were not
+measured. No optimization was made.
+
+The reproduction bundle `KaririCode-Examples-85-Mutation-Hardening.zip`
+contains aggregate distributions by source file and operator, the unmodified
+249-mutant universe counts for each iteration, and raw benchmark samples
+and scripts. SHA-256
+`aaa9a71f4501f91114a3b21731bd1f555e62ba7c5ef6d4cc00f99f618463986d`.
+**NO-GO for merge:** ASVS admission is still blocked; PHP 8.5 mutation and
+performance are not homologated.
