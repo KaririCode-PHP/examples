@@ -77,6 +77,12 @@ independently approved lowercase SHA-256 value. Configure the canonical
 approved Psalm launcher for each application. Keep the owner directory
 and the independent digest source read-only to candidate execution.
 
+For a single-app job using the default document paths, an alternative to
+digest sidecars is to put just `KCODE_ASVS_CONFIG_SHA256` and
+`KCODE_ASVS_POLICY_SHA256` in the protected owner's `.env`. In the
+five-app gate, use a distinct config digest file per application; the shared
+policy digest may still be set in the protected file.
+
 If paths differ, set complete `KCODE_ASVS_CONFIG` / `KCODE_ASVS_CONFIG_SHA256`
 or `KCODE_ASVS_POLICY` / `KCODE_ASVS_POLICY_SHA256` pairs in the protected
 owner directory's `.env` file. Explicit process environment pairs take
