@@ -1,4 +1,4 @@
-name: Examples native provider diagnostic
+name: 03-rest-api native scanner triage
 on:
   push:
     branches: [diagnostic/auth-native-providers]
@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        php: ['8.4', '8.5']
+        php: ['8.4']
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -56,7 +56,7 @@ jobs:
           export PATH="$shared/bin:$PATH"
           test "$(git -C candidate rev-parse HEAD)" = 6d0e807705ce600a787eb565fbad724542f1f5bc
           gate=0
-          for app in 01-first-app 02-place-order 03-rest-api 04-auth 05-data; do
+          for app in 03-rest-api; do
             printf 'Application: %s\n' "$app"
             t="$shared/$app"
             mkdir -m 700 "$t" "$t/inputs" "$t/evidence"
@@ -135,8 +135,28 @@ jobs:
                       actual = pathlib.Path(filename)
                       if any(entry["files"].get(filename) == expected for entry in recipes.values()) and actual.is_file() and hashlib.sha256(actual.read_bytes()).hexdigest() == expected:
                           count += 1
+                          continue
+                      package = pathlib.Path("vendor/kariricode/openapi")
+                      manifest = json.loads((package / "composer.json").read_text())
+                      recipe = manifest["extra"]["kariricode"]["recipe"]["files"]
+                      for source, target in recipe.items():
+                          if target == filename and recipes["kariricode/openapi"]["files"].get(target) == expected and hashlib.sha256((package / source).read_bytes()).hexdigest() == expected:
+                              print("Reported modified file's digest matches the installed upstream recipe:", target)
+                              count += 1
+                              break
               print("Reported lines verified as recipe file digests:", count)
           PY
+              scan_rc=0
+              mapfile -d '' files < <(find src tests -type f -name '*.php' -print0 | sort -z)
+              "$t/semgrep/bin/semgrep" scan --json --quiet --error --metrics=off --disable-version-check --no-rewrite-rule-ids --disable-nosem --no-git-ignore --max-target-bytes=0 --config="$GITHUB_WORKSPACE/devkit-reference/resources/security/semgrep-php.yaml" "${files[@]}" > "$t/semgrep-raw.json" 2> "$t/semgrep-raw.stderr" || scan_rc=$?
+              printf 'Semgrep direct diagnostic exit: %s; stderr bytes: %s\n' "$scan_rc" "$(wc -c < "$t/semgrep-raw.stderr")"
+              jq -r '[.version, (.results|length), (.errors|length), (.paths.scanned|length), (.skipped_rules|length)] | @tsv' "$t/semgrep-raw.json" || exit 2
+              jq -r '.errors[] | [(.type | tostring), (.path // "none"), (.spans[0].start.line // 0)] | @tsv' "$t/semgrep-raw.json" | grep -E '^[A-Za-z ()_]+[[:space:]]+(src/[A-Za-z0-9/_.-]+\.php|tests/[A-Za-z0-9/_.-]+\.php|none)[[:space:]]+[0-9]+
+            ) || gate=1
+          done
+          printf 'Raw reports were not published. This run is diagnostic, not an owner verdict.\n'
+          exit "$gate"
+ || true
               exit "$rc"
             ) || gate=1
           done
