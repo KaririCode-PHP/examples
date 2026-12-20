@@ -1,0 +1,222 @@
+{
+  "key": "graphql-order-history-batching",
+  "version": 1,
+  "meta": {
+    "en": {
+      "category": "Customer service",
+      "tag": "GraphQL batching",
+      "title": "Fifty orders do not need fifty shipment queries",
+      "deck": "An order history with tracking codes can hit the database once per order. Compare it with a request-local DataLoader that keeps the same response.",
+      "scope": "The PHP lab runs real resolvers on SQLite, with no HTTP endpoint, GraphQL text parser or ORM. Joins, query plans and latency are not compared.",
+      "prompt": "Support opens 50 orders with tracking codes. With a DataLoader created for the request, how many SELECTs run, and does the response change?"
+    },
+    "pt-BR": {
+      "category": "Atendimento ao cliente",
+      "tag": "Lotes no GraphQL",
+      "title": "Cinquenta pedidos não pedem cinquenta consultas",
+      "deck": "Um histórico de pedidos com rastreio pode consultar o banco uma vez por pedido. Compare com um DataLoader da requisição, que mantém a mesma resposta.",
+      "scope": "O laboratório em PHP roda resolvers reais em SQLite, sem endpoint HTTP, parser de texto GraphQL ou ORM. Join, plano de consulta e latência ficam fora.",
+      "prompt": "O atendimento abre 50 pedidos com rastreio. Com um DataLoader criado para a requisição, quantos SELECTs rodam, e a resposta muda?"
+    }
+  },
+  "nodes": {
+    "support": {
+      "type": "client",
+      "en": [
+        "Support screen",
+        "Order history",
+        "Shows each order with its tracking code."
+      ],
+      "pt-BR": [
+        "Tela de atendimento",
+        "Histórico de pedidos",
+        "Mostra cada pedido com o código de rastreio."
+      ]
+    },
+    "api": {
+      "type": "server",
+      "en": [
+        "GraphQL executor",
+        "KaririCode GraphQL",
+        "Runs the resolvers level by level."
+      ],
+      "pt-BR": [
+        "Executor GraphQL",
+        "KaririCode GraphQL",
+        "Executa os resolvers nível a nível."
+      ]
+    },
+    "db": {
+      "type": "database",
+      "en": [
+        "Orders database",
+        "SQLite",
+        "Holds orders and shipments."
+      ],
+      "pt-BR": [
+        "Banco de pedidos",
+        "SQLite",
+        "Guarda pedidos e envios."
+      ]
+    }
+  },
+  "events": {
+    "query": {
+      "from": "support",
+      "to": "api",
+      "kind": "request",
+      "en": [
+        "orders { shipment { tracking } }",
+        "50 orders",
+        "Support opens the customer history."
+      ],
+      "pt-BR": [
+        "orders { shipment { tracking } }",
+        "50 pedidos",
+        "O atendimento abre o histórico do cliente."
+      ]
+    },
+    "orders": {
+      "from": "api",
+      "to": "db",
+      "kind": "request",
+      "en": [
+        "SELECT orders",
+        "1 query",
+        "One query loads the order rows."
+      ],
+      "pt-BR": [
+        "SELECT pedidos",
+        "1 consulta",
+        "Uma consulta carrega os pedidos."
+      ]
+    },
+    "each": {
+      "from": "api",
+      "to": "db",
+      "kind": "request",
+      "en": [
+        "SELECT shipment",
+        "× 50",
+        "Each order resolver asks for its own shipment."
+      ],
+      "pt-BR": [
+        "SELECT envio",
+        "× 50",
+        "Cada resolver de pedido busca o próprio envio."
+      ]
+    },
+    "batch": {
+      "from": "api",
+      "to": "db",
+      "kind": "request",
+      "en": [
+        "SELECT … WHERE id IN (…)",
+        "1 query",
+        "The loader fetches the distinct shipments after the level completes."
+      ],
+      "pt-BR": [
+        "SELECT … WHERE id IN (…)",
+        "1 consulta",
+        "O loader busca os envios distintos depois que o nível termina."
+      ]
+    },
+    "resp-each": {
+      "from": "api",
+      "to": "support",
+      "kind": "return",
+      "en": [
+        "Order history",
+        "51 SELECTs",
+        "Same data, one shipment query per order."
+      ],
+      "pt-BR": [
+        "Histórico de pedidos",
+        "51 SELECTs",
+        "Mesmos dados, uma consulta de envio por pedido."
+      ]
+    },
+    "resp-batch": {
+      "from": "api",
+      "to": "support",
+      "kind": "return",
+      "en": [
+        "Order history",
+        "2 SELECTs",
+        "Same data and order; missing shipments stay null."
+      ],
+      "pt-BR": [
+        "Histórico de pedidos",
+        "2 SELECTs",
+        "Mesmos dados e mesma ordem; envio ausente continua null."
+      ]
+    },
+    "lean": {
+      "from": "support",
+      "to": "api",
+      "kind": "request",
+      "en": [
+        "orders { id }",
+        "no shipment",
+        "The client does not ask for tracking."
+      ],
+      "pt-BR": [
+        "orders { id }",
+        "sem envio",
+        "O cliente não pede o rastreio."
+      ]
+    },
+    "resp-lean": {
+      "from": "api",
+      "to": "support",
+      "kind": "return",
+      "en": [
+        "Order history",
+        "1 SELECT",
+        "No shipment query runs."
+      ],
+      "pt-BR": [
+        "Histórico de pedidos",
+        "1 SELECT",
+        "Nenhuma consulta de envio roda."
+      ]
+    }
+  },
+  "scenarios": [
+    {
+      "name": {
+        "en": "One lookup per order",
+        "pt-BR": "Uma consulta por pedido"
+      },
+      "steps": [
+        "query",
+        "orders",
+        "each",
+        "resp-each"
+      ]
+    },
+    {
+      "name": {
+        "en": "Request-local DataLoader",
+        "pt-BR": "DataLoader da requisição"
+      },
+      "steps": [
+        "query",
+        "orders",
+        "batch",
+        "resp-batch"
+      ]
+    },
+    {
+      "name": {
+        "en": "Without the shipment field",
+        "pt-BR": "Sem o campo de envio"
+      },
+      "steps": [
+        "lean",
+        "orders",
+        "resp-lean"
+      ]
+    }
+  ]
+}

@@ -119,5 +119,17 @@
       "catalog-stale-price",
       "stock-last-unit"
     ]
+  },
+  {
+    "key": "graphql-order-history-batching",
+    "episodeId": "graphql-order-history-batching",
+    "featured": false,
+    "interactive": true,
+    "lab": false,
+    "difficulty": "intermediate",
+    "related": [
+      "catalog-cache-invalidation",
+      "checkout"
+    ]
   }
 ]
