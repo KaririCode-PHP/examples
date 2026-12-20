@@ -155,5 +155,17 @@
       "catalog-stale-price",
       "workspace"
     ]
+  },
+  {
+    "key": "refund-trace-propagation",
+    "episodeId": "refund-trace-propagation",
+    "featured": false,
+    "interactive": true,
+    "lab": false,
+    "difficulty": "intermediate",
+    "related": [
+      "checkout-recovery",
+      "telemetry"
+    ]
   }
 ]
