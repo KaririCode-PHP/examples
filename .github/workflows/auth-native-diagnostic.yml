@@ -1,0 +1,109 @@
+name: 04-auth native provider diagnostic
+on:
+  push:
+    branches: [diagnostic/auth-native-providers]
+permissions:
+  contents: read
+jobs:
+  providers:
+    name: Diagnostic / PHP ${{ matrix.php }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['8.4', '8.5']
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 6d0e807705ce600a787eb565fbad724542f1f5bc
+          path: candidate
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: KaririCode-PHP/devkit
+          ref: 2daedd09734bf053b68203ed96bb2c64cb0068c3
+          path: devkit-reference
+          persist-credentials: false
+      - uses: shivammathur/setup-php@f3e473d116dcccaddc5834248c87452386958240
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: mbstring, intl, pdo_sqlite
+          coverage: none
+      - name: Install pinned tooling and the two locked dependency sets
+        shell: bash
+        run: |
+          set -euo pipefail
+          t="$RUNNER_TEMP/auth-native"
+          mkdir -m 700 "$t" "$t/bin" "$t/inputs" "$t/evidence"
+          curl -fLsS --retry 2 --max-time 90 https://getcomposer.org/download/2.11.4/composer.phar -o "$t/bin/composer"
+          echo "564e8ef1c09f08d3e3244b652e61379ee5153a8ea014debce0490ac9f81ec8de  $t/bin/composer" | sha256sum -c -
+          chmod 755 "$t/bin/composer"
+          export PATH="$t/bin:$PATH"
+          curl -fLsS --retry 2 --max-time 90 https://github.com/KaririCode-PHP/devkit/releases/download/v1.9.1/kcode.phar -o "$t/kcode.phar"
+          echo "af1dbe384f48608f66f9ab1ede4daa97fa38d9ee409a622127ed3253d8e72e5e  $t/kcode.phar" | sha256sum -c -
+          curl -fLsS --retry 2 --max-time 90 https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz -o "$t/gitleaks.tar.gz"
+          echo "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  $t/gitleaks.tar.gz" | sha256sum -c -
+          tar -xzf "$t/gitleaks.tar.gz" -C "$t/bin" gitleaks
+          python3.12 -m venv "$t/semgrep"
+          "$t/semgrep/bin/pip" install --disable-pip-version-check --quiet --no-deps --require-hashes -r devkit-reference/tests/semgrep-pip.lock
+          cd candidate/04-auth
+          test "$(git rev-parse HEAD)" = 6d0e807705ce600a787eb565fbad724542f1f5bc
+          composer install --no-interaction --no-progress --prefer-dist --no-scripts --no-plugins
+          php "$t/kcode.phar" --no-docker init
+          cmp devkit.lock .kcode/composer.lock
+          test -z "$(git status --porcelain --untracked-files=all)"
+          env -i PATH="$(dirname "$(command -v php)"):/usr/bin:/bin" HOME="$t" php -r 'echo PHP_VERSION, PHP_EOL;'
+      - name: Run all six providers using candidate-independent diagnostic inputs
+        working-directory: candidate/04-auth
+        shell: bash
+        run: |
+          set -euo pipefail
+          t="$RUNNER_TEMP/auth-native"
+          export PATH="$t/bin:$PATH"
+          python3.12 - "$t" "$(pwd -P)" <<'PY'
+          import hashlib, json, pathlib, sys
+          t, app = map(pathlib.Path, sys.argv[1:])
+          composer = t / "bin/composer"
+          psalm = app / ".kcode/vendor/vimeo/psalm/psalm"
+          leaks = t / "bin/gitleaks"
+          semgrep = t / "semgrep/bin/semgrep"
+          providers = {
+              "composer-audit": (composer, "2.11.4"),
+              "composer-audit-toolchain": (composer, "2.11.4"),
+              "gitleaks": (leaks, "8.30.1"),
+              "psalm-taint": (psalm, "6.19.1"),
+              "semgrep": (semgrep, "1.188.0"),
+              "semgrep-config": (semgrep, "1.188.0"),
+          }
+          config = {"schema_version": "1.0", "required": list(providers), "providers": [
+              {"id": name, "version": version, "path": str(path.resolve(strict=True)),
+               "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
+               "timeout_ms": 180000, "output_bytes": 16777216}
+              for name, (path, version) in providers.items()
+          ]}
+          policy = {"schema_version": "1.0", "minimum_blocking_severity": "medium"}
+          for name, document in [("04-auth.config", config), ("policy", policy)]:
+              payload = json.dumps(document, sort_keys=True, separators=(",", ":")).encode()
+              (t / "inputs" / (name + ".json")).write_bytes(payload)
+              (t / "inputs" / (name + ".sha256")).write_text(hashlib.sha256(payload).hexdigest() + "\n")
+          PY
+          chmod -R a-w "$t/inputs"
+          export KCODE_ASVS_OWNER_INPUTS_DIR="$t/inputs"
+          export KCODE_ASVS_EVIDENCE_DIR="$t/evidence"
+          export KCODE_ASVS_DEVKIT_PHAR="$t/kcode.phar"
+          rc=0
+          composer --no-interaction security > "$t/scan.log" 2>&1 || rc=$?
+          printf 'Diagnostic gate exit: %s\n' "$rc"
+          report="$t/evidence/security-evidence.json"
+          if [[ -f "$report" ]]; then
+            jq -e '.context.revision == "6d0e807705ce600a787eb565fbad724542f1f5bc" and .context.dirty == false' "$report" >/dev/null
+            jq -r '.reports[] | [.provider, .status, (.findings | length)] | @tsv' "$report"
+            printf 'Raw evidence and SARIF are neither printed nor uploaded. This is not an owner verdict.\n'
+          else
+            printf 'No provider report was written.\n'
+            for hint in 'owner directory' 'independent digest' 'do not match devkit.lock' 'fail-closed' 'No tests executed' 'provider list' 'required provider' 'fresh writable evidence'; do
+              if grep -Fq "$hint" "$t/scan.log"; then printf 'Diagnostic marker: %s\n' "$hint"; fi
+            done
+          fi
+          exit "$rc"
