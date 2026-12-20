@@ -186,6 +186,17 @@ not automatically exempt from an application's assessment.
 | 04 Auth | Credential boundary and action-level authorization | `BookPolicyTest` checks role decisions. CI verifies anonymous and invalid-key rejection, denial of an editor's deletion, and permitted admin deletion with synthetic keys. | Production key issuance, rotation, storage, transport and full identity control review. |
 | 05 Data | Persistent state and conditional writes | `BookResourceTest` verifies input rejection and stale-version refusal. CI checks that migration preview does not create tables, exercises the SQLite CRUD path, and verifies rollback. | Production DB privileges, isolation and error/log handling. |
 
+### Safe reporting for unexpected HTTP failures
+
+All five HTTP boot files are generated from the same immutable kcli
+candidate. They preserve the generic Problem Details response and record
+only a fixed event and the exception type, via a configured PSR-3 logger
+or the PHP error log. Raw exception messages, stacks and the exception
+object are not sent. The kcli generation matrix tests both profiles
+with a synthetic application failure under both sinks and a failed log
+sink. This supports error handling and sensitive-log review; it does not
+qualify all error paths or establish ASVS admission.
+
 ### 04 Auth: security-event evidence
 
 The actual example now writes structured authentication and authorization
