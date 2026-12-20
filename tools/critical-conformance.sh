@@ -5,6 +5,11 @@ repo="$(git rev-parse --show-toplevel)"
 cd "$repo"
 kcode="$(realpath "$1")"
 evidence="$(realpath -m "$2")"
+arfa="${3:---arfa=required}"
+if [[ $# -gt 3 || ( "$arfa" != '--arfa=required' && "$arfa" != '--arfa=optional' ) ]]; then
+  echo 'Usage: critical-conformance.sh KCODE_PHAR EVIDENCE_DIR [--arfa=required|optional]' >&2
+  exit 2
+fi
 mkdir -p "$evidence"
 readonly expected_devkit=af1dbe384f48608f66f9ab1ede4daa97fa38d9ee409a622127ed3253d8e72e5e
 printf '%s  %s\n' "$expected_devkit" "$kcode" | sha256sum -c -
@@ -74,5 +79,5 @@ else
     tee "$evidence/certification.txt"
 fi
 # Independently evaluate application eligibility. Do not short-circuit collection.
-php tools/conformance-admission.php "$evidence/scopes.txt" "$evidence" || status=1
+php tools/conformance-admission.php "$evidence/scopes.txt" "$evidence" "$arfa" || status=1
 exit "$status"

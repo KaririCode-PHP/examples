@@ -16,11 +16,11 @@ function writeFixture(string $path, array $data): void
     }
 }
 
-function expectExit(string $root, string $dir, int $code, string $label): void
+function expectExit(string $root, string $dir, int $code, string $label, string ...$options): void
 {
     $pipes = [];
     $process = proc_open(
-        [PHP_BINARY, $root . '/tools/conformance-admission.php', $dir . '/scopes.txt', $dir],
+        [PHP_BINARY, $root . '/tools/conformance-admission.php', $dir . '/scopes.txt', $dir, ...$options],
         [0 => ['file', '/dev/null', 'r'], 1 => ['file', $dir . '/stdout', 'w'], 2 => ['file', $dir . '/stderr', 'w']],
         $pipes,
         $root,
@@ -56,8 +56,53 @@ try {
         writeFixture($sub . '/spec-check.json', $report);
     }
 
-    expectExit($root, $dir, 0, 'valid application evidence with an educational diagnostic failure');
+    expectExit($root, $dir, 0, 'valid declarations with an educational diagnostic failure');
+    $verdict = json_decode((string) file_get_contents($dir . '/scope-admission.json'), true, flags: JSON_THROW_ON_ERROR);
+    if (($verdict['application_admission'] ?? null) !== 'passed-declarative-checks-only'
+        || ($verdict['release_certification'] ?? null) !== 'not-established'
+        || array_keys($verdict['release_evidence_not_assessed'] ?? []) !== [
+            'kariricode-p5-runtime', 'asvs-applicability-and-tests', 'g6-owner-security-verdict',
+        ]) {
+        throw new RuntimeException('Passing metadata was mislabeled as release evidence.');
+    }
+    echo "PASS: declarations cannot establish release certification\n";
     $app = $dir . '/01-first-app/spec-check.json';
+    $missingArfa = $passed;
+    $missingArfa['exit_code'] = 1;
+    $missingArfa['checks'][5]['status'] = 'failed';
+    $missingArfa['checks'][5]['message'] = 'not declared; the specification requires it';
+    writeFixture($app, $missingArfa);
+    expectExit($root, $dir, 1, 'undeclared ARFA blocks by default');
+    expectExit($root, $dir, 0, 'only the missing ARFA declaration is optional', '--arfa=optional');
+    $optionalVerdict = json_decode((string) file_get_contents($dir . '/scope-admission.json'), true, flags: JSON_THROW_ON_ERROR);
+    $first = array_values(array_filter($optionalVerdict['scopes'], static fn(array $row): bool => $row['path'] === '01-first-app'))[0];
+    if (($optionalVerdict['arfa_requirement'] ?? null) !== 'optional'
+        || ($optionalVerdict['release_certification'] ?? null) !== 'not-established'
+        || $first['official_exit'] !== 1 || $first['arfa_declaration'] !== 'not-claimed') {
+        throw new RuntimeException('Optional ARFA altered the official verdict or claimed verification.');
+    }
+    expectExit($root, $dir, 2, 'invalid ARFA mode is rejected', '--arfa=false');
+
+    $invalidArfa = $missingArfa;
+    $invalidArfa['checks'][5]['message'] = 'invalid level';
+    writeFixture($app, $invalidArfa);
+    expectExit($root, $dir, 1, 'an invalid declared ARFA level is not waived', '--arfa=optional');
+
+    $incomplete = $missingArfa;
+    $incomplete['exit_code'] = 2;
+    writeFixture($app, $incomplete);
+    expectExit($root, $dir, 1, 'an incomplete official verdict is not waived', '--arfa=optional');
+
+    $anotherFailure = $missingArfa;
+    $anotherFailure['checks'][] = ['check' => 'unknown-mandatory-check', 'status' => 'failed'];
+    writeFixture($app, $anotherFailure);
+    expectExit($root, $dir, 1, 'another official failure is not waived', '--arfa=optional');
+
+    $missingAsvs = $missingArfa;
+    $missingAsvs['checks'][6]['status'] = 'failed';
+    writeFixture($app, $missingAsvs);
+    expectExit($root, $dir, 1, 'optional ARFA does not make ASVS optional', '--arfa=optional');
+
     $failed = $passed;
     $failed['exit_code'] = 1;
     $failed['checks'][6]['status'] = 'failed';

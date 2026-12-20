@@ -6,3 +6,4 @@ src/Auth/AuthServiceProvider.php
 src/Auth/AuditedAuthenticator.php
 src/Auth/BookPolicy.php
 tests/Auth/BookPolicyTest.php
+tests/Auth/FailClosedHttpTest.php

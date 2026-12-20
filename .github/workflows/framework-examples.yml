@@ -95,6 +95,10 @@ jobs:
           composer audit --locked --abandoned=fail --working-dir=.kcode
           php "$kcode" --no-docker quality --json > "$RUNNER_TEMP/quality.json" || { cat "$RUNNER_TEMP/quality.json"; exit 1; }
           jq -e '.passed and ([.tools[] | select(.status == "passed") | .tool] | sort == ["cs-fixer", "phpstan", "phpunit", "psalm"])' "$RUNNER_TEMP/quality.json"
+      - name: Verify the authentication and policy failure boundary
+        if: matrix.example == '04-auth'
+        working-directory: 04-auth
+        run: php "$RUNNER_TEMP/kcode-1.9.1.phar" --no-docker test --group fail-closed
       - name: Run a flow through the console entry
         working-directory: ${{ matrix.example }}
         run: php bin/console subscribe maria@example.com Maria | grep --quiet '"email":"maria@example.com"'

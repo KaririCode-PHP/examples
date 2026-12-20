@@ -4,8 +4,33 @@
 conformance declaration for these applications, the Framework, or their users'
 deployments. Evidence below exists in source and is repeated by
 [Framework examples](../../.github/workflows/framework-examples.yml). The
-[critical gate](../../.github/workflows/critical-conformance.yml) also requires
-the official declaration and configuration checks on each application.
+[critical gate](../../.github/workflows/critical-conformance.yml) also runs the official declaration and configuration checks on each application.
+
+Its machine report always separates `application_admission` (the
+declarative gate) from `release_certification` (not established by that
+collector), and names three evidence sets it does not assess: target-runtime
+four-signal P5, a reviewed ASVS applicability/test map and the complete
+owner-controlled G6 verdict. A green manifest cannot turn any of those
+into proof. This is not a waiver and does not change the existing exit
+criteria for the official specification check.
+
+### ARFA declaration policy for examples
+
+Direct invocations default to `--arfa=required`. The Examples CI opts
+into `--arfa=optional` for its teaching applications:
+
+```sh
+bash tools/critical-conformance.sh /path/to/kcode.phar /new/evidence-directory --arfa=optional
+```
+
+The adapter accepts only the official, explicit **undeclared** ARFA
+result as `not-claimed`. A missing check, invalid declaration, incomplete
+official report, failure in another check, or missing ASVS declaration
+still blocks admission. It preserves the official exit code and report.
+This local Examples policy does not change the KaririCode Specification,
+the DevKit verdict, the target deployment requirements or release
+certification. Use `--arfa=required` to apply the strict declaration
+gate to a certified candidate.
 
 ## ARFA 1.3 architectural review
 
@@ -209,6 +234,15 @@ body marker in the server log. This is evidence for the example's API-key
 flow against ASVS 5.0.0 16.3.1 and 16.3.2, not an application-wide verdict.
 Deployment controls for protected log storage/transport, real credential
 issuance and rotation still require separate evidence.
+
+The [fail-closed suite](../../04-auth/tests/Auth/FailClosedHttpTest.php)
+injects failures into credential verification and policy evaluation through
+the real HTTP middleware. Both paths must reject before the write handler,
+return generic Problem Details and omit the synthetic credential and
+internal diagnostic. Run `kcode --no-docker test --group fail-closed`
+from `04-auth`; the example workflow repeats it. This covers those two
+fault boundaries only. It does not assert delivery or durability when
+the deployed log transport is unavailable.
 
 This is a test-to-risk crosswalk, not a list of ASVS controls that have
 passed in full. [OWASP ASVS 5.0.0](https://github.com/OWASP/ASVS/releases/tag/v5.0.0)

@@ -32,7 +32,7 @@ jobs:
       - name: Check fail-closed admission controls
         run: php tools/test-conformance-admission.php
       - name: Audit the candidate and collect official evidence
-        run: bash tools/critical-conformance.sh "$RUNNER_TEMP/kcode.phar" "$RUNNER_TEMP/critical-evidence"
+        run: bash tools/critical-conformance.sh "$RUNNER_TEMP/kcode.phar" "$RUNNER_TEMP/critical-evidence" --arfa=optional
       - name: Upload dependency and specification evidence
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02

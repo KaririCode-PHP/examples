@@ -4,8 +4,18 @@ declare(strict_types=1);
 
 // Admission for the Examples workspace only. Never changes DevKit's official verdict.
 const CONFIGURATION_CHECKS = ['root_configs', 'phpstan', 'psalm', 'php-cs-fixer', 'phpunit'];
-const DECLARATION_CHECKS = ['extra.kariricode.arfa.level', 'extra.kariricode.asvs.level'];
+const ARFA_CHECK = 'extra.kariricode.arfa.level';
+const ASVS_CHECK = 'extra.kariricode.asvs.level';
+const ARFA_UNDECLARED = 'not declared; the specification requires it';
 const SCOPE_KINDS = ['application', 'lab', 'legacy-fixture', 'comparator'];
+
+// This collector authenticates neither deployment nor owner-controlled
+// evidence. Keep declaration checks visibly distinct from release approval.
+const RELEASE_EVIDENCE_NOT_ASSESSED = [
+    'kariricode-p5-runtime' => 'Correlated traces, metrics, logs and profiles on the target runtime.',
+    'asvs-applicability-and-tests' => 'Reviewed, versioned requirement-to-test map for the application boundary.',
+    'g6-owner-security-verdict' => 'Complete owner-configured provider verdict bound to the candidate, plus the fail-closed suite.',
+];
 
 /** @return array<string, mixed> */
 function readObject(string $path): array
@@ -69,37 +79,61 @@ function readScopes(string $root, string $tracked): array
     return $scopes;
 }
 
-/** @return list<string> */
-function applicationBlockers(array $report): array
+/**
+ * @return array{blockers: list<string>, arfa_declaration: string}
+ */
+function assessApplication(array $report, bool $optional): array
 {
     $checks = [];
     foreach ($report['checks'] as $check) {
         $name = $check['check'] ?? null;
-        if (!is_string($name) || isset($checks[$name])) {
-            throw new RuntimeException('Invalid or duplicate official check ID.');
+        $status = $check['status'] ?? null;
+        if (!is_string($name) || isset($checks[$name]) || !in_array($status, ['passed', 'warning', 'failed', 'incomplete'], true)) {
+            throw new RuntimeException('Invalid or duplicate official check.');
         }
 
-        $checks[$name] = $check['status'] ?? 'invalid';
+        $checks[$name] = $check;
     }
 
+    $arfa = $checks[ARFA_CHECK] ?? [];
+    $undeclared = ($arfa['status'] ?? null) === 'failed' && ($arfa['message'] ?? null) === ARFA_UNDECLARED;
+    $waiveMissing = $optional && $undeclared && $report['exit_code'] === 1;
     $failures = [];
-    foreach ([...CONFIGURATION_CHECKS, ...DECLARATION_CHECKS] as $required) {
-        if (($checks[$required] ?? null) !== 'passed') {
+    foreach ([...CONFIGURATION_CHECKS, ASVS_CHECK, ARFA_CHECK] as $required) {
+        if ($required === ARFA_CHECK && $waiveMissing) {
+            continue;
+        }
+        if (($checks[$required]['status'] ?? null) !== 'passed') {
             $failures[] = $required;
         }
     }
 
-    if (($report['exit_code'] ?? null) !== 0) {
+    $otherOfficialFailure = false;
+    foreach ($checks as $name => $check) {
+        if (in_array($check['status'], ['failed', 'incomplete'], true) && !($name === ARFA_CHECK && $waiveMissing)) {
+            $otherOfficialFailure = true;
+        }
+    }
+    if ($otherOfficialFailure || ($report['exit_code'] !== 0 && !$waiveMissing)) {
         $failures[] = 'official-spec-verdict';
     }
 
-    return $failures;
+    return [
+        'blockers' => $failures,
+        'arfa_declaration' => match (true) {
+            ($arfa['status'] ?? null) === 'passed' => 'checked',
+            $waiveMissing => 'not-claimed',
+            default => 'blocked',
+        },
+    ];
 }
 
 try {
-    if ($argc !== 3) {
-        throw new RuntimeException('Usage: php tools/conformance-admission.php SCOPES.txt EVIDENCE_DIR');
+    $option = $argv[3] ?? '--arfa=required';
+    if (!in_array($argc, [3, 4], true) || !in_array($option, ['--arfa=required', '--arfa=optional'], true)) {
+        throw new RuntimeException('Usage: php tools/conformance-admission.php SCOPES.txt EVIDENCE_DIR [--arfa=required|optional]');
     }
+    $optional = $option === '--arfa=optional';
 
     $inventory = file_get_contents($argv[1]);
     if ($inventory === false) {
@@ -123,20 +157,29 @@ try {
         }
 
         $application = $scope['kind'] === 'application';
-        $failures = $application ? applicationBlockers($report) : [];
+        $verdict = $application ? assessApplication($report, $optional) : ['blockers' => [], 'arfa_declaration' => 'not-an-application'];
+        $failures = $verdict['blockers'];
         $blocked = $blocked || $failures !== [];
         $rows[] = [
             'path' => $path,
             'kind' => $scope['kind'],
             'behavior_workflow' => $scope['behavior_workflow'],
             'official_exit' => $report['exit_code'],
+            'arfa_declaration' => $verdict['arfa_declaration'],
             'application_declarative_gate' => $application ? ($failures === [] ? 'passed' : 'blocked') : 'not-an-application',
             'blockers' => $failures,
         ];
     }
 
     $summary = json_encode(
-        ['schema_version' => 1, 'application_admission' => $blocked ? 'blocked' : 'passed-declarative-checks-only', 'scopes' => $rows],
+        [
+            'schema_version' => 1,
+            'arfa_requirement' => $optional ? 'optional' : 'required',
+            'application_admission' => $blocked ? 'blocked' : 'passed-declarative-checks-only',
+            'release_certification' => 'not-established',
+            'release_evidence_not_assessed' => RELEASE_EVIDENCE_NOT_ASSESSED,
+            'scopes' => $rows,
+        ],
         JSON_THROW_ON_ERROR | JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES,
     ) . "\n";
 
