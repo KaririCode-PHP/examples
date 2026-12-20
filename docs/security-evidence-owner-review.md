@@ -66,3 +66,24 @@ Do not write `extra.kariricode.asvs.level` to make a check pass. Add a
 declaration only after the owner reviews the applicability map and the actual
 evidence for the claimed scope and level. Keep the release blocked where
 evidence is absent, stale, or does not match the candidate.
+
+## Run the five-app gate with distinct provider configs
+
+On an isolated Linux runner, set `KCODE_ASVS_OWNER_INPUTS_DIR` to an
+owner-controlled directory outside the checkout. For each app, provision
+`<app>.config.json` and `<app>.config.sha256` (one lowercase SHA-256 digest
+line) from trusted runner configuration. For example, use
+`04-auth.config.json` and `04-auth.config.sha256`. Use the canonical
+approved Psalm launcher path for that application's toolchain in its config.
+The candidate must not have write access to this directory or the digest
+source. For the shared policy, export `KCODE_ASVS_POLICY` and
+`KCODE_ASVS_POLICY_SHA256` independently, as above.
+
+Run `bash tools/critical-conformance.sh /path/to/kcode.phar /fresh/evidence --arfa=optional`
+from the clean reviewed checkout. A missing app config or digest leaves that
+app blocked; it does not fall back to another app's config or silently skip
+its gate. The public pull request workflow has no owner files. Run the
+trusted assessment out of band; do not copy the owner files into the PR
+or inject them into the public workflow. For a single-app assessment, use
+the direct `composer security` run described above.
+
