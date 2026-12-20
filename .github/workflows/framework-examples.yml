@@ -189,6 +189,15 @@ jobs:
           test "$(status -X PATCH $u/books/1 -H 'Content-Type: application/merge-patch+json' -H "If-Match: $tag" -d '{"price":4500}')" = 200
           test "$(status -X PATCH $u/books/1 -H 'Content-Type: application/merge-patch+json' -H "If-Match: $tag" -d '{"price":4900}')" = 412
           test "$(curl --silent $u/books/1 | grep -o '"price":4500')" = '"price":4500'
+          test "$(status -X DELETE $u/books/1 -H "If-Match: $tag")" = 412
+          php -r '
+            $db = new PDO("sqlite:var/app.sqlite");
+            $row = $db->query("SELECT id, title, price FROM books")->fetchAll(PDO::FETCH_ASSOC);
+            if ($row !== [["id" => 1, "title" => "Dom Casmurro", "price" => 4500]]) {
+                fwrite(STDERR, "A rejected stale write did not preserve the latest persisted book.\n");
+                exit(1);
+            }
+          '
           test "$(status -X DELETE $u/books/1)" = 204
           test "$(status $u/books/1)" = 404
           kcli migrate:rollback | grep 'reverted'

@@ -144,7 +144,7 @@ with an identified reviewer and evidence for each applicable control.
 | `02-place-order`: HTTP and console order inputs | 2.2.1 | SKU and quantity arrive from outside the use case. | The workflow checks transport parity and HTTP 422 for an unknown SKU. Review the complete accepted ranges and validation of all inbound shapes. |
 | `03-rest-api`: catalog mutations | 8.2.1 | This example exposes operations that add, edit or delete data. | The workflow proves stale-write handling, not function authorization. Decide the deployment trust boundary; ETags alone do not authorize mutations. |
 | `04-auth`: catalog permissions | 8.2.1 | Public reads and restricted writes have different policies. | See the [route worksheet](04-auth-asvs-evidence-worksheet.md) for the observed denials and real persistence checks. Review other requirements and deployment controls separately. |
-| `05-data`: API writes and database lifecycle | 8.2.1 | Mutations and migration controls operate on persistent data. | The workflow exercises storage, preview, and rollback. Verify which principals may write or run migrations in the target deployment; local lifecycle checks are not access-control evidence. |
+| `05-data`: API writes and database lifecycle | 8.2.1 | Mutations and migration controls operate on persistent data. | The workflow exercises preview, rollback and stale edit/deletion rejection, then checks the actual SQLite row. This is persistence evidence, not caller authorization or simultaneous-writer isolation. Verify which principals may write or run migrations in the target deployment. |
 
 The tested manifests, dependency audits and SBOMs passed for all 18 scopes
 on both PHP minors. The five generated apps have the required root quality

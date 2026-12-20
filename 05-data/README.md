@@ -67,7 +67,11 @@ container, which builds `BookStore` with the session that
 `config/packages/orm.php` binds.
 
 CI runs [regenerate.sh](regenerate.sh) and compares the files kcli writes,
-then migrates and checks the requests of 03-rest-api over HTTP.
+then migrates and checks the requests of 03-rest-api over HTTP. It also uses
+an older ETag to reject both an edit and a deletion, reads SQLite directly
+to verify the newer row remains intact, then checks that an unconditional
+delete still succeeds. This demonstrates version preconditions, not caller
+authorization or simultaneous-writer isolation.
 
 ## Test
 
