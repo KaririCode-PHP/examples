@@ -150,3 +150,61 @@ concurrent throughput, TLS, or production-capacity evidence.
 
 Reproduction bundle: `KaririCode-Examples-85-Mutation-Benchmark.zip`;
 SHA-256 `0e03cab76360afd945ed1c5d149de50e9258b1063981bce050260ac8204ec6ff`.
+
+## Admission follow-up
+
+The [test commit `3036796`](https://github.com/KaririCode-PHP/examples/commit/303679674890cb3f6532af30e14b30eaa6b06e91)
+covers stale PATCH, unchanged writes on invalid input, paging bounds, and
+normalized subscription output and rejection over the console. Runtime PHP,
+manifests, lockfiles, and CI controls were not changed.
+
+| Measure | Earlier candidate | Test commit (local PHP 8.4.28) |
+| --- | ---: | ---: |
+| PHPUnit tests / assertions | 21 / 80 | 31 / 133 |
+| Line coverage | 241/257 (93.77%) | 244/257 (94.94%) |
+| Mutants generated / killed / escaped / uncovered | 249 / 129 / 99 / 21 | 249 / 150 / 80 / 19 |
+| MSI / covered MSI | 51.81% / 56.58% | 60.24% / 65.22% |
+
+The official DevKit 1.9.1 `quality` run passed all four tools locally.
+Production complexity stayed within budget (60 methods, zero accepted breaches);
+`perf:audit` reported no findings across 21 files. Infection 0.35.10 with
+PCOV, one thread, all `src` and `--with-uncovered` completed in 23 s
+(30 MiB reported by the tool). Exit 1: both thresholds are 80%.
+Zero errors, syntax errors, timeouts, skips, or ignores; no equivalence
+classification. Mutation and coverage were not repeated on PHP 8.5.
+
+The complementary PHP 8.4.28 loopback measurement covers two ordinary
+rejection contracts on the unchanged runtime (A `f2123ae`, B `63f6f72`).
+Each scenario used six alternating AB/BA pairs, 100 samples per arm and
+stable seeded storage. All 2,400 responses had the expected status and
+the stored JSON was unchanged after every arm. Values are medians of run
+percentiles, in milliseconds; this is not a capacity or equivalence test.
+
+| Scenario | p50 A → B | p95 A → B | p99 A → B |
+| --- | ---: | ---: | ---: |
+| Anonymous edit, HTTP 401 | 17.96 → 18.18 | 22.98 → 23.62 | 26.99 → 28.09 |
+| Authorized invalid edit, HTTP 422 | 25.66 → 25.72 | 35.50 → 36.19 | 40.62 → 41.49 |
+
+The successful-path HTTP and Cachegrind baseline measurements above still
+describe the unchanged runtime; neither throughput under load nor peak app
+memory nor dependency-fault latency is established here.
+
+The [previous admission run](https://github.com/KaririCode-PHP/examples/actions/runs/50616675776)
+checked out test merge `3a1f6981fc95f1b110a508cf6b2dd2ea5cb35d10` on
+both versions; the run's PR head was `63f6f72`. Both jobs reported 18/18
+manifests, dependency audits and SBOMs approved; 18/18 formal component checks
+nonzero. All five apps stopped at incomplete ASVS evidence. Local
+`composer security` again stopped with exit 2 for each app, starting with
+`04-auth`, without running providers. The proposed medium policy was
+validated against the DevKit v1.9.1 schema but is **not approved**.
+The [owner handoff](security-evidence-owner-review.md) distinguishes app
+declaration checks from labs and fixtures and lists the action needed for
+trusted revision-bound evidence. The public CI runs for the test commit
+are [behavior and quality](https://github.com/KaririCode-PHP/examples/actions/runs/50617633105)
+and [admission](https://github.com/KaririCode-PHP/examples/actions/runs/50617633092).
+
+**NO-GO:** MSI and covered MSI are below the floor, and approved ASVS
+evidence and a verified publishing path are missing. Keep the PR in draft.
+
+Reproduction archive: `KaririCode-Examples-85-Admission-Follow-up.zip`,
+SHA-256 `2b5f7dd30a4e7d4353d0eb673d3860fba013eabda7c5617174eb10ffe8ba16b2`.
