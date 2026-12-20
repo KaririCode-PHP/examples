@@ -1,4 +1,4 @@
-name: 04-auth native provider diagnostic
+name: Examples native provider diagnostic
 on:
   push:
     branches: [diagnostic/auth-native-providers]
@@ -8,7 +8,7 @@ jobs:
   providers:
     name: Diagnostic / PHP ${{ matrix.php }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 12
+    timeout-minutes: 18
     strategy:
       fail-fast: false
       matrix:
@@ -47,21 +47,34 @@ jobs:
           tar -xzf "$t/gitleaks.tar.gz" -C "$t/bin" gitleaks
           python3.12 -m venv "$t/semgrep"
           "$t/semgrep/bin/pip" install --disable-pip-version-check --quiet --no-deps --require-hashes -r devkit-reference/tests/semgrep-pip.lock
-          cd candidate/04-auth
-          test "$(git rev-parse HEAD)" = 6d0e807705ce600a787eb565fbad724542f1f5bc
-          composer install --no-interaction --no-progress --prefer-dist --no-scripts --no-plugins
-          php "$t/kcode.phar" --no-docker init
-          cmp devkit.lock .kcode/composer.lock
-          test -z "$(git status --porcelain --untracked-files=all)"
           env -i PATH="$(dirname "$(command -v php)"):/usr/bin:/bin" HOME="$t" php -r 'echo PHP_VERSION, PHP_EOL;'
-      - name: Run all six providers using candidate-independent diagnostic inputs
-        working-directory: candidate/04-auth
+      - name: Execute the six providers for each application
         shell: bash
         run: |
           set -euo pipefail
-          t="$RUNNER_TEMP/auth-native"
-          export PATH="$t/bin:$PATH"
-          python3.12 - "$t" "$(pwd -P)" <<'PY'
+          shared="$RUNNER_TEMP/auth-native"
+          export PATH="$shared/bin:$PATH"
+          test "$(git -C candidate rev-parse HEAD)" = 6d0e807705ce600a787eb565fbad724542f1f5bc
+          gate=0
+          for app in 01-first-app 02-place-order 03-rest-api 04-auth 05-data; do
+            printf 'Application: %s\n' "$app"
+            t="$shared/$app"
+            mkdir -m 700 "$t" "$t/inputs" "$t/evidence"
+            ln -s "$shared/bin" "$t/bin"
+            ln -s "$shared/semgrep" "$t/semgrep"
+            (
+              set -euo pipefail
+              cd "candidate/$app" || exit 2
+              rc=0
+              composer install --no-interaction --no-progress --prefer-dist --no-scripts --no-plugins > "$t/install.log" 2>&1 || rc=$?
+              if [[ "$rc" == 0 ]]; then
+                php "$shared/kcode.phar" --no-docker init > "$t/init.log" 2>&1 || rc=$?
+              fi
+              if [[ "$rc" != 0 ]] || ! cmp -s devkit.lock .kcode/composer.lock || [[ -n "$(git status --porcelain --untracked-files=all)" ]]; then
+                printf 'Diagnostic gate exit: 2 (locked setup or clean checkout not established)\n'
+                exit 2
+              fi
+          python3.12 - "$t" "$(pwd -P)" <<'PY' || exit 2
           import hashlib, json, pathlib, sys
           t, app = map(pathlib.Path, sys.argv[1:])
           composer = t / "bin/composer"
@@ -83,27 +96,49 @@ jobs:
               for name, (path, version) in providers.items()
           ]}
           policy = {"schema_version": "1.0", "minimum_blocking_severity": "medium"}
-          for name, document in [("04-auth.config", config), ("policy", policy)]:
+          for name, document in [(app.name + ".config", config), ("policy", policy)]:
               payload = json.dumps(document, sort_keys=True, separators=(",", ":")).encode()
               (t / "inputs" / (name + ".json")).write_bytes(payload)
               (t / "inputs" / (name + ".sha256")).write_text(hashlib.sha256(payload).hexdigest() + "\n")
           PY
-          chmod -R a-w "$t/inputs"
-          export KCODE_ASVS_OWNER_INPUTS_DIR="$t/inputs"
-          export KCODE_ASVS_EVIDENCE_DIR="$t/evidence"
-          export KCODE_ASVS_DEVKIT_PHAR="$t/kcode.phar"
-          rc=0
-          composer --no-interaction security > "$t/scan.log" 2>&1 || rc=$?
-          printf 'Diagnostic gate exit: %s\n' "$rc"
-          report="$t/evidence/security-evidence.json"
-          if [[ -f "$report" ]]; then
-            jq -e '.context.revision == "6d0e807705ce600a787eb565fbad724542f1f5bc" and .context.dirty == false' "$report" >/dev/null
-            jq -r '.reports[] | [.provider, .status, (.findings | length)] | @tsv' "$report"
-            printf 'Raw evidence and SARIF are neither printed nor uploaded. This is not an owner verdict.\n'
-          else
-            printf 'No provider report was written.\n'
-            for hint in 'owner directory' 'independent digest' 'do not match devkit.lock' 'fail-closed' 'No tests executed' 'provider list' 'required provider' 'fresh writable evidence'; do
-              if grep -Fq "$hint" "$t/scan.log"; then printf 'Diagnostic marker: %s\n' "$hint"; fi
-            done
-          fi
-          exit "$rc"
+              chmod -R a-w "$t/inputs" || exit 2
+              export KCODE_ASVS_OWNER_INPUTS_DIR="$t/inputs" KCODE_ASVS_EVIDENCE_DIR="$t/evidence" KCODE_ASVS_DEVKIT_PHAR="$shared/kcode.phar"
+              rc=0
+              composer --no-interaction security > "$t/scan.log" 2>&1 || rc=$?
+              printf 'Diagnostic gate exit: %s\n' "$rc"
+              report="$t/evidence/security-evidence.json"
+              if [[ ! -f "$report" ]]; then
+                printf 'No provider report was written.\n'
+                exit 2
+              fi
+              jq -e '.context.revision == "6d0e807705ce600a787eb565fbad724542f1f5bc" and .context.dirty == false' "$report" >/dev/null || exit 2
+              jq -r '.reports[] | [.provider, .status, (.findings | length)] | @tsv' "$report"
+              python3.12 - "$report" <<'PY' || exit 2
+          import hashlib, json, pathlib, re, sys
+          report = json.loads(pathlib.Path(sys.argv[1]).read_text())
+          lock = pathlib.Path("kariricode.lock")
+          if lock.is_file():
+              lines = lock.read_text().splitlines()
+              recipes = json.loads(lock.read_text())
+              count = 0
+              for row in report["reports"]:
+                  if row["provider"] != "gitleaks":
+                      continue
+                  for finding in row["findings"]:
+                      i = finding.get("line")
+                      if finding["subject"] != lock.name or type(i) is not int or not 1 <= i <= len(lines):
+                          continue
+                      field = re.fullmatch(r'\s*"((?:config/packages|src/Console|tests)/[A-Za-z0-9_.-]+\.php)": "([0-9a-f]{64})",?\s*', lines[i - 1])
+                      if not field:
+                          continue
+                      filename, expected = field.groups()
+                      actual = pathlib.Path(filename)
+                      if any(entry["files"].get(filename) == expected for entry in recipes.values()) and actual.is_file() and hashlib.sha256(actual.read_bytes()).hexdigest() == expected:
+                          count += 1
+              print("Reported lines verified as recipe file digests:", count)
+          PY
+              exit "$rc"
+            ) || gate=1
+          done
+          printf 'Raw reports were not published. This run is diagnostic, not an owner verdict.\n'
+          exit "$gate"
