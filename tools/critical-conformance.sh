@@ -64,32 +64,11 @@ while IFS= read -r dir; do
     if [[ -f regenerate.sh ]]; then
       g=0
       mkdir -p "$out/g6"
-      # An owner can provide one config per application. Psalm’s canonical
-      # executable path may differ between the five app toolchains.
-      config="${KCODE_ASVS_CONFIG:-}"
-      config_sha="${KCODE_ASVS_CONFIG_SHA256:-}"
-      if [[ -n "${KCODE_ASVS_OWNER_INPUTS_DIR:-}" ]]; then
-        config= config_sha=
-        owner_root="$(realpath -e -- "$KCODE_ASVS_OWNER_INPUTS_DIR" 2>/dev/null)" || owner_root=
-        if [[ -n "$owner_root" && -d "$owner_root" && "$owner_root" != "$repo" && "$owner_root/" != "$repo/"* ]]; then
-          config="$owner_root/$name.config.json"
-          digest_file="$owner_root/$name.config.sha256"
-          if [[ -f "$digest_file" && ! -L "$digest_file" ]]; then
-            config_sha="$(head -c 65 -- "$digest_file")" || config_sha=
-          fi
-        fi
-      fi
-      if [[ -z "$config" || ! -r "$config" || ! "$config_sha" =~ ^[0-9a-f]{64}$ ||
-            -z "${KCODE_ASVS_POLICY:-}" || ! -r "${KCODE_ASVS_POLICY:-}" ||
-            ! "${KCODE_ASVS_POLICY_SHA256:-}" =~ ^[0-9a-f]{64}$ ]]; then
-        printf 'ASVS incomplete: configure the owner-approved provider file, policy and pinned digests for %s.\n' "$dir" > "$out/asvs-automated.txt"
-        g=2
-      else
-        composer install --no-interaction --no-progress --no-plugins --no-scripts > "$out/asvs-install.txt" 2>&1 || g=2
-      fi
+      # The generated gate owns input discovery and verifies the owner pins.
+      # Do not require process variables here: a protected runner can use defaults.
+      composer install --no-interaction --no-progress --no-plugins --no-scripts > "$out/asvs-install.txt" 2>&1 || g=2
       if [[ "$g" == 0 ]]; then
-        KCODE_ASVS_CONFIG="$config" KCODE_ASVS_CONFIG_SHA256="$config_sha" \
-          KCODE_ASVS_DEVKIT_PHAR="$kcode" KCODE_ASVS_EVIDENCE_DIR="$out/g6" \
+        KCODE_ASVS_DEVKIT_PHAR="$kcode" KCODE_ASVS_EVIDENCE_DIR="$out/g6" \
           composer --no-interaction security > "$out/asvs-automated.txt" 2>&1 || g=$?
       fi
     fi

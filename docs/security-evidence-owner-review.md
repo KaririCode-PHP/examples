@@ -23,10 +23,9 @@ the checkout. Do not accept a pull request's configuration as its own policy.
   access to the owner documents. Do not add release credentials to pull-request
   workflows or use a privileged trigger to run unreviewed candidate code.
 - Validate the owner files against the DevKit configuration and policy schemas.
-  Supply the files and approved digests through `KCODE_ASVS_CONFIG`,
-  `KCODE_ASVS_CONFIG_SHA256`, `KCODE_ASVS_POLICY`, and
-  `KCODE_ASVS_POLICY_SHA256`. Use a verified DevKit and a fresh evidence
-  directory outside the checkout.
+  Provide the files and the independently pinned digests in the trusted
+  owner directory, or override complete pairs as described below. Use a
+  verified DevKit and a fresh evidence directory outside the checkout.
 
 ## 2. Record what each example actually demonstrates
 
@@ -69,15 +68,20 @@ evidence is absent, stale, or does not match the candidate.
 
 ## Run the five-app gate with distinct provider configs
 
-On an isolated Linux runner, set `KCODE_ASVS_OWNER_INPUTS_DIR` to an
-owner-controlled directory outside the checkout. For each app, provision
-`<app>.config.json` and `<app>.config.sha256` (one lowercase SHA-256 digest
-line) from trusted runner configuration. For example, use
-`04-auth.config.json` and `04-auth.config.sha256`. Use the canonical
-approved Psalm launcher path for that application's toolchain in its config.
-The candidate must not have write access to this directory or the digest
-source. For the shared policy, export `KCODE_ASVS_POLICY` and
-`KCODE_ASVS_POLICY_SHA256` independently, as above.
+On an isolated Linux runner, use the default owner directory
+`/etc/kcode/asvs`, or set `KCODE_ASVS_OWNER_INPUTS_DIR` to another trusted
+directory outside the checkout. Provision `<app>.config.json` and
+`<app>.config.sha256` for each application, and `policy.json` and
+`policy.sha256` for the shared policy. Each digest file contains one
+independently approved lowercase SHA-256 value. Configure the canonical
+approved Psalm launcher for each application. Keep the owner directory
+and the independent digest source read-only to candidate execution.
+
+If paths differ, set complete `KCODE_ASVS_CONFIG` / `KCODE_ASVS_CONFIG_SHA256`
+or `KCODE_ASVS_POLICY` / `KCODE_ASVS_POLICY_SHA256` pairs in the protected
+owner directory's `.env` file. Explicit process environment pairs take
+precedence; partial pairs fail. The application's `.env` is never read for
+admission. The default paths do not create files or approve a policy.
 
 Run `bash tools/critical-conformance.sh /path/to/kcode.phar /fresh/evidence --arfa=optional`
 from the clean reviewed checkout. A missing app config or digest leaves that

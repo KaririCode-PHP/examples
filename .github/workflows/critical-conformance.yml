@@ -36,17 +36,8 @@ jobs:
         run: bash tools/critical-conformance.sh "$RUNNER_TEMP/kcode.phar" "$RUNNER_TEMP/critical-evidence" --arfa=optional
       - name: Explain incomplete admission without exposing scanner output
         if: failure() && steps.admission.outcome == 'failure'
-        shell: bash
         run: |
-          missing=()
-          for input in KCODE_ASVS_CONFIG KCODE_ASVS_CONFIG_SHA256 KCODE_ASVS_POLICY KCODE_ASVS_POLICY_SHA256; do
-            if [[ -z "${!input:-}" ]]; then missing+=("$input"); fi
-          done
-          if (( ${#missing[@]} > 0 )); then
-            printf '::error::ASVS admission is blocked: owner-controlled runner inputs are missing (%s). See docs/security-evidence-owner-review.md.\n' "${missing[*]}"
-          else
-            echo '::error::Critical admission failed. Review the status report and inspect scanner evidence only in the trusted environment.'
-          fi
+          echo '::error::Critical admission failed. Review results.tsv; inspect security and installation diagnostics only on the trusted runner. See docs/security-evidence-owner-review.md.'
       - name: Upload dependency and specification evidence
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
