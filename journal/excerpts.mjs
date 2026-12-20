@@ -3,9 +3,11 @@ import { resolve } from 'node:path'
 
 // KC-JRN-SPEC-001 asks each episode to show the smallest PHP that changes the behavior,
 // and refuses snippets copied by hand. A php block must follow, in the paragraph right
-// before it, a link to its source at {{examples-revision}}, and must match consecutive
-// lines of that file. Indentation may be removed, but only the same amount on every line.
-const SOURCE = /\]\(https:\/\/github\.com\/KaririCode-PHP\/examples\/blob\/\{\{examples-revision\}\}\/([^)#\s]+)\)[^\n]*\n\n```php\n([\s\S]*?)\n```/g
+// before it, a link to its source at {{examples-revision}} or at the 40-hex commit its
+// evidence was collected on, and must match consecutive lines of that file in this tree.
+// For a pinned commit, the match shows that the evidence still describes the shipped code.
+// Indentation may be removed, but only the same amount on every line.
+const SOURCE = /\]\(https:\/\/github\.com\/KaririCode-PHP\/examples\/blob\/(?:\{\{examples-revision\}\}|[0-9a-f]{40})\/([^)#\s]+)\)[^\n]*\n\n```php\n([\s\S]*?)\n```/g
 
 export function verifyExcerpts(markdown, root, label) {
   const blocks = (markdown.match(/^```php$/gm) ?? []).length
