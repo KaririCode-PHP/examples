@@ -44,6 +44,12 @@ try {
         'exit_code' => 0,
         'checks' => array_map(static fn(string $name): array => ['check' => $name, 'status' => 'passed'], $required),
     ];
+    $header = "package\tmanifest\taudit\tsbom\tspec_check\tasvs_automated\n";
+    $results = [];
+    $writeResults = static function () use ($dir, $header, &$results): void {
+        $lines = array_map(static fn(array $row): string => implode("\t", $row), $results);
+        file_put_contents($dir . '/results.tsv', $header . implode("\n", $lines) . "\n");
+    };
     foreach ($catalog['scopes'] as $scope) {
         $sub = $dir . '/' . str_replace('/', '_', $scope['path']);
         mkdir($sub, 0700);
@@ -54,11 +60,13 @@ try {
         }
 
         writeFixture($sub . '/spec-check.json', $report);
+        $results[$scope['path']] = [$scope['path'], 0, 0, 0, $report['exit_code'], $scope['kind'] === 'application' ? 0 : 'not-an-application'];
     }
+    $writeResults();
 
     expectExit($root, $dir, 0, 'valid declarations with an educational diagnostic failure');
     $verdict = json_decode((string) file_get_contents($dir . '/scope-admission.json'), true, flags: JSON_THROW_ON_ERROR);
-    if (($verdict['application_admission'] ?? null) !== 'passed-declarative-checks-only'
+    if (($verdict['application_admission'] ?? null) !== 'passed-local-checks-only'
         || ($verdict['release_certification'] ?? null) !== 'not-established'
         || array_keys($verdict['release_evidence_not_assessed'] ?? []) !== [
             'kariricode-p5-runtime', 'asvs-applicability-and-tests', 'g6-owner-security-verdict',
@@ -67,11 +75,54 @@ try {
     }
     echo "PASS: declarations cannot establish release certification\n";
     $app = $dir . '/01-first-app/spec-check.json';
+    $setReport = static function (array $report) use ($app, &$results, $writeResults): void {
+        writeFixture($app, $report);
+        $results['01-first-app'][4] = $report['exit_code'];
+        $writeResults();
+    };
+
+    foreach ([1 => 'failed', 2 => 'incomplete', 17 => 'incomplete'] as $exit => $expected) {
+        $results['01-first-app'][5] = $exit;
+        $writeResults();
+        expectExit($root, $dir, 1, 'valid declarations do not hide an ASVS exit of ' . $exit, '--arfa=optional');
+        $report = json_decode((string) file_get_contents($dir . '/scope-admission.json'), true, flags: JSON_THROW_ON_ERROR);
+        $first = $report['scopes'][0];
+        if ($first['application_declarative_gate'] !== 'passed'
+            || $first['application_security_gate'] !== $expected
+            || $first['command_exits']['security'] !== $exit
+            || $first['blockers'] !== ['g6-automated-' . $expected]
+            || $report['application_admission'] !== 'blocked') {
+            throw new RuntimeException('The report did not preserve the security decision and raw exit.');
+        }
+    }
+    $results['01-first-app'][5] = 0;
+    $results['labs/address-read-after-write'][2] = 1;
+    $writeResults();
+    expectExit($root, $dir, 1, 'laboratory dependency audit remains mandatory');
+    $results['labs/address-read-after-write'][2] = 0;
+
+    $results['01-first-app'][5] = 'not-an-application';
+    $writeResults();
+    expectExit($root, $dir, 2, 'a generated application cannot be omitted from security');
+    $results['01-first-app'][5] = 0;
+    $firstResult = array_shift($results);
+    $writeResults();
+    expectExit($root, $dir, 2, 'missing command row fails shut');
+    $results = ['01-first-app' => $firstResult, ...$results];
+    $writeResults();
+    file_put_contents($dir . '/results.tsv', implode("\t", $firstResult) . "\n", FILE_APPEND);
+    expectExit($root, $dir, 2, 'duplicate command row fails shut');
+    $results['01-first-app'][4] = 1;
+    $writeResults();
+    expectExit($root, $dir, 2, 'command exit disagreement with official report fails shut');
+    $results['01-first-app'][4] = 0;
+    $writeResults();
+
     $missingArfa = $passed;
     $missingArfa['exit_code'] = 1;
     $missingArfa['checks'][5]['status'] = 'failed';
     $missingArfa['checks'][5]['message'] = 'not declared; the specification requires it';
-    writeFixture($app, $missingArfa);
+    $setReport($missingArfa);
     expectExit($root, $dir, 1, 'undeclared ARFA blocks by default');
     expectExit($root, $dir, 0, 'only the missing ARFA declaration is optional', '--arfa=optional');
     $optionalVerdict = json_decode((string) file_get_contents($dir . '/scope-admission.json'), true, flags: JSON_THROW_ON_ERROR);
@@ -85,34 +136,34 @@ try {
 
     $invalidArfa = $missingArfa;
     $invalidArfa['checks'][5]['message'] = 'invalid level';
-    writeFixture($app, $invalidArfa);
+    $setReport($invalidArfa);
     expectExit($root, $dir, 1, 'an invalid declared ARFA level is not waived', '--arfa=optional');
 
     $incomplete = $missingArfa;
     $incomplete['exit_code'] = 2;
-    writeFixture($app, $incomplete);
+    $setReport($incomplete);
     expectExit($root, $dir, 1, 'an incomplete official verdict is not waived', '--arfa=optional');
 
     $anotherFailure = $missingArfa;
     $anotherFailure['checks'][] = ['check' => 'unknown-mandatory-check', 'status' => 'failed'];
-    writeFixture($app, $anotherFailure);
+    $setReport($anotherFailure);
     expectExit($root, $dir, 1, 'another official failure is not waived', '--arfa=optional');
 
     $missingAsvs = $missingArfa;
     $missingAsvs['checks'][6]['status'] = 'failed';
-    writeFixture($app, $missingAsvs);
+    $setReport($missingAsvs);
     expectExit($root, $dir, 1, 'optional ARFA does not make ASVS optional', '--arfa=optional');
 
     $failed = $passed;
     $failed['exit_code'] = 1;
     $failed['checks'][6]['status'] = 'failed';
-    writeFixture($app, $failed);
+    $setReport($failed);
     expectExit($root, $dir, 1, 'missing ASVS declaration blocks application admission');
 
     $failed = $passed;
     unset($failed['checks'][2]);
     $failed['checks'] = array_values($failed['checks']);
-    writeFixture($app, $failed);
+    $setReport($failed);
     expectExit($root, $dir, 1, 'missing required quality control blocks admission even with exit zero');
 
     file_put_contents($dir . '/scopes.txt', $inventory . "uncataloged-scope\n");

@@ -10,7 +10,16 @@ if [[ $# -gt 3 || ( "$arfa" != '--arfa=required' && "$arfa" != '--arfa=optional'
   echo 'Usage: critical-conformance.sh KCODE_PHAR EVIDENCE_DIR [--arfa=required|optional]' >&2
   exit 2
 fi
+if [[ "$evidence" == "$repo" || "$evidence" == "$repo/"* ]]; then
+  echo 'Evidence must be written outside the candidate checkout.' >&2
+  exit 2
+fi
 mkdir -p "$evidence"
+existing="$(find "$evidence" -mindepth 1 -maxdepth 1 -print -quit)"
+if [[ -n "$existing" ]]; then
+  echo 'Evidence directory is not empty; choose a new directory for this run.' >&2
+  exit 2
+fi
 readonly expected_devkit=af1dbe384f48608f66f9ab1ede4daa97fa38d9ee409a622127ed3253d8e72e5e
 printf '%s  %s\n' "$expected_devkit" "$kcode" | sha256sum -c -
 git rev-parse HEAD > "$evidence/revision.txt"

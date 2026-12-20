@@ -3,18 +3,18 @@
 declare(strict_types=1);
 
 // Admission for the Examples workspace only. Never changes DevKit's official verdict.
+const RESULTS_HEADER = "package\tmanifest\taudit\tsbom\tspec_check\tasvs_automated";
 const CONFIGURATION_CHECKS = ['root_configs', 'phpstan', 'psalm', 'php-cs-fixer', 'phpunit'];
 const ARFA_CHECK = 'extra.kariricode.arfa.level';
 const ASVS_CHECK = 'extra.kariricode.asvs.level';
 const ARFA_UNDECLARED = 'not declared; the specification requires it';
 const SCOPE_KINDS = ['application', 'lab', 'legacy-fixture', 'comparator'];
 
-// This collector authenticates neither deployment nor owner-controlled
-// evidence. Keep declaration checks visibly distinct from release approval.
+// Local command exits are not an independently authenticated release attestation.
 const RELEASE_EVIDENCE_NOT_ASSESSED = [
     'kariricode-p5-runtime' => 'Correlated traces, metrics, logs and profiles on the target runtime.',
     'asvs-applicability-and-tests' => 'Reviewed, versioned requirement-to-test map for the application boundary.',
-    'g6-owner-security-verdict' => 'Complete owner-configured provider verdict bound to the candidate, plus the fail-closed suite.',
+    'g6-owner-security-verdict' => 'Independently verified owner evidence bound to the candidate, not just the local command exit.',
 ];
 
 /** @return array<string, mixed> */
@@ -79,6 +79,69 @@ function readScopes(string $root, string $tracked): array
     return $scopes;
 }
 
+/** @param array<string, array<string, mixed>> $scopes
+ * @return array<string, array{manifest: int, audit: int, sbom: int, spec: int, security: int|null}>
+ */
+function readGateResults(string $path, array $scopes): array
+{
+    $raw = file_get_contents($path, length: 65_537);
+    if ($raw === false || strlen($raw) > 65_536) {
+        throw new RuntimeException('Missing or oversized command results.');
+    }
+
+    $lines = explode("\n", rtrim($raw, "\n"));
+    if (array_shift($lines) !== RESULTS_HEADER) {
+        throw new RuntimeException('Invalid command results header.');
+    }
+
+    $rows = [];
+    foreach ($lines as $line) {
+        $fields = explode("\t", $line);
+        $scope = $fields[0];
+        if (count($fields) !== 6 || !isset($scopes[$scope]) || isset($rows[$scope])) {
+            throw new RuntimeException('Invalid, unknown or duplicate command results row.');
+        }
+
+        $security = $fields[5];
+        $application = $scopes[$scope]['kind'] === 'application';
+        if ($application === ($security === 'not-an-application')) {
+            throw new RuntimeException('Security result disagrees with the reviewed scope classification.');
+        }
+
+        $rows[$scope] = [
+            'manifest' => readExitCode($fields[1]),
+            'audit' => readExitCode($fields[2]),
+            'sbom' => readExitCode($fields[3]),
+            'spec' => readExitCode($fields[4]),
+            'security' => $application ? readExitCode($security) : null,
+        ];
+    }
+    if (array_diff_key($scopes, $rows) !== []) {
+        throw new RuntimeException('Command results do not cover every inventoried scope.');
+    }
+
+    return $rows;
+}
+
+function readExitCode(string $value): int
+{
+    if (preg_match('/\A(?:0|[1-9][0-9]{0,2})\z/', $value) !== 1 || (int) $value > 255) {
+        throw new RuntimeException('Invalid command exit status.');
+    }
+
+    return (int) $value;
+}
+
+function securityStatus(?int $exit): string
+{
+    return match ($exit) {
+        null => 'not-an-application',
+        0 => 'passed-local-checks',
+        1 => 'failed',
+        default => 'incomplete',
+    };
+}
+
 /**
  * @return array{blockers: list<string>, arfa_declaration: string}
  */
@@ -141,7 +204,9 @@ try {
     }
 
     $scopes = readScopes(dirname(__DIR__), $inventory);
+    $results = readGateResults($argv[2] . '/results.tsv', $scopes);
     $blocked = false;
+    $applicationsBlocked = false;
     $rows = [];
 
     foreach ($scopes as $path => $scope) {
@@ -156,26 +221,45 @@ try {
             throw new RuntimeException('Missing or incompatible DevKit report: ' . $path);
         }
 
+        $result = $results[$path];
+        if ($report['exit_code'] !== $result['spec']) {
+            throw new RuntimeException('Specification report disagrees with the recorded command exit: ' . $path);
+        }
+
         $application = $scope['kind'] === 'application';
         $verdict = $application ? assessApplication($report, $optional) : ['blockers' => [], 'arfa_declaration' => 'not-an-application'];
-        $failures = $verdict['blockers'];
+        $declarationFailures = $verdict['blockers'];
+        $failures = $declarationFailures;
+        foreach (['manifest', 'audit', 'sbom'] as $control) {
+            if ($result[$control] !== 0) {
+                $failures[] = 'supply-chain-' . $control;
+            }
+        }
+        $security = securityStatus($result['security']);
+        if ($application && $result['security'] !== 0) {
+            $failures[] = 'g6-automated-' . $security;
+        }
         $blocked = $blocked || $failures !== [];
+        $applicationsBlocked = $applicationsBlocked || ($application && $failures !== []);
         $rows[] = [
             'path' => $path,
             'kind' => $scope['kind'],
             'behavior_workflow' => $scope['behavior_workflow'],
             'official_exit' => $report['exit_code'],
             'arfa_declaration' => $verdict['arfa_declaration'],
-            'application_declarative_gate' => $application ? ($failures === [] ? 'passed' : 'blocked') : 'not-an-application',
+            'application_declarative_gate' => $application ? ($declarationFailures === [] ? 'passed' : 'blocked') : 'not-an-application',
+            'application_security_gate' => $security,
+            'command_exits' => $result,
             'blockers' => $failures,
         ];
     }
 
     $summary = json_encode(
         [
-            'schema_version' => 1,
+            'schema_version' => 2,
             'arfa_requirement' => $optional ? 'optional' : 'required',
-            'application_admission' => $blocked ? 'blocked' : 'passed-declarative-checks-only',
+            'application_admission' => $applicationsBlocked ? 'blocked' : 'passed-local-checks-only',
+            'critical_gate' => $blocked ? 'blocked' : 'passed-local-checks-only',
             'release_certification' => 'not-established',
             'release_evidence_not_assessed' => RELEASE_EVIDENCE_NOT_ASSESSED,
             'scopes' => $rows,
