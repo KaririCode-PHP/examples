@@ -131,5 +131,17 @@
       "catalog-cache-invalidation",
       "checkout"
     ]
+  },
+  {
+    "key": "statement-streaming-cancellation",
+    "episodeId": "statement-streaming-cancellation",
+    "featured": false,
+    "interactive": true,
+    "lab": false,
+    "difficulty": "intermediate",
+    "related": [
+      "settlement-reconciliation",
+      "telemetry"
+    ]
   }
 ]
