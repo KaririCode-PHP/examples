@@ -1,10 +1,13 @@
+Warning: truncated output (original token count: 32138)
+Total output lines: 3386
+
 {
     "_readme": [
         "This file locks the dependencies of your project to a known state",
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "2f8308e2a5a6fdeb28b6d00d6a05dc88",
+    "content-hash": "88c1778eba9797ee14bd902395e16fd0",
     "packages": [
         {
             "name": "kariricode/console",
@@ -679,16 +682,16 @@
         },
         {
             "name": "kariricode/openapi",
-            "version": "v3.1.0",
+            "version": "v3.1.4",
             "source": {
                 "type": "git",
                 "url": "https://github.com/KaririCode-PHP/openapi.git",
-                "reference": "8f3812b7edf86a2adf3f79a6db49215ebfe00039"
+                "reference": "5a8c0f0b7abc6d9e5262a8a1e28872e5d7857afd"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/KaririCode-PHP/openapi/zipball/8f3812b7edf86a2adf3f79a6db49215ebfe00039",
-                "reference": "8f3812b7edf86a2adf3f79a6db49215ebfe00039",
+                "url": "https://api.github.com/repos/KaririCode-PHP/openapi/zipball/5a8c0f0b7abc6d9e5262a8a1e28872e5d7857afd",
+                "reference": "5a8c0f0b7abc6d9e5262a8a1e28872e5d7857afd",
                 "shasum": ""
             },
             "require": {
@@ -711,6 +714,7 @@
                     "recipe": {
                         "files": {
                             "recipe/openapi.php": "config/packages/openapi.php",
+                            "recipe/OpenApiExportTest.php": "tests/OpenApiExportTest.php",
                             "recipe/OpenApiExportCommand.php": "src/Console/OpenApiExportCommand.php"
                         }
                     }
@@ -752,8 +756,8 @@
                 "security": "https://github.com/KaririCode-PHP/openapi/security/policy",
                 "source": "https://github.com/KaririCode-PHP/openapi"
             },
-            "time": "2026-12-19T00:38:02+00:00",
-            "published-time": "2026-12-19T08:47:57+00:00"
+            "time": "2026-12-20T13:08:44+00:00",
+            "published-time": "2026-12-20T13:11:41+00:00"
         },
         {
             "name": "kariricode/property-inspector",
@@ -1642,19 +1646,7 @@
             "published-time": "2026-08-11T10:29:20+00:00"
         },
         {
-            "name": "nikic/php-parser",
-            "version": "v5.10.0",
-            "source": {
-                "type": "git",
-                "url": "https://github.com/nikic/PHP-Parser.git",
-                "reference": "95d3450d7b8421795182fb4e310aa3c949423fa7"
-            },
-            "dist": {
-                "type": "zip",
-                "url": "https://api.github.com/repos/nikic/PHP-Parser/zipball/95d3450d7b8421795182fb4e310aa3c949423fa7",
-                "reference": "95d3450d7b8421795182fb4e310aa3c949423fa7",
-                "shasum": ""
-            },
+            "…138 tokens truncated…        },
             "require": {
                 "ext-json": "*",
                 "ext-tokenizer": "*",

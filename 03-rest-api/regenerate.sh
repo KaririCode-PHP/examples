@@ -12,5 +12,5 @@ cd "${1:?empty directory}"
 kcli new 03-rest-api
 cd 03-rest-api
 kcli add rest-api
-kcli add openapi
+kcli add 'openapi:^3.1.4'
 kcli make:resource Book --fields=title:string,price:int

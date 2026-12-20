@@ -70,7 +70,7 @@ promise of atomic writes when requests overlap.
 kcli new 03-rest-api
 cd 03-rest-api
 kcli add rest-api
-kcli add openapi
+kcli add 'openapi:^3.1.4'
 kcli make:resource Book --fields=title:string,price:int
 ```
 
@@ -82,6 +82,9 @@ Then these changes by hand, listed in [EDITED](EDITED):
 | `src/Console/OpenApiExportCommand.php` | the title and version of the API |
 | `src/Resource/Book/BookResource.php` | PATCH attributes for `If-Match` and its responses; the generated handler behavior is unchanged |
 | `public/openapi.json` | written by `kcli openapi:export` |
+
+The OpenAPI recipe requires at least 3.1.4; the checked-in lock selects the
+released 3.1.4 artifacts, including the export contract tests.
 
 CI runs [regenerate.sh](regenerate.sh) in an empty directory and checks
 that every file kcli writes, except those in `EDITED`, matches this one. It
