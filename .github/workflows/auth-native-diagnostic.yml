@@ -151,12 +151,7 @@ jobs:
               "$t/semgrep/bin/semgrep" scan --json --quiet --error --metrics=off --disable-version-check --no-rewrite-rule-ids --disable-nosem --no-git-ignore --max-target-bytes=0 --config="$GITHUB_WORKSPACE/devkit-reference/resources/security/semgrep-php.yaml" "${files[@]}" > "$t/semgrep-raw.json" 2> "$t/semgrep-raw.stderr" || scan_rc=$?
               printf 'Semgrep direct diagnostic exit: %s; stderr bytes: %s\n' "$scan_rc" "$(wc -c < "$t/semgrep-raw.stderr")"
               jq -r '[.version, (.results|length), (.errors|length), (.paths.scanned|length), (.skipped_rules|length)] | @tsv' "$t/semgrep-raw.json" || exit 2
-              jq -r '.errors[] | [(.type | tostring), (.path // "none"), (.spans[0].start.line // 0)] | @tsv' "$t/semgrep-raw.json" | grep -E '^[A-Za-z ()_]+[[:space:]]+(src/[A-Za-z0-9/_.-]+\.php|tests/[A-Za-z0-9/_.-]+\.php|none)[[:space:]]+[0-9]+
-            ) || gate=1
-          done
-          printf 'Raw reports were not published. This run is diagnostic, not an owner verdict.\n'
-          exit "$gate"
- || true
+              jq -r '.errors[] | [(.type | tostring), (.path // "none"), (.spans[0].start.line // 0)] | @tsv' "$t/semgrep-raw.json" | grep -E '^[A-Za-z ()_]+[[:space:]]+(src/[A-Za-z0-9/_.-]+\.php|tests/[A-Za-z0-9/_.-]+\.php|none)[[:space:]]+[0-9]+$' || true
               exit "$rc"
             ) || gate=1
           done
