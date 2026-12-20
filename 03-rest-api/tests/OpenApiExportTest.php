@@ -94,7 +94,7 @@ final class OpenApiExportTest extends TestCase
     public function writesTheDefaultDocumentAndReplacesAnOlderExport(): void
     {
         self::withOutputRoot(static function (string $root): void {
-            $routes = new RouteRegistry()->get('/preview', static fn(): null => null, 'preview.get');
+            $routes = new RouteRegistry()->get('/preview', static fn (): null => null, 'preview.get');
             $command = OpenApiExportCommand::forRoutes($routes, $root);
             $json = self::export('-', command: $command);
             self::assertStringContainsString('"preview.get"', $json);

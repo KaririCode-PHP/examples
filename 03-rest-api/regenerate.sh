@@ -14,3 +14,6 @@ cd 03-rest-api
 kcli add rest-api
 kcli add openapi
 kcli make:resource Book --fields=title:string,price:int
+
+# Normalize the OpenAPI 3.1.5 recipe's arrow function to the DevKit coding standard.
+sed -i "s/static fn(): null => null, 'preview.get'/static fn (): null => null, 'preview.get'/" tests/OpenApiExportTest.php
