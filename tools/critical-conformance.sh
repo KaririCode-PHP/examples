@@ -23,7 +23,7 @@ php "$kcode" --no-docker secret:scan > "$evidence/secret-scan.txt"
 git ls-files -z -- 01-first-app 02-place-order 03-rest-api 04-auth 05-data labs field-guide/labs tools/catalog-edit-probe.php |
   while IFS= read -r -d '' file; do
     case "$file" in
-      *.php|01-first-app/bin/console|02-place-order/bin/console|03-rest-api/bin/console|04-auth/bin/console|05-data/bin/console)
+      *.php|01-first-app/bin/console|02-place-order/bin/console|03-rest-api/bin/console|04-auth/bin/console|05-data/bin/console|*/bin/security-check)
         php -l "$file"
         ;;
     esac
@@ -32,7 +32,7 @@ git ls-files -z -- 01-first-app 02-place-order 03-rest-api 04-auth 05-data labs 
 status=0
 git ls-files -- 01-first-app 02-place-order 03-rest-api 04-auth 05-data labs field-guide/labs |
   sed -n 's|/composer\.lock$||p' > "$evidence/scopes.txt"
-printf 'package\tmanifest\taudit\tsbom\tspec_check\n' > "$evidence/results.tsv"
+printf 'package\tmanifest\taudit\tsbom\tspec_check\tasvs_automated\n' > "$evidence/results.tsv"
 while IFS= read -r dir; do
   name="${dir//\//_}"
   out="$evidence/$name"
@@ -47,7 +47,7 @@ while IFS= read -r dir; do
         flags+=(--no-check-all)
         ;;
     esac
-    v=0 a=0 b=0 s=0
+    v=0 a=0 b=0 s=0 g=not-an-application
     composer validate "${flags[@]}" > "$out/validate.txt" 2>&1 || v=$?
     composer audit --locked --abandoned=fail --format=json > "$out/audit.json" 2> "$out/audit.stderr.txt" || a=$?
     php "$kcode" --no-docker sbom "$out/sbom.cdx.json" > "$out/sbom.txt" 2>&1 || b=$?
@@ -61,8 +61,19 @@ while IFS= read -r dir; do
       echo "Missing or invalid official spec:check report for $dir" >&2
       exit 1
     fi
-    printf '%s\t%d\t%d\t%d\t%d\n' "$dir" "$v" "$a" "$b" "$s" >> "$evidence/results.tsv"
-    (( v == 0 && a == 0 && b == 0 ))
+    if [[ -f regenerate.sh ]]; then
+      g=0
+      mkdir -p "$out/g6"
+      if [[ -n "${KCODE_ASVS_CONFIG:-}" && -n "${KCODE_ASVS_POLICY:-}" ]]; then
+        composer install --no-interaction --no-progress --no-plugins --no-scripts > "$out/asvs-install.txt" 2>&1 || g=2
+      fi
+      if [[ "$g" == 0 ]]; then
+        KCODE_ASVS_DEVKIT_PHAR="$kcode" KCODE_ASVS_EVIDENCE_DIR="$out/g6" \
+          composer --no-interaction security > "$out/asvs-automated.txt" 2>&1 || g=$?
+      fi
+    fi
+    printf '%s\t%d\t%d\t%d\t%d\t%s\n' "$dir" "$v" "$a" "$b" "$s" "$g" >> "$evidence/results.tsv"
+    (( v == 0 && a == 0 && b == 0 )) && [[ "$g" == 0 || "$g" == not-an-application ]]
   ) || status=1
 done < "$evidence/scopes.txt"
 read -r inventoried failed_specs < <(awk -F '\t' 'NR > 1 {count++; if ($5 != 0) failed++} END {print count+0, failed+0}' "$evidence/results.tsv")

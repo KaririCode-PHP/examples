@@ -94,3 +94,9 @@ has no project export command to delegate to.
 ```bash
 composer test
 ```
+
+## Security
+
+ASVS evidence is required before release. Run `composer security` with
+the trusted inputs described in [SECURITY.md](SECURITY.md). The
+generated scaffold does not declare a verified ASVS level.

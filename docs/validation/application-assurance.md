@@ -14,6 +14,17 @@ owner-controlled G6 verdict. A green manifest cannot turn any of those
 into proof. This is not a waiver and does not change the existing exit
 criteria for the official specification check.
 
+### Mandatory automated ASVS security checks
+
+All five starters provide the same generated `composer security` entry
+point and a baseline fail-closed test. The critical workflow runs it for
+each application and records `asvs_automated` independently from the
+DevKit declaration report. Absent owner configuration or actual provider
+completion is an incomplete check, not a pass. No ARFA option affects it.
+See each generated `SECURITY.md` for the protected inputs and the six
+required providers. Even a successful automated check does not attest
+that the applicable ASVS requirements were assessed.
+
 ### ARFA declaration policy for examples
 
 Direct invocations default to `--arfa=required`. The Examples CI opts

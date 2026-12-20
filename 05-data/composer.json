@@ -35,7 +35,8 @@
             "Composer\\Config::disableProcessTimeout",
             "@php -S 127.0.0.1:8000 -t public"
         ],
-        "test": "phpunit"
+        "test": "phpunit",
+        "security": "@php bin/security-check"
     },
     "config": {
         "sort-packages": true

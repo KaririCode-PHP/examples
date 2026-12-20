@@ -49,4 +49,7 @@ jobs:
             ${{ runner.temp }}/critical-evidence/*/audit.json
             ${{ runner.temp }}/critical-evidence/*/sbom.cdx.json
             ${{ runner.temp }}/critical-evidence/*/spec-check.json
+            ${{ runner.temp }}/critical-evidence/*/asvs-automated.txt
+            ${{ runner.temp }}/critical-evidence/*/g6/security-evidence.json
+            ${{ runner.temp }}/critical-evidence/*/g6/security.sarif
           retention-days: 14

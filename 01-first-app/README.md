@@ -100,3 +100,9 @@ kcli make:flow PlaceOrder --fields=sku:string,quantity:int --http=POST:/orders -
 
 Then add `->post('/orders', PlaceOrderHttp::class)` to `config/routes.php`
 and `PlaceOrderConsole::class` to `config/commands.php`. Add `new PlaceOrderFlowProvider()` to `$providers` in `config/container.php`, and import each class in its config file.
+
+## Security
+
+ASVS evidence is required before release. Run `composer security` with
+the trusted inputs described in [SECURITY.md](SECURITY.md). The
+generated scaffold does not declare a verified ASVS level.
