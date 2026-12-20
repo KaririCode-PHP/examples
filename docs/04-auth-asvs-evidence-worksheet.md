@@ -8,6 +8,53 @@ Inspected candidate: [`7987b6b`](https://github.com/KaririCode-PHP/examples/tree
 Standard: [OWASP ASVS 5.0.0](https://github.com/OWASP/ASVS/releases/tag/v5.0.0).
 Runner instructions: [owner review](security-evidence-owner-review.md).
 
+## Pilot: explicit access rules and retained state
+
+This is a targeted supplement to the historical runs below, not a completed
+Level 1 assessment. The [ASVS 5.0.0 V8 requirements](https://github.com/OWASP/ASVS/blob/v5.0.0/5.0/en/0x17-V8-Authorization.md)
+separate documented access rules (8.1.1), function-level decisions (8.2.1),
+data-specific decisions (8.2.2), and enforcement at a trusted service layer
+(8.3.1).
+
+| Registered operation | Expected access | Evidence in this pilot |
+| --- | --- | --- |
+| `GET /health`, `GET /books`, `GET /books/{id}` | Public | Live workflow covers health and list; the route test checks single-record retrieval and a missing record. |
+| `POST /subscriptions` | Public validation demonstration; no enrollment | Application and flow tests cover normalized input and validation. Do not infer authenticated subscription management. |
+| `POST /books` | Editor or admin | Anonymous and unknown key: 401; authenticated reader: 403; both authorized roles: 201. Denials leave the entire scratch store unchanged. |
+| `PATCH /books/{id}` | Editor or admin | Anonymous and unknown key: 401; authenticated reader: 403; both authorized roles: 200. The editor scenario checks the unchanged records and audit correlation. |
+| `DELETE /books/{id}` | Admin only | Anonymous and unknown key: 401; authenticated reader and editor: 403; admin: 204. The authorized deletion is asserted against storage. |
+
+[FailClosedHttpTest](../04-auth/tests/Auth/FailClosedHttpTest.php) loads the
+registered routes, the real authentication and authorization provider, and a
+private scratch store. Its reader is a test principal, not a default account.
+The tests construct the kernel for those fixtures. The separate live workflow
+starts the application using its normal wiring and covers a subset of these
+cases. Neither run covers a production proxy, a production log sink, or a
+different identity provider.
+
+On PHP 8.4.27, the prior suite ran 45 tests / 251 assertions. With the pilot
+cases, PHPUnit ran 51 tests / 327 assertions, and the `fail-closed` group ran
+11 tests / 147 assertions. No production source, dependency lock, role
+configuration, or gate changed.
+
+### Still open before an owner can sign off
+
+- **Scope and data access:** approve the access matrix and confirm whether the
+  deployed catalog is shared. For 8.2.2, prove the intended data boundary or
+  record an explicit rationale after review; a role test on a shared fixture
+  is not proof of isolation between owners or tenants.
+- **Credential protection:** document the deployed credential lifecycle and
+  assess abuse controls against [V6](https://github.com/OWASP/ASVS/blob/v5.0.0/5.0/en/0x15-V6-Authentication.md).
+  Invalid-key rejection does not measure attempt limits or demonstrate key
+  rotation and revocation.
+- **Transport:** verify the approved endpoint's termination and transport
+  settings under [V12](https://github.com/OWASP/ASVS/blob/v5.0.0/5.0/en/0x21-V12-Secure-Communication.md).
+  Loopback HTTP in tests does not satisfy production TLS requirements.
+- **Gate evidence:** retain the six completed provider reports and the source
+  and policy identifiers for the exact reviewed revision. Hand them to the
+  approved reviewer or publisher through the [owner process](security-evidence-owner-review.md).
+  Do not set an ASVS level from these authorization results.
+
 ## Intended behavior and existing evidence
 
 The tutorial describes public book reads, editor and admin writes, and admin-only

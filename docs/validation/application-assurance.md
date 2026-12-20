@@ -6,11 +6,11 @@ deployments. Evidence below exists in source and is repeated by
 [Framework examples](../../.github/workflows/framework-examples.yml). The
 [critical gate](../../.github/workflows/critical-conformance.yml) also runs the official declaration and configuration checks on each application.
 
-Its machine report always separates `application_admission` (the
-declarative gate) from `release_certification` (not established by that
-collector), and names three evidence sets it does not assess: target-runtime
-four-signal P5, a reviewed ASVS applicability/test map and the complete
-owner-controlled G6 verdict. A green manifest cannot turn any of those
+Its machine report separates `application_declarative_gate` from each
+application’s `application_security_gate` and their combined local admission
+result. The collector does not establish `release_certification` or assess
+three separate evidence sets: target-runtime four-signal P5, a reviewed ASVS
+applicability/test map, and the complete owner-controlled G6 verdict. A green manifest cannot turn any of those
 into proof. This is not a waiver and does not change the existing exit
 criteria for the official specification check.
 

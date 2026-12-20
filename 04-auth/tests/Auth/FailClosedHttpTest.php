@@ -36,6 +36,7 @@ use KaririCode\Observability\Contract\Tracer;
 use KaririCode\Observability\Core\Middleware\TracingMiddleware;
 use KaririCode\Observability\Provider\ObservabilityServiceProvider;
 use KaririCode\Router\Core\RouteRegistry;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
@@ -110,6 +111,54 @@ final class FailClosedHttpTest extends TestCase
         }
     }
 
+    /** @return iterable<string, array{string, string, int}> */
+    public static function deniedCatalogWrites(): iterable
+    {
+        foreach (['POST', 'DELETE'] as $method) {
+            yield $method . ' without credentials' => [$method, 'anonymous', 401];
+            yield $method . ' with an unknown key' => [$method, 'unknown', 401];
+            yield $method . ' with a read-only key' => [$method, 'reader', 403];
+        }
+    }
+
+    #[Test]
+    #[DataProvider('deniedCatalogWrites')]
+    public function unauthorisedCatalogWritesLeaveTheWholeStoreUnchanged(string $method, string $actor, int $expectedStatus): void
+    {
+        $file = tempnam(sys_get_temp_dir(), 'books-denial-');
+        self::assertIsString($file);
+
+        try {
+            self::assertNotFalse(file_put_contents($file, '{"next":1,"records":[]}'));
+            $store = new BookStore($file);
+            $store->add(['title' => 'Existing Book', 'price' => 2500]);
+            $before = file_get_contents($file);
+            self::assertIsString($before);
+            $reader = bin2hex(random_bytes(16));
+            $unknown = bin2hex(random_bytes(16));
+            $kernel = self::catalogKernel($store, ['reader' => ['key' => $reader, 'roles' => ['reader']]]);
+            $headers = match ($actor) {
+                'reader' => ['X-API-Key' => $reader],
+                'unknown' => ['X-API-Key' => $unknown],
+                default => [],
+            };
+            $path = $method === 'POST' ? '/books' : '/books/1';
+            $payload = $method === 'POST' ? '{"title":"Denied Draft","price":1500}' : '';
+            if ($method === 'POST') {
+                $headers['Content-Type'] = 'application/json';
+            }
+
+            $response = $kernel->handle(new ServerRequest($method, $path, $headers, Stream::fromString($payload)));
+            self::assertSame($expectedStatus, $response->getStatusCode());
+            self::assertSame('application/problem+json', $response->getHeaderLine('Content-Type'));
+            self::assertStringNotContainsString($reader, (string) $response->getBody());
+            self::assertStringNotContainsString($unknown, (string) $response->getBody());
+            self::assertSame($before, file_get_contents($file));
+        } finally {
+            unlink($file);
+        }
+    }
+
     #[Test]
     public function editorsCreateBooksButOnlyAdminsCanDeleteThem(): void
     {
@@ -136,9 +185,26 @@ final class FailClosedHttpTest extends TestCase
             $denied = $kernel->handle(new ServerRequest('DELETE', $path, ['X-API-Key' => $editor]));
             self::assertSame(403, $denied->getStatusCode());
             self::assertSame([1 => ['title' => 'New Book', 'price' => 2500]], new BookStore($file)->all());
+            $updated = $kernel->handle(new ServerRequest(
+                'PATCH',
+                $path,
+                ['X-API-Key' => $admin, 'Content-Type' => 'application/merge-patch+json'],
+                Stream::fromString('{"price":3000}'),
+            ));
+            self::assertSame(200, $updated->getStatusCode());
+            self::assertSame(['title' => 'New Book', 'price' => 3000], new BookStore($file)->find(1));
             $deleted = $kernel->handle(new ServerRequest('DELETE', $path, ['X-API-Key' => $admin]));
             self::assertSame(204, $deleted->getStatusCode());
             self::assertSame([], new BookStore($file)->all());
+
+            $createdByAdmin = $kernel->handle(new ServerRequest(
+                'POST',
+                '/books',
+                ['X-API-Key' => $admin, 'Content-Type' => 'application/json'],
+                Stream::fromString('{"title":"Admin Book","price":2500}'),
+            ));
+            self::assertSame(201, $createdByAdmin->getStatusCode());
+            self::assertSame([2 => ['title' => 'Admin Book', 'price' => 2500]], new BookStore($file)->all());
         } finally {
             unlink($file);
         }
