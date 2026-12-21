@@ -4,20 +4,20 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "26ff26baf5dfc0c288b3bddc9c315f3e",
+    "content-hash": "b7364d240a3cf8e9a4cfd35bfddd4cda",
     "packages": [
         {
             "name": "kariricode/authenticator",
-            "version": "v7.1.0",
+            "version": "v7.2.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/KaririCode-PHP/authenticator.git",
-                "reference": "14d168020070f486584bc7cd23c2a36e317b3ebe"
+                "reference": "7800d67d9e07f3ec304a15d07eea4643ca86867b"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/KaririCode-PHP/authenticator/zipball/14d168020070f486584bc7cd23c2a36e317b3ebe",
-                "reference": "14d168020070f486584bc7cd23c2a36e317b3ebe",
+                "url": "https://api.github.com/repos/KaririCode-PHP/authenticator/zipball/7800d67d9e07f3ec304a15d07eea4643ca86867b",
+                "reference": "7800d67d9e07f3ec304a15d07eea4643ca86867b",
                 "shasum": ""
             },
             "require": {
@@ -27,6 +27,7 @@
                 "psr/clock": "^1.0"
             },
             "require-dev": {
+                "kariricode/grpc": "^6.0.1",
                 "nyholm/psr7": "^1.8.2",
                 "psr/http-client": "^1.0",
                 "psr/http-factory": "^1.1",
@@ -39,7 +40,7 @@
             "suggest": {
                 "ext-pdo": "Required by Integration\\PdoOpaqueTokenStorage (PostgreSQL, MySQL, MariaDB or SQLite)",
                 "ext-redis": "Required by Integration\\RedisCounterStore and Integration\\RedisOpaqueTokenStorage",
-                "kariricode/grpc": "Required by Integration\\GrpcAuthenticationInterceptor (^5.0)",
+                "kariricode/grpc": "Required by Integration\\GrpcAuthenticationInterceptor (^5.0 || ^6.0)",
                 "kariricode/http": "PSR-7/17 implementation and ClientCertificateMiddleware (mTLS request attribute)",
                 "kariricode/websocket": "Handshake headers for Core\\Extractor\\HandshakeCredentialExtractor",
                 "psr/http-client": "PSR-18 client for Core\\Security\\HibpBreachedPasswordChecker (with a PSR-17 request factory)",
@@ -102,10 +103,9 @@
             ],
             "support": {
                 "issues": "https://github.com/KaririCode-PHP/authenticator/issues",
-                "source": "https://github.com/KaririCode-PHP/authenticator/tree/v7.1.0"
+                "source": "https://github.com/KaririCode-PHP/authenticator/tree/v7.2.0"
             },
-            "time": "2026-12-18T14:58:49+00:00",
-            "published-time": "2026-12-18T15:07:27+00:00"
+            "time": "2026-12-21T21:38:18+00:00"
         },
         {
             "name": "kariricode/authorization",
