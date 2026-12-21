@@ -5,11 +5,17 @@ declare(strict_types=1);
 use EcosystemLab\Check;
 use EcosystemLab\LabApplication;
 use EcosystemLab\LabConfiguration;
+use KaririCode\ClassDiscovery\Core\Analyzer\CircularDetector;
+use KaririCode\ClassDiscovery\Core\Analyzer\DependencyAnalyzer;
+use KaririCode\ClassDiscovery\Exception\InvalidConfigurationException as DiscoveryConfigurationException;
+use KaririCode\ClassDiscovery\Provider\ClassDiscoveryServiceProvider;
 use KaririCode\Configurator\Core\Environment\InMemoryEnvironmentResolver;
 use KaririCode\Configurator\Exception\ImmutableViolationException;
 use KaririCode\Configurator\Exception\SchemaViolationsException;
 use KaririCode\Configurator\Exception\UndefinedVariableException;
+use KaririCode\Console\Integration\ConfiguratorBridge;
 use KaririCode\DependencyInjection\Core\Container;
+use KaririCode\Exception\ConfigurationException;
 use KaririCode\I18n\Exception\ConfigurationException as I18nConfigurationException;
 use KaririCode\Logging\Exception\ConfigurationException as LoggingConfigurationException;
 use KaririCode\Observability\Exception\InvalidSettingException;
@@ -19,6 +25,8 @@ use KaririCode\Queue\Core\JobQueue;
 use KaririCode\Queue\Exception\InvalidConfigurationException;
 use KaririCode\Queue\Provider\QueueServiceProvider;
 use KaririCode\Queue\ValueObject\QueueConfiguration;
+use KaririCode\Runtime\Provider\RuntimeServiceProvider;
+use KaririCode\Runtime\ValueObject\WorkerConfig;
 use KaririCode\Template\Core\TemplateEngine;
 use KaririCode\Template\Exception\ExtensionException;
 use KaririCode\Template\Provider\TemplateServiceProvider;
@@ -145,5 +153,28 @@ return [
         $boot(['database' => ['dsn' => 'pgsql:host=lab.invalid;port=1']])();
 
         return 'the DSN of a server that does not exist';
+    },
+    'the console reads "false" as false and refuses a setting of another type' => static function (): string {
+        $read = static fn(mixed $debug): bool => (new ConfiguratorBridge(static fn(): array => ['debug' => $debug]))->isDebug();
+        Check::same(false, $read('false'), 'console.debug as text');
+        $failure = Check::refused(ConfigurationException::class, static fn() => $read('maybe'), 'console.debug');
+        Check::that(str_contains($failure->getMessage(), 'console.debug'), 'console.debug is named');
+
+        return 'CN_9031';
+    },
+    'the runtime reads its variables from the resolver of the application' => static function (): string {
+        $container = new Container();
+        (new RuntimeServiceProvider(new InMemoryEnvironmentResolver(['KARIRICODE_RUNTIME_DRIVER' => 'phpfpm', 'KARIRICODE_MAX_REQUESTS' => '77'])))->register($container);
+        Check::same(77, $container->get(WorkerConfig::class)->maxRequests, 'KARIRICODE_MAX_REQUESTS');
+
+        return 'one EnvironmentResolver for every package';
+    },
+    'class-discovery refuses an analyzer of the wrong type' => static function (): string {
+        $container = new Container();
+        (new ClassDiscoveryServiceProvider())->register($container);
+        $container->replace(DependencyAnalyzer::class, static fn(): \stdClass => new \stdClass());
+        Check::refused(DiscoveryConfigurationException::class, static fn() => $container->get(CircularDetector::class), 'DependencyAnalyzer');
+
+        return 'code 8740';
     },
 ];
