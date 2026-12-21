@@ -64,7 +64,7 @@ return [
         return 'CFG_2830';
     },
     'no failure repeats the value it refused' => static function () use ($boot): string {
-        $secret = 'S3cr3t-that-must-not-leak';
+        $secret = bin2hex(random_bytes(16));
 
         foreach ([['queue' => ['max_retries' => $secret]], ['observability' => ['logging' => ['level' => $secret]]], ['tenancy' => ['strategy' => $secret]], ['i18n' => ['default_locale' => $secret]]] as $overrides) {
             $failure = Check::refused(\Throwable::class, $boot($overrides), (string) array_key_first($overrides));
