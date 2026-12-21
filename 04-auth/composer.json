@@ -5,7 +5,7 @@
     "license": "proprietary",
     "require": {
         "php": "^8.4",
-        "kariricode/authenticator": "^7.1",
+        "kariricode/authenticator": "^7.2",
         "kariricode/authorization": "^5.2",
         "kariricode/console": "^6.1",
         "kariricode/dependency-injection": "^5.1",
