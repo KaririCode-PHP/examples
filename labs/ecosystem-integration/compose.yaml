@@ -1,5 +1,5 @@
-# The checks that need no server run in php84 and php85 alone. Each server has a
-# profile, so only what a check uses is started:
+# The checks that need no server run in php84 and php85 alone, which `run` starts one
+# at a time. Each server has a profile, so `up` starts only the ones it names:
 #
 #   docker compose run --rm php84
 #   docker compose --profile redis up --detach --wait
@@ -17,9 +17,11 @@ x-lab: &lab
 services:
   php84:
     <<: *lab
+    profiles: [php]
     build: { context: ., args: { PHP_VERSION: "8.4" } }
   php85:
     <<: *lab
+    profiles: [php]
     build: { context: ., args: { PHP_VERSION: "8.5" } }
 
   postgres:

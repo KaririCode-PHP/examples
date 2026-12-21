@@ -42,7 +42,7 @@ review.
 The [ecosystem integration lab](labs/ecosystem-integration) configures fifteen providers
 with one sealed configuration and checks how they behave together: names, order, broken
 settings, fibers, tenants and the recipes of `kcli add`. It runs with the published
-versions and with the open pull requests.
+versions and with the corrections in `main` that no release has yet.
 
 ## Library examples
 

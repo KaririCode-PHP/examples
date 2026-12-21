@@ -9,15 +9,21 @@ use KaririCode\Configurator\Core\Environment\InMemoryEnvironmentResolver;
 use KaririCode\Configurator\Exception\ImmutableViolationException;
 use KaririCode\Configurator\Exception\SchemaViolationsException;
 use KaririCode\Configurator\Exception\UndefinedVariableException;
+use KaririCode\DependencyInjection\Core\Container;
 use KaririCode\I18n\Exception\ConfigurationException as I18nConfigurationException;
 use KaririCode\Logging\Exception\ConfigurationException as LoggingConfigurationException;
 use KaririCode\Observability\Exception\InvalidSettingException;
+use KaririCode\Observability\Provider\ObservabilityServiceProvider;
 use KaririCode\Queue\Contract\QueueDriver;
 use KaririCode\Queue\Core\JobQueue;
 use KaririCode\Queue\Exception\InvalidConfigurationException;
+use KaririCode\Queue\Provider\QueueServiceProvider;
+use KaririCode\Queue\ValueObject\QueueConfiguration;
 use KaririCode\Template\Core\TemplateEngine;
 use KaririCode\Template\Exception\ExtensionException;
+use KaririCode\Template\Provider\TemplateServiceProvider;
 use KaririCode\Tenancy\Exception\ConfigurationException as TenancyConfigurationException;
+use Psr\Log\LoggerInterface;
 
 $boot = static fn(array $overrides): \Closure => static fn(): mixed => LabApplication::boot(LabConfiguration::build($overrides));
 
@@ -67,11 +73,15 @@ return [
         $secret = bin2hex(random_bytes(16));
 
         foreach ([['queue' => ['max_retries' => $secret]], ['observability' => ['logging' => ['level' => $secret]]], ['tenancy' => ['strategy' => $secret]], ['i18n' => ['default_locale' => $secret]]] as $overrides) {
-            $failure = Check::refused(\Throwable::class, $boot($overrides), (string) array_key_first($overrides));
+            $section = (string) array_key_first($overrides);
+            $failure = Check::refused(\Throwable::class, $boot($overrides), $section);
+            $messages = '';
 
             for ($cause = $failure; $cause !== null; $cause = $cause->getPrevious()) {
-                Check::that(!str_contains($cause->getMessage(), $secret), array_key_first($overrides) . ' keeps the value out of its message');
+                $messages .= $cause->getMessage() . $cause::class;
             }
+            Check::that(!str_contains($messages, $secret), $section . ' keeps the value out of its message');
+            Check::that(stripos($messages, $section) !== false, 'The failure is the one of ' . $section);
         }
 
         return '4 sections';
@@ -85,6 +95,33 @@ return [
         Check::refused(ExtensionException::class, static fn() => $container->get(TemplateEngine::class), 'The cache of the templates');
 
         return 'QU_4001, TM_7044';
+    },
+    // The three below need no Configurator, so they reach the component in every profile.
+    'the provider of Queue alone refuses a driver of the wrong type' => static function (): string {
+        $container = new Container();
+        $container->instance(QueueDriver::class, new stdClass());
+        (new QueueServiceProvider(new QueueConfiguration(name: 'lab')))->register($container);
+        Check::refused(InvalidConfigurationException::class, static fn() => $container->get(JobQueue::class), 'QueueDriver');
+
+        return 'QU_4001';
+    },
+    'the provider of Template alone refuses a logger of the wrong type' => static function (): string {
+        $container = new Container();
+        $container->instance(LoggerInterface::class, new stdClass());
+        (new TemplateServiceProvider([dirname(__DIR__) . '/templates']))->register($container);
+        Check::refused(ExtensionException::class, static fn() => $container->get(TemplateEngine::class), 'LoggerInterface');
+
+        return 'TM_7044';
+    },
+    'the provider of Observability alone refuses an unknown level' => static function (): string {
+        $container = new Container();
+        $provider = new ObservabilityServiceProvider(['logging' => ['level' => 'Verbose']]);
+        Check::refused(InvalidSettingException::class, static function () use ($provider, $container): void {
+            $provider->register($container);
+            $provider->boot();
+        }, 'logging.level');
+
+        return 'OB_8208';
     },
     'a failed build leaves nothing behind' => static function () use ($boot): string {
         for ($round = 0; $round < 5; ++$round) {

@@ -26,13 +26,16 @@ return [
         $types = array_keys(InstalledSources::types());
         $broken = [];
         $optional = 0;
+        $roots = array_unique(array_map(static fn(string $type): string => implode('\\', array_slice(explode('\\', $type), 0, 2)) . '\\', $types));
 
         for ($next = 0; $next < count($types);) {
             // A fatal error ends the worker, so the next one starts after the type that caused it.
             exec(escapeshellarg(PHP_BINARY) . ' ' . escapeshellarg(dirname(__DIR__) . '/bin/load-types.php') . ' ' . $next . ' 2>/dev/null', $lines);
             foreach ($lines as $line) {
                 [$outcome, $message] = explode("\t", $line, 2) + [1 => ''];
-                $missing = preg_match('/^(?:Interface|Class|Trait) "[^"]+" not found/', $message) === 1;
+                // A type of an installed package that is not found is a defect, not an option.
+                $missing = preg_match('/^(?:Interface|Class|Trait) "([^"]+)" not found/', $message, $found) === 1
+                    && !array_any($roots, static fn(string $root): bool => str_starts_with($found[1], $root));
                 $optional += $outcome === 'failed' && $missing ? 1 : 0;
 
                 if ($outcome === 'failed' && !$missing) {
@@ -55,7 +58,7 @@ return [
             if (!interface_exists($type) || is_subclass_of($type, Throwable::class)) {
                 continue;
             }
-            $methods = array_map(static fn(ReflectionMethod $method): string => $method->name . preg_replace('/^.*?(- Parameters|- Return|\})/s', '$1', preg_replace('/@@ .*/', '', (string) $method) ?? ''), (new ReflectionClass($type))->getMethods());
+            $methods = array_map(static fn(ReflectionMethod $method): string => $method->name . preg_replace('/^.*?(- Parameters|- Return|\})/s', '$1', preg_replace('/@@ .*/', '', (string) preg_replace('/ \$\w+/', '', (string) $method)) ?? ''), (new ReflectionClass($type))->getMethods());
             sort($methods);
             $shape = implode("\n", $methods);
 

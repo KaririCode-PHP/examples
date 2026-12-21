@@ -7,11 +7,14 @@ use EcosystemLab\LabApplication;
 use EcosystemLab\LabConfiguration;
 use KaririCode\Contract\Context\ContextStorage;
 use KaririCode\Observability\Contract\Observability;
+use KaririCode\Runtime\Core\Lifecycle\RequestCycle;
+use KaririCode\Runtime\Core\Lifecycle\WorkerLifecycle;
 use KaririCode\Runtime\Core\Sandbox\RequestSandbox;
 use KaririCode\Tenancy\Core\Registry\TenantRegistry;
 use KaririCode\Tenancy\Enum\TenantStatus;
 use KaririCode\Tenancy\ValueObject\TenantContext;
 use KaririCode\Tenancy\ValueObject\TenantId;
+use Psr\Log\NullLogger;
 
 $tenant = static fn(int $number): TenantContext => new TenantContext(
     id: TenantId::fromString(sprintf('0192f5e0-0000-7000-8000-%012d', $number)),
@@ -58,21 +61,25 @@ return [
         });
         Check::same(null, $registry->currentOrNull(), 'After the tenant');
 
-        return 'both share one ContextStorage';
+        return 'before and after end()';
     },
     'a request that throws leaves no tenant for the next one' => static function () use ($tenant): string {
         $container = LabApplication::boot(LabConfiguration::build());
         $registry = $container->get(TenantRegistry::class);
-        $sandbox = $container->get(RequestSandbox::class);
+        $cycle = new RequestCycle($container->get(RequestSandbox::class), new WorkerLifecycle(new NullLogger()));
 
         for ($request = 1; $request <= 50; ++$request) {
-            Check::same(null, $registry->currentOrNull(), 'The start of request ' . $request);
-            $before = $sandbox->before();
-            $registry->set($tenant($request)); // a handler that never clears it
-            $sandbox->after($before);
-        }
+            $cycle->run(static function () use ($registry, $tenant, $request): never {
+                Check::same(null, $registry->currentOrNull(), 'The start of request ' . $request);
+                $registry->set($tenant($request));
 
-        return '50 requests on one worker';
+                throw new DomainException('the handler fails and never clears the tenant');
+            }, static function (): void {});
+            Check::same(null, $registry->currentOrNull(), 'After request ' . $request);
+        }
+        Check::same(50, $cycle->requestsFailed, 'Requests that failed');
+
+        return '50 failed requests on one worker';
     },
     'two applications of one process share nothing' => static function () use ($tenant): string {
         $first = LabApplication::boot(LabConfiguration::build());
@@ -99,7 +106,7 @@ return [
         }
         gc_collect_cycles();
         $growth = intdiv(memory_get_usage() - $before, 200);
-        Check::that($growth < 200_000, 'Bytes kept by each boot: ' . $growth);
+        Check::that($growth < 20_000, 'Bytes kept by each boot: ' . $growth);
 
         return $growth . ' bytes kept per boot, by the shutdown flush of Observability';
     },

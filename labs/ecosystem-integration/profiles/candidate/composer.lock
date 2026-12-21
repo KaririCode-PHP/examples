@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "92cd446d5c22068968cf2470efded1a5",
+    "content-hash": "f7f389d5c80840d3fd4bad3c349881d5",
     "packages": [
         {
             "name": "kariricode/async",
@@ -169,16 +169,16 @@
         },
         {
             "name": "kariricode/authenticator",
-            "version": "dev-fix/grpc-interceptor-signature",
+            "version": "dev-main",
             "source": {
                 "type": "git",
                 "url": "https://github.com/KaririCode-PHP/authenticator.git",
-                "reference": "474e773354c10f9e0f98fa3cdaab4c062e76225f"
+                "reference": "0462ed6ec8c72df217aa6573c6ceba34d5d6e5b7"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/KaririCode-PHP/authenticator/zipball/474e773354c10f9e0f98fa3cdaab4c062e76225f",
-                "reference": "474e773354c10f9e0f98fa3cdaab4c062e76225f",
+                "url": "https://api.github.com/repos/KaririCode-PHP/authenticator/zipball/0462ed6ec8c72df217aa6573c6ceba34d5d6e5b7",
+                "reference": "0462ed6ec8c72df217aa6573c6ceba34d5d6e5b7",
                 "shasum": ""
             },
             "require": {
@@ -201,7 +201,7 @@
             "suggest": {
                 "ext-pdo": "Required by Integration\\PdoOpaqueTokenStorage (PostgreSQL, MySQL, MariaDB or SQLite)",
                 "ext-redis": "Required by Integration\\RedisCounterStore and Integration\\RedisOpaqueTokenStorage",
-                "kariricode/grpc": "Required by Integration\\GrpcAuthenticationInterceptor (^5.0)",
+                "kariricode/grpc": "Required by Integration\\GrpcAuthenticationInterceptor (^5.0 || ^6.0)",
                 "kariricode/http": "PSR-7/17 implementation and ClientCertificateMiddleware (mTLS request attribute)",
                 "kariricode/websocket": "Handshake headers for Core\\Extractor\\HandshakeCredentialExtractor",
                 "psr/http-client": "PSR-18 client for Core\\Security\\HibpBreachedPasswordChecker (with a PSR-17 request factory)",
@@ -210,6 +210,7 @@
                 "psr/log": "PSR-3 logger for Integration\\LoginAuditTrail, the audit trail of logins",
                 "psr/simple-cache": "PSR-16 cache for the Pwned Passwords ranges of Core\\Security\\HibpBreachedPasswordChecker"
             },
+            "default-branch": true,
             "type": "library",
             "extra": {
                 "kariricode": {
@@ -264,9 +265,9 @@
             ],
             "support": {
                 "issues": "https://github.com/KaririCode-PHP/authenticator/issues",
-                "source": "https://github.com/KaririCode-PHP/authenticator/tree/fix/grpc-interceptor-signature"
+                "source": "https://github.com/KaririCode-PHP/authenticator/tree/main"
             },
-            "time": "2026-12-21T20:16:13+00:00"
+            "time": "2026-12-21T21:05:25+00:00"
         },
         {
             "name": "kariricode/authorization",
@@ -513,16 +514,16 @@
         },
         {
             "name": "kariricode/configurator",
-            "version": "dev-fix/provider-namespaces",
+            "version": "dev-main",
             "source": {
                 "type": "git",
                 "url": "https://github.com/KaririCode-PHP/configurator.git",
-                "reference": "d78a2413886166487fe6f74992fcec7901a6b3e9"
+                "reference": "8ebd9c3cd9a6b47e9a3376f82f0dbbc213a544f8"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/KaririCode-PHP/configurator/zipball/d78a2413886166487fe6f74992fcec7901a6b3e9",
-                "reference": "d78a2413886166487fe6f74992fcec7901a6b3e9",
+                "url": "https://api.github.com/repos/KaririCode-PHP/configurator/zipball/8ebd9c3cd9a6b47e9a3376f82f0dbbc213a544f8",
+                "reference": "8ebd9c3cd9a6b47e9a3376f82f0dbbc213a544f8",
                 "shasum": ""
             },
             "require": {
@@ -545,6 +546,7 @@
                 "psr/event-dispatcher": "Required by EventDispatcherBridge and ReloadableConfiguration events (any PSR-14 dispatcher)",
                 "psr/simple-cache": "Required by CacheBridge (any PSR-16 implementation)"
             },
+            "default-branch": true,
             "type": "library",
             "extra": {
                 "kariricode": {
@@ -602,7 +604,7 @@
                 "issues": "https://github.com/KaririCode-PHP/configurator/issues",
                 "source": "https://github.com/KaririCode-PHP/configurator"
             },
-            "time": "2026-12-21T18:43:26+00:00"
+            "time": "2026-12-21T20:59:44+00:00"
         },
         {
             "name": "kariricode/console",
@@ -1124,16 +1126,16 @@
         },
         {
             "name": "kariricode/event-dispatcher",
-            "version": "dev-fix/atomic-config-registration",
+            "version": "dev-main",
             "source": {
                 "type": "git",
                 "url": "https://github.com/KaririCode-PHP/event-dispatcher.git",
-                "reference": "620bedb0fb294704ff6e1c281fc44621518b1501"
+                "reference": "c7060f1e2230cbb82aad8c6ef71838be5109d35f"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/KaririCode-PHP/event-dispatcher/zipball/620bedb0fb294704ff6e1c281fc44621518b1501",
-                "reference": "620bedb0fb294704ff6e1c281fc44621518b1501",
+                "url": "https://api.github.com/repos/KaririCode-PHP/event-dispatcher/zipball/c7060f1e2230cbb82aad8c6ef71838be5109d35f",
+                "reference": "c7060f1e2230cbb82aad8c6ef71838be5109d35f",
                 "shasum": ""
             },
             "require": {
@@ -1156,6 +1158,7 @@
                 "psr/container": "Required by ContainerProvider and LazyListener; optional for ClassDiscoveryBridge and ConfiguratorBridge (PSR-11)",
                 "psr/log": "Required by LoggingMiddleware (PSR-3)"
             },
+            "default-branch": true,
             "type": "library",
             "extra": {
                 "kariricode": {
@@ -1206,7 +1209,7 @@
                 "issues": "https://github.com/KaririCode-PHP/event-dispatcher/issues",
                 "source": "https://github.com/KaririCode-PHP/event-dispatcher"
             },
-            "time": "2026-12-21T18:43:29+00:00"
+            "time": "2026-12-21T20:59:44+00:00"
         },
         {
             "name": "kariricode/eventloop",
@@ -2082,16 +2085,16 @@
         },
         {
             "name": "kariricode/observability",
-            "version": "dev-fix/unknown-log-level",
+            "version": "dev-main",
             "source": {
                 "type": "git",
                 "url": "https://github.com/KaririCode-PHP/observability.git",
-                "reference": "337b4322069f8c2014808c155ef559a279bce989"
+                "reference": "634f9a199e6856064dd259d8bdafa0e7a032442a"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/KaririCode-PHP/observability/zipball/337b4322069f8c2014808c155ef559a279bce989",
-                "reference": "337b4322069f8c2014808c155ef559a279bce989",
+                "url": "https://api.github.com/repos/KaririCode-PHP/observability/zipball/634f9a199e6856064dd259d8bdafa0e7a032442a",
+                "reference": "634f9a199e6856064dd259d8bdafa0e7a032442a",
                 "shasum": ""
             },
             "require": {
@@ -2122,6 +2125,7 @@
                 "kariricode/rate-limiter": "Hard rate-limit log throughput under burst traffic",
                 "psr/http-client": "HttpClientTransport: send OTLP through the application's PSR-18 client, such as the HttpClient of kariricode/http (needs psr/http-factory)"
             },
+            "default-branch": true,
             "type": "library",
             "extra": {
                 "kariricode": {
@@ -2180,7 +2184,7 @@
                 "issues": "https://github.com/KaririCode-PHP/observability/issues",
                 "source": "https://github.com/KaririCode-PHP/observability"
             },
-            "time": "2026-12-21T20:16:10+00:00"
+            "time": "2026-12-21T21:00:32+00:00"
         },
         {
             "name": "kariricode/orm",
@@ -2264,16 +2268,16 @@
         },
         {
             "name": "kariricode/queue",
-            "version": "dev-fix/container-binding-types",
+            "version": "dev-main",
             "source": {
                 "type": "git",
                 "url": "https://github.com/KaririCode-PHP/queue.git",
-                "reference": "3ea53f5f59c67872ddac6324bebbc3a58a608641"
+                "reference": "9a0472be24e6a8899304ff8d8ad9025bf7c138d2"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/KaririCode-PHP/queue/zipball/3ea53f5f59c67872ddac6324bebbc3a58a608641",
-                "reference": "3ea53f5f59c67872ddac6324bebbc3a58a608641",
+                "url": "https://api.github.com/repos/KaririCode-PHP/queue/zipball/9a0472be24e6a8899304ff8d8ad9025bf7c138d2",
+                "reference": "9a0472be24e6a8899304ff8d8ad9025bf7c138d2",
                 "shasum": ""
             },
             "require": {
@@ -2298,6 +2302,7 @@
                 "kariricode/rate-limiter": "A RateLimiter for Integration\\RateLimitedDriver",
                 "psr/event-dispatcher": "Integration\\EventDispatchBridge (PSR-14)"
             },
+            "default-branch": true,
             "type": "library",
             "extra": {
                 "kariricode": {
@@ -2326,7 +2331,7 @@
                     "error-code-range": "QU 4000–4099"
                 },
                 "branch-alias": {
-                    "dev-main": "5.x-dev"
+                    "dev-main": "6.x-dev"
                 }
             },
             "autoload": {
@@ -2364,7 +2369,7 @@
                 "security": "https://github.com/KaririCode-PHP/queue/security/policy",
                 "source": "https://github.com/KaririCode-PHP/queue"
             },
-            "time": "2026-12-21T20:16:00+00:00"
+            "time": "2026-12-21T21:07:42+00:00"
         },
         {
             "name": "kariricode/rate-limiter",
@@ -2931,16 +2936,16 @@
         },
         {
             "name": "kariricode/template",
-            "version": "dev-fix/refuse-bindings-of-another-type",
+            "version": "dev-main",
             "source": {
                 "type": "git",
                 "url": "https://github.com/KaririCode-PHP/template.git",
-                "reference": "d136aec9aab2e3bc7764d53cfdfc95e26e20240e"
+                "reference": "b65e389b01d2c4cd588bf9be59db5078f7fc3e2c"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/KaririCode-PHP/template/zipball/d136aec9aab2e3bc7764d53cfdfc95e26e20240e",
-                "reference": "d136aec9aab2e3bc7764d53cfdfc95e26e20240e",
+                "url": "https://api.github.com/repos/KaririCode-PHP/template/zipball/b65e389b01d2c4cd588bf9be59db5078f7fc3e2c",
+                "reference": "b65e389b01d2c4cd588bf9be59db5078f7fc3e2c",
                 "shasum": ""
             },
             "require": {
@@ -2959,6 +2964,7 @@
             "suggest": {
                 "league/commonmark": "Markdown filter support"
             },
+            "default-branch": true,
             "type": "library",
             "extra": {
                 "kariricode": {
@@ -3006,7 +3012,7 @@
                 "issues": "https://github.com/KaririCode-PHP/template/issues",
                 "source": "https://github.com/KaririCode-PHP/template"
             },
-            "time": "2026-12-21T20:44:06+00:00"
+            "time": "2026-12-21T20:59:44+00:00"
         },
         {
             "name": "kariricode/tenancy",
@@ -3777,37 +3783,37 @@
     "aliases": [
         {
             "package": "kariricode/authenticator",
-            "version": "dev-fix/grpc-interceptor-signature",
+            "version": "dev-main",
             "alias": "7.1.1",
             "alias_normalized": "7.1.1.0"
         },
         {
             "package": "kariricode/configurator",
-            "version": "dev-fix/provider-namespaces",
+            "version": "dev-main",
             "alias": "6.0.1",
             "alias_normalized": "6.0.1.0"
         },
         {
             "package": "kariricode/event-dispatcher",
-            "version": "dev-fix/atomic-config-registration",
+            "version": "dev-main",
             "alias": "5.1.1",
             "alias_normalized": "5.1.1.0"
         },
         {
             "package": "kariricode/observability",
-            "version": "dev-fix/unknown-log-level",
+            "version": "dev-main",
             "alias": "6.1.1",
             "alias_normalized": "6.1.1.0"
         },
         {
             "package": "kariricode/queue",
-            "version": "dev-fix/container-binding-types",
+            "version": "dev-main",
             "alias": "6.1.1",
             "alias_normalized": "6.1.1.0"
         },
         {
             "package": "kariricode/template",
-            "version": "dev-fix/refuse-bindings-of-another-type",
+            "version": "dev-main",
             "alias": "5.1.1",
             "alias_normalized": "5.1.1.0"
         }

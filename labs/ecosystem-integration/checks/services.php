@@ -59,11 +59,14 @@ return [
 
         return 'one store under both interfaces';
     },
-    'the templates use the cache the application bound' => static function (): string {
-        $container = LabApplication::boot(LabConfiguration::build());
+    'the templates use the cache the application bound' => static function () use ($directory): string {
+        $path = $directory();
+        $container = LabApplication::boot(LabConfiguration::build(['cache' => ['directory' => $path]]));
         Check::same('Hello Ana', $container->get(TemplateEngine::class)->render('hello', ['name' => 'Ana'])->output, 'The rendered page');
+        $entries = iterator_to_array(new RegexIterator(new RecursiveIteratorIterator(new RecursiveDirectoryIterator($path, FilesystemIterator::SKIP_DOTS)), '/./'), false);
+        Check::that(array_any($entries, static fn(SplFileInfo $entry): bool => str_contains((string) file_get_contents($entry->getPathname()), 'Hello ')), 'The source of the template is in the cache');
 
-        return 'rendered';
+        return 'its source is on disk';
     },
     'the limiter admits its burst and then refuses' => static function (): string {
         $limiter = LabApplication::boot(LabConfiguration::build())->get(RateLimiterRegistry::class)->get('api');

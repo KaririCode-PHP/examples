@@ -5,7 +5,7 @@ FROM php:${PHP_VERSION}-cli-bookworm
 RUN apt-get update \
     && apt-get install -y --no-install-recommends git libpq-dev unzip \
     && docker-php-ext-install pcntl pdo_mysql pdo_pgsql \
-    && pecl install redis-6.2.0 \
+    && pecl install redis-6.3.0 \
     && docker-php-ext-enable redis \
     && rm -rf /var/lib/apt/lists/*
 COPY --from=composer /usr/bin/composer /usr/local/bin/composer

@@ -24,11 +24,11 @@ You need PHP 8.4 or 8.5 with `pdo_sqlite`. Two profiles, each with its lock file
 
 | Profile | Installs | Result on 2026-12-21, PHP 8.4 / 8.5 |
 |---|---|---|
-| `stable` | the versions on Packagist | 6 / 7 of 37 pass; the rest are in [known-failures.php](profiles/stable/known-failures.php) |
-| `candidate` | the open pull requests, pinned by commit | 37 of 37 pass on both |
+| `stable` | the versions on Packagist | 5 / 6 of 40 pass; the rest are in [known-failures.php](profiles/stable/known-failures.php) |
+| `candidate` | the corrections merged into `main` and not released, pinned by commit | 40 of 40 pass on both |
 
-`bin/lab.php` fails when a known failure starts to pass, so the list of `stable` shrinks
-with each release. When the pull requests are released, update `stable` and drop the pins.
+`bin/lab.php` fails when a known failure starts to pass or fails with another message, so
+the list of `stable` shrinks with each release. When the corrections are released, update `stable` and drop the pins.
 
 ## What each group checks
 
