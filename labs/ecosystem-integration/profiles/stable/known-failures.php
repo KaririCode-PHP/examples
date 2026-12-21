@@ -44,6 +44,9 @@ $known['no failure repeats the value it refused'] = ['The failure is the one of 
 $known['the provider of Queue alone refuses a driver of the wrong type'] = ['QueueDriver: accepted.', 'queue 6.1.1 runs on MemoryDriver instead: queue #22'];
 $known['the provider of Template alone refuses a logger of the wrong type'] = ['LoggerInterface: accepted.', 'template 5.1.1 builds the engine without it: template #11'];
 $known['the provider of Observability alone refuses an unknown level'] = ['logging.level: accepted.', 'observability 6.1.1 logs at Debug instead: observability #19'];
+$known['the console reads "false" as false and refuses a setting of another type'] = ['console.debug as text', 'console 6.1.1 casts with (bool): console #15'];
+$known['the runtime reads its variables from the resolver of the application'] = ['KARIRICODE_MAX_REQUESTS', 'runtime 6.1.1 reads only the process environment: runtime #17'];
+$known['class-discovery refuses an analyzer of the wrong type'] = ['DependencyAnalyzer: accepted.', 'class-discovery 3.2.1 builds a new analyzer instead: class-discovery #24'];
 
 if (PHP_VERSION_ID < 80500) {
     $known['every type loads next to the others'] = ['GrpcAuthenticationInterceptor::intercept', 'authenticator 7.1.1 declares callable where grpc 6 declares Closure, fatal on PHP 8.4: authenticator #15'];
