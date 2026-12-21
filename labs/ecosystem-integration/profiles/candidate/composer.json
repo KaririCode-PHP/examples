@@ -43,7 +43,7 @@
         "kariricode/saml": "^2.0.1",
         "kariricode/service-client": "^5.1.1",
         "kariricode/sse": "^6.0.2",
-        "kariricode/template": "dev-fix/refuse-bindings-of-another-type#1a64af67758ff242f40991c093e056a342ecc6e3 as 5.1.1",
+        "kariricode/template": "dev-fix/refuse-bindings-of-another-type#d136aec9aab2e3bc7764d53cfdfc95e26e20240e as 5.1.1",
         "kariricode/tenancy": "^5.2.1",
         "kariricode/webhook": "^3.0.1",
         "kariricode/websocket": "^6.0.1"

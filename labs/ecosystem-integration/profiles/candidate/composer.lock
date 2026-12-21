@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "7fbf6f41fba551f278e7557b9683b770",
+    "content-hash": "92cd446d5c22068968cf2470efded1a5",
     "packages": [
         {
             "name": "kariricode/async",
@@ -2935,12 +2935,12 @@
             "source": {
                 "type": "git",
                 "url": "https://github.com/KaririCode-PHP/template.git",
-                "reference": "1a64af67758ff242f40991c093e056a342ecc6e3"
+                "reference": "d136aec9aab2e3bc7764d53cfdfc95e26e20240e"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/KaririCode-PHP/template/zipball/1a64af67758ff242f40991c093e056a342ecc6e3",
-                "reference": "1a64af67758ff242f40991c093e056a342ecc6e3",
+                "url": "https://api.github.com/repos/KaririCode-PHP/template/zipball/d136aec9aab2e3bc7764d53cfdfc95e26e20240e",
+                "reference": "d136aec9aab2e3bc7764d53cfdfc95e26e20240e",
                 "shasum": ""
             },
             "require": {
@@ -3006,7 +3006,7 @@
                 "issues": "https://github.com/KaririCode-PHP/template/issues",
                 "source": "https://github.com/KaririCode-PHP/template"
             },
-            "time": "2026-12-21T20:16:05+00:00"
+            "time": "2026-12-21T20:44:06+00:00"
         },
         {
             "name": "kariricode/tenancy",
