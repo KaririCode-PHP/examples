@@ -1,0 +1,198 @@
+{
+  "key": "settlement-reconciliation",
+  "version": 1,
+  "meta": {
+    "en": {
+      "category": "Finance operations",
+      "tag": "Resumable batches",
+      "title": "A payout import stopped: where do you resume?",
+      "deck": "A settlement file was imported only in part. Run a local PHP lab to see why a missing response is not proof that the last chunk failed to commit.",
+      "scope": "The scene models two process interruptions observed by the local PHP and SQLite lab. It does not execute a reconciliation in the browser.",
+      "prompt": "The process stopped without output during chunk two. Would you resume from row 2, row 4, or reimport everything? What evidence distinguishes the cases?"
+    },
+    "pt-BR": {
+      "category": "Operações financeiras",
+      "tag": "Lotes retomáveis",
+      "title": "A conciliação parou: de onde devo retomar?",
+      "deck": "Um arquivo de repasses foi importado pela metade. Rode o laboratório em PHP e veja por que a falta de resposta não prova que o último bloco falhou.",
+      "scope": "A cena representa duas interrupções de processo observadas no laboratório PHP e SQLite. Não executa conciliação no navegador.",
+      "prompt": "O processo parou no segundo bloco sem responder. Você retomaria da linha 2, da linha 4 ou reimportaria tudo? Qual evidência distingue os casos?"
+    }
+  },
+  "nodes": {
+    "report": {
+      "type": "client",
+      "en": [
+        "Settlement CSV",
+        "Immutable input",
+        "Six rows in BRL; five unique entries."
+      ],
+      "pt-BR": [
+        "CSV de repasses",
+        "Entrada imutável",
+        "Seis linhas em BRL, cinco entradas únicas."
+      ]
+    },
+    "job": {
+      "type": "worker",
+      "en": [
+        "Importer",
+        "PHP process",
+        "Read via DataFlow and commit two rows at a time."
+      ],
+      "pt-BR": [
+        "Importador",
+        "Processo PHP",
+        "Lê com DataFlow e confirma dois registros por bloco."
+      ]
+    },
+    "store": {
+      "type": "database",
+      "en": [
+        "SQLite",
+        "Durable rows and cursor",
+        "The application commits the cursor with the decisions."
+      ],
+      "pt-BR": [
+        "SQLite",
+        "Registros e cursor duráveis",
+        "A aplicação confirma o cursor junto com as decisões."
+      ]
+    }
+  },
+  "events": {
+    "start": {
+      "from": "report",
+      "to": "job",
+      "kind": "request",
+      "en": [
+        "Load the same file",
+        "6 source rows",
+        "Match the same batch with the same file digest."
+      ],
+      "pt-BR": [
+        "Abra o mesmo arquivo",
+        "6 linhas de entrada",
+        "O lote continua associado ao mesmo conteúdo do arquivo."
+      ]
+    },
+    "chunk": {
+      "from": "job",
+      "to": "store",
+      "kind": "request",
+      "en": [
+        "First chunk commits",
+        "Cursor 2",
+        "The first two source positions are durable."
+      ],
+      "pt-BR": [
+        "Primeiro bloco confirmado",
+        "Cursor 2",
+        "As duas primeiras posições da entrada foram confirmadas."
+      ]
+    },
+    "before": {
+      "from": "job",
+      "to": "store",
+      "kind": "lost",
+      "en": [
+        "Process stops before commit",
+        "No output",
+        "Chunk two does not advance committed progress."
+      ],
+      "pt-BR": [
+        "O processo para antes do commit",
+        "Sem saída",
+        "O segundo bloco não avança o progresso confirmado."
+      ]
+    },
+    "after": {
+      "from": "job",
+      "to": "store",
+      "kind": "lost",
+      "en": [
+        "Process stops after commit",
+        "No output",
+        "Chunk two is durable even though the process never responded."
+      ],
+      "pt-BR": [
+        "O processo para depois do commit",
+        "Sem saída",
+        "O segundo bloco ficou gravado apesar de não haver resposta."
+      ]
+    },
+    "read2": {
+      "from": "store",
+      "to": "job",
+      "kind": "return",
+      "en": [
+        "Resume from 2",
+        "Durable cursor",
+        "Read the database: the interrupted chunk must be done again."
+      ],
+      "pt-BR": [
+        "Retomar do cursor 2",
+        "Cursor durável",
+        "Consulte o banco: o bloco interrompido precisa ser refeito."
+      ]
+    },
+    "read4": {
+      "from": "store",
+      "to": "job",
+      "kind": "return",
+      "en": [
+        "Resume from 4",
+        "Durable cursor",
+        "Read the database: skip the already committed chunk."
+      ],
+      "pt-BR": [
+        "Retomar do cursor 4",
+        "Cursor durável",
+        "Consulte o banco: pule o bloco que já foi confirmado."
+      ]
+    },
+    "finish": {
+      "from": "store",
+      "to": "job",
+      "kind": "return",
+      "en": [
+        "Cursor 6",
+        "47,650 cents net",
+        "Five unique entries. 14,600 matched and 33,050 for review."
+      ],
+      "pt-BR": [
+        "Cursor 6",
+        "47.650 centavos líquidos",
+        "Cinco entradas únicas. 14.600 conferidos e 33.050 em revisão."
+      ]
+    }
+  },
+  "scenarios": [
+    {
+      "name": {
+        "en": "Before commit",
+        "pt-BR": "Antes do commit"
+      },
+      "steps": [
+        "start",
+        "chunk",
+        "before",
+        "read2",
+        "finish"
+      ]
+    },
+    {
+      "name": {
+        "en": "After commit",
+        "pt-BR": "Depois do commit"
+      },
+      "steps": [
+        "start",
+        "chunk",
+        "after",
+        "read4",
+        "finish"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,2 @@
+{"case":"control_without_precondition","status":"observed_as_expected","first_status":200,"stale_status":200,"price_after_stale":4900,"refresh_status":null,"final_price":4900}
+{"case":"guarded_with_if_match","status":"observed_as_expected","first_status":200,"stale_status":412,"price_after_stale":4500,"refresh_status":200,"final_price":4900}

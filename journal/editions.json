@@ -71,5 +71,125 @@
       "checkout-recovery"
     ],
     "episodeId": "conflito"
+  },
+  {
+    "key": "stock-last-unit",
+    "featured": false,
+    "interactive": true,
+    "lab": false,
+    "difficulty": "intermediate",
+    "related": [
+      "checkout",
+      "checkout-recovery"
+    ],
+    "episodeId": "stock-last-unit"
+  },
+  {
+    "key": "settlement-reconciliation",
+    "episodeId": "settlement-reconciliation",
+    "featured": false,
+    "interactive": true,
+    "lab": false,
+    "difficulty": "intermediate",
+    "related": [
+      "stock-last-unit",
+      "checkout-recovery"
+    ]
+  },
+  {
+    "key": "catalog-stale-price",
+    "episodeId": "catalog-stale-price",
+    "featured": false,
+    "interactive": true,
+    "lab": false,
+    "difficulty": "intermediate",
+    "related": [
+      "workspace",
+      "stock-last-unit"
+    ]
+  },
+  {
+    "key": "catalog-cache-invalidation",
+    "episodeId": "catalog-cache-invalidation",
+    "featured": false,
+    "interactive": true,
+    "lab": false,
+    "difficulty": "intermediate",
+    "related": [
+      "catalog-stale-price",
+      "stock-last-unit"
+    ]
+  },
+  {
+    "key": "graphql-order-history-batching",
+    "episodeId": "graphql-order-history-batching",
+    "featured": false,
+    "interactive": true,
+    "lab": false,
+    "difficulty": "intermediate",
+    "related": [
+      "catalog-cache-invalidation",
+      "checkout"
+    ]
+  },
+  {
+    "key": "statement-streaming-cancellation",
+    "episodeId": "statement-streaming-cancellation",
+    "featured": false,
+    "interactive": true,
+    "lab": false,
+    "difficulty": "intermediate",
+    "related": [
+      "settlement-reconciliation",
+      "telemetry"
+    ]
+  },
+  {
+    "key": "openapi-import-migration",
+    "episodeId": "openapi-import-migration",
+    "featured": false,
+    "interactive": true,
+    "lab": false,
+    "difficulty": "intermediate",
+    "related": [
+      "catalog-stale-price",
+      "workspace"
+    ]
+  },
+  {
+    "key": "refund-trace-propagation",
+    "episodeId": "refund-trace-propagation",
+    "featured": false,
+    "interactive": true,
+    "lab": false,
+    "difficulty": "intermediate",
+    "related": [
+      "checkout-recovery",
+      "telemetry"
+    ]
+  },
+  {
+    "key": "address-read-after-write",
+    "episodeId": "address-read-after-write",
+    "featured": false,
+    "interactive": true,
+    "lab": false,
+    "difficulty": "intermediate",
+    "related": [
+      "workspace",
+      "catalog-stale-price"
+    ]
+  },
+  {
+    "key": "refund-minor-unit-allocation",
+    "episodeId": "refund-minor-unit-allocation",
+    "featured": false,
+    "interactive": true,
+    "lab": false,
+    "difficulty": "introductory",
+    "related": [
+      "refund-trace-propagation",
+      "settlement-reconciliation"
+    ]
   }
 ]

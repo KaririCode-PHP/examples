@@ -1,0 +1,3 @@
+{"case":"no_carrier","linked_attempts":0,"job_age_ms":[1000,3000],"attempt_duration_ms":[40,25],"unrelated_is_root":true}
+{"case":"propagated","linked_attempts":2,"job_age_ms":[1000,3000],"attempt_duration_ms":[40,25],"unrelated_is_root":true}
+{"case":"collector_unavailable","effects":["REF-17","REF-18"],"export_attempts":4}

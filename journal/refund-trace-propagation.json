@@ -1,0 +1,283 @@
+{
+  "key": "refund-trace-propagation",
+  "version": 1,
+  "meta": {
+    "en": {
+      "category": "Payment operations",
+      "tag": "Distributed tracing",
+      "title": "The refund was retried. Can support find both attempts?",
+      "deck": "A refund job fails once and succeeds on retry. Compare a message without trace context with W3C Trace Context, and see how support reads the attempts.",
+      "scope": "The PHP lab hands a JSON envelope between separate tracer states on a shared test clock. Queues, networks and payment providers are not used.",
+      "prompt": "Refund REF-17 fails once and succeeds on retry. With trace context in the message, how should the two attempts appear in the trace tree?"
+    },
+    "pt-BR": {
+      "category": "Operações de pagamento",
+      "tag": "Rastreamento distribuído",
+      "title": "O reembolso foi repetido. O suporte acha as duas tentativas?",
+      "deck": "Um reembolso falha uma vez e dá certo na repetição. Compare uma mensagem sem contexto com o W3C Trace Context e veja como o suporte lê as tentativas.",
+      "scope": "O laboratório em PHP passa um envelope JSON entre tracers separados, com um relógio de teste comum. Não usa fila, rede nem provedor de pagamento.",
+      "prompt": "O reembolso REF-17 falha uma vez e dá certo na repetição. Com o contexto de rastreio na mensagem, como as duas tentativas devem aparecer na árvore?"
+    }
+  },
+  "nodes": {
+    "producer": {
+      "type": "server",
+      "en": [
+        "Refund API",
+        "Enqueue span",
+        "Requests refund REF-17."
+      ],
+      "pt-BR": [
+        "API de reembolso",
+        "Span de enfileiramento",
+        "Pede o reembolso REF-17."
+      ]
+    },
+    "queue": {
+      "type": "broker",
+      "en": [
+        "Message envelope",
+        "Serialized JSON",
+        "The only handoff between the two sides."
+      ],
+      "pt-BR": [
+        "Envelope da mensagem",
+        "JSON serializado",
+        "A única passagem entre os dois lados."
+      ]
+    },
+    "worker": {
+      "type": "worker",
+      "en": [
+        "Refund worker",
+        "KaririCode Observability",
+        "Opens one span per attempt."
+      ],
+      "pt-BR": [
+        "Worker de reembolso",
+        "KaririCode Observability",
+        "Abre um span por tentativa."
+      ]
+    },
+    "collector": {
+      "type": "server",
+      "en": [
+        "Trace collector",
+        "Local test collector",
+        "Receives the emitted spans."
+      ],
+      "pt-BR": [
+        "Coletor de rastreio",
+        "Coletor local de teste",
+        "Recebe os spans emitidos."
+      ]
+    },
+    "support": {
+      "type": "client",
+      "en": [
+        "Support",
+        "Trace view",
+        "Reconstructs what happened to REF-17."
+      ],
+      "pt-BR": [
+        "Suporte",
+        "Visão do rastreio",
+        "Reconstrói o que houve com o REF-17."
+      ]
+    }
+  },
+  "events": {
+    "enq-bare": {
+      "from": "producer",
+      "to": "queue",
+      "kind": "request",
+      "en": [
+        "Enqueue REF-17",
+        "no headers",
+        "The envelope carries no trace context."
+      ],
+      "pt-BR": [
+        "Enfileira o REF-17",
+        "sem headers",
+        "O envelope não leva contexto de rastreio."
+      ]
+    },
+    "enq-ctx": {
+      "from": "producer",
+      "to": "queue",
+      "kind": "request",
+      "en": [
+        "Enqueue REF-17",
+        "traceparent",
+        "W3C Trace Context travels in the envelope."
+      ],
+      "pt-BR": [
+        "Enfileira o REF-17",
+        "traceparent",
+        "O W3C Trace Context viaja no envelope."
+      ]
+    },
+    "try-1": {
+      "from": "queue",
+      "to": "worker",
+      "kind": "request",
+      "en": [
+        "Attempt 1",
+        "failed",
+        "The provider is unavailable; the span records a fixed reason."
+      ],
+      "pt-BR": [
+        "Tentativa 1",
+        "falhou",
+        "O provedor está indisponível; o span registra um motivo fixo."
+      ]
+    },
+    "try-2": {
+      "from": "queue",
+      "to": "worker",
+      "kind": "request",
+      "en": [
+        "Attempt 2",
+        "applied",
+        "The same message is delivered again and succeeds."
+      ],
+      "pt-BR": [
+        "Tentativa 2",
+        "aplicado",
+        "A mesma mensagem chega de novo e dá certo."
+      ]
+    },
+    "next": {
+      "from": "queue",
+      "to": "worker",
+      "kind": "request",
+      "en": [
+        "REF-18",
+        "new root",
+        "The next job has no carrier and starts clean."
+      ],
+      "pt-BR": [
+        "REF-18",
+        "nova raiz",
+        "O próximo job não tem portador e começa do zero."
+      ]
+    },
+    "exp-split": {
+      "from": "worker",
+      "to": "collector",
+      "kind": "request",
+      "en": [
+        "Export spans",
+        "2 traces",
+        "Without context, each attempt starts its own trace."
+      ],
+      "pt-BR": [
+        "Exporta os spans",
+        "2 rastreios",
+        "Sem contexto, cada tentativa começa o próprio rastreio."
+      ]
+    },
+    "exp-joined": {
+      "from": "worker",
+      "to": "collector",
+      "kind": "request",
+      "en": [
+        "Export spans",
+        "1 trace",
+        "Both attempts are siblings under the enqueue span."
+      ],
+      "pt-BR": [
+        "Exporta os spans",
+        "1 rastreio",
+        "As duas tentativas são irmãs sob o span de enfileiramento."
+      ]
+    },
+    "exp-fail": {
+      "from": "worker",
+      "to": "collector",
+      "kind": "error",
+      "en": [
+        "Export spans",
+        "collector throws",
+        "Export attempts were seen; the refunds still finished."
+      ],
+      "pt-BR": [
+        "Exporta os spans",
+        "coletor falha",
+        "As tentativas de exportação aparecem; os reembolsos terminam."
+      ]
+    },
+    "view-split": {
+      "from": "collector",
+      "to": "support",
+      "kind": "return",
+      "en": [
+        "Trace for REF-17",
+        "attempts apart",
+        "Only the business ID links the records."
+      ],
+      "pt-BR": [
+        "Rastreio do REF-17",
+        "tentativas separadas",
+        "Só o ID de negócio liga os registros."
+      ]
+    },
+    "view-joined": {
+      "from": "collector",
+      "to": "support",
+      "kind": "return",
+      "en": [
+        "Trace for REF-17",
+        "both attempts",
+        "Failed and succeeded spans under one enqueue."
+      ],
+      "pt-BR": [
+        "Rastreio do REF-17",
+        "as duas tentativas",
+        "Spans com falha e com sucesso sob o mesmo enfileiramento."
+      ]
+    }
+  },
+  "scenarios": [
+    {
+      "name": {
+        "en": "No trace context",
+        "pt-BR": "Sem contexto de rastreio"
+      },
+      "steps": [
+        "enq-bare",
+        "try-1",
+        "try-2",
+        "exp-split",
+        "view-split"
+      ]
+    },
+    {
+      "name": {
+        "en": "W3C Trace Context",
+        "pt-BR": "W3C Trace Context"
+      },
+      "steps": [
+        "enq-ctx",
+        "try-1",
+        "try-2",
+        "next",
+        "exp-joined",
+        "view-joined"
+      ]
+    },
+    {
+      "name": {
+        "en": "Collector unavailable",
+        "pt-BR": "Coletor indisponível"
+      },
+      "steps": [
+        "enq-ctx",
+        "try-1",
+        "try-2",
+        "next",
+        "exp-fail"
+      ]
+    }
+  ]
+}

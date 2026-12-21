@@ -42,6 +42,18 @@ php bin/console openapi:export
 The books are kept in `var/data/books.json`; `BookStore` says how to move
 them to [kariricode/orm](https://github.com/KaririCode-PHP/orm).
 
+## Choose how to handle an older edit
+
+The two PATCH calls above use the same ETag. The first changes the price and
+the second returns 412 without changing it. Read the current price before
+deciding whether to send another edit with the new ETag. Keep the same
+`Accept` header on GET and PATCH: the ETag represents the negotiated response.
+
+Without `If-Match`, this example accepts the edit unconditionally. Run the
+[catalog edit probe](../labs/catalog-conditional-edit/) to compare the two
+policies and check the saved price after each. The file-backed demo is not a
+promise of atomic writes when requests overlap.
+
 ## How it was built
 
 ```bash
@@ -58,6 +70,7 @@ Then these changes by hand, listed in [EDITED](EDITED):
 |---|---|
 | `config/routes.php` | the five lines that `kcli make:resource` printed |
 | `src/Console/OpenApiExportCommand.php` | the title and version of the API |
+| `src/Resource/Book/BookResource.php` | PATCH attributes for `If-Match` and its responses. The generated handler behavior is unchanged. |
 | `public/openapi.json` | written by `php bin/console openapi:export` |
 
 CI runs [regenerate.sh](regenerate.sh) in an empty directory and checks

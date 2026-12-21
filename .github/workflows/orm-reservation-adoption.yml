@@ -58,6 +58,14 @@ jobs:
           test ! -s "$RUNNER_TEMP/manual-invalid.stdout"
           test "$(docker compose run --rm -T app)" = "PASS stock=1 reservations=2 outbox=2"
           test "$(manual status)" = '{"stock":3,"reservations":1,"outbox":1}'
+      - name: Observe the second reservation waiting for the last unit
+        run: |
+          distinct="$(docker compose run --rm -T app php bin/verify-concurrency.php)"
+          replay="$(docker compose run --rm -T app php bin/verify-concurrency.php --same-key)"
+          printf '%s\n' "$distinct" "$replay"
+          test "$distinct" = 'PASS wait_observed=1 first=reserved second=out_of_stock stock=0 reservations=1 outbox=1'
+          test "$replay" = 'PASS wait_observed=1 first=reserved second=replayed stock=0 reservations=1 outbox=1'
+          test "$(docker compose run --rm -T app php bin/reservation.php status)" = '{"stock":3,"reservations":1,"outbox":1}'
       - name: Verify DevKit adoption evidence
         run: |
           kcode="$RUNNER_TEMP/kcode-1.9.2.phar"

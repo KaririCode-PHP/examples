@@ -1,0 +1,5 @@
+{"rows":5000,"policy":"streamed","read_at_first_write":1,"peak_php_bytes_above_baseline":116968,"output_sha256":"eed9770fe43ea789f0207c36a085c0c7317ae13a72e5cc6ce6d51edc6dee6174"}
+{"rows":5000,"policy":"materialized","read_at_first_write":5000,"peak_php_bytes_above_baseline":2621312,"output_sha256":"eed9770fe43ea789f0207c36a085c0c7317ae13a72e5cc6ce6d51edc6dee6174"}
+{"rows":50000,"policy":"streamed","read_at_first_write":1,"peak_php_bytes_above_baseline":15712,"output_sha256":"3db6f020857d57bc3d590e6966131c466bf6ef6ee9c8c15a5d47a491b0b7f319"}
+{"rows":50000,"policy":"materialized","read_at_first_write":50000,"peak_php_bytes_above_baseline":25858816,"output_sha256":"3db6f020857d57bc3d590e6966131c466bf6ef6ee9c8c15a5d47a491b0b7f319"}
+{"cancelled_after_writing":37,"rows_pulled":38,"previous_export_preserved":true,"malformed_row_published":false}

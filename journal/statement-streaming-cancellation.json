@@ -1,0 +1,221 @@
+{
+  "key": "statement-streaming-cancellation",
+  "version": 1,
+  "meta": {
+    "en": {
+      "category": "Finance operations",
+      "tag": "Streaming exports",
+      "title": "The statement export stopped halfway",
+      "deck": "A monthly export can stream rows without exposing a partial file. Compare loading every row first with a cursor, then cancel the export halfway.",
+      "scope": "The PHP lab exports synthetic CSV to local files in one process. Elapsed time, RSS, network backpressure and machine failure are not measured.",
+      "prompt": "The export is cancelled after 37 rows. Should finance find no file, a partial file or the last complete statement?"
+    },
+    "pt-BR": {
+      "category": "Operações financeiras",
+      "tag": "Exportação em streaming",
+      "title": "A exportação do extrato parou no meio",
+      "deck": "Um extrato mensal pode sair em streaming sem expor arquivo parcial. Compare carregar tudo antes com um cursor e cancele a exportação no meio.",
+      "scope": "O laboratório em PHP exporta CSV fictício para arquivos locais num único processo. Tempo, RSS, contrapressão de rede e falha de máquina ficam fora.",
+      "prompt": "A exportação é cancelada depois de 37 linhas. O financeiro deve encontrar nenhum arquivo, um arquivo parcial ou o último extrato completo?"
+    }
+  },
+  "nodes": {
+    "source": {
+      "type": "database",
+      "en": [
+        "Ledger CSV",
+        "KaririCode DataFlow · CsvSource",
+        "Yields one row at a time."
+      ],
+      "pt-BR": [
+        "CSV do razão",
+        "KaririCode DataFlow · CsvSource",
+        "Entrega uma linha por vez."
+      ]
+    },
+    "export": {
+      "type": "worker",
+      "en": [
+        "Statement export",
+        "Application",
+        "Projects rows and decides when to publish."
+      ],
+      "pt-BR": [
+        "Exportação do extrato",
+        "Aplicação",
+        "Projeta as linhas e decide quando publicar."
+      ]
+    },
+    "files": {
+      "type": "database",
+      "en": [
+        "Statement files",
+        "Local filesystem",
+        "Final name plus a sibling staging file."
+      ],
+      "pt-BR": [
+        "Arquivos de extrato",
+        "Sistema de arquivos local",
+        "Nome final e um arquivo temporário ao lado."
+      ]
+    },
+    "finance": {
+      "type": "client",
+      "en": [
+        "Finance",
+        "Monthly close",
+        "Reads the statement under its final name."
+      ],
+      "pt-BR": [
+        "Financeiro",
+        "Fechamento mensal",
+        "Lê o extrato pelo nome final."
+      ]
+    }
+  },
+  "events": {
+    "pull-all": {
+      "from": "export",
+      "to": "source",
+      "kind": "request",
+      "en": [
+        "iterator_to_array()",
+        "all rows",
+        "Every row is read before the first write."
+      ],
+      "pt-BR": [
+        "iterator_to_array()",
+        "todas as linhas",
+        "Todas as linhas são lidas antes da primeira escrita."
+      ]
+    },
+    "pull-one": {
+      "from": "export",
+      "to": "source",
+      "kind": "request",
+      "en": [
+        "Next row from the cursor",
+        "1 row",
+        "The first output row is written after one read."
+      ],
+      "pt-BR": [
+        "Próxima linha do cursor",
+        "1 linha",
+        "A primeira linha de saída sai depois de uma leitura."
+      ]
+    },
+    "stage": {
+      "from": "export",
+      "to": "files",
+      "kind": "request",
+      "en": [
+        "Write the staging file",
+        "NDJSON",
+        "Rows go to a sibling temporary file in source order."
+      ],
+      "pt-BR": [
+        "Escreve o arquivo temporário",
+        "NDJSON",
+        "As linhas vão para um arquivo temporário ao lado, na ordem da origem."
+      ]
+    },
+    "publish": {
+      "from": "export",
+      "to": "files",
+      "kind": "request",
+      "en": [
+        "rename() after close",
+        "published",
+        "The final name now points to a complete file."
+      ],
+      "pt-BR": [
+        "rename() depois do fechamento",
+        "publicado",
+        "O nome final passa a apontar para um arquivo completo."
+      ]
+    },
+    "cancel": {
+      "from": "export",
+      "to": "files",
+      "kind": "error",
+      "en": [
+        "Cancelled after 37 rows",
+        "staging removed",
+        "Row 38 was pulled to check the boundary; nothing is published."
+      ],
+      "pt-BR": [
+        "Cancelada após 37 linhas",
+        "temporário removido",
+        "A linha 38 foi lida para conferir o limite; nada é publicado."
+      ]
+    },
+    "read-new": {
+      "from": "files",
+      "to": "finance",
+      "kind": "return",
+      "en": [
+        "Monthly statement",
+        "complete",
+        "Finance reads only a finished export."
+      ],
+      "pt-BR": [
+        "Extrato mensal",
+        "completo",
+        "O financeiro só lê uma exportação terminada."
+      ]
+    },
+    "read-old": {
+      "from": "files",
+      "to": "finance",
+      "kind": "return",
+      "en": [
+        "Monthly statement",
+        "previous file",
+        "The last complete export is still the one served."
+      ],
+      "pt-BR": [
+        "Extrato mensal",
+        "arquivo anterior",
+        "O último extrato completo continua sendo o servido."
+      ]
+    }
+  },
+  "scenarios": [
+    {
+      "name": {
+        "en": "Materialize all records",
+        "pt-BR": "Materializar tudo"
+      },
+      "steps": [
+        "pull-all",
+        "stage",
+        "publish",
+        "read-new"
+      ]
+    },
+    {
+      "name": {
+        "en": "Consume the cursor",
+        "pt-BR": "Consumir o cursor"
+      },
+      "steps": [
+        "pull-one",
+        "stage",
+        "publish",
+        "read-new"
+      ]
+    },
+    {
+      "name": {
+        "en": "Cancel halfway",
+        "pt-BR": "Cancelar no meio"
+      },
+      "steps": [
+        "pull-one",
+        "stage",
+        "cancel",
+        "read-old"
+      ]
+    }
+  ]
+}

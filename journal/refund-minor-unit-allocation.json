@@ -1,0 +1,244 @@
+{
+  "key": "refund-minor-unit-allocation",
+  "version": 1,
+  "meta": {
+    "en": {
+      "category": "Payment operations",
+      "tag": "Money allocation",
+      "title": "Who gets the last cent of a split refund?",
+      "deck": "Rounding each share on its own turns a 1.00 refund into 0.99 and 1.01 into 1.02. Compare it with integer allocation by the largest remainder.",
+      "scope": "The PHP lab allocates one currency with two decimal places in integer cents. Accounting, tax, settlement and statutory rounding are out of scope.",
+      "prompt": "Three equal lines share a refund of 1.00, and rounding each third gives 0.99. Who should receive the missing cent, and why?"
+    },
+    "pt-BR": {
+      "category": "Operações de pagamento",
+      "tag": "Rateio de valores",
+      "title": "Quem fica com o último centavo do reembolso?",
+      "deck": "Arredondar cada parte sozinha transforma um reembolso de 1,00 em 0,99, e um de 1,01 em 1,02. Compare com o rateio em centavos inteiros pelo maior resto.",
+      "scope": "O laboratório em PHP rateia uma moeda com duas casas decimais em centavos inteiros. Contabilidade, impostos, liquidação e arredondamento legal ficam fora.",
+      "prompt": "Três linhas iguais dividem um reembolso de 1,00, e arredondar cada terço dá 0,99. Quem deve receber o centavo que falta, e por quê?"
+    }
+  },
+  "nodes": {
+    "support": {
+      "type": "client",
+      "en": [
+        "Support",
+        "Refund approval",
+        "Approves the amount as decimal text."
+      ],
+      "pt-BR": [
+        "Suporte",
+        "Aprovação do reembolso",
+        "Aprova o valor como texto decimal."
+      ]
+    },
+    "validator": {
+      "type": "worker",
+      "en": [
+        "Boundary check",
+        "KaririCode Validator 4.2.0",
+        "Checks the precision of the decimal input."
+      ],
+      "pt-BR": [
+        "Verificação na entrada",
+        "KaririCode Validator 4.2.0",
+        "Confere a precisão do valor decimal."
+      ]
+    },
+    "policy": {
+      "type": "server",
+      "en": [
+        "Refund allocation",
+        "Application policy",
+        "Splits the approved cents across the lines."
+      ],
+      "pt-BR": [
+        "Rateio do reembolso",
+        "Política da aplicação",
+        "Divide os centavos aprovados entre as linhas."
+      ]
+    },
+    "lines": {
+      "type": "database",
+      "en": [
+        "Order lines",
+        "A, B and C",
+        "Each line has a refundable cap."
+      ],
+      "pt-BR": [
+        "Linhas do pedido",
+        "A, B e C",
+        "Cada linha tem um teto reembolsável."
+      ]
+    }
+  },
+  "events": {
+    "approve-100": {
+      "from": "support",
+      "to": "validator",
+      "kind": "request",
+      "en": [
+        "Refund 1.00",
+        "valid",
+        "Non-negative decimal text with two digits."
+      ],
+      "pt-BR": [
+        "Reembolso de 1,00",
+        "válido",
+        "Texto decimal não negativo com duas casas."
+      ]
+    },
+    "approve-101": {
+      "from": "support",
+      "to": "validator",
+      "kind": "request",
+      "en": [
+        "Refund 1.01",
+        "valid",
+        "Non-negative decimal text with two digits."
+      ],
+      "pt-BR": [
+        "Reembolso de 1,01",
+        "válido",
+        "Texto decimal não negativo com duas casas."
+      ]
+    },
+    "cents-100": {
+      "from": "validator",
+      "to": "policy",
+      "kind": "request",
+      "en": [
+        "Minor units",
+        "100 cents",
+        "Digits become an integer without float arithmetic."
+      ],
+      "pt-BR": [
+        "Centavos",
+        "100 centavos",
+        "Os dígitos viram um inteiro, sem aritmética de ponto flutuante."
+      ]
+    },
+    "cents-101": {
+      "from": "validator",
+      "to": "policy",
+      "kind": "request",
+      "en": [
+        "Minor units",
+        "101 cents",
+        "Digits become an integer without float arithmetic."
+      ],
+      "pt-BR": [
+        "Centavos",
+        "101 centavos",
+        "Os dígitos viram um inteiro, sem aritmética de ponto flutuante."
+      ]
+    },
+    "round-100": {
+      "from": "policy",
+      "to": "lines",
+      "kind": "request",
+      "en": [
+        "Round each third",
+        "33 + 33 + 33",
+        "The lines receive 99 cents; one cent is lost."
+      ],
+      "pt-BR": [
+        "Arredonda cada terço",
+        "33 + 33 + 33",
+        "As linhas recebem 99 centavos; um some."
+      ]
+    },
+    "round-101": {
+      "from": "policy",
+      "to": "lines",
+      "kind": "request",
+      "en": [
+        "Round each third",
+        "34 + 34 + 34",
+        "The lines receive 102 cents; one cent too many."
+      ],
+      "pt-BR": [
+        "Arredonda cada terço",
+        "34 + 34 + 34",
+        "As linhas recebem 102 centavos; um a mais."
+      ]
+    },
+    "alloc-100": {
+      "from": "policy",
+      "to": "lines",
+      "kind": "request",
+      "en": [
+        "Floor, then largest remainder",
+        "34 + 33 + 33",
+        "Exactly 100 cents; the tie goes to the stable ID."
+      ],
+      "pt-BR": [
+        "Piso e depois maior resto",
+        "34 + 33 + 33",
+        "Exatamente 100 centavos; o empate vai para o ID estável."
+      ]
+    },
+    "alloc-101": {
+      "from": "policy",
+      "to": "lines",
+      "kind": "request",
+      "en": [
+        "Floor, then largest remainder",
+        "34 + 34 + 33",
+        "Exactly 101 cents, within every cap."
+      ],
+      "pt-BR": [
+        "Piso e depois maior resto",
+        "34 + 34 + 33",
+        "Exatamente 101 centavos, dentro de cada teto."
+      ]
+    }
+  },
+  "scenarios": [
+    {
+      "name": {
+        "en": "Round each share, 1.00",
+        "pt-BR": "Arredondar cada parte, 1,00"
+      },
+      "steps": [
+        "approve-100",
+        "cents-100",
+        "round-100"
+      ]
+    },
+    {
+      "name": {
+        "en": "Round each share, 1.01",
+        "pt-BR": "Arredondar cada parte, 1,01"
+      },
+      "steps": [
+        "approve-101",
+        "cents-101",
+        "round-101"
+      ]
+    },
+    {
+      "name": {
+        "en": "Largest remainder, 1.00",
+        "pt-BR": "Maior resto, 1,00"
+      },
+      "steps": [
+        "approve-100",
+        "cents-100",
+        "alloc-100"
+      ]
+    },
+    {
+      "name": {
+        "en": "Largest remainder, 1.01",
+        "pt-BR": "Maior resto, 1,01"
+      },
+      "steps": [
+        "approve-101",
+        "cents-101",
+        "alloc-101"
+      ]
+    }
+  ]
+}

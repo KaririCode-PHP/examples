@@ -1,0 +1,203 @@
+{
+  "key": "openapi-import-migration",
+  "version": 1,
+  "meta": {
+    "en": {
+      "category": "Developer tooling",
+      "tag": "Codemods",
+      "title": "An OpenAPI upgrade moved two classes",
+      "deck": "After an upgrade, a text replace also rewrites comments and strings. Compare it with a syntax-tree visitor that edits two tokens and keeps the document.",
+      "scope": "The PHP lab migrates one fixture with two OpenAPI names and proves the exported document. It is not a general migration command.",
+      "prompt": "Two OpenAPI classes moved under Core. Which references in the fixture should change, and which must stay as they are?"
+    },
+    "pt-BR": {
+      "category": "Ferramentas de desenvolvimento",
+      "tag": "Codemods",
+      "title": "Uma atualização do OpenAPI moveu duas classes",
+      "deck": "Depois da atualização, trocar texto também reescreve comentários e strings. Compare com um visitante da árvore que edita dois tokens e mantém o documento.",
+      "scope": "O laboratório em PHP migra uma fixture com dois nomes do OpenAPI e prova o documento exportado. Não é um comando geral de migração.",
+      "prompt": "Duas classes do OpenAPI foram para Core. Quais referências da fixture devem mudar, e quais precisam ficar como estão?"
+    }
+  },
+  "nodes": {
+    "codemod": {
+      "type": "worker",
+      "en": [
+        "Migration plan",
+        "KaririCode Parser visitor",
+        "Selects targets and plans token edits."
+      ],
+      "pt-BR": [
+        "Plano de migração",
+        "Visitante do KaririCode Parser",
+        "Escolhe os alvos e planeja as edições de tokens."
+      ]
+    },
+    "source": {
+      "type": "database",
+      "en": [
+        "Application source",
+        "Export fixture",
+        "Imports two OpenAPI classes."
+      ],
+      "pt-BR": [
+        "Código da aplicação",
+        "Fixture de exportação",
+        "Importa duas classes do OpenAPI."
+      ]
+    },
+    "runtime": {
+      "type": "server",
+      "en": [
+        "Export command",
+        "OpenAPI 2.0.0",
+        "Writes the Books API document."
+      ],
+      "pt-BR": [
+        "Comando de exportação",
+        "OpenAPI 2.0.0",
+        "Gera o documento da API de livros."
+      ]
+    }
+  },
+  "events": {
+    "literal": {
+      "from": "codemod",
+      "to": "source",
+      "kind": "request",
+      "en": [
+        "Replace the text everywhere",
+        "every match",
+        "A comment, a string and another package also change."
+      ],
+      "pt-BR": [
+        "Troca o texto em todo lugar",
+        "toda ocorrência",
+        "Um comentário, uma string e outro pacote também mudam."
+      ]
+    },
+    "ast": {
+      "from": "codemod",
+      "to": "source",
+      "kind": "request",
+      "en": [
+        "Visit the syntax tree",
+        "2 token edits",
+        "Only the class import and the qualified constructor change."
+      ],
+      "pt-BR": [
+        "Percorre a árvore sintática",
+        "2 edições de token",
+        "Só o import da classe e o construtor qualificado mudam."
+      ]
+    },
+    "again": {
+      "from": "codemod",
+      "to": "source",
+      "kind": "request",
+      "en": [
+        "Plan again",
+        "0 edits",
+        "The second pass finds nothing left to change."
+      ],
+      "pt-BR": [
+        "Planeja de novo",
+        "0 edições",
+        "A segunda passada não encontra mais nada a mudar."
+      ]
+    },
+    "review": {
+      "from": "codemod",
+      "to": "source",
+      "kind": "error",
+      "en": [
+        "Grouped import or new $class",
+        "review the file",
+        "No edit is applied; a person must migrate the file."
+      ],
+      "pt-BR": [
+        "Import agrupado ou new $class",
+        "revisar o arquivo",
+        "Nenhuma edição é aplicada; uma pessoa precisa migrar o arquivo."
+      ]
+    },
+    "export-text": {
+      "from": "source",
+      "to": "runtime",
+      "kind": "request",
+      "en": [
+        "Export on 2.0.0",
+        "text drift",
+        "The code loads, but text users read has changed."
+      ],
+      "pt-BR": [
+        "Exporta na 2.0.0",
+        "texto alterado",
+        "O código carrega, mas um texto que o usuário lê mudou."
+      ]
+    },
+    "export-ok": {
+      "from": "source",
+      "to": "runtime",
+      "kind": "request",
+      "en": [
+        "Export on 2.0.0",
+        "same document",
+        "Byte-identical to the original output on 1.0.1."
+      ],
+      "pt-BR": [
+        "Exporta na 2.0.0",
+        "mesmo documento",
+        "Idêntico, byte a byte, à saída original na 1.0.1."
+      ]
+    },
+    "export-old": {
+      "from": "source",
+      "to": "runtime",
+      "kind": "request",
+      "en": [
+        "Export on 2.0.0",
+        "class not found",
+        "The unchanged file still uses the old names."
+      ],
+      "pt-BR": [
+        "Exporta na 2.0.0",
+        "classe não encontrada",
+        "O arquivo sem alteração ainda usa os nomes antigos."
+      ]
+    }
+  },
+  "scenarios": [
+    {
+      "name": {
+        "en": "Literal replacement",
+        "pt-BR": "Troca literal"
+      },
+      "steps": [
+        "literal",
+        "export-text"
+      ]
+    },
+    {
+      "name": {
+        "en": "Syntax-tree visitor",
+        "pt-BR": "Visitante da árvore"
+      },
+      "steps": [
+        "ast",
+        "again",
+        "export-ok"
+      ]
+    },
+    {
+      "name": {
+        "en": "Unsupported shape",
+        "pt-BR": "Formato não suportado"
+      },
+      "steps": [
+        "review",
+        "export-old"
+      ]
+    }
+  ]
+}

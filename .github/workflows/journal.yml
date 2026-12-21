@@ -20,3 +20,41 @@ jobs:
           persist-credentials: false
       - run: npm ci --ignore-scripts
       - run: CHROMIUM_PATH="$(command -v google-chrome)" npm test
+
+  catalog-reproduction:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@f3e473d116dcccaddc5834248c87452386958240
+        with:
+          php-version: '8.4'
+          extensions: mbstring, intl
+          coverage: none
+          tools: composer:v2
+      - name: Replay the frozen protocol against the pinned application
+        shell: bash
+        run: |
+          revision="$(node -p 'require("./journal/evidence/catalog-protocol.json").runtimeRevision')"
+          [[ "$revision" =~ ^[0-9a-f]{40}$ ]]
+          work="$(mktemp -d "$RUNNER_TEMP/catalog.XXXXXX")"
+          curl --fail --silent --show-error --location --retry 2 --max-time 90 \
+            "https://codeload.github.com/KaririCode-PHP/examples/tar.gz/$revision" -o "$work/runtime.tar.gz"
+          mkdir "$work/runtime"
+          tar -xzf "$work/runtime.tar.gz" -C "$work/runtime" --strip-components=1
+          cd "$work/runtime/03-rest-api"
+          composer install --no-interaction --no-progress --no-plugins --no-scripts --no-dev
+          php -S 127.0.0.1:8000 -t public >"$work/server.log" 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for attempt in 1 2 3 4 5; do
+            curl -fsS http://127.0.0.1:8000/health >/dev/null 2>&1 && break
+            sleep 1
+          done
+          kill -0 "$server" 2>/dev/null || { cat "$work/server.log"; exit 1; }
+          php bin/console openapi:export --output="$work/exported.json"
+          diff -u public/openapi.json "$work/exported.json"
+          php ../tools/catalog-edit-probe.php >"$work/observed.json"
+          node "$GITHUB_WORKSPACE/journal/catalog-evidence.mjs" "$work/observed.json"

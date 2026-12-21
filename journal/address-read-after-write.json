@@ -1,0 +1,274 @@
+{
+  "key": "address-read-after-write",
+  "version": 1,
+  "meta": {
+    "en": {
+      "category": "Customer accounts",
+      "tag": "Read-your-writes",
+      "title": "I saved my address. Why did checkout show the old one?",
+      "deck": "A lagging replica can show an address the customer just changed. Compare primary-only reads, sticky routing and a pinned confirmation in a new request.",
+      "scope": "Two in-memory SQLite connections stand in for a primary and a replica, and the lag is simulated. No PostgreSQL or MySQL topology, failover or timing.",
+      "prompt": "The customer saves 28 Lake Street while the replica still holds 10 Grove Street. Which reads must go to the primary for the confirmation to be right?"
+    },
+    "pt-BR": {
+      "category": "Contas de clientes",
+      "tag": "Ler o que gravou",
+      "title": "Salvei meu endereço. Por que o checkout mostrou o antigo?",
+      "deck": "Uma réplica atrasada pode mostrar o endereço que o cliente acabou de mudar. Compare ler só na primária, rotear com sticky e fixar a confirmação.",
+      "scope": "Duas conexões SQLite em memória fazem o papel de primária e réplica, e o atraso é simulado. Sem topologia PostgreSQL ou MySQL, failover ou tempos.",
+      "prompt": "O cliente salva 28 Lake Street com a réplica ainda em 10 Grove Street. Quais leituras precisam ir à primária para a confirmação sair certa?"
+    }
+  },
+  "nodes": {
+    "customer": {
+      "type": "client",
+      "en": [
+        "Customer",
+        "Delivery address",
+        "Changes 10 Grove Street to 28 Lake Street."
+      ],
+      "pt-BR": [
+        "Cliente",
+        "Endereço de entrega",
+        "Troca 10 Grove Street por 28 Lake Street."
+      ]
+    },
+    "checkout": {
+      "type": "server",
+      "en": [
+        "Checkout",
+        "Application",
+        "Shows the confirmation and the next screen."
+      ],
+      "pt-BR": [
+        "Checkout",
+        "Aplicação",
+        "Mostra a confirmação e a tela seguinte."
+      ]
+    },
+    "router": {
+      "type": "worker",
+      "en": [
+        "Read/write router",
+        "KaririCode Database",
+        "Sends each read to the primary or the replica."
+      ],
+      "pt-BR": [
+        "Roteador de leitura e escrita",
+        "KaririCode Database",
+        "Manda cada leitura para a primária ou para a réplica."
+      ]
+    },
+    "db": {
+      "type": "database",
+      "en": [
+        "Primary and replica",
+        "SQLite with simulated lag",
+        "The replica stays at the old address until catch-up."
+      ],
+      "pt-BR": [
+        "Primária e réplica",
+        "SQLite com atraso simulado",
+        "A réplica fica no endereço antigo até se atualizar."
+      ]
+    }
+  },
+  "events": {
+    "save": {
+      "from": "customer",
+      "to": "checkout",
+      "kind": "request",
+      "en": [
+        "Save 28 Lake Street",
+        "POST",
+        "The customer changes the delivery address."
+      ],
+      "pt-BR": [
+        "Salva 28 Lake Street",
+        "POST",
+        "O cliente muda o endereço de entrega."
+      ]
+    },
+    "write": {
+      "from": "checkout",
+      "to": "router",
+      "kind": "request",
+      "en": [
+        "UPDATE address",
+        "write",
+        "Every write goes to the primary."
+      ],
+      "pt-BR": [
+        "UPDATE do endereço",
+        "escrita",
+        "Toda escrita vai para a primária."
+      ]
+    },
+    "commit": {
+      "from": "router",
+      "to": "db",
+      "kind": "request",
+      "en": [
+        "Commit on the primary",
+        "replica behind",
+        "The replica still has 10 Grove Street."
+      ],
+      "pt-BR": [
+        "Commit na primária",
+        "réplica atrasada",
+        "A réplica ainda tem 10 Grove Street."
+      ]
+    },
+    "read-replica": {
+      "from": "router",
+      "to": "db",
+      "kind": "request",
+      "en": [
+        "Read for the confirmation",
+        "replica",
+        "Unscoped reads go to the lagging replica."
+      ],
+      "pt-BR": [
+        "Leitura da confirmação",
+        "réplica",
+        "Leituras sem escopo vão para a réplica atrasada."
+      ]
+    },
+    "read-primary": {
+      "from": "router",
+      "to": "db",
+      "kind": "request",
+      "en": [
+        "Read for the confirmation",
+        "primary",
+        "This read is routed to the primary."
+      ],
+      "pt-BR": [
+        "Leitura da confirmação",
+        "primária",
+        "Esta leitura vai para a primária."
+      ]
+    },
+    "pin": {
+      "from": "checkout",
+      "to": "router",
+      "kind": "request",
+      "en": [
+        "Pin the confirmation",
+        "ensureConnectedToPrimary()",
+        "A new request pins only this read."
+      ],
+      "pt-BR": [
+        "Fixa a confirmação",
+        "ensureConnectedToPrimary()",
+        "Uma requisição nova fixa só esta leitura."
+      ]
+    },
+    "show-old": {
+      "from": "checkout",
+      "to": "customer",
+      "kind": "return",
+      "en": [
+        "Confirmation",
+        "10 Grove Street",
+        "The customer sees the old address."
+      ],
+      "pt-BR": [
+        "Confirmação",
+        "10 Grove Street",
+        "O cliente vê o endereço antigo."
+      ]
+    },
+    "show-new": {
+      "from": "checkout",
+      "to": "customer",
+      "kind": "return",
+      "en": [
+        "Confirmation",
+        "28 Lake Street",
+        "The customer sees the committed address."
+      ],
+      "pt-BR": [
+        "Confirmação",
+        "28 Lake Street",
+        "O cliente vê o endereço gravado."
+      ]
+    },
+    "next-read": {
+      "from": "router",
+      "to": "db",
+      "kind": "request",
+      "en": [
+        "Ordinary read, next request",
+        "replica",
+        "A new, unpinned router reads the replica."
+      ],
+      "pt-BR": [
+        "Leitura comum, próxima requisição",
+        "réplica",
+        "Um roteador novo, sem fixação, lê a réplica."
+      ]
+    },
+    "show-next": {
+      "from": "checkout",
+      "to": "customer",
+      "kind": "return",
+      "en": [
+        "Next screen",
+        "10 Grove Street",
+        "Until the replica catches up."
+      ],
+      "pt-BR": [
+        "Próxima tela",
+        "10 Grove Street",
+        "Até a réplica se atualizar."
+      ]
+    }
+  },
+  "scenarios": [
+    {
+      "name": {
+        "en": "Unscoped replica reads",
+        "pt-BR": "Réplica sem escopo"
+      },
+      "steps": [
+        "save",
+        "write",
+        "commit",
+        "read-replica",
+        "show-old"
+      ]
+    },
+    {
+      "name": {
+        "en": "Sticky within the request",
+        "pt-BR": "Sticky na mesma requisição"
+      },
+      "steps": [
+        "save",
+        "write",
+        "commit",
+        "read-primary",
+        "show-new",
+        "next-read",
+        "show-next"
+      ]
+    },
+    {
+      "name": {
+        "en": "Pinned confirmation, new request",
+        "pt-BR": "Confirmação fixada, nova requisição"
+      },
+      "steps": [
+        "save",
+        "write",
+        "commit",
+        "pin",
+        "read-primary",
+        "show-new",
+        "next-read",
+        "show-next"
+      ]
+    }
+  ]
+}
