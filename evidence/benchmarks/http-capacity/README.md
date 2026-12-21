@@ -65,6 +65,19 @@ status=$?
 php verdict.php measure.json "$status" "${DELTA:?Set to the measured audited row-count delta}"
 ```
 
+## Run the three-arm trial across two private Linux hosts
+
+Use a server and generator with distinct RFC1918 IPv4 addresses on an authorized private network. Install the locked fixtures and Nginx/PHP-FPM on the server and the verified k6 v1.0.0 binary on the generator. The server must have non-interactive SSH access to the generator through a preconfigured host alias with a verified host key. Permit port 8140 on the private network only from the generator; do not expose either benchmark port publicly. FastCGI stays on server loopback.
+
+```sh
+OUT="$PWD/out-private-mixed" SERVER_CPU=0 LOAD_CPU=0 \
+  SERVER_IPV4=10.0.0.4 GENERATOR_IPV4=10.0.0.3 GENERATOR_SSH=bench-generator \
+  NGINX_BIN=nginx FPM_BIN=php-fpm8.4 PILOT_PROFILE=mixed \
+  PILOT_RATE=500 PILOT_SECONDS=300 PILOT_VUS=200 PILOT_BLOCKS=3 bash pilot.sh
+```
+
+Each arm gets a fresh database and 60 seconds of warm-up before the measured five minutes. Three blocks rotate KaririCode/Laravel/Symfony so every arm runs first, second and third once. Each CPU number is local to its own host. This driver checks that SSH reaches a distinct Linux boot instance, transfers and verifies the load script, checks private reachability, and runs the original contract and ledger verdict. Separate boot instances do not prove separate physical hardware. Record host limits, network RTT and generator headroom independently before interpreting a result. Do not compare this configuration's 200-VU cap directly with the historical 64-VU loopback pilot. This automation does not make a result publication-eligible.
+
 ### Qualifying evidence and comparison rules
 
 - A service gate requires p95 < 100 ms, p99 < 250 ms, under 1% HTTP errors, over 99% contract-valid operations, no dropped arrivals, one request and completed iteration per attempt, and reconciliation of measured acknowledgments with persisted rows. Latency SLOs are policy defaults for this workload, not externally certified targets. k6's scheduler may include one operation at the window boundary: the report shows both the plan and the observed count, and accepts only N or N+1 with zero drops. Rates divide validated responses by the specified exposure duration, not by the fastest slice.
