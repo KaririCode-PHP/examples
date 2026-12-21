@@ -1,0 +1,90 @@
+name: HTTP capacity - five-minute hosted pilot
+
+on:
+  push:
+    branches: [experiment/http-capacity-five-minute]
+    paths: ['.github/workflows/http-capacity-five-minute.yml']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: http-capacity-five-minute-hosted
+  cancel-in-progress: false
+
+jobs:
+  mixed:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 32
+    defaults:
+      run:
+        shell: bash
+        working-directory: evidence/benchmarks/http-capacity
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@f3e473d116dcccaddc5834248c87452386958240
+        with:
+          php-version: '8.4'
+          extensions: mbstring, pdo_sqlite, opcache
+          ini-values: opcache.jit=disable
+          coverage: none
+          tools: composer:v2
+      - name: Install local runtime and checksum-pinned load generator
+        run: |
+          sudo systemctl mask --now nginx.service php8.4-fpm.service
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends nginx php8.4-fpm
+          sudo phpenmod -v 8.4 -s fpm pdo_sqlite opcache
+          curl --fail --silent --show-error --location --retry 2 \
+            https://github.com/grafana/k6/releases/download/v1.0.0/k6-v1.0.0-linux-amd64.tar.gz \
+            -o "$RUNNER_TEMP/k6.tgz"
+          printf '%s  %s\n' '5eb2236bc76a3c5cced12aaf0fd76c4b1ceac5ea040c70388a3d272b46595b59' "$RUNNER_TEMP/k6.tgz" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/k6.tgz" -C "$RUNNER_TEMP"
+          printf '%s\n' "$RUNNER_TEMP/k6-v1.0.0-linux-amd64" >> "$GITHUB_PATH"
+      - name: Install the three locked fixtures
+        run: |
+          for arm in kariricode laravel symfony; do
+            composer --working-dir="$arm" install --no-dev --no-interaction --no-plugins --no-scripts --prefer-dist
+          done
+      - name: Run mixed load at 500 requests per second
+        run: |
+          taskset -c 0 true
+          taskset -c 2 true
+          # Keep the original service gate and loopback-only listener.
+          # Also keep pilot mode: the generator shares this runner VM.
+          sed -e 's/for profile in read mixed; do/for profile in mixed; do/' \
+              -e 's/phase warm 5$/phase warm 60/' pilot.sh > pilot-hosted.sh
+          grep -Fq 'phase warm 60' pilot-hosted.sh
+          grep -Fq 'for profile in mixed; do' pilot-hosted.sh
+          OUT="$RUNNER_TEMP/http-capacity" SERVER_CPU=0 LOAD_CPU=2 \
+            NGINX_BIN=/usr/sbin/nginx FPM_BIN=/usr/sbin/php-fpm8.4 \
+            PILOT_RATE=500 PILOT_SECONDS=300 PILOT_BLOCKS=1 bash pilot-hosted.sh
+      - name: Summarize verdicts
+        run: |
+          php -r '
+          $files = glob(getenv("RUNNER_TEMP") . "/http-capacity/*/measure.verdict.json");
+          if (count($files) !== 3) { exit(1); }
+          foreach ($files as $file) {
+              $d = json_decode(file_get_contents($file), true, flags: JSON_THROW_ON_ERROR);
+              if ($d["attempts_planned"] !== 150000 || $d["publishable"] !== false) { exit(1); }
+              printf("%s: p95 %.2f ms; p99 %.2f ms; %d valid; %d dropped; %d writes; service gate %s\n",
+                  $d["run"], $d["p95_ms"], $d["p99_ms"], $d["valid_responses"], $d["dropped"],
+                  $d["writes_acknowledged"], $d["service_gate"] ? "pass" : "fail");
+          }' | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Retain benchmark evidence (no fixture databases)
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: http-capacity-hosted-five-minute
+          retention-days: 5
+          if-no-files-found: warn
+          path: |
+            ${{ runner.temp }}/http-capacity/manifest.txt
+            ${{ runner.temp }}/http-capacity/order.csv
+            ${{ runner.temp }}/http-capacity/*/*.summary.json
+            ${{ runner.temp }}/http-capacity/*/*.verdict.json
+            ${{ runner.temp }}/http-capacity/*/*.audit.txt
+            ${{ runner.temp }}/http-capacity/*/*.exit
+            ${{ runner.temp }}/http-capacity/*/*.log
