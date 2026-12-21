@@ -37,6 +37,13 @@ It uses KaririCode ORM and a disposable PostgreSQL database, without changing th
 generated 05-data example. The lab includes DevKit prompts for a blind adoption
 review.
 
+## Boot the ecosystem together
+
+The [ecosystem integration lab](labs/ecosystem-integration) configures fifteen providers
+with one sealed configuration and checks how they behave together: names, order, broken
+settings, fibers, tenants and the recipes of `kcli add`. It runs with the published
+versions and with the corrections in `main` that no release has yet.
+
 ## Library examples
 
 Each folder under `libs/` pins one library in its `composer.lock`.

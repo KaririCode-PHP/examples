@@ -1,0 +1,51 @@
+{
+    "name": "kariricode-example/ecosystem-integration-stable",
+    "description": "The published versions, installed together",
+    "type": "project",
+    "license": "MIT",
+    "minimum-stability": "stable",
+    "config": {
+        "sort-packages": true
+    },
+    "autoload": {
+        "psr-4": {
+            "EcosystemLab\\": "../../src/"
+        }
+    },
+    "require": {
+        "php": "^8.4",
+        "ext-pdo_sqlite": "*",
+        "kariricode/async": "^6.1.1",
+        "kariricode/authenticator": "^7.1.1",
+        "kariricode/authorization": "^5.2.1",
+        "kariricode/cache": "^6.1.1",
+        "kariricode/circuit-breaker": "^5.2.1",
+        "kariricode/configurator": "^6.0.1",
+        "kariricode/contract": "^2.17.2",
+        "kariricode/database": "^5.1.1",
+        "kariricode/dependency-injection": "^5.1.1",
+        "kariricode/dotenv": "^5.1.1",
+        "kariricode/email": "^3.0.0",
+        "kariricode/error-handling": "^2.2.1",
+        "kariricode/event-dispatcher": "^5.1.1",
+        "kariricode/framework": "^6.3.2",
+        "kariricode/grpc": "^6.0.1",
+        "kariricode/i18n": "^6.2.1",
+        "kariricode/logging": "^5.1.0",
+        "kariricode/nosql": "^6.0.1",
+        "kariricode/notification": "^3.0.1",
+        "kariricode/observability": "^6.1.1",
+        "kariricode/orm": "^8.1.2",
+        "kariricode/queue": "^6.1.1",
+        "kariricode/rate-limiter": "^4.2.1",
+        "kariricode/rest-api": "^2.3.1",
+        "kariricode/runtime": "^6.1.1",
+        "kariricode/saml": "^2.0.1",
+        "kariricode/service-client": "^5.1.1",
+        "kariricode/sse": "^6.0.2",
+        "kariricode/template": "^5.1.1",
+        "kariricode/tenancy": "^5.2.1",
+        "kariricode/webhook": "^3.0.1",
+        "kariricode/websocket": "^6.0.1"
+    }
+}
