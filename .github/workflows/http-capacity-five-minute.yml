@@ -35,6 +35,10 @@ jobs:
         run: |
           sudo systemctl mask --now nginx.service php8.4-fpm.service
           sudo apt-get update -qq
+          if ! apt-cache show php8.4-fpm >/dev/null 2>&1; then
+            sudo add-apt-repository --no-update --yes ppa:ondrej/php
+            sudo apt-get update -qq
+          fi
           sudo apt-get install -y --no-install-recommends nginx php8.4-fpm
           sudo phpenmod -v 8.4 -s fpm pdo_sqlite opcache
           curl --fail --silent --show-error --location --retry 2 \
