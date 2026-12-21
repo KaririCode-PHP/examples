@@ -679,16 +679,16 @@
         },
         {
             "name": "kariricode/openapi",
-            "version": "v3.1.0",
+            "version": "v3.1.5",
             "source": {
                 "type": "git",
                 "url": "https://github.com/KaririCode-PHP/openapi.git",
-                "reference": "8f3812b7edf86a2adf3f79a6db49215ebfe00039"
+                "reference": "9506134eeba3ffe5e46562cb23c02bbb83352c6e"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/KaririCode-PHP/openapi/zipball/8f3812b7edf86a2adf3f79a6db49215ebfe00039",
-                "reference": "8f3812b7edf86a2adf3f79a6db49215ebfe00039",
+                "url": "https://api.github.com/repos/KaririCode-PHP/openapi/zipball/9506134eeba3ffe5e46562cb23c02bbb83352c6e",
+                "reference": "9506134eeba3ffe5e46562cb23c02bbb83352c6e",
                 "shasum": ""
             },
             "require": {
@@ -711,6 +711,7 @@
                     "recipe": {
                         "files": {
                             "recipe/openapi.php": "config/packages/openapi.php",
+                            "recipe/OpenApiExportTest.php": "tests/OpenApiExportTest.php",
                             "recipe/OpenApiExportCommand.php": "src/Console/OpenApiExportCommand.php"
                         }
                     }
@@ -752,8 +753,8 @@
                 "security": "https://github.com/KaririCode-PHP/openapi/security/policy",
                 "source": "https://github.com/KaririCode-PHP/openapi"
             },
-            "time": "2026-12-19T00:38:02+00:00",
-            "published-time": "2026-12-19T08:47:57+00:00"
+            "time": "2026-12-20T14:27:19+00:00",
+            "published-time": "2026-12-20T14:29:15+00:00"
         },
         {
             "name": "kariricode/property-inspector",
