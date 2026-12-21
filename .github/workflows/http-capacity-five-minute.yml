@@ -15,7 +15,7 @@ concurrency:
 jobs:
   mixed:
     runs-on: ubuntu-24.04
-    timeout-minutes: 32
+    timeout-minutes: 75
     defaults:
       run:
         shell: bash
@@ -64,12 +64,12 @@ jobs:
           grep -Fq 'for profile in mixed; do' pilot-hosted.sh
           OUT="$RUNNER_TEMP/http-capacity" SERVER_CPU=0 LOAD_CPU=2 \
             NGINX_BIN=/usr/sbin/nginx FPM_BIN=/usr/sbin/php-fpm8.4 \
-            PILOT_RATE=500 PILOT_SECONDS=300 PILOT_BLOCKS=1 bash pilot-hosted.sh
+            PILOT_RATE=500 PILOT_SECONDS=300 PILOT_BLOCKS=3 bash pilot-hosted.sh
       - name: Summarize verdicts
         run: |
           php -r '
           $files = glob(getenv("RUNNER_TEMP") . "/http-capacity/*/measure.verdict.json");
-          if (count($files) !== 3) { exit(1); }
+          if (count($files) !== 9) { exit(1); }
           foreach ($files as $file) {
               $d = json_decode(file_get_contents($file), true, flags: JSON_THROW_ON_ERROR);
               if ($d["attempts_planned"] !== 150000 || $d["publishable"] !== false) { exit(1); }
@@ -81,8 +81,8 @@ jobs:
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: http-capacity-hosted-five-minute
-          retention-days: 5
+          name: http-capacity-hosted-balanced
+          retention-days: 14
           if-no-files-found: warn
           path: |
             ${{ runner.temp }}/http-capacity/manifest.txt
