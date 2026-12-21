@@ -1,0 +1,57 @@
+# The checks that need no server run in php84 and php85 alone. Each server has a
+# profile, so only what a check uses is started:
+#
+#   docker compose run --rm php84
+#   docker compose --profile redis up --detach --wait
+#   docker compose run --rm php85 php bin/infrastructure.php redis
+x-lab: &lab
+  environment: &servers
+    LAB_PROFILE: ${LAB_PROFILE:-candidate}
+    LAB_POSTGRES_DSN: pgsql:host=postgres;dbname=lab
+    LAB_MYSQL_DSN: mysql:host=mysql;dbname=lab
+    LAB_MARIADB_DSN: mysql:host=mariadb;dbname=lab
+    LAB_REDIS: redis:6379
+    LAB_SMTP: mailpit:1025
+  networks: [lab]
+
+services:
+  php84:
+    <<: *lab
+    build: { context: ., args: { PHP_VERSION: "8.4" } }
+  php85:
+    <<: *lab
+    build: { context: ., args: { PHP_VERSION: "8.5" } }
+
+  postgres:
+    profiles: [postgres, all]
+    image: postgres:17-alpine
+    environment: { POSTGRES_DB: lab, POSTGRES_USER: lab, POSTGRES_PASSWORD: lab }
+    tmpfs: [/var/lib/postgresql/data]
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U lab -d lab"], interval: 2s, timeout: 3s, retries: 30 }
+    networks: [lab]
+  mysql:
+    profiles: [mysql, all]
+    image: mysql:8.4
+    environment: { MYSQL_DATABASE: lab, MYSQL_USER: lab, MYSQL_PASSWORD: lab, MYSQL_RANDOM_ROOT_PASSWORD: "yes" }
+    tmpfs: [/var/lib/mysql]
+    healthcheck: { test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -ulab -plab"], interval: 3s, timeout: 3s, retries: 40 }
+    networks: [lab]
+  mariadb:
+    profiles: [mariadb, all]
+    image: mariadb:11.4
+    environment: { MARIADB_DATABASE: lab, MARIADB_USER: lab, MARIADB_PASSWORD: lab, MARIADB_RANDOM_ROOT_PASSWORD: "yes" }
+    tmpfs: [/var/lib/mysql]
+    healthcheck: { test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"], interval: 3s, timeout: 3s, retries: 40 }
+    networks: [lab]
+  redis:
+    profiles: [redis, all]
+    image: redis:7.4-alpine
+    healthcheck: { test: ["CMD", "redis-cli", "ping"], interval: 2s, timeout: 3s, retries: 30 }
+    networks: [lab]
+  mailpit:
+    profiles: [smtp, all]
+    image: axllent/mailpit:v1.21
+    networks: [lab]
+
+networks:
+  lab: {}

@@ -1,0 +1,51 @@
+{
+    "name": "kariricode-example/ecosystem-integration-candidate",
+    "description": "The open pull requests, pinned by commit, installed together",
+    "type": "project",
+    "license": "MIT",
+    "minimum-stability": "stable",
+    "config": {
+        "sort-packages": true
+    },
+    "autoload": {
+        "psr-4": {
+            "EcosystemLab\\": "../../src/"
+        }
+    },
+    "require": {
+        "php": "^8.4",
+        "ext-pdo_sqlite": "*",
+        "kariricode/async": "^6.1.1",
+        "kariricode/authenticator": "dev-fix/grpc-interceptor-signature#474e773354c10f9e0f98fa3cdaab4c062e76225f as 7.1.1",
+        "kariricode/authorization": "^5.2.1",
+        "kariricode/cache": "^6.1.1",
+        "kariricode/circuit-breaker": "^5.2.1",
+        "kariricode/configurator": "dev-fix/provider-namespaces#d78a2413886166487fe6f74992fcec7901a6b3e9 as 6.0.1",
+        "kariricode/contract": "^2.17.2",
+        "kariricode/database": "^5.1.1",
+        "kariricode/dependency-injection": "^5.1.1",
+        "kariricode/dotenv": "^5.1.1",
+        "kariricode/email": "^3.0.0",
+        "kariricode/error-handling": "^2.2.1",
+        "kariricode/event-dispatcher": "dev-fix/atomic-config-registration#620bedb0fb294704ff6e1c281fc44621518b1501 as 5.1.1",
+        "kariricode/framework": "^6.3.2",
+        "kariricode/grpc": "^6.0.1",
+        "kariricode/i18n": "^6.2.1",
+        "kariricode/logging": "^5.1.0",
+        "kariricode/nosql": "^6.0.1",
+        "kariricode/notification": "^3.0.1",
+        "kariricode/observability": "dev-fix/unknown-log-level#337b4322069f8c2014808c155ef559a279bce989 as 6.1.1",
+        "kariricode/orm": "^8.1.2",
+        "kariricode/queue": "dev-fix/container-binding-types#3ea53f5f59c67872ddac6324bebbc3a58a608641 as 6.1.1",
+        "kariricode/rate-limiter": "^4.2.1",
+        "kariricode/rest-api": "^2.3.1",
+        "kariricode/runtime": "^6.1.1",
+        "kariricode/saml": "^2.0.1",
+        "kariricode/service-client": "^5.1.1",
+        "kariricode/sse": "^6.0.2",
+        "kariricode/template": "dev-fix/refuse-bindings-of-another-type#1a64af67758ff242f40991c093e056a342ecc6e3 as 5.1.1",
+        "kariricode/tenancy": "^5.2.1",
+        "kariricode/webhook": "^3.0.1",
+        "kariricode/websocket": "^6.0.1"
+    }
+}
