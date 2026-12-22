@@ -1,0 +1,33 @@
+name: Discovered services
+on:
+  pull_request:
+    paths: ['labs/discovered-services/**', '.github/workflows/discovered-services.yml']
+  push:
+    branches: [main]
+    paths: ['labs/discovered-services/**', '.github/workflows/discovered-services.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    strategy:
+      matrix:
+        php: ['8.4', '8.5']
+    defaults:
+      run:
+        working-directory: labs/discovered-services
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@f3e473d116dcccaddc5834248c87452386958240
+        with:
+          php-version: ${{ matrix.php }}
+          coverage: none
+          tools: composer:v2
+      - run: composer install --no-interaction --no-progress --no-plugins --no-scripts
+      - run: composer audit --locked
+      - run: composer test
