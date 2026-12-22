@@ -18,6 +18,9 @@ const KEY = '8e03978e-40d5-43e8-bc93-6894a57f9324';
 const IRACEMA = { title: 'Iracema', price: 2500 };
 const STORED = { id: 1, price: 2500, title: 'Iracema' };
 
+/** The callers of the lab, with the demo key of each one. */
+const callers = JSON.parse(execFileSync(PHP, ['-r', "echo json_encode(require 'config/clients.php');"], { cwd: LAB, encoding: 'utf8' }));
+
 let folder;
 let environment;
 let clients;
@@ -37,7 +40,7 @@ afterEach(async () => {
 });
 
 /** A client and the server that it starts. */
-async function connect({ apiKey = 'crato-editor-demo-key', extension = true, mode = { pin: REVISION }, server = ['bin/mcp.php'] } = {}) {
+async function connect({ caller = 'crato-editor', extension = true, mode = { pin: REVISION }, server = ['bin/mcp.php'] } = {}) {
   const client = new Client({ name: 'books-peer', version: '1.0.0' }, {
     capabilities: extension ? { extensions: { [EXTENSION]: {} } } : {},
     versionNegotiation: { mode },
@@ -47,7 +50,7 @@ async function connect({ apiKey = 'crato-editor-demo-key', extension = true, mod
     command: PHP,
     args: ['vendor/bin/mcp-supervise', '--call-seconds=10', '--memory-mib=256', '--written-mib=1', '--processes=0', '--', PHP, ...server],
     cwd: LAB,
-    env: { ...environment, BOOKS_API_KEY: apiKey },
+    env: { ...environment, BOOKS_API_KEY: callers[caller].key },
     stderr: 'ignore',
   }));
 
@@ -80,7 +83,7 @@ test('the list has what the caller may do, with both schemas closed', async () =
   assert.deepEqual(tools.map((tool) => tool.name), ['read_shelf', 'add_book']);
   assert.ok(tools.every((tool) => tool.inputSchema.additionalProperties === false && tool.outputSchema.additionalProperties === false));
 
-  const reader = await connect({ apiKey: 'crato-reader-demo-key' });
+  const reader = await connect({ caller: 'crato-reader' });
   assert.deepEqual((await reader.listTools()).tools.map((tool) => tool.name), ['read_shelf']);
   await assert.rejects(add(reader), { code: -32602, message: /Unknown tool/ });
 });
