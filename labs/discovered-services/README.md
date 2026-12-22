@@ -47,6 +47,3 @@ protocol, are in `benchmarks/competition` of
 and [class-discovery](https://github.com/KaririCode-PHP/class-discovery). The
 constructor of `RemoteRates` waits with `Fiber::suspend()`; there is no
 network, and a Swoole coroutine is not a Fiber.
-
-Both packages are pinned to commits of `main` that no release has yet.
-Replace them with `^5.2` and `^3.3` when 5.2.0 and 3.3.0 are published.
