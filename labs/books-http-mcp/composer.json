@@ -28,7 +28,7 @@
         "kariricode/http": "^6.2",
         "kariricode/idempotency": "dev-main#4bb8cb3e3cc0b8716605687f1a141f52f17ea3ab as 1.1.0",
         "kariricode/logging": "^5.2",
-        "kariricode/mcp": "dev-feat/m1-stdio-runtime#890b584a0ad9c5aff85e81f4bf5bb3ec1d0b14d7",
+        "kariricode/mcp": "dev-main#0989e1156f633da04834451f7e123d03630fc942",
         "kariricode/openapi": "^3.1.5",
         "kariricode/orm": "^8.2",
         "kariricode/property-inspector": "^4.1",
