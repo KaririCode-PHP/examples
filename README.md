@@ -55,8 +55,9 @@ the deployment stop, and asks for one service from two Fibers.
 
 The [books lab](labs/books-http-mcp) joins 04-auth and 05-data without changing them, and
 adds an authenticated tenant and a key that commits with the book and its result. It kills
-the process before and after the commit, repeats the call, and shows one book. The MCP door
-comes with the first runtime of kariricode/mcp.
+the process before and after the commit, repeats the call, and shows one book. A key used at
+one door is used at the other. The MCP door runs on kariricode/mcp, which is in review and has
+no release.
 
 ## Library examples
 

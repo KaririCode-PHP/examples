@@ -110,6 +110,18 @@ final class BooksEndpointTest extends TestCase
         self::assertSame([0, 0], $this->stored());
     }
 
+    /** A 409 says that nothing happened, and here nobody knows. */
+    #[Test]
+    public function aConflictThatIsNotRolledBackIsAFaultOfTheServer(): void
+    {
+        $this->post();
+        $response = $this->post(body: '{"title": "Iracema", "price": 9900}', on: $this->withoutRollback());
+
+        self::assertSame(500, $response->getStatusCode());
+        self::assertStringNotContainsString('BOOK_7210', (string) $response->getBody());
+        self::assertSame([1, 1], $this->stored());
+    }
+
     #[Test]
     public function eachTenantSeesItsOwnBooks(): void
     {
