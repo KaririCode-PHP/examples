@@ -28,7 +28,7 @@ $container->singleton(Ledger::class, static fn(): Ledger => new Ledger('php://me
 | Question | Observed |
 | --- | --- |
 | Is the graph the same scanned and compiled? | Yes: the class behind `Rates`, its decorator, one basket per request, a new checkout each time, and the ledger that the application binds |
-| Does the compiled request scan? | No: the scanner's class is not even loaded, and 31 files are loaded instead of 52 |
+| Does the compiled request scan? | No: the scanner's class is not even loaded, and 29 files are loaded instead of 52 |
 | Does compiling from the compiled application lose anything? | No: the file is the same, byte for byte |
 | What does a service that needs what nothing provides do? | It stops `container:compile` with code 3134, and no file is written |
 | Two Fibers ask for a service whose constructor waits. Is that a cycle? | No: both constructors run, and both Fibers get the same object |
