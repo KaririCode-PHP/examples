@@ -65,8 +65,8 @@ case "${1:-}" in
         done | tee "$logs/outage.log"
         ;;
     soak) for version in "${versions[@]}"; do run "soak-php$version-$LAB_PROFILE" "php$version" php bin/soak.php; done ;;
-    # Main, pinned: the released 5.3.1 cannot install the api preset any more (README). LAB_KCLI=5.3.1 shows it.
-    cli) for version in "${versions[@]}"; do run "cli-php$version" "cli$version" bin/kcli-e2e.sh "${LAB_KCLI:-dev-main#3a575197348778fe3cb78725a3d927f3940e64af}"; done ;;
+    # The released kcli. LAB_KCLI takes another version, or a commit: LAB_KCLI='dev-main#<commit>'.
+    cli) for version in "${versions[@]}"; do run "cli-php$version" "cli$version" bin/kcli-e2e.sh "${LAB_KCLI:-5.4.0}"; done ;;
     benchmark)
         for version in "${versions[@]}"; do
             for round in 1 2 3 4 5; do

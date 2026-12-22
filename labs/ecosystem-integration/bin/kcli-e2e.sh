@@ -7,7 +7,7 @@ set -uo pipefail
 root="$(mktemp -d)"
 composer create-project --quiet --no-interaction --no-dev --no-plugins --no-scripts kariricode/cli "$root/kcli" "$1" || exit 1
 kcli=(php "$root/kcli/bin/kcli")
-trap 'kill "${server:-}" 2> /dev/null; rm -rf "$root"' EXIT
+trap 'kill -- "-${server:-}" 2> /dev/null; rm -rf "$root"' EXIT
 export COMPOSER_NO_INTERACTION=1 GIT_CONFIG_GLOBAL="$root/gitconfig"
 git config --global user.name lab
 git config --global user.email lab@example.com
@@ -75,8 +75,12 @@ check 'the generated code parses' bash -c 'find src tests -name "*.php" -print0 
 # cache:build runs app.php, which an application writes to publish a release; the preset has none.
 check 'cache:build refuses an application without app.php' refuses "${kcli[@]}" cache:build
 
+# A process group of its own, so that the trap also stops the PHP server that kcli starts. Without a
+# container it would stay, and answer the next run from a directory that is gone.
+set -m
 "${kcli[@]}" serve --port=8099 > "$root/server.log" 2>&1 &
 server=$!
+set +m
 for _ in $(seq 50); do curl -s -o /dev/null http://127.0.0.1:8099/ && break; sleep 0.2; done
 check 'the server answers an unknown route with 404' http 404 http://127.0.0.1:8099/none
 check 'the generated flow answers over HTTP' http 200 -X POST -H 'Content-Type: application/json' -d '{"sku":"sku-1","quantity":2}' http://127.0.0.1:8099/reservations

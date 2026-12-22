@@ -37,13 +37,14 @@ bin/lab down             # removes containers, networks and data
 
 Two profiles, each with its lock file:
 
-| Profile | Installs | Result on 2026-12-21, PHP 8.4 and 8.5 |
+| Profile | Installs | Result on 2026-12-22, PHP 8.4 and 8.5 |
 |---|---|---|
-| `stable` | the versions on Packagist | 6 of 44 pass; the rest are in [known-failures.php](profiles/stable/known-failures.php) |
-| `candidate` | the corrections merged into `main` and not released, pinned by commit | 44 of 44 pass |
+| `stable` | the versions on Packagist | 44 of 44 pass; before the releases of that day, 6 did |
+| `candidate` | `stable`, and the corrections merged into `main` and not released, pinned by commit; none today | 44 of 44 pass |
 
-`bin/lab.php` fails when a known failure starts to pass or fails with another message, so
-the list of `stable` shrinks with each release. When the corrections are released, update `stable` and drop the pins.
+To try a correction before its release, pin its commit in `candidate` and write what `stable` fails in
+[known-failures.php](profiles/stable/known-failures.php). `bin/lab.php` fails when a known failure starts to pass or
+fails with another message, so the list shrinks with each release. Then update `stable` and drop the pins.
 
 Three kinds of evidence, and none stands for another:
 
@@ -91,9 +92,9 @@ What is left out, and why:
 
 ### With kcli
 
-`bin/lab cli` passes 35 of 35 steps on PHP 8.4 and 8.5 with the `main` of kariricode/cli, pinned by commit. With
-the released 5.3.1, `kcli new <directory> --preset=api --install` fails with `CLI_8921`: it does not know the
-format of a recipe that a package published since. The `minimal` preset works. The release after 5.3.1 corrects it.
+`bin/lab cli` passes 35 of 35 steps on PHP 8.4 and 8.5 with the released kariricode/cli 5.4.0. Up to 5.3.1,
+`kcli new <directory> --preset=api --install` fails with `CLI_8921`: it does not know the format of a recipe that
+a package published since. `LAB_KCLI=5.3.1 bin/lab cli` shows it.
 
 What a persistent worker must know:
 
@@ -121,26 +122,27 @@ Two things this composition depends on:
 - Register the application's logger before Observability when
   `observability.logging.application_logger` is on. The other order fails with OB_8208, at boot.
 - Secrets need no setting. Logging redacts every channel built from configuration (its ADR-009) and
-  Observability redacts logs and spans (its ADR-025), each without the other. With the versions of `stable`,
-  name the `sanitize` processor in every channel.
+  Observability redacts logs and spans (its ADR-025), each without the other. Before logging 5.2 and
+  observability 7.0, name the `sanitize` processor in every channel.
 
 ## Benchmark
 
-`bin/lab benchmark` alternates the profiles and writes every round to `build/evidence`. Medians of five rounds
-in a container of 2 vCPU, PHP 8.4.29, OPcache off:
+`bin/lab benchmark` alternates the profiles and writes every round to `build/evidence`. With nothing pinned both
+are the same code, so this table compares the versions published before and after the releases of 2026-12-22, with
+the same script: medians of five alternated rounds, VM of 2 vCPU, PHP 8.4.28, OPcache off.
 
-| Step | `stable` | `candidate` |
+| Step | before (configurator 6.0.1) | after (configurator 7.0.0) |
 |---|---:|---:|
-| build a configuration with one provider | 1.9 µs | 5.5 µs |
-| read one setting | 0.28 µs | 0.30 µs |
-| resolve a `JobQueue` | 17.8 µs | 18.4 µs |
-| build the whole configuration | fails | 123 µs |
-| boot fifteen providers | fails | 264 µs |
+| build a configuration with one provider | 2.2 µs | 5.9 µs |
+| read one setting | 0.35 µs | 0.36 µs |
+| resolve a `JobQueue` | 19.8 µs | 13.2 µs |
+| build the whole configuration | fails | 143 µs |
+| boot fifteen providers | fails | 229 µs |
 
-Building a configuration costs more in configurator 7 and reading it does not. Sealing one alone takes 1.0 µs in
-6.0.1, 1.0 µs with the check of overlapping namespaces and 2.9 µs with the isolated snapshot, so the snapshot is
-the cost. It is paid once for each boot and is what keeps a sealed configuration from changing through a
-reference ([ADR-015](https://github.com/KaririCode-PHP/configurator/blob/main/docs/adr/ADR-015-sealed-snapshots-hold-plain-data.md)).
+Building a configuration costs more in configurator 7 and reading it does not. The seal now copies the settings:
+1.8 µs for those of one provider, about 35 µs for 400 plain ones. It is paid once for each boot and is what keeps
+a sealed configuration from changing through a reference
+([ADR-015](https://github.com/KaririCode-PHP/configurator/blob/main/docs/adr/ADR-015-sealed-snapshots-hold-plain-data.md)).
 No limit is gated here: the packages count instructions with `kcode perf:cachegrind`.
 
 `bin/lab soak` ran 200,000 requests of 50 tenants in one process, one in seven failing: no request saw the state
