@@ -1,0 +1,23 @@
+{
+    "name": "kariricode/example-discovered-services",
+    "description": "The same services, scanned in development and compiled for production.",
+    "type": "project",
+    "license": "MIT",
+    "require": {
+        "php": "^8.4",
+        "kariricode/class-discovery": "^3.3",
+        "kariricode/dependency-injection": "^5.2"
+    },
+    "autoload": {
+        "psr-4": {
+            "Lab\\": "src/"
+        }
+    },
+    "scripts": {
+        "test": "@php verify.php"
+    },
+    "config": {
+        "allow-plugins": false,
+        "sort-packages": true
+    }
+}

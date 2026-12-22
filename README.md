@@ -44,6 +44,13 @@ with one sealed configuration and checks how they behave together: names, order,
 settings, fibers, tenants and the recipes of `kcli add`. It runs with the published
 versions and with the corrections in `main` that no release has yet.
 
+## Scan in development, compile for production
+
+The [discovered services lab](labs/discovered-services) declares services with
+attributes and builds the same checkout twice: from a scan of `src/` and from the
+compiled container. It compares what the checkout received, breaks a dependency to see
+the deployment stop, and asks for one service from two Fibers.
+
 ## Library examples
 
 Each folder under `libs/` pins one library in its `composer.lock`.
