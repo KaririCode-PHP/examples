@@ -1,6 +1,7 @@
 /build/
 /var/
 /.kcode/
+/peer/node_modules/
 /.phpunit.cache/
 /.php-cs-fixer.cache
 /sbom.cdx.json

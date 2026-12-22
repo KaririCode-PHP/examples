@@ -1,0 +1,17 @@
+{
+  "name": "@kariricode/example-books-http-mcp-peer",
+  "description": "The client of the official TypeScript SDK, as the peer of the books lab. It has a manifest of its own, so nothing of it is in the lab.",
+  "version": "0.0.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/client": "2.6.0"
+  }
+}
