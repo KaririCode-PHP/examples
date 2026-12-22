@@ -92,7 +92,7 @@ What is left out, and why:
 
 ### With kcli
 
-`bin/lab cli` passes 35 of 35 steps on PHP 8.4 and 8.5 with the released kariricode/cli 5.4.0. Up to 5.3.1,
+`bin/lab cli` passes 35 of 35 steps on PHP 8.4 and 8.5 with the released kariricode/cli 5.5.0. Up to 5.3.1,
 `kcli new <directory> --preset=api --install` fails with `CLI_8921`: it does not know the format of a recipe that
 a package published since. `LAB_KCLI=5.3.1 bin/lab cli` shows it.
 

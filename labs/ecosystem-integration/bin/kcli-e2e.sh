@@ -75,8 +75,9 @@ check 'the generated code parses' bash -c 'find src tests -name "*.php" -print0 
 # cache:build runs app.php, which an application writes to publish a release; the preset has none.
 check 'cache:build refuses an application without app.php' refuses "${kcli[@]}" cache:build
 
-# A process group of its own, so that the trap also stops the PHP server that kcli starts. Without a
-# container it would stay, and answer the next run from a directory that is gone.
+# A process group of its own, so that the trap also stops the PHP server that kcli starts. Up to 5.4.0
+# kcli leaves it running: without a container it would stay, and answer the next run from a directory
+# that is gone.
 set -m
 "${kcli[@]}" serve --port=8099 > "$root/server.log" 2>&1 &
 server=$!

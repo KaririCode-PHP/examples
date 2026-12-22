@@ -66,7 +66,7 @@ case "${1:-}" in
         ;;
     soak) for version in "${versions[@]}"; do run "soak-php$version-$LAB_PROFILE" "php$version" php bin/soak.php; done ;;
     # The released kcli. LAB_KCLI takes another version, or a commit: LAB_KCLI='dev-main#<commit>'.
-    cli) for version in "${versions[@]}"; do run "cli-php$version" "cli$version" bin/kcli-e2e.sh "${LAB_KCLI:-5.4.0}"; done ;;
+    cli) for version in "${versions[@]}"; do run "cli-php$version" "cli$version" bin/kcli-e2e.sh "${LAB_KCLI:-5.5.0}"; done ;;
     benchmark)
         for version in "${versions[@]}"; do
             for round in 1 2 3 4 5; do
