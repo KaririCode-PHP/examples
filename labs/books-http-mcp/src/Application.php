@@ -7,11 +7,11 @@ namespace BooksLab;
 use App\Auth\BookPolicy;
 use BooksLab\Exception\SetupException;
 use BooksLab\Http\BooksEndpoint;
-use BooksLab\Http\TenantIdentityProvider;
+use BooksLab\Mcp\ShelfPolicy;
 use KaririCode\Authenticator\AuthenticationPipeline;
 use KaririCode\Authenticator\Core\Extractor\HttpCredentialExtractor;
-use KaririCode\Authenticator\Core\Validator\ApiKeyValidator;
 use KaririCode\Authenticator\Integration\HttpAuthenticationMiddleware;
+use KaririCode\Authorization\Contract\Authorizer;
 use KaririCode\Authorization\Core\LayeredAuthorizer;
 use KaririCode\Authorization\Core\PolicyRegistry;
 use KaririCode\Authorization\Integration\LoggingBridge;
@@ -30,7 +30,8 @@ use KaririCode\ORM\Session;
 use KaririCode\Router\Core\RouteRegistry;
 
 /**
- * Puts the parts together: the use case, and the HTTP door in front of it.
+ * Puts the parts together: the use case, and the HTTP door in front of it. The
+ * MCP door is another process, and takes the same parts (Mcp\BooksServer).
  * The ORM and the store of the keys get the same PDO, so the book and its key
  * are in one transaction.
  *
@@ -42,6 +43,7 @@ final readonly class Application
         public AddBook $addBook,
         public Books $books,
         public Reconciliation $reconciliation,
+        public Authorizer $authorizer,
         public HttpKernel $http,
     ) {}
 
@@ -54,13 +56,13 @@ final readonly class Application
         $sessions = new TenantSession(self::session($pdo));
         $idempotency = new Idempotency($store ?? new PdoStore($pdo), ttlSeconds: 86_400);
         $authorizer = new LayeredAuthorizer(
-            policies: new PolicyRegistry()->withTypePolicy('book', new BookPolicy()),
+            policies: new PolicyRegistry()->withTypePolicy('book', new BookPolicy())->withTypePolicy(ShelfPolicy::RESOURCE, new ShelfPolicy()),
             audit: new LoggingBridge(info: static fn(): null => null, warning: static fn(): null => null),
         );
         $addBook = new AddBook(authorizer: $authorizer, sessions: $sessions, idempotency: $idempotency);
         $books = new Books($sessions);
 
-        return new self(addBook: $addBook, books: $books, reconciliation: new Reconciliation($idempotency), http: self::http(new BooksEndpoint($addBook, $books), $clients));
+        return new self(addBook: $addBook, books: $books, reconciliation: new Reconciliation($idempotency), authorizer: $authorizer, http: self::http(new BooksEndpoint($addBook, $books), new ApiKeys($clients)));
     }
 
     private static function session(\PDO $pdo): Session
@@ -83,8 +85,7 @@ final readonly class Application
         throw SetupException::connectionIsGiven();
     }
 
-    /** @param array<string, Client> $clients */
-    private static function http(BooksEndpoint $endpoint, array $clients): HttpKernel
+    private static function http(BooksEndpoint $endpoint, ApiKeys $keys): HttpKernel
     {
         return new HttpKernel(
             handler: new RouterRequestHandler(
@@ -100,8 +101,8 @@ final readonly class Application
                 new HttpAuthenticationMiddleware(
                     authenticator: new AuthenticationPipeline(
                         extractor: new HttpCredentialExtractor(),
-                        validator: ApiKeyValidator::fromPlaintext(array_map(static fn(array $client): array => ['key' => $client['key'], 'roles' => $client['roles']], $clients)),
-                        identityProvider: new TenantIdentityProvider($clients),
+                        validator: $keys->validator,
+                        identityProvider: $keys->identities,
                     ),
                     responseFactory: new HttpFactory(),
                     realm: 'books',

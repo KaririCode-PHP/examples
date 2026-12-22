@@ -34,6 +34,34 @@ curl -si -X POST http://127.0.0.1:8000/books -H 'X-API-Key: crato-editor-demo-ke
 # 201 {"id":1,"title":"Iracema","price":2500}, both times
 ```
 
+## The same shop over MCP
+
+[bin/mcp.php](bin/mcp.php) serves the shop over standard input and output, for
+the one caller whose API key the client gives it. A client starts it under the
+supervisor of `kariricode/mcp`, with the limits of the deployment:
+
+```json
+{
+  "mcpServers": {
+    "books": {
+      "command": "vendor/bin/mcp-supervise",
+      "args": ["--call-seconds=10", "--memory-mib=256", "--written-mib=1", "--processes=0", "--", "php", "bin/mcp.php"],
+      "env": { "BOOKS_API_KEY": "crato-editor-demo-key" }
+    }
+  }
+}
+```
+
+An editor sees `read_shelf` and `add_book`. A reader sees `read_shelf`, and a call
+to `add_book` reads like a call to a tool that does not exist.
+
+`add_book` needs an idempotency key, which a client sends through the extension
+`org.kariricode/idempotency`. A client that does not know the extension can
+read the shelf and cannot add a book.
+
+Send the call of the `curl` above through this door, with its key, and it answers
+with the same book. The key is of the operation, and not of the door.
+
 ## What happens under one key
 
 [AddBook](src/AddBook.php) is the whole rule, and no door adds to it:
@@ -55,6 +83,8 @@ MCP ───┘                  3. one transaction: the key, the book, the res
 | The process is killed after the commit, before the answer? | The same call gets the stored result. One book |
 | The key is lost after the book was written? | 500, and the book is rolled back with it |
 | Eight processes send one call at the same moment? | One book, and eight equal answers |
+| HTTP added the book, and MCP sends its key? | The same book |
+| The server over stdio hangs after the commit? | The supervisor ends it. The next server answers with the book |
 | Ten years later, when the result is gone? | 409: it already ran, and does not run again |
 
 The processes that die are real ones. They send themselves SIGKILL, so no
@@ -95,6 +125,9 @@ third. [Reconciliation](src/Reconciliation.php) is the whole of it.
 - **The tenant comes from the credential.** The deployment gives each API key its
   tenant, in [config/clients.php](config/clients.php). The ORM filters every read
   by it and refuses a row of another.
+- **A supervisor.** PHP cannot stop a tool that never ends from inside its process.
+  `mcp-supervise` ends the whole server for its time, its memory, what it writes or
+  its child processes. The commit has the key, so nothing is lost.
 - **Each call starts clean.** A server over stdio lives longer than a call. The
   ORM refuses a session that changes tenant halfway, so
   [TenantSession](src/TenantSession.php) resets it at the start of each one.
@@ -106,12 +139,10 @@ third. [Reconciliation](src/Reconciliation.php) is the whole of it.
 
 ## What is not here yet
 
-- **The MCP door.** `kariricode/mcp` has no runtime. A test calls the use case
-  without HTTP, with the key of a call that HTTP made, and gets the same book. The
-  door comes with slice M1 of that package, and with a supervisor that limits the
-  time, the memory, the writing and the child processes of the server.
-- **A release.** `PdoStore` is on `main` of `kariricode/idempotency` and in no
-  release. The lab pins its commit until 1.1.0.
+- **A release.** `PdoStore` is on `main` of `kariricode/idempotency`, and
+  `kariricode/mcp` has no release at all. The lab pins a commit of each.
+- **A client.** The tests send the messages themselves. No client that is
+  published today knows the extension of the key.
 - **A level.** The lab declares no ARFA and no ASVS level.
 
 The column of the title has the 255 characters that `BookInput` accepts. The one
