@@ -10,8 +10,10 @@ use BooksLab\Exception\OperationRefusedException;
 use KaririCode\Idempotency\Enum\Outcome;
 use KaririCode\Idempotency\ValueObject\IdempotencyKey;
 use KaririCode\Mcp\Contract\EffectHandler;
+use KaririCode\Mcp\Exception\TransactionLeftOpenException;
 use KaririCode\Mcp\ValueObject\Operation;
 use KaririCode\Mcp\ValueObject\Recorded;
+use KaririCode\ORM\Exception\RollbackFailedException;
 use KaririCode\Serializer\ValueObject\JsonObject;
 
 /**
@@ -41,6 +43,9 @@ final readonly class AddBookTool implements EffectHandler
                 Outcome::Expired => Recorded::alreadyRan(),
                 default => Recorded::unknown(),
             };
+        } catch (RollbackFailedException $open) {
+            // The connection cannot be used any more, and only its end undoes what it holds.
+            throw TransactionLeftOpenException::afterAnEffect($open);
         }
 
         return Recorded::stored($operation->check($added));

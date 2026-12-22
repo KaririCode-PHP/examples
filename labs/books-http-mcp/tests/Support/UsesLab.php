@@ -53,6 +53,9 @@ trait UsesLab
     #[\Override]
     protected function tearDown(): void
     {
+        // A shop that did not roll back holds its locks until its connection ends.
+        gc_collect_cycles();
+
         if ($this->schema !== null) {
             $this->pdo->exec("DROP SCHEMA {$this->schema} CASCADE");
         } else {
@@ -80,6 +83,12 @@ trait UsesLab
     private function application(?IdempotencyStore $store = null, ?array $clients = null): Application
     {
         return Application::create($this->pdo, $clients ?? self::clients(), $store);
+    }
+
+    /** The shop over a connection of its own, which does not roll back. */
+    private function withoutRollback(): Application
+    {
+        return Application::create(new StuckTransaction($this->dsn, (string) getenv('BOOKS_TEST_USER')), self::clients());
     }
 
     private function at(ManualClock $clock): PdoStore

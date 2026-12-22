@@ -132,6 +132,18 @@ final class BooksServerTest extends TestCase
         self::assertSame([2, 2], $this->stored());
     }
 
+    /** The server cannot use its connection any more, so it answers and ends. McpTest shows the next one. */
+    #[Test]
+    public function aTransactionThatStaysOpenEndsTheServer(): void
+    {
+        $this->say(McpCall::of('add_book', self::IRACEMA, self::KEY));
+
+        $answers = $this->say(McpCall::of('add_book', '{"title": "Iracema", "price": 1}', self::KEY) . "\n" . McpCall::of('read_shelf', '{}'), application: $this->withoutRollback());
+
+        self::assertSame(1, substr_count($answers, "\n"), 'one answer, and then the end');
+        self::assertSame(['code' => -32603, 'message' => 'Internal error.'], McpCall::read($answers, 'error'));
+    }
+
     #[Test]
     public function aTenantSeesItsOwnShelf(): void
     {

@@ -131,6 +131,9 @@ third. [Reconciliation](src/Reconciliation.php) is the whole of it.
 - **Each call starts clean.** A server over stdio lives longer than a call. The
   ORM refuses a session that changes tenant halfway, so
   [TenantSession](src/TenantSession.php) resets it at the start of each one.
+- **A rollback that fails is not a refusal.** HTTP answers 500, and not the 409 of a
+  conflict. The MCP server answers an internal error and ends, because only the end
+  of the connection undoes what it holds.
 - **The digest is of the book, not of the bytes.** It is taken over the canonical
   JSON of RFC 8785, so two doors that write the same book differently agree.
 - **A failure has a family and a code.** The exceptions extend the families of

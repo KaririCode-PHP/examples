@@ -58,6 +58,20 @@ final class McpTest extends TestCase
         self::assertSame([1, 1], $this->stored());
     }
 
+    /** The book was written and could not be undone. It ends with the connection of its server, and the next one adds it. */
+    #[Test]
+    public function aBookThatIsNotRolledBackEndsWithItsServer(): void
+    {
+        $stuck = $this->serve('tests/Support/mcp.php', 'stuck', McpCall::of('add_book', self::IRACEMA, self::KEY) . "\n" . McpCall::of('read_shelf', '{}'));
+
+        self::assertSame([1, 0], [substr_count($stuck['output'], "\n"), $stuck['exit']], 'one answer, and the server ended by itself');
+        self::assertSame(-32603, McpCall::read($stuck['output'], 'error', 'code'));
+        self::assertSame([0, 0], $this->stored());
+
+        self::assertSame('Iracema', McpCall::read($this->serve('bin/mcp.php', 'crato-editor-demo-key')['output'], 'result', 'structuredContent', 'title'));
+        self::assertSame([1, 1], $this->stored());
+    }
+
     #[Test]
     public function withoutAKeyOfTheShopThereIsNobodyToServe(): void
     {
@@ -68,11 +82,11 @@ final class McpTest extends TestCase
     }
 
     /**
-     * Sends one call to add Iracema, and waits for the end.
+     * Sends one call to add Iracema, or the given messages, and waits for the end.
      *
      * @return array{output: string, errors: string, exit: int}
      */
-    private function serve(string $script, string $argument): array
+    private function serve(string $script, string $argument, ?string $messages = null): array
     {
         $process = proc_open(
             [PHP_BINARY, dirname(__DIR__, 2) . '/vendor/bin/mcp-supervise', '--call-seconds=2', '--memory-mib=256', '--written-mib=1', '--processes=0', '--', PHP_BINARY, dirname(__DIR__, 2) . "/{$script}", $argument],
@@ -81,7 +95,7 @@ final class McpTest extends TestCase
             env_vars: ['PATH' => (string) getenv('PATH'), 'BOOKS_DSN' => $this->dsn, 'BOOKS_DB_USER' => (string) getenv('BOOKS_TEST_USER'), 'BOOKS_API_KEY' => $argument],
         );
         self::assertIsResource($process);
-        fwrite($pipes[0], McpCall::of('add_book', self::IRACEMA, self::KEY) . "\n");
+        fwrite($pipes[0], ($messages ?? McpCall::of('add_book', self::IRACEMA, self::KEY)) . "\n");
         fclose($pipes[0]);
         [$output, $errors] = [(string) stream_get_contents($pipes[1]), (string) stream_get_contents($pipes[2])];
 
