@@ -1,9 +1,6 @@
-# The checks that need no server run in php84 and php85 alone, which `run` starts one
-# at a time. Each server has a profile, so `up` starts only the ones it names:
-#
-#   docker compose run --rm php84
-#   docker compose --profile redis up --detach --wait
-#   docker compose run --rm php85 php bin/infrastructure.php redis
+# The checks that need no server run in php84 and php85 alone. Each server has a profile,
+# so `up` starts only the ones it names; `all` starts them all. bin/lab wraps these commands.
+# Images are pinned by digest, data lives in tmpfs and the network has no way out.
 x-lab: &lab
   environment: &servers
     LAB_PROFILE: ${LAB_PROFILE:-candidate}
@@ -11,49 +8,149 @@ x-lab: &lab
     LAB_MYSQL_DSN: mysql:host=mysql;dbname=lab
     LAB_MARIADB_DSN: mysql:host=mariadb;dbname=lab
     LAB_REDIS: redis:6379
+    LAB_SENTINEL: sentinel:26379
+    LAB_MONGO: mongo:27017
     LAB_SMTP: mailpit:1025
+    LAB_WEB: web:8080
+    LAB_WEBSOCKET: websocket:8081
+    # Signs the webhooks of the checks. bin/lab makes a new one on each run.
+    LAB_WEBHOOK_SECRET: ${LAB_WEBHOOK_SECRET:-}
+    LAB_TELEMETRY: otel:4318
   networks: [lab]
+
+x-php84: &php84
+  context: .
+  args: { PHP_IMAGE: "php:8.4-cli-bookworm@sha256:eec8e51a94704052a2f2bee0eac0338b2b7c232428c0a6cc5f7d3374165de4bf" }
 
 services:
   php84:
     <<: *lab
     profiles: [php]
-    build: { context: ., args: { PHP_VERSION: "8.4" } }
+    build: *php84
   php85:
     <<: *lab
     profiles: [php]
-    build: { context: ., args: { PHP_VERSION: "8.5" } }
+    build: { context: ., args: { PHP_IMAGE: "php:8.5-cli-bookworm@sha256:a46a30aa1caf32c10565e24aba8c311842c48befea929bfe8881f4aaa6dd056d" } }
 
   postgres:
     profiles: [postgres, all]
-    image: postgres:17-alpine
+    image: postgres:17-alpine@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325
     environment: { POSTGRES_DB: lab, POSTGRES_USER: lab, POSTGRES_PASSWORD: lab }
     tmpfs: [/var/lib/postgresql/data]
-    healthcheck: { test: ["CMD-SHELL", "pg_isready -U lab -d lab"], interval: 2s, timeout: 3s, retries: 30 }
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U lab -d lab"], interval: 2s, timeout: 3s, retries: 30 }
     networks: [lab]
   mysql:
     profiles: [mysql, all]
-    image: mysql:8.4
+    image: mysql:8.4@sha256:2eefa37102820b382a2655dd5f0d3c237dc9e7101881cf8606f0552b134676ac
     environment: { MYSQL_DATABASE: lab, MYSQL_USER: lab, MYSQL_PASSWORD: lab, MYSQL_RANDOM_ROOT_PASSWORD: "yes" }
     tmpfs: [/var/lib/mysql]
-    healthcheck: { test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -ulab -plab"], interval: 3s, timeout: 3s, retries: 40 }
+    healthcheck: { test: ["CMD-SHELL", "mysql -h 127.0.0.1 -ulab -plab lab -e 'SELECT 1'"], interval: 3s, timeout: 3s, retries: 40 }
     networks: [lab]
   mariadb:
     profiles: [mariadb, all]
-    image: mariadb:11.4
+    image: mariadb:11.4@sha256:a106fece95d9c406df814614fb6c7922df0687a04b38810c794223e12758eca0
     environment: { MARIADB_DATABASE: lab, MARIADB_USER: lab, MARIADB_PASSWORD: lab, MARIADB_RANDOM_ROOT_PASSWORD: "yes" }
     tmpfs: [/var/lib/mysql]
     healthcheck: { test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"], interval: 3s, timeout: 3s, retries: 40 }
     networks: [lab]
+
   redis:
-    profiles: [redis, all]
-    image: redis:7.4-alpine
-    healthcheck: { test: ["CMD", "redis-cli", "ping"], interval: 2s, timeout: 3s, retries: 30 }
+    profiles: [redis, sentinel, all]
+    image: &redis redis:7.4-alpine@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe
+    command: [redis-server, --save, "", --appendonly, "no"]
+    healthcheck: &ping { test: ["CMD", "redis-cli", "ping"], interval: 2s, timeout: 3s, retries: 30 }
     networks: [lab]
+  # A master and a replica of their own, so that a failover does not touch the other checks.
+  sentinel-master:
+    profiles: [sentinel, all]
+    image: *redis
+    command: [redis-server, --save, "", --appendonly, "no"]
+    healthcheck: *ping
+    networks: [lab]
+  sentinel-replica:
+    profiles: [sentinel, all]
+    image: *redis
+    command: [redis-server, --save, "", --appendonly, "no", --replicaof, sentinel-master, "6379"]
+    depends_on: { sentinel-master: { condition: service_healthy } }
+    healthcheck: { test: ["CMD-SHELL", "redis-cli info replication | grep -qE 'master_link_status:up|role:master'"], interval: 2s, timeout: 3s, retries: 30 }
+    networks: [lab]
+  sentinel:
+    profiles: [sentinel, all]
+    image: *redis
+    command: [sh, -c, "cp /etc/sentinel.conf /data/sentinel.conf && exec redis-sentinel /data/sentinel.conf"]
+    volumes: ["./docker/sentinel.conf:/etc/sentinel.conf:ro"]
+    depends_on: { sentinel-replica: { condition: service_healthy } }
+    healthcheck: { test: ["CMD-SHELL", "redis-cli -p 26379 sentinel master lab | grep -A1 num-slaves | grep -q 1"], interval: 2s, timeout: 3s, retries: 30 }
+    networks: [lab]
+
+  mongo:
+    profiles: [mongo, all]
+    image: mongo:8.0@sha256:409c6c0c62512e19f2b24460e17d5114ed147d555ef4b782d72c902cb816c81c
+    command: [--replSet, lab, --bind_ip_all]
+    tmpfs: [/data/db, /data/configdb]
+    # Transactions need a replica set; the first probe starts one, the next wait for its primary.
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "try { rs.status() } catch (e) { rs.initiate({_id: 'lab', members: [{_id: 0, host: 'mongo:27017'}]}) } quit(db.hello().isWritablePrimary ? 0 : 1)"]
+      interval: 3s
+      timeout: 10s
+      retries: 30
+    networks: [lab]
+
   mailpit:
     profiles: [smtp, all]
-    image: axllent/mailpit:v1.21
+    image: axllent/mailpit:v1.21@sha256:81370195cd4a0eab9604d17c2617a7525b0486f9365555253b6c5376c6350f1a
+    networks: [lab]
+
+  # The peer of the HTTP, SSE, webhook and metrics checks, and the WebSocket server.
+  web:
+    <<: *lab
+    profiles: [web, telemetry, all]
+    build: *php84
+    environment: { <<: *servers, PHP_CLI_SERVER_WORKERS: "4" }
+    command: [php, -S, "0.0.0.0:8080", web/index.php]
+    healthcheck: { test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/health"], interval: 2s, timeout: 3s, retries: 30 }
+    networks: [lab]
+  websocket:
+    <<: *lab
+    profiles: [web, all]
+    build: *php84
+    command: [php, bin/websocket.php]
+    healthcheck: { test: ["CMD", "php", "-r", "exit(@fsockopen('127.0.0.1', 8081) ? 0 : 1);"], interval: 2s, timeout: 3s, retries: 30 }
+    networks: [lab]
+
+  otel:
+    profiles: [telemetry, all]
+    image: otel/opentelemetry-collector-contrib:0.140.1@sha256:5901567d6f684547bafee53f02403869b5655e13a4e0af65aa6ae9f6301075d9
+    volumes: ["./docker/otel.yaml:/etc/otelcol-contrib/config.yaml:ro"]
+    networks: [lab]
+  tempo:
+    profiles: [telemetry, all]
+    image: grafana/tempo:2.9.0@sha256:65a5789759435f1ef696f1953258b9bbdb18eb571d5ce711ff812d2e128288a4
+    command: [-config.file=/etc/tempo.yaml]
+    user: "0"
+    volumes: ["./docker/tempo.yaml:/etc/tempo.yaml:ro"]
+    tmpfs: [/var/tempo]
+    networks: [lab]
+  loki:
+    profiles: [telemetry, all]
+    image: grafana/loki:3.6.2@sha256:fad94db64eeb0e14544953789c942453df68a860b6f760d867f06c5b31f461ab
+    networks: [lab]
+  prometheus:
+    profiles: [telemetry, all]
+    image: prom/prometheus:v3.8.0@sha256:d936808bdea528155c0154a922cd42fd75716b8bb7ba302641350f9f3eaeba09
+    volumes: ["./docker/prometheus.yaml:/etc/prometheus/prometheus.yml:ro"]
+    healthcheck: { test: ["CMD", "wget", "-qO-", "http://127.0.0.1:9090/-/ready"], interval: 2s, timeout: 3s, retries: 30 }
+    networks: [lab]
+  # The collector, Tempo and Loki images have no shell: this one asks for them.
+  telemetry-ready:
+    <<: *lab
+    profiles: [telemetry, all]
+    build: *php84
+    command: [sleep, infinity]
+    init: true
+    depends_on: [otel, tempo, loki]
+    healthcheck: { test: ["CMD-SHELL", "curl -fsS http://otel:13133/ && curl -fsS http://tempo:3200/ready && curl -fsS http://loki:3100/ready"], interval: 3s, timeout: 5s, retries: 40 }
     networks: [lab]
 
 networks:
-  lab: {}
+  lab: { internal: true }

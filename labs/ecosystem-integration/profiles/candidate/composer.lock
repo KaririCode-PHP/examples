@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "60aee9896d5b104bfa2b38f0e7da4a27",
+    "content-hash": "71963734b16d948c613da34d95a00a0f",
     "packages": [
         {
             "name": "kariricode/async",
@@ -169,16 +169,16 @@
         },
         {
             "name": "kariricode/authenticator",
-            "version": "dev-main",
+            "version": "v7.2.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/KaririCode-PHP/authenticator.git",
-                "reference": "0462ed6ec8c72df217aa6573c6ceba34d5d6e5b7"
+                "reference": "7800d67d9e07f3ec304a15d07eea4643ca86867b"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/KaririCode-PHP/authenticator/zipball/0462ed6ec8c72df217aa6573c6ceba34d5d6e5b7",
-                "reference": "0462ed6ec8c72df217aa6573c6ceba34d5d6e5b7",
+                "url": "https://api.github.com/repos/KaririCode-PHP/authenticator/zipball/7800d67d9e07f3ec304a15d07eea4643ca86867b",
+                "reference": "7800d67d9e07f3ec304a15d07eea4643ca86867b",
                 "shasum": ""
             },
             "require": {
@@ -210,7 +210,6 @@
                 "psr/log": "PSR-3 logger for Integration\\LoginAuditTrail, the audit trail of logins",
                 "psr/simple-cache": "PSR-16 cache for the Pwned Passwords ranges of Core\\Security\\HibpBreachedPasswordChecker"
             },
-            "default-branch": true,
             "type": "library",
             "extra": {
                 "kariricode": {
@@ -265,9 +264,9 @@
             ],
             "support": {
                 "issues": "https://github.com/KaririCode-PHP/authenticator/issues",
-                "source": "https://github.com/KaririCode-PHP/authenticator/tree/main"
+                "source": "https://github.com/KaririCode-PHP/authenticator/tree/v7.2.0"
             },
-            "time": "2026-12-21T21:05:25+00:00"
+            "time": "2026-12-21T21:38:18+00:00"
         },
         {
             "name": "kariricode/authorization",
@@ -346,16 +345,16 @@
         },
         {
             "name": "kariricode/cache",
-            "version": "v6.1.1",
+            "version": "dev-main",
             "source": {
                 "type": "git",
                 "url": "https://github.com/KaririCode-PHP/cache.git",
-                "reference": "4231e103dbd2f71110af294b9902f8d5274657f8"
+                "reference": "d83bb3554e355dcd2b18691e46ea13dc8c22612b"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/KaririCode-PHP/cache/zipball/4231e103dbd2f71110af294b9902f8d5274657f8",
-                "reference": "4231e103dbd2f71110af294b9902f8d5274657f8",
+                "url": "https://api.github.com/repos/KaririCode-PHP/cache/zipball/d83bb3554e355dcd2b18691e46ea13dc8c22612b",
+                "reference": "d83bb3554e355dcd2b18691e46ea13dc8c22612b",
                 "shasum": ""
             },
             "require": {
@@ -375,6 +374,7 @@
                 "psr/cache": "Required by Psr6Bridge (PSR-6 interoperability)",
                 "psr/simple-cache": "Required by Psr16Bridge (PSR-16 interoperability)"
             },
+            "default-branch": true,
             "type": "library",
             "extra": {
                 "kariricode": {
@@ -435,7 +435,7 @@
                 "issues": "https://github.com/KaririCode-PHP/cache/issues",
                 "source": "https://github.com/KaririCode-PHP/cache"
             },
-            "time": "2026-12-20T02:03:34+00:00"
+            "time": "2026-12-22T00:10:18+00:00"
         },
         {
             "name": "kariricode/circuit-breaker",
@@ -594,12 +594,12 @@
             "source": {
                 "type": "git",
                 "url": "https://github.com/KaririCode-PHP/configurator.git",
-                "reference": "8ebd9c3cd9a6b47e9a3376f82f0dbbc213a544f8"
+                "reference": "4982dce22e8c907fb296e874a1f6b86337ebb09e"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/KaririCode-PHP/configurator/zipball/8ebd9c3cd9a6b47e9a3376f82f0dbbc213a544f8",
-                "reference": "8ebd9c3cd9a6b47e9a3376f82f0dbbc213a544f8",
+                "url": "https://api.github.com/repos/KaririCode-PHP/configurator/zipball/4982dce22e8c907fb296e874a1f6b86337ebb09e",
+                "reference": "4982dce22e8c907fb296e874a1f6b86337ebb09e",
                 "shasum": ""
             },
             "require": {
@@ -638,7 +638,7 @@
                     "error-code-range": "CFG 2800–2899"
                 },
                 "branch-alias": {
-                    "dev-main": "6.x-dev"
+                    "dev-main": "7.x-dev"
                 }
             },
             "autoload": {
@@ -680,7 +680,7 @@
                 "issues": "https://github.com/KaririCode-PHP/configurator/issues",
                 "source": "https://github.com/KaririCode-PHP/configurator"
             },
-            "time": "2026-12-21T20:59:44+00:00"
+            "time": "2026-12-21T23:52:23+00:00"
         },
         {
             "name": "kariricode/console",
@@ -1440,16 +1440,16 @@
         },
         {
             "name": "kariricode/framework",
-            "version": "v6.3.2",
+            "version": "dev-main",
             "source": {
                 "type": "git",
                 "url": "https://github.com/KaririCode-PHP/framework.git",
-                "reference": "8dd829a594e9f19598f7fd7db58f7d12c690b980"
+                "reference": "e15dfc8cbd99e778a0a826820ab196f66a234903"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/KaririCode-PHP/framework/zipball/8dd829a594e9f19598f7fd7db58f7d12c690b980",
-                "reference": "8dd829a594e9f19598f7fd7db58f7d12c690b980",
+                "url": "https://api.github.com/repos/KaririCode-PHP/framework/zipball/e15dfc8cbd99e778a0a826820ab196f66a234903",
+                "reference": "e15dfc8cbd99e778a0a826820ab196f66a234903",
                 "shasum": ""
             },
             "require": {
@@ -1465,7 +1465,7 @@
                 "kariricode/console": "<6.0 || >=7.0",
                 "kariricode/graphql": "<6.0 || >=7.0",
                 "kariricode/grpc": "<6.0 || >=7.0",
-                "kariricode/observability": "<6.0 || >=7.0",
+                "kariricode/observability": "<6.0 || >=8.0",
                 "kariricode/queue": "<6.0 || >=7.0",
                 "kariricode/websocket": "<6.0 || >=7.0"
             },
@@ -1475,14 +1475,14 @@
                 "kariricode/graphql": "^6.0",
                 "kariricode/grpc": "^6.0",
                 "kariricode/http": "^6.0.1",
-                "kariricode/observability": "^6.0",
+                "kariricode/observability": "^6.0 || ^7.0",
                 "kariricode/queue": "^6.0",
                 "kariricode/websocket": "^6.0"
             },
             "suggest": {
                 "kariricode/async": "Promises on an event loop for AsyncPipeline, Flow::runAsync() and FlowEdge::handleAsync(); its provider binds kariricode/contract's promise port (^6.0)",
                 "kariricode/authenticator": "HttpAuthenticationMiddleware for the Authentication slot (^7.0)",
-                "kariricode/configurator": "An EnvironmentResolver over the process environment, for Environment::fromResolver() (^6.0)",
+                "kariricode/configurator": "An EnvironmentResolver over the process environment, for Environment::fromResolver() (^6.0 || ^7.0)",
                 "kariricode/console": "FlowCommand, a flow served as a console command (^6.0)",
                 "kariricode/dependency-injection": "The BindableContainer an application boots on (^5.0)",
                 "kariricode/dotenv": "An EnvironmentResolver over .env files, for Environment::fromResolver() (^5.0)",
@@ -1490,7 +1490,7 @@
                 "kariricode/graphql": "FlowResolver, a field resolved by a flow (^6.0)",
                 "kariricode/grpc": "FlowService, the methods of a gRPC service served by flows (^6.0)",
                 "kariricode/http": "RouterRequestHandler, the request handler at the end of the pipeline, and PSR-15 middleware (^6.0)",
-                "kariricode/observability": "RequestIdMiddleware, TracingMiddleware and MetricsMiddleware for the Correlation, Tracing and Metrics slots; FlowTelemetry and BootTelemetry export flow runs and boot reports (^6.0)",
+                "kariricode/observability": "RequestIdMiddleware, TracingMiddleware and MetricsMiddleware for the Correlation, Tracing and Metrics slots; FlowTelemetry and BootTelemetry export flow runs and boot reports (^6.0 || ^7.0)",
                 "kariricode/queue": "FlowJobHandler, a flow served as the handler of a queued job (^6.0)",
                 "kariricode/rate-limiter": "RateLimitMiddleware for the Throttle slot (^4.1)",
                 "kariricode/runtime": "Serves HttpKernel on FrankenPHP, RoadRunner, Swoole or PHP-FPM, and installs the process-level net (^6.0)",
@@ -1500,6 +1500,7 @@
                 "kariricode/validator": "ValidationProcessor, the Validator port of Preparation::through() (^4.1)",
                 "kariricode/websocket": "FlowMessageHandler, the messages of a WebSocket served by a flow (^6.0)"
             },
+            "default-branch": true,
             "type": "library",
             "extra": {
                 "kariricode": {
@@ -1555,7 +1556,7 @@
                 "security": "https://github.com/KaririCode-PHP/framework/security/policy",
                 "source": "https://github.com/KaririCode-PHP/framework"
             },
-            "time": "2026-12-21T13:44:36+00:00"
+            "time": "2026-12-21T23:52:19+00:00"
         },
         {
             "name": "kariricode/grpc",
@@ -1916,16 +1917,16 @@
         },
         {
             "name": "kariricode/logging",
-            "version": "v5.1.1",
+            "version": "dev-main",
             "source": {
                 "type": "git",
                 "url": "https://github.com/KaririCode-PHP/logging.git",
-                "reference": "9f26992452f28c955a172bca1b098e5169ee3f7d"
+                "reference": "4523c63de61d06fbad6f992740cb3d9616507fdb"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/KaririCode-PHP/logging/zipball/9f26992452f28c955a172bca1b098e5169ee3f7d",
-                "reference": "9f26992452f28c955a172bca1b098e5169ee3f7d",
+                "url": "https://api.github.com/repos/KaririCode-PHP/logging/zipball/4523c63de61d06fbad6f992740cb3d9616507fdb",
+                "reference": "4523c63de61d06fbad6f992740cb3d9616507fdb",
                 "shasum": ""
             },
             "require": {
@@ -1945,6 +1946,7 @@
                 "kariricode/configurator": "Resolves the logging namespace that LoggingConfigProvider declares, for ConfiguratorBridge",
                 "kariricode/processor-pipeline": "A Processor\\Pipeline of kariricode/contract for ProcessorPipelineBridge"
             },
+            "default-branch": true,
             "type": "library",
             "extra": {
                 "kariricode": {
@@ -1998,7 +2000,7 @@
                 "security": "https://github.com/KaririCode-PHP/logging/blob/main/SECURITY.md",
                 "source": "https://github.com/KaririCode-PHP/logging"
             },
-            "time": "2026-12-21T20:08:07+00:00"
+            "time": "2026-12-21T23:52:12+00:00"
         },
         {
             "name": "kariricode/nosql",
@@ -2169,12 +2171,12 @@
             "source": {
                 "type": "git",
                 "url": "https://github.com/KaririCode-PHP/observability.git",
-                "reference": "634f9a199e6856064dd259d8bdafa0e7a032442a"
+                "reference": "3853217fcbd2d449e33afd232ffeee03f86edd46"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/KaririCode-PHP/observability/zipball/634f9a199e6856064dd259d8bdafa0e7a032442a",
-                "reference": "634f9a199e6856064dd259d8bdafa0e7a032442a",
+                "url": "https://api.github.com/repos/KaririCode-PHP/observability/zipball/3853217fcbd2d449e33afd232ffeee03f86edd46",
+                "reference": "3853217fcbd2d449e33afd232ffeee03f86edd46",
                 "shasum": ""
             },
             "require": {
@@ -2224,7 +2226,7 @@
                     "error-code-range": "OB 8200–8249"
                 },
                 "branch-alias": {
-                    "dev-main": "6.x-dev"
+                    "dev-main": "7.x-dev"
                 }
             },
             "autoload": {
@@ -2264,7 +2266,7 @@
                 "issues": "https://github.com/KaririCode-PHP/observability/issues",
                 "source": "https://github.com/KaririCode-PHP/observability"
             },
-            "time": "2026-12-21T21:00:32+00:00"
+            "time": "2026-12-21T23:52:16+00:00"
         },
         {
             "name": "kariricode/orm",
@@ -3335,6 +3337,85 @@
             "time": "2026-12-20T02:13:30+00:00"
         },
         {
+            "name": "mongodb/mongodb",
+            "version": "2.6.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/mongodb/mongo-php-library.git",
+                "reference": "f2f2433ce30d3bc0920212a834adc85fee647adf"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/mongodb/mongo-php-library/zipball/f2f2433ce30d3bc0920212a834adc85fee647adf",
+                "reference": "f2f2433ce30d3bc0920212a834adc85fee647adf",
+                "shasum": ""
+            },
+            "require": {
+                "composer-runtime-api": "^2.0",
+                "ext-mongodb": "^2.5",
+                "php": "^8.2",
+                "psr/log": "^1.1.4|^2|^3",
+                "symfony/polyfill-php84": "^1.38",
+                "symfony/polyfill-php85": "^1.33"
+            },
+            "replace": {
+                "mongodb/builder": "*"
+            },
+            "require-dev": {
+                "doctrine/coding-standard": "^12.0",
+                "phpstan/phpstan": "2.3.4",
+                "phpunit/phpunit": "^11.5.32",
+                "rector/rector": "2.8.3",
+                "squizlabs/php_codesniffer": "^3.7",
+                "vimeo/psalm": "~6.14.2"
+            },
+            "type": "library",
+            "extra": {
+                "branch-alias": {
+                    "dev-master": "1.x-dev"
+                }
+            },
+            "autoload": {
+                "files": [
+                    "src/functions.php"
+                ],
+                "psr-4": {
+                    "MongoDB\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "Apache-2.0"
+            ],
+            "authors": [
+                {
+                    "name": "Andreas Braun",
+                    "email": "andreas.braun@mongodb.com"
+                },
+                {
+                    "name": "Jeremy Mikola",
+                    "email": "jmikola@gmail.com"
+                },
+                {
+                    "name": "Jérôme Tamarelle",
+                    "email": "jerome.tamarelle@mongodb.com"
+                }
+            ],
+            "description": "MongoDB driver library",
+            "homepage": "https://jira.mongodb.org/browse/PHPLIB",
+            "keywords": [
+                "database",
+                "driver",
+                "mongodb",
+                "persistence"
+            ],
+            "support": {
+                "issues": "https://github.com/mongodb/mongo-php-library/issues",
+                "source": "https://github.com/mongodb/mongo-php-library/tree/2.6.0"
+            },
+            "time": "2026-12-15T11:43:09+00:00"
+        },
+        {
             "name": "psr/clock",
             "version": "1.0.0",
             "source": {
@@ -3858,15 +3939,175 @@
                 "source": "https://github.com/php-fig/simple-cache/tree/3.0.0"
             },
             "time": "2021-10-29T13:26:27+00:00"
+        },
+        {
+            "name": "symfony/polyfill-php84",
+            "version": "v1.43.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/symfony/polyfill-php84.git",
+                "reference": "22c6548499cbe5c5bb072fc0c42312dff062a015"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/symfony/polyfill-php84/zipball/22c6548499cbe5c5bb072fc0c42312dff062a015",
+                "reference": "22c6548499cbe5c5bb072fc0c42312dff062a015",
+                "shasum": ""
+            },
+            "require": {
+                "php": ">=7.2"
+            },
+            "type": "library",
+            "extra": {
+                "thanks": {
+                    "url": "https://github.com/symfony/polyfill",
+                    "name": "symfony/polyfill"
+                }
+            },
+            "autoload": {
+                "files": [
+                    "bootstrap.php"
+                ],
+                "psr-4": {
+                    "Symfony\\Polyfill\\Php84\\": ""
+                },
+                "classmap": [
+                    "Resources/stubs"
+                ]
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Nicolas Grekas",
+                    "email": "p@tchwork.com"
+                },
+                {
+                    "name": "Symfony Community",
+                    "homepage": "https://symfony.com/contributors"
+                }
+            ],
+            "description": "Symfony polyfill backporting some PHP 8.4+ features to lower PHP versions",
+            "homepage": "https://symfony.com",
+            "keywords": [
+                "compatibility",
+                "polyfill",
+                "portable",
+                "shim"
+            ],
+            "support": {
+                "source": "https://github.com/symfony/polyfill-php84/tree/v1.43.0"
+            },
+            "funding": [
+                {
+                    "url": "https://symfony.com/sponsor",
+                    "type": "custom"
+                },
+                {
+                    "url": "https://github.com/fabpot",
+                    "type": "github"
+                },
+                {
+                    "url": "https://github.com/nicolas-grekas",
+                    "type": "github"
+                },
+                {
+                    "url": "https://tidelift.com/funding/github/packagist/symfony/symfony",
+                    "type": "tidelift"
+                }
+            ],
+            "time": "2026-09-23T22:01:09+00:00"
+        },
+        {
+            "name": "symfony/polyfill-php85",
+            "version": "v1.44.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/symfony/polyfill-php85.git",
+                "reference": "94c794cb5ba51784bc259f11e9f128593297d8dc"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/symfony/polyfill-php85/zipball/94c794cb5ba51784bc259f11e9f128593297d8dc",
+                "reference": "94c794cb5ba51784bc259f11e9f128593297d8dc",
+                "shasum": ""
+            },
+            "require": {
+                "php": ">=7.2"
+            },
+            "type": "library",
+            "extra": {
+                "thanks": {
+                    "url": "https://github.com/symfony/polyfill",
+                    "name": "symfony/polyfill"
+                }
+            },
+            "autoload": {
+                "files": [
+                    "bootstrap.php"
+                ],
+                "psr-4": {
+                    "Symfony\\Polyfill\\Php85\\": ""
+                },
+                "classmap": [
+                    "Resources/stubs"
+                ]
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Nicolas Grekas",
+                    "email": "p@tchwork.com"
+                },
+                {
+                    "name": "Symfony Community",
+                    "homepage": "https://symfony.com/contributors"
+                }
+            ],
+            "description": "Symfony polyfill backporting some PHP 8.5+ features to lower PHP versions",
+            "homepage": "https://symfony.com",
+            "keywords": [
+                "compatibility",
+                "polyfill",
+                "portable",
+                "shim"
+            ],
+            "support": {
+                "source": "https://github.com/symfony/polyfill-php85/tree/v1.44.0"
+            },
+            "funding": [
+                {
+                    "url": "https://symfony.com/sponsor",
+                    "type": "custom"
+                },
+                {
+                    "url": "https://github.com/fabpot",
+                    "type": "github"
+                },
+                {
+                    "url": "https://github.com/nicolas-grekas",
+                    "type": "github"
+                },
+                {
+                    "url": "https://tidelift.com/funding/github/packagist/symfony/symfony",
+                    "type": "tidelift"
+                }
+            ],
+            "time": "2026-10-30T15:20:09+00:00"
         }
     ],
     "packages-dev": [],
     "aliases": [
         {
-            "package": "kariricode/authenticator",
+            "package": "kariricode/cache",
             "version": "dev-main",
-            "alias": "7.1.1",
-            "alias_normalized": "7.1.1.0"
+            "alias": "6.1.2",
+            "alias_normalized": "6.1.2.0"
         },
         {
             "package": "kariricode/class-discovery",
@@ -3877,8 +4118,8 @@
         {
             "package": "kariricode/configurator",
             "version": "dev-main",
-            "alias": "6.0.1",
-            "alias_normalized": "6.0.1.0"
+            "alias": "7.0.0",
+            "alias_normalized": "7.0.0.0"
         },
         {
             "package": "kariricode/console",
@@ -3889,41 +4130,55 @@
         {
             "package": "kariricode/event-dispatcher",
             "version": "dev-main",
-            "alias": "5.1.1",
-            "alias_normalized": "5.1.1.0"
+            "alias": "5.2.0",
+            "alias_normalized": "5.2.0.0"
+        },
+        {
+            "package": "kariricode/framework",
+            "version": "dev-main",
+            "alias": "6.4.0",
+            "alias_normalized": "6.4.0.0"
+        },
+        {
+            "package": "kariricode/logging",
+            "version": "dev-main",
+            "alias": "5.2.0",
+            "alias_normalized": "5.2.0.0"
         },
         {
             "package": "kariricode/observability",
             "version": "dev-main",
-            "alias": "6.1.1",
-            "alias_normalized": "6.1.1.0"
+            "alias": "7.0.0",
+            "alias_normalized": "7.0.0.0"
         },
         {
             "package": "kariricode/queue",
-            "version": "dev-main",
-            "alias": "6.1.1",
-            "alias_normalized": "6.1.1.0"
-        },
-        {
-            "package": "kariricode/runtime",
             "version": "dev-main",
             "alias": "6.1.2",
             "alias_normalized": "6.1.2.0"
         },
         {
+            "package": "kariricode/runtime",
+            "version": "dev-main",
+            "alias": "6.2.0",
+            "alias_normalized": "6.2.0.0"
+        },
+        {
             "package": "kariricode/template",
             "version": "dev-main",
-            "alias": "5.1.1",
-            "alias_normalized": "5.1.1.0"
+            "alias": "5.1.2",
+            "alias_normalized": "5.1.2.0"
         }
     ],
     "minimum-stability": "stable",
     "stability-flags": {
-        "kariricode/authenticator": 20,
+        "kariricode/cache": 20,
         "kariricode/class-discovery": 20,
         "kariricode/configurator": 20,
         "kariricode/console": 20,
         "kariricode/event-dispatcher": 20,
+        "kariricode/framework": 20,
+        "kariricode/logging": 20,
         "kariricode/observability": 20,
         "kariricode/queue": 20,
         "kariricode/runtime": 20,
@@ -3933,7 +4188,10 @@
     "prefer-lowest": false,
     "platform": {
         "php": "^8.4",
-        "ext-pdo_sqlite": "*"
+        "ext-mongodb": "*",
+        "ext-pcntl": "*",
+        "ext-pdo_sqlite": "*",
+        "ext-redis": "*"
     },
     "platform-dev": {},
     "plugin-api-version": "2.6.0"

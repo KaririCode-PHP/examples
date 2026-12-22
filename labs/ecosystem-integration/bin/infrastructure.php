@@ -8,8 +8,8 @@ declare(strict_types=1);
 //     docker compose --profile postgres up --detach --wait
 //     docker compose run --rm php84 php bin/infrastructure.php postgres
 //
-// Arguments select servers (postgres, mysql, mariadb, redis, smtp); without any,
-// every server the environment names.
+// Arguments select servers (postgres, mysql, mariadb, redis, sentinel, mongo, smtp, web,
+// websocket, telemetry); without any, every server the environment names.
 
 require_once __DIR__ . '/autoload.php';
 
@@ -19,11 +19,11 @@ $ran = 0;
 $failed = 0;
 
 /** @var array<string, array{string, Closure(string): string}> $checks */
-$checks = require dirname(__DIR__) . '/checks/infrastructure.php';
+$checks = array_merge(...array_map(static fn(string $file): array => require $file, glob(dirname(__DIR__) . '/checks/infrastructure/*.php') ?: []));
 
 foreach ($checks as $name => [$variable, $check]) {
     $server = getenv($variable);
-    $service = strtolower(strtok(substr($variable, strlen('LAB_')), '_'));
+    $service = strtolower(explode('_', $variable)[1]);
 
     if ($selected !== [] && !in_array($service, $selected, true)) {
         continue;

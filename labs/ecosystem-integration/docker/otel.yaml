@@ -1,0 +1,24 @@
+receivers:
+  otlp: { protocols: { http: { endpoint: 0.0.0.0:4318 } } }
+  # kariricode/logging's SocketSink writes one JSON record per line.
+  tcplog:
+    listen_address: 0.0.0.0:5170
+    operators:
+      - type: json_parser
+        parse_from: body
+      - type: trace_parser
+        if: attributes.context != nil and attributes.context.trace_id != nil
+        trace_id: { parse_from: attributes.context.trace_id }
+        span_id: { parse_from: attributes.context.span_id }
+processors:
+  resource/logs: { attributes: [{ key: service.name, value: ecosystem-lab, action: upsert }] }
+exporters:
+  otlphttp/tempo: { endpoint: "http://tempo:4318" }
+  otlphttp/loki: { endpoint: "http://loki:3100/otlp" }
+extensions:
+  health_check: { endpoint: 0.0.0.0:13133 }
+service:
+  extensions: [health_check]
+  pipelines:
+    traces: { receivers: [otlp], exporters: [otlphttp/tempo] }
+    logs: { receivers: [tcplog], processors: [resource/logs], exporters: [otlphttp/loki] }

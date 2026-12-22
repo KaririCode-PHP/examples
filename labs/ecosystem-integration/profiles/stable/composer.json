@@ -14,9 +14,12 @@
     },
     "require": {
         "php": "^8.4",
+        "ext-mongodb": "*",
+        "ext-pcntl": "*",
         "ext-pdo_sqlite": "*",
+        "ext-redis": "*",
         "kariricode/async": "^6.1.1",
-        "kariricode/authenticator": "^7.1.1",
+        "kariricode/authenticator": "^7.2",
         "kariricode/authorization": "^5.2.1",
         "kariricode/cache": "^6.1.1",
         "kariricode/circuit-breaker": "^5.2.1",
@@ -32,6 +35,7 @@
         "kariricode/event-dispatcher": "^5.1.1",
         "kariricode/framework": "^6.3.2",
         "kariricode/grpc": "^6.0.1",
+        "kariricode/http": "^6.2",
         "kariricode/i18n": "^6.2.1",
         "kariricode/logging": "^5.1.0",
         "kariricode/nosql": "^6.0.1",
@@ -48,6 +52,7 @@
         "kariricode/template": "^5.1.1",
         "kariricode/tenancy": "^5.2.1",
         "kariricode/webhook": "^3.0.1",
-        "kariricode/websocket": "^6.0.1"
+        "kariricode/websocket": "^6.0.1",
+        "mongodb/mongodb": "^2.5"
     }
 }

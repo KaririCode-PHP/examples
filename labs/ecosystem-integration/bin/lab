@@ -1,0 +1,81 @@
+#!/usr/bin/env bash
+# The commands of the lab. Everything runs in containers: Docker with Compose is all the host needs.
+#
+#   bin/lab build                 build the PHP 8.4 and 8.5 images
+#   bin/lab up [profile…]         start servers and wait until they answer (default: all)
+#   bin/lab test                  the checks that need no server, both profiles, both PHP versions
+#   bin/lab infrastructure [server…]   the checks against the running servers
+#   bin/lab outage                stop each server under load and check that clients recover
+#   bin/lab soak                  persistent workers: memory and isolation over many requests
+#   bin/lab benchmark             alternated rounds of both profiles
+#   bin/lab evidence              write build/evidence/manifest.json for what the commands above logged
+#   bin/lab down                  remove containers, networks and data
+#   bin/lab all                   build, up, every check, evidence, down
+#
+# LAB_PHP="84" limits the PHP versions; LAB_PROFILE selects stable or candidate (the default).
+set -euo pipefail
+cd "$(dirname "$0")/.."
+export LAB_PROFILE="${LAB_PROFILE:-candidate}"
+read -ra versions <<< "${LAB_PHP:-84 85}"
+logs=build/evidence
+key_file=build/webhook.key
+mkdir -p "$logs"
+# One key for each lab, never committed: the web container and the checks share it.
+[[ -s $key_file ]] || printf 'whsec_%s' "$(head -c 32 /dev/urandom | base64 | tr -d '\n')" > "$key_file"
+LAB_WEBHOOK_SECRET="$(< "$key_file")"
+export LAB_WEBHOOK_SECRET
+
+run() { # run <log> <service> <command…>
+    local log="$logs/$1.log" service="$2"
+    shift 2
+    docker compose run --rm -T "$service" "$@" 2>&1 | grep -v '^ Container ' | tee "$log"
+}
+
+case "${1:-}" in
+    build) docker compose --profile php build ;;
+    up)
+        shift
+        profiles=()
+        for profile in "${@:-all}"; do profiles+=(--profile "$profile"); done
+        docker compose "${profiles[@]}" up --detach --wait
+        ;;
+    test)
+        for version in "${versions[@]}"; do
+            for profile in stable candidate; do LAB_PROFILE=$profile run "lab-php$version-$profile" "php$version" php bin/lab.php; done
+        done
+        ;;
+    infrastructure)
+        shift
+        for version in "${versions[@]}"; do run "infrastructure-php$version-$LAB_PROFILE" "php$version" php bin/infrastructure.php "$@"; done
+        ;;
+    outage)
+        for server in postgres mysql mariadb redis mongo; do
+            name="lab-outage-$server"
+            docker rm --force "$name" > /dev/null 2>&1 || true
+            docker compose run --detach --name "$name" php84 php bin/outage.php "$server" > /dev/null
+            wait_for() { for _ in $(seq 120); do docker logs "$name" 2>&1 | grep -q "^$1" && return; sleep 0.5; done; docker logs "$name"; return 1; }
+            wait_for up
+            docker compose stop --timeout 5 "$server" > /dev/null 2>&1
+            wait_for down
+            docker compose --profile all up --detach --wait "$server" > /dev/null 2>&1
+            wait_for back
+            docker logs "$name" 2>&1 | sed "s/^/$server: /"
+            docker rm --force "$name" > /dev/null
+        done | tee "$logs/outage.log"
+        ;;
+    soak) for version in "${versions[@]}"; do run "soak-php$version-$LAB_PROFILE" "php$version" php bin/soak.php; done ;;
+    benchmark)
+        for version in "${versions[@]}"; do
+            for round in 1 2 3 4 5; do
+                for profile in stable candidate; do LAB_PROFILE=$profile run "benchmark-php$version-$profile-$round" "php$version" php bin/benchmark.php; done
+            done
+        done
+        ;;
+    evidence) docker compose run --rm -T --volume "$PWD/$logs:/lab/$logs:ro" -e "LAB_REVISION=$(git rev-parse HEAD 2> /dev/null || echo unknown)" php84 php bin/evidence.php 2> /dev/null > "$logs/manifest.tmp" && mv "$logs/manifest.tmp" "$logs/manifest.json" && echo "$logs/manifest.json" ;;
+    down) docker compose --profile all --profile php down --volumes --remove-orphans ;;
+    all)
+        trap '"$0" down' EXIT
+        for step in build up test infrastructure outage soak evidence; do "$0" "$step"; done
+        ;;
+    *) sed -n '2,/^set /{/^set /d;s/^# \{0,1\}//;p}' "$0"; exit 2 ;;
+esac

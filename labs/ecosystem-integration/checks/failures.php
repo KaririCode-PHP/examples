@@ -94,6 +94,26 @@ return [
 
         return '4 sections';
     },
+    'no secret of the configuration reaches a log or a dump' => static function (): string {
+        $secret = 'hunter2' . bin2hex(random_bytes(8));
+        $file = (string) tempnam(sys_get_temp_dir(), 'lab');
+        $config = LabConfiguration::build(['database' => ['password' => $secret], 'logging' => ['channels' => ['app' => ['handlers' => [['type' => 'stream', 'path' => $file, 'formatter' => 'json']], 'processors' => ['host']]]]]);
+        $container = LabApplication::boot($config);
+        $settings = new KaririCode\ORM\Core\Connection\ConnectionConfig('sqlite::memory:', 'lab', $secret);
+        $fields = ['password' => $secret, 'headers' => ['Authorization' => 'Basic ' . $secret, 'Cookie' => 'sid=' . $secret], 'smtp' => ['credentials' => ['password' => $secret]], 'private_key' => $secret, 'api_key' => $secret, 'connection' => $settings];
+        $container->get(LoggerInterface::class)->error('Through the application logger', $fields);
+        $container->get(KaririCode\Observability\Contract\Observability::class)->log(KaririCode\Observability\Enum\LogLevel::Error, 'Through Observability: pgsql://' . "lab:{$secret}@db/lab", $fields);
+        $written = (string) file_get_contents($file);
+        unlink($file);
+        Check::same(2, substr_count($written, "\n"), 'Records written');
+        $dumps = print_r([$config, $settings, new KaririCode\Cache\Configuration\RedisConnection(password: $secret)], true);
+
+        foreach (['the logs' => $written, 'the dumps' => $dumps] as $place => $text) {
+            Check::same(0, substr_count($text, $secret), 'Secrets in ' . $place);
+        }
+
+        return '2 loggers and 3 dumps, no processor named';
+    },
     'a collaborator of the wrong type never becomes a default' => static function (): string {
         $container = LabApplication::boot(LabConfiguration::build());
         $container->instance(QueueDriver::class, new stdClass());

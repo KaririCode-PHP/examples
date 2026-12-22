@@ -18,6 +18,7 @@ $known = array_fill_keys([
     'an absent section keeps the defaults of its package',
     'null passes a required key: SPEC-CONFIGURATOR §4 asks only that it exists',
     'a value with the right type and no meaning stops the boot',
+    'no secret of the configuration reaches a log or a dump',
     'a collaborator of the wrong type never becomes a default',
     'a failed build leaves nothing behind',
     'a sealed configuration refuses changes',
@@ -47,9 +48,5 @@ $known['the provider of Observability alone refuses an unknown level'] = ['loggi
 $known['the console reads "false" as false and refuses a setting of another type'] = ['console.debug as text', 'console 6.1.1 casts with (bool): console #15'];
 $known['the runtime reads its variables from the resolver of the application'] = ['KARIRICODE_MAX_REQUESTS', 'runtime 6.1.1 reads only the process environment: runtime #17'];
 $known['class-discovery refuses an analyzer of the wrong type'] = ['DependencyAnalyzer: accepted.', 'class-discovery 3.2.1 builds a new analyzer instead: class-discovery #24'];
-
-if (PHP_VERSION_ID < 80500) {
-    $known['every type loads next to the others'] = ['GrpcAuthenticationInterceptor::intercept', 'authenticator 7.1.1 declares callable where grpc 6 declares Closure, fatal on PHP 8.4: authenticator #15'];
-}
 
 return $known;

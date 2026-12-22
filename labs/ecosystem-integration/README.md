@@ -15,20 +15,42 @@ environment ──┘                              │ read once, at boot
 
 ## Run it
 
+Docker with Compose is all the host needs:
+
 ```bash
-composer install --working-dir=profiles/candidate
-LAB_PROFILE=candidate php bin/lab.php
+bin/lab build            # PHP 8.4 and 8.5 images
+bin/lab test             # 44 checks that need no server, on both profiles
+bin/lab up               # every server, healthy before the command returns
+bin/lab infrastructure   # 58 checks against them
+bin/lab outage           # stops and starts each server under a client
+bin/lab soak             # persistent workers: memory and isolation
+bin/lab benchmark        # five alternated rounds of both profiles
+bin/lab evidence         # build/evidence/manifest.json: results, commits, image digests
+bin/lab down             # removes containers, networks and data
 ```
 
-You need PHP 8.4 or 8.5 with `pdo_sqlite`. Two profiles, each with its lock file:
+`bin/lab all` does the whole of it except the benchmark. `LAB_PHP=84` keeps one PHP version and
+`bin/lab up redis` one profile. Without Docker, PHP 8.4 or 8.5 with `pdo_sqlite`, `pcntl`, `redis` and
+`mongodb` runs the first group: `composer install --working-dir=profiles/candidate`, then
+`LAB_PROFILE=candidate php bin/lab.php`.
 
-| Profile | Installs | Result on 2026-12-21, PHP 8.4 / 8.5 |
+Two profiles, each with its lock file:
+
+| Profile | Installs | Result on 2026-12-21, PHP 8.4 and 8.5 |
 |---|---|---|
-| `stable` | the versions on Packagist | 5 / 6 of 43 pass; the rest are in [known-failures.php](profiles/stable/known-failures.php) |
-| `candidate` | the corrections merged into `main` and not released, pinned by commit | 43 of 43 pass on both |
+| `stable` | the versions on Packagist | 6 of 44 pass; the rest are in [known-failures.php](profiles/stable/known-failures.php) |
+| `candidate` | the corrections merged into `main` and not released, pinned by commit | 44 of 44 pass |
 
 `bin/lab.php` fails when a known failure starts to pass or fails with another message, so
 the list of `stable` shrinks with each release. When the corrections are released, update `stable` and drop the pins.
+
+Three kinds of evidence, and none stands for another:
+
+| Evidence | Says | From |
+|---|---|---|
+| declaration | the defaults, schema and namespace of a provider agree | `kcode config:providers`, and `kcode quality` after its next release |
+| composition | the packages boot and work together | `bin/lab test` |
+| infrastructure | they work with real servers, and recover | `bin/lab infrastructure`, `outage`, `soak` |
 
 ## What each group checks
 
@@ -39,23 +61,42 @@ the list of `stable` shrinks with each release. When the corrections are release
 | [services.php](checks/services.php) | queue → ORM → SQLite, cache on disk, templates, limiter, breaker, events, locale, logs |
 | [isolation.php](checks/isolation.php) | fibers, spans, requests of one worker, two applications, memory per boot |
 | [recipes.php](checks/recipes.php) | the recipes `kcli add` copies, booted together |
-| [infrastructure.php](checks/infrastructure.php) | PostgreSQL, MySQL, MariaDB, Redis (cache, queue, limiter, breaker) and SMTP |
+| [infrastructure/](checks/infrastructure) | the servers below |
 
 ### With servers
 
-**These checks have not run yet.** Without a server they fail, as they should; a run
-that passes is still to be recorded.
+58 of 58 pass on PHP 8.4 and on 8.5 with `candidate`. A check whose server is not selected is reported as
+skipped, never as passed.
 
-```bash
-docker compose --profile redis up --detach --wait
-docker compose run --rm php84 php bin/infrastructure.php redis
-docker compose --profile redis down
-```
+| Server | Consumer | Checks |
+|---|---|---|
+| PostgreSQL 17, MySQL 8.4, MariaDB 11.4 | orm, database, queue (PostgreSQL) | isolation of transactions, migrations, savepoints, concurrent updates, a session the server ends, a closed port, tenants |
+| Redis 7.4 | cache, queue, rate-limiter, circuit-breaker, nosql | TTL, scopes, exact quota over 8 processes, shared circuit, dead letters, leases |
+| Redis Sentinel | nosql | a failover, and the value after it |
+| MongoDB 8 | nosql | unique index, transactions |
+| Mailpit | email | the message read back |
+| a PHP server | service-client, sse, webhook, websocket | timeout, retry, circuit, quota, signature, origin |
+| OpenTelemetry Collector, Tempo, Loki, Prometheus | observability, logging | one trace over two services, logs by trace, exposition, no secret stored, a collector that is down |
 
-The profiles are `postgres`, `mysql`, `mariadb`, `redis`, `smtp` and `all`. In CI, start
-the workflow *Ecosystem integration lab* by hand. A check whose server is not selected is
-reported as skipped, never as passed. There is no message broker and no MongoDB: no
-integration tested here uses one.
+What is left out, and why:
+
+| Left out | Reason |
+|---|---|
+| RabbitMQ, Kafka | kariricode/queue has drivers for Redis, PostgreSQL and memory only |
+| Redis Cluster | no released client: it is milestone M4 of kariricode/redis, which has no release yet |
+| a gRPC server | kariricode/grpc starts at the request a server already read ("There is no HTTP/2 server here") |
+| Grafana | it draws what Tempo, Loki and Prometheus answer, and the checks ask them directly |
+| connection pools | orm and database open one connection for each object |
+
+What a persistent worker must know:
+
+- After a statement whose result is unknown, orm refuses the connection for good (`ORM_5282`, its ADR-025).
+  The worker boots a new application, or ends and is replaced. `ensureConnected()` before a request
+  replaces a session that died idle.
+- A queue delivers at least once. A handler that must act once uses the `Inbox` contract of kariricode/queue.
+- Observability flushes at the end of the process, so each application booted in it keeps about 7 KiB until then.
+- A metric label is not bounded by itself. Declare a `MetricView`; its pattern is a name, `prefix.*` or `*`,
+  and any other pattern matches nothing without a warning.
 
 ## Which package declares what
 
@@ -68,24 +109,32 @@ integration tested here uses one.
   ([app.php](config/app.php)) and states the types
   ([LabConfiguration.php](src/LabConfiguration.php)). None of them needs the Configurator.
 
-Two rules this composition depends on:
+Two things this composition depends on:
 
 - Register the application's logger before Observability when
-  `observability.logging.application_logger` is on. The other order fails with OB_8208.
-- Turn on the `sanitize` processor of Logging. Observability masks values that look like a
-  secret; Logging masks keys named like one. A plain password under `password` passes the
-  first and not the second.
+  `observability.logging.application_logger` is on. The other order fails with OB_8208, at boot.
+- Secrets need no setting. Logging redacts every channel built from configuration (its ADR-009) and
+  Observability redacts logs and spans (its ADR-025), each without the other. With the versions of `stable`,
+  name the `sanitize` processor in every channel.
 
 ## Benchmark
 
-`bin/benchmark.php` prints medians. On one machine, PHP 8.4, three alternated rounds:
+`bin/lab benchmark` alternates the profiles and writes every round to `build/evidence`. Medians of five rounds
+in a container of 2 vCPU, PHP 8.4.29, OPcache off:
 
 | Step | `stable` | `candidate` |
 |---|---:|---:|
-| build a configuration with one provider | 4.0 µs | 5.5 µs |
-| read one setting | 0.79 µs | 0.79 µs |
-| resolve a `JobQueue` | 25–27 µs | 25–27 µs |
-| build the whole configuration | fails | 173 µs |
-| boot fifteen providers | fails | 280 µs |
+| build a configuration with one provider | 1.9 µs | 5.5 µs |
+| read one setting | 0.28 µs | 0.30 µs |
+| resolve a `JobQueue` | 17.8 µs | 18.4 µs |
+| build the whole configuration | fails | 123 µs |
+| boot fifteen providers | fails | 264 µs |
 
-Building runs once per process; the 1.5 µs pay for the check of overlapping namespaces.
+Building a configuration costs more in configurator 7 and reading it does not. Sealing one alone takes 1.0 µs in
+6.0.1, 1.0 µs with the check of overlapping namespaces and 2.9 µs with the isolated snapshot, so the snapshot is
+the cost. It is paid once for each boot and is what keeps a sealed configuration from changing through a
+reference ([ADR-015](https://github.com/KaririCode-PHP/configurator/blob/main/docs/adr/ADR-015-sealed-snapshots-hold-plain-data.md)).
+No limit is gated here: the packages count instructions with `kcode perf:cachegrind`.
+
+`bin/lab soak` ran 200,000 requests of 50 tenants in one process, one in seven failing: no request saw the state
+of another, and memory grew by 118 KiB between the third and the tenth stage.
