@@ -142,8 +142,8 @@ third. [Reconciliation](src/Reconciliation.php) is the whole of it.
 
 ## What is not here yet
 
-- **A release.** `PdoStore` is on `main` of `kariricode/idempotency`, and
-  `kariricode/mcp` has no release at all. The lab pins a commit of each.
+- **A release of `kariricode/mcp`.** It is in review, and the lab pins a commit of
+  its `main`.
 - **A client.** The tests send the messages themselves. No client that is
   published today knows the extension of the key.
 - **A level.** The lab declares no ARFA and no ASVS level.
