@@ -4,20 +4,20 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "df959e3dad41bcd834f9d3bc13dd73a8",
+    "content-hash": "2ab7c2d8fefe7d3d85330c2f393faa06",
     "packages": [
         {
             "name": "kariricode/class-discovery",
-            "version": "dev-perf/scan",
+            "version": "dev-main",
             "source": {
                 "type": "git",
                 "url": "https://github.com/KaririCode-PHP/class-discovery.git",
-                "reference": "c9bb7b2e84e351426f879dd047fcd1a8fba7adb8"
+                "reference": "3799d2314ea653bb4ef50f10a745069d5ad073e6"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/KaririCode-PHP/class-discovery/zipball/c9bb7b2e84e351426f879dd047fcd1a8fba7adb8",
-                "reference": "c9bb7b2e84e351426f879dd047fcd1a8fba7adb8",
+                "url": "https://api.github.com/repos/KaririCode-PHP/class-discovery/zipball/3799d2314ea653bb4ef50f10a745069d5ad073e6",
+                "reference": "3799d2314ea653bb4ef50f10a745069d5ad073e6",
                 "shasum": ""
             },
             "require": {
@@ -31,6 +31,7 @@
                 "kariricode/dependency-injection": "For PSR-11 container integration",
                 "psr/simple-cache": "For CacheBridge (any PSR-16 cache implementation)"
             },
+            "default-branch": true,
             "type": "library",
             "extra": {
                 "kariricode": {
@@ -79,7 +80,7 @@
                 "issues": "https://github.com/KaririCode-PHP/class-discovery/issues",
                 "source": "https://github.com/KaririCode-PHP/class-discovery"
             },
-            "time": "2026-12-22T09:55:06+00:00"
+            "time": "2026-12-22T10:18:08+00:00"
         },
         {
             "name": "kariricode/contract",
@@ -150,16 +151,16 @@
         },
         {
             "name": "kariricode/dependency-injection",
-            "version": "dev-feat/discovered-container",
+            "version": "dev-main",
             "source": {
                 "type": "git",
                 "url": "https://github.com/KaririCode-PHP/dependency-injection.git",
-                "reference": "dc6ca57193a037cd72b45986c59c355c11c428b5"
+                "reference": "1fb5e73a3d3bd21dcead027895b8cac2d724a28c"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/KaririCode-PHP/dependency-injection/zipball/dc6ca57193a037cd72b45986c59c355c11c428b5",
-                "reference": "dc6ca57193a037cd72b45986c59c355c11c428b5",
+                "url": "https://api.github.com/repos/KaririCode-PHP/dependency-injection/zipball/1fb5e73a3d3bd21dcead027895b8cac2d724a28c",
+                "reference": "1fb5e73a3d3bd21dcead027895b8cac2d724a28c",
                 "shasum": ""
             },
             "require": {
@@ -181,6 +182,7 @@
                 "kariricode/class-discovery": "Attribute-based registration through ClassDiscoveryBridge and DiscoveredContainer",
                 "kariricode/console": "The container:compile command, which compiles the services declared with attributes"
             },
+            "default-branch": true,
             "type": "library",
             "extra": {
                 "kariricode": {
@@ -227,9 +229,9 @@
             ],
             "support": {
                 "issues": "https://github.com/KaririCode-PHP/dependency-injection/issues",
-                "source": "https://github.com/KaririCode-PHP/dependency-injection/tree/feat/discovered-container"
+                "source": "https://github.com/KaririCode-PHP/dependency-injection/tree/main"
             },
-            "time": "2026-12-22T10:08:29+00:00"
+            "time": "2026-12-22T10:17:45+00:00"
         },
         {
             "name": "kariricode/exception",
@@ -457,13 +459,13 @@
     "aliases": [
         {
             "package": "kariricode/class-discovery",
-            "version": "dev-perf/scan",
+            "version": "dev-main",
             "alias": "3.3.0",
             "alias_normalized": "3.3.0.0"
         },
         {
             "package": "kariricode/dependency-injection",
-            "version": "dev-feat/discovered-container",
+            "version": "dev-main",
             "alias": "5.2.0",
             "alias_normalized": "5.2.0.0"
         }

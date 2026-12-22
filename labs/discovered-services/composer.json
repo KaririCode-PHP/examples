@@ -5,8 +5,8 @@
     "license": "MIT",
     "require": {
         "php": "^8.4",
-        "kariricode/class-discovery": "dev-perf/scan#c9bb7b2e84e351426f879dd047fcd1a8fba7adb8 as 3.3.0",
-        "kariricode/dependency-injection": "dev-feat/discovered-container#dc6ca57193a037cd72b45986c59c355c11c428b5 as 5.2.0"
+        "kariricode/class-discovery": "dev-main#3799d2314ea653bb4ef50f10a745069d5ad073e6 as 3.3.0",
+        "kariricode/dependency-injection": "dev-main#1fb5e73a3d3bd21dcead027895b8cac2d724a28c as 5.2.0"
     },
     "autoload": {
         "psr-4": {
