@@ -78,6 +78,29 @@ jobs:
           name: books-http-mcp-sbom
           path: labs/books-http-mcp/sbom.cdx.json
 
+  official-client:
+    name: Official client (PHP 8.4, Node 22)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@f3e473d116dcccaddc5834248c87452386958240 # 2.37.2
+        with:
+          php-version: '8.4'
+          extensions: pdo_sqlite, posix
+          coverage: none
+          tools: composer:v2
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22.24.0'
+      - run: composer install --no-interaction --no-progress --no-plugins --no-scripts
+      - run: npm ci --ignore-scripts --no-fund --prefix peer
+      - run: npm audit --package-lock-only --prefix peer
+      - name: The client of the official TypeScript SDK with the server of the lab
+        run: npm test --prefix peer
+
   next-php:
     name: Suites (PHP 8.5)
     runs-on: ubuntu-24.04

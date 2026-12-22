@@ -62,6 +62,39 @@ read the shelf and cannot add a book.
 Send the call of the `curl` above through this door, with its key, and it answers
 with the same book. The key is of the operation, and not of the door.
 
+### With the official client
+
+An application asks for the revision, which is not the default of the client, and
+sends the key in the metadata of the call. This is the client of the official
+TypeScript SDK, `@modelcontextprotocol/client` 2.6.0:
+
+```js
+const client = new Client({ name: 'my-shop', version: '1.0.0' }, {
+  capabilities: { extensions: { 'org.kariricode/idempotency': {} } },
+  versionNegotiation: { mode: { pin: '2026-07-28' } },
+});
+
+await client.connect(new StdioClientTransport(books));   // the command, the arguments and the environment above
+await client.callTool({
+  name: 'add_book',
+  arguments: { title: 'Iracema', price: 2500 },
+  _meta: { 'org.kariricode/idempotencyKey': key },
+});
+```
+
+The application creates the key, one for each book that it wants, and keeps it until
+it has the answer. When the server dies in between, it connects again and sends the
+same call. The [tests](peer/client.test.mjs) do that, and the client checks each
+result against the schema that the server published:
+
+```sh
+npm ci --ignore-scripts --prefix peer
+npm test --prefix peer
+```
+
+In the official PHP SDK 0.10.0, `callTool()` takes no metadata. There a transport of the
+application, which extends `StdioTransport`, adds the key in `send()`.
+
 ## What happens under one key
 
 [AddBook](src/AddBook.php) is the whole rule, and no door adds to it:
@@ -144,8 +177,9 @@ third. [Reconciliation](src/Reconciliation.php) is the whole of it.
 
 - **A release of `kariricode/mcp`.** It is in review, and the lab pins a commit of
   its `main`.
-- **A client.** The tests send the messages themselves. No client that is
-  published today knows the extension of the key.
+- **An assistant that creates the key.** The official client sends the one that it
+  is given. The extension is of KaririCode, so an assistant does not declare it by
+  itself: with one, the shelf can be read and no book can be added.
 - **A level.** The lab declares no ARFA and no ASVS level.
 
 The column of the title has the 255 characters that `BookInput` accepts. The one
@@ -157,4 +191,5 @@ With [DevKit](https://github.com/KaririCode-PHP/devkit) 1.12.1, `kcode init`
 installs the tools of `devkit.lock`, and `composer check` runs the gates that CI
 runs: style, PHPStan at its maximum, Psalm at level 1, complexity, the scan of
 loops, the tests, mutation and the documents. `composer security` audits the
-dependencies and looks for secrets.
+dependencies and looks for secrets. The official client has a manifest of its own in
+`peer/`, so nothing of it is in the lab, and CI runs its tests in a job apart.
