@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "5d3cf32e6c773b4844d63067173bb640",
+    "content-hash": "4b1d1c5499ed4f545522e62637256515",
     "packages": [
         {
             "name": "kariricode/authenticator",
@@ -933,12 +933,12 @@
             "source": {
                 "type": "git",
                 "url": "https://github.com/KaririCode-PHP/mcp",
-                "reference": "1294f3a0fc144e4f1c13cdcf6362730ba976c320"
+                "reference": "2e147b5cc02dca5fcfe2c06f4b4f818422bf2685"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/KaririCode-PHP/mcp/zipball/1294f3a0fc144e4f1c13cdcf6362730ba976c320",
-                "reference": "1294f3a0fc144e4f1c13cdcf6362730ba976c320",
+                "url": "https://api.github.com/repos/KaririCode-PHP/mcp/zipball/2e147b5cc02dca5fcfe2c06f4b4f818422bf2685",
+                "reference": "2e147b5cc02dca5fcfe2c06f4b4f818422bf2685",
                 "shasum": ""
             },
             "require": {
@@ -950,7 +950,7 @@
             },
             "require-dev": {
                 "kariricode/authorization": "^5.2.1",
-                "kariricode/idempotency": "dev-main#3caa8c420b391bb6a33890d9a07c52353bf455bb as 1.1.0",
+                "kariricode/idempotency": "dev-main as 1.1.0",
                 "kariricode/openapi": "^3.1.5"
             },
             "suggest": {
@@ -982,7 +982,7 @@
             },
             "scripts": {
                 "spec-check": [
-                    "kcode --no-docker spec:check"
+                    "tests/spec_check.sh"
                 ],
                 "cs-check": [
                     "kcode cs:fix --check"
@@ -1059,7 +1059,7 @@
                     "role": "Lead Architect"
                 }
             ],
-            "description": "Application-facing Model Context Protocol server over stdio, with registered tools and authorization before each call. Specification draft: it has no runtime yet.",
+            "description": "Application-facing Model Context Protocol server over stdio: closed schemas from PHP types, authorization on every call and one effect for each key.",
             "homepage": "https://kariricode.org/",
             "keywords": [
                 "json-rpc",
@@ -1074,7 +1074,7 @@
                 "source": "https://github.com/KaririCode-PHP/mcp",
                 "security": "https://github.com/KaririCode-PHP/mcp/security/policy"
             },
-            "time": "2026-12-22T19:58:35+00:00"
+            "time": "2026-12-22T20:11:41+00:00"
         },
         {
             "name": "kariricode/openapi",
