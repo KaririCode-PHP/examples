@@ -12,7 +12,8 @@ use KaririCode\Contract\Security\Identity;
 
 /**
  * The API keys of the deployment, for both doors. HTTP finds the key in a
- * header of each request, and a server over stdio in its environment, once.
+ * header of each request, and a server over stdio in its environment. What the
+ * key may do is of the moment at both.
  *
  * @phpstan-import-type Client from Caller
  */

@@ -3,15 +3,21 @@
     "description": "One use case for HTTP and MCP: an authenticated tenant, and a key that commits with the book and its result.",
     "type": "project",
     "license": "MIT",
-    "repositories": [
-        {
+    "repositories": {
+        "1": {
+            "type": "vcs",
+            "url": "https://github.com/KaririCode-PHP/idempotency",
+            "no-api": true
+        },
+        "0": {
             "type": "vcs",
             "url": "https://github.com/KaririCode-PHP/mcp",
             "no-api": true
         }
-    ],
+    },
     "require": {
         "php": "^8.4",
+        "ext-pcntl": "*",
         "ext-pdo": "*",
         "ext-posix": "*",
         "kariricode/authenticator": "^7.2",
@@ -21,9 +27,9 @@
         "kariricode/exception": "^2.2.2",
         "kariricode/framework": "^6.4",
         "kariricode/http": "^6.2",
-        "kariricode/idempotency": "^1.1",
+        "kariricode/idempotency": "dev-fix/transaction-ends-under-the-work#5edbc57bcd64dc66e820e217788ff76030f94613 as 1.1.1",
         "kariricode/logging": "^5.2",
-        "kariricode/mcp": "dev-main#0989e1156f633da04834451f7e123d03630fc942",
+        "kariricode/mcp": "dev-fix/independent-review#1fc338daab286ff8682169c702e41c6c1aa1ca20",
         "kariricode/openapi": "^3.1.5",
         "kariricode/orm": "^8.2",
         "kariricode/property-inspector": "^4.1",
@@ -60,7 +66,7 @@
         ],
         "serve-mcp": [
             "Composer\\Config::disableProcessTimeout",
-            "mcp-supervise --call-seconds=10 --memory-mib=256 --written-mib=1 --processes=0 -- php bin/mcp.php"
+            "mcp-supervise --call-seconds=10 --memory-mib=256 --written-mib=1 --processes=0 -- setpriv --pdeathsig KILL php bin/mcp.php"
         ],
         "test": "phpunit --testdox",
         "cs-check": "kcode cs:fix --check",

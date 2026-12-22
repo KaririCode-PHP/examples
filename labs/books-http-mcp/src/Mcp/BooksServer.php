@@ -26,21 +26,19 @@ use KaririCode\RateLimiter\Core\Store\InMemoryStore;
 use KaririCode\RateLimiter\Core\SystemClock;
 use KaririCode\RateLimiter\ValueObject\KeySecret;
 use KaririCode\RateLimiter\ValueObject\Quota;
-use KaririCode\Tenancy\Core\Registry\ProcessContextStorage;
 use Psr\Log\LoggerInterface;
 
 /**
  * The MCP door: the two tools of the shop, for the one caller that the
  * deployment started this process for. The same policies as over HTTP decide
- * each call, and the list of tools too.
+ * each call, and the list of tools too. The caller is found again at each
+ * message, and the server ends when the shop has lost its connection.
  */
 final readonly class BooksServer
 {
-    public static function of(Application $application, Identity $caller, LoggerInterface $log): McpServer
+    /** @param \Closure(): ?Identity $caller who the client is now */
+    public static function of(Application $application, \Closure $caller, LoggerInterface $log): McpServer
     {
-        $context = new ProcessContextStorage();
-        $context->store(Identity::class, $caller);
-
         return new McpServer(
             info: new ServerInfo(name: 'books', version: '1.0.0'),
             tools: new ToolRegistry(
@@ -57,11 +55,12 @@ final readonly class BooksServer
                     new AddBookTool($application->addBook),
                 ),
             ),
-            access: new Access($context, new AuthorizerAuthority($application->authorizer, [
+            access: new Access($caller, new AuthorizerAuthority($application->authorizer, [
                 'read_shelf' => new Permission(ShelfPolicy::READ, ShelfPolicy::RESOURCE),
                 'add_book' => new Permission(BookCall::ACTION, 'book'),
             ]), self::rate()),
             log: $log,
+            healthy: $application->isHealthy(...),
             limits: new Limits(callMilliseconds: 5_000, messageBytes: 65_536, resultBytes: 262_144),
         );
     }

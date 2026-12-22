@@ -12,9 +12,11 @@ use BooksLab\Mcp\NewBook;
 use BooksLab\Mcp\ReadShelfTool;
 use BooksLab\Mcp\Shelf;
 use BooksLab\Mcp\ShelfPolicy;
+use BooksLab\Tests\Support\LostConnection;
 use BooksLab\Tests\Support\ManualClock;
 use BooksLab\Tests\Support\McpCall;
 use BooksLab\Tests\Support\UsesLab;
+use KaririCode\Contract\Security\Identity;
 use KaririCode\Idempotency\Core\Idempotency;
 use KaririCode\Idempotency\ValueObject\Claim;
 use KaririCode\Mcp\Core\Wire;
@@ -144,6 +146,21 @@ final class BooksServerTest extends TestCase
         self::assertSame(['code' => -32603, 'message' => 'Internal error.'], McpCall::read($answers, 'error'));
     }
 
+    /** The connection is gone, so every other call would fail like the first. McpTest does it with a real one. */
+    #[Test]
+    public function aConnectionThatIsLostEndsTheServer(): void
+    {
+        $pdo = new LostConnection($this->dsn, (string) getenv('BOOKS_TEST_USER'));
+        $shop = Application::create($pdo, self::clients());
+        self::assertTrue($shop->isHealthy());
+        $pdo->isLost = true;
+
+        $answers = $this->say(McpCall::of('read_shelf', '{}') . "\n" . McpCall::of('read_shelf', '{}'), application: $shop);
+
+        self::assertSame(1, substr_count($answers, "\n"), 'one answer, and then the end');
+        self::assertSame(-32603, McpCall::read($answers, 'error', 'code'));
+    }
+
     #[Test]
     public function aTenantSeesItsOwnShelf(): void
     {
@@ -167,8 +184,7 @@ final class BooksServerTest extends TestCase
     private function say(string $message, string $key = 'crato-editor-demo-key', ?Application $application = null, ?array $clients = null): string
     {
         [$input, $output] = [tmpfile(), tmpfile()];
-        $caller = new ApiKeys($clients ?? self::clients())->identity($key);
-        self::assertNotNull($caller);
+        $caller = static fn(): ?Identity => new ApiKeys($clients ?? self::clients())->identity($key);
         self::assertNotFalse($input);
         self::assertNotFalse($output);
         fwrite($input, $message . "\n");
