@@ -141,7 +141,7 @@ return [
         foreach (array_keys($recorder->owners) as $id) {
             $short = substr((string) strrchr($id, '\\'), 1);
 
-            if ($id === \KaririCode\Runtime\Core\Runtime::class || in_array($short, $needs, true)) {
+            if ($id === \KaririCode\Runtime\Runtime::class || in_array($short, $needs, true)) {
                 continue;
             }
             $entry = $container->get($id);

@@ -6,7 +6,9 @@ on:
   push:
     branches: [main]
     paths: ['labs/ecosystem-integration/**', '.github/workflows/ecosystem-integration.yml']
-  # The checks that need servers build images, so they run only when asked for.
+  # Once a week, so that a new image, runner or release that breaks the lab is seen without a change here.
+  schedule:
+    - cron: '17 5 * * 1'
   workflow_dispatch:
 
 permissions:
@@ -47,9 +49,8 @@ jobs:
       - name: Run the checks
         run: php bin/lab.php
 
-  infrastructure:
-    name: Servers, PHP ${{ matrix.php }}
-    if: github.event_name == 'workflow_dispatch'
+  cli:
+    name: kcli end to end, PHP ${{ matrix.php }}
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     strategy:
@@ -59,9 +60,52 @@ jobs:
     defaults:
       run:
         working-directory: labs/ecosystem-integration
+    env:
+      LAB_PHP: ${{ matrix.php }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - run: docker compose --profile all up --detach --wait
-      - run: docker compose run --rm -T php${{ matrix.php }} php bin/infrastructure.php
+      - run: docker compose build cli${{ matrix.php }}
+      - run: bin/lab cli
+
+  # Real servers. A pull request runs one PHP version; main, the weekly run and a manual one run both,
+  # stop each server under a client and keep a worker busy.
+  infrastructure:
+    name: Servers, PHP ${{ matrix.php }}
+    needs: composition
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ${{ fromJSON(github.event_name == 'pull_request' && '["84"]' || '["84", "85"]') }}
+    defaults:
+      run:
+        working-directory: labs/ecosystem-integration
+    env:
+      LAB_PHP: ${{ matrix.php }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: bin/lab build
+      - run: bin/lab up
+      - run: bin/lab infrastructure
+      - name: Stop and start each server under a client
+        if: github.event_name != 'pull_request'
+        run: bin/lab outage
+      - name: Persistent workers
+        run: bin/lab soak
+      - name: Logs of the servers
+        if: failure()
+        run: docker compose --profile all logs --tail 100
+      - run: bin/lab evidence
+        if: always()
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: always()
+        with:
+          name: evidence-php${{ matrix.php }}
+          path: labs/ecosystem-integration/build/evidence
+      - run: bin/lab down
+        if: always()
