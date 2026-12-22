@@ -1,0 +1,103 @@
+# The books lab, with the gates of KaririCode DevKit that apply to an
+# application. The lab declares no ARFA and no ASVS level, so spec:check, which
+# asks for both, does not run. Actions and images are pinned by digest, kcode by
+# version and SHA-256, and devkit.lock pins the tools it installs.
+name: Books over HTTP and MCP
+on:
+  pull_request:
+    paths: ['labs/books-http-mcp/**', '04-auth/src/Auth/**', '05-data/src/Resource/Book/**', '.github/workflows/books-http-mcp.yml']
+  push:
+    branches: [main]
+    paths: ['labs/books-http-mcp/**', '04-auth/src/Auth/**', '05-data/src/Resource/Book/**', '.github/workflows/books-http-mcp.yml']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: books-http-mcp-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: labs/books-http-mcp
+
+env:
+  KCODE_VERSION: '1.12.1'
+  KCODE_SHA256: 'e7c564952a0228fef8ac0a44e822c047ee2dce76ae76c5fa28a7df16475c42b2'
+
+jobs:
+  gates:
+    name: Gates and suites (PHP 8.4)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    services: &databases
+      postgres:
+        image: postgres:17-alpine@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325 # 17-alpine
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+          POSTGRES_DB: books_lab
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 3s --health-retries 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@f3e473d116dcccaddc5834248c87452386958240 # 2.37.2
+        with:
+          php-version: '8.4'
+          extensions: pdo_sqlite, pdo_pgsql, posix
+          coverage: pcov
+          tools: composer:v2
+      - name: The two examples that the lab reads did not change here
+        if: github.event_name == 'pull_request'
+        run: |
+          git fetch --depth 1 origin "$GITHUB_BASE_REF"
+          git diff --exit-code --stat FETCH_HEAD -- ../../04-auth ../../05-data
+      - run: composer install --no-interaction --no-progress --no-plugins --no-scripts
+      - name: Install kcode, checksum verified
+        run: |
+          curl --retry 3 --retry-all-errors --retry-max-time 60 --connect-timeout 10 --max-time 30 -fsSLo "$RUNNER_TEMP/kcode" "https://github.com/KaririCode-PHP/devkit/releases/download/v${KCODE_VERSION}/kcode.phar"
+          echo "${KCODE_SHA256}  $RUNNER_TEMP/kcode" | sha256sum -c -
+          sudo install -m 0755 "$RUNNER_TEMP/kcode" /usr/local/bin/kcode
+      - name: Install the tools that devkit.lock pins
+        run: kcode init
+      - name: Style, PHPStan max, Psalm 1, complexity, loops, the suites on SQLite, mutation and documents
+        run: composer check
+      - name: The suites on PostgreSQL
+        env:
+          BOOKS_TEST_DSN: 'pgsql:host=127.0.0.1;port=5432;dbname=books_lab'
+          BOOKS_TEST_USER: postgres
+        run: kcode test
+      - name: Known vulnerabilities and secrets
+        run: composer security
+      - name: SBOM (CycloneDX 1.5)
+        run: composer sbom
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: books-http-mcp-sbom
+          path: labs/books-http-mcp/sbom.cdx.json
+
+  next-php:
+    name: Suites (PHP 8.5)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    services: *databases
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@f3e473d116dcccaddc5834248c87452386958240 # 2.37.2
+        with:
+          php-version: '8.5'
+          extensions: pdo_sqlite, pdo_pgsql, posix
+          coverage: none
+          tools: composer:v2
+      - run: composer install --no-interaction --no-progress --no-plugins --no-scripts
+      - name: The suites on SQLite, as a reader runs them
+        run: composer test
+      - name: The suites on PostgreSQL
+        env:
+          BOOKS_TEST_DSN: 'pgsql:host=127.0.0.1;port=5432;dbname=books_lab'
+          BOOKS_TEST_USER: postgres
+        run: composer test

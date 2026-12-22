@@ -51,6 +51,13 @@ attributes and builds the same checkout twice: from a scan of `src/` and from th
 compiled container. It compares what the checkout received, breaks a dependency to see
 the deployment stop, and asks for one service from two Fibers.
 
+## One use case for HTTP and MCP
+
+The [books lab](labs/books-http-mcp) joins 04-auth and 05-data without changing them, and
+adds an authenticated tenant and a key that commits with the book and its result. It kills
+the process before and after the commit, repeats the call, and shows one book. The MCP door
+comes with the first runtime of kariricode/mcp.
+
 ## Library examples
 
 Each folder under `libs/` pins one library in its `composer.lock`.
