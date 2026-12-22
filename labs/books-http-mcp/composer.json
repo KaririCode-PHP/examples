@@ -1,0 +1,48 @@
+{
+    "name": "kariricode/example-books-http-mcp",
+    "description": "One use case for HTTP and MCP: an authenticated tenant, and a key that commits with the book and its result.",
+    "type": "project",
+    "license": "MIT",
+    "repositories": [
+        {
+            "type": "vcs",
+            "url": "https://github.com/KaririCode-PHP/idempotency",
+            "no-api": true
+        }
+    ],
+    "require": {
+        "php": "^8.4",
+        "kariricode/authenticator": "^7.2",
+        "kariricode/authorization": "^5.2",
+        "kariricode/dependency-injection": "^5.2",
+        "kariricode/framework": "^6.4",
+        "kariricode/http": "^6.2",
+        "kariricode/idempotency": "dev-feat/transactional-store#134ebff760c4dab9c5a3ef921438a74746d5a9eb as 1.1.0",
+        "kariricode/orm": "^8.2",
+        "kariricode/property-inspector": "^4.1",
+        "kariricode/router": "^6.0",
+        "kariricode/sanitizer": "^3.2",
+        "kariricode/serializer": "^3.3",
+        "kariricode/tenancy": "^5.2",
+        "kariricode/validator": "^4.2"
+    },
+    "autoload": {
+        "psr-4": {
+            "App\\Auth\\": "../../04-auth/src/Auth/",
+            "App\\Resource\\Book\\": "../../05-data/src/Resource/Book/",
+            "BooksLab\\": "src/"
+        }
+    },
+    "scripts": {
+        "init-database": "@php bin/init.php",
+        "serve": [
+            "Composer\\Config::disableProcessTimeout",
+            "@php -S 127.0.0.1:8000 -t public"
+        ],
+        "test": "@php verify.php"
+    },
+    "config": {
+        "allow-plugins": false,
+        "sort-packages": true
+    }
+}

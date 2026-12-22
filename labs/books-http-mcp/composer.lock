@@ -1,0 +1,1945 @@
+{
+    "_readme": [
+        "This file locks the dependencies of your project to a known state",
+        "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
+        "This file is @generated automatically"
+    ],
+    "content-hash": "f7a7ba463ffac4aaf2f5548ee425626d",
+    "packages": [
+        {
+            "name": "kariricode/authenticator",
+            "version": "v7.2.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/KaririCode-PHP/authenticator.git",
+                "reference": "7800d67d9e07f3ec304a15d07eea4643ca86867b"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/KaririCode-PHP/authenticator/zipball/7800d67d9e07f3ec304a15d07eea4643ca86867b",
+                "reference": "7800d67d9e07f3ec304a15d07eea4643ca86867b",
+                "shasum": ""
+            },
+            "require": {
+                "ext-openssl": "*",
+                "kariricode/contract": "^2.14.1",
+                "php": "^8.4",
+                "psr/clock": "^1.0"
+            },
+            "require-dev": {
+                "kariricode/grpc": "^6.0.1",
+                "nyholm/psr7": "^1.8.2",
+                "psr/http-client": "^1.0",
+                "psr/http-factory": "^1.1",
+                "psr/http-message": "^2.0",
+                "psr/http-server-handler": "^1.0",
+                "psr/http-server-middleware": "^1.0",
+                "psr/log": "^3.0",
+                "psr/simple-cache": "^3.0"
+            },
+            "suggest": {
+                "ext-pdo": "Required by Integration\\PdoOpaqueTokenStorage (PostgreSQL, MySQL, MariaDB or SQLite)",
+                "ext-redis": "Required by Integration\\RedisCounterStore and Integration\\RedisOpaqueTokenStorage",
+                "kariricode/grpc": "Required by Integration\\GrpcAuthenticationInterceptor (^5.0 || ^6.0)",
+                "kariricode/http": "PSR-7/17 implementation and ClientCertificateMiddleware (mTLS request attribute)",
+                "kariricode/websocket": "Handshake headers for Core\\Extractor\\HandshakeCredentialExtractor",
+                "psr/http-client": "PSR-18 client for Core\\Security\\HibpBreachedPasswordChecker (with a PSR-17 request factory)",
+                "psr/http-factory": "Required by Integration\\HttpAuthenticationMiddleware (PSR-17 response factory)",
+                "psr/http-server-middleware": "Required by Integration\\HttpAuthenticationMiddleware (PSR-15)",
+                "psr/log": "PSR-3 logger for Integration\\LoginAuditTrail, the audit trail of logins",
+                "psr/simple-cache": "PSR-16 cache for the Pwned Passwords ranges of Core\\Security\\HibpBreachedPasswordChecker"
+            },
+            "type": "library",
+            "extra": {
+                "kariricode": {
+                    "arfa": {
+                        "level": 1,
+                        "version": "1.3"
+                    },
+                    "asvs": {
+                        "level": 2,
+                        "version": "5.0"
+                    },
+                    "spec": "4.8.1",
+                    "error-code-range": "AU 8400–8499, 8800–8899"
+                },
+                "branch-alias": {
+                    "dev-main": "7.x-dev"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "KaririCode\\Authenticator\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Walmir Silva",
+                    "email": "walmir.silva@kariricode.org"
+                }
+            ],
+            "description": "Authentication for PHP 8.4+: request verification (JWT, opaque tokens, API keys, Basic, mTLS over HTTP, gRPC and WebSocket) and login (passwords, MFA, sessions, remember-me, token issuance, social login).",
+            "keywords": [
+                "Authentication",
+                "JWS",
+                "KaririCode",
+                "MFA",
+                "api-key",
+                "arfa",
+                "gRPC",
+                "jwt",
+                "login",
+                "mtls",
+                "oauth2",
+                "password",
+                "psr-15",
+                "session",
+                "totp",
+                "websocket"
+            ],
+            "support": {
+                "issues": "https://github.com/KaririCode-PHP/authenticator/issues",
+                "source": "https://github.com/KaririCode-PHP/authenticator/tree/v7.2.0"
+            },
+            "time": "2026-12-21T21:38:18+00:00"
+        },
+        {
+            "name": "kariricode/authorization",
+            "version": "v5.2.1",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/KaririCode-PHP/authorization.git",
+                "reference": "be0d650df9612741ec7c4a4a29f60f4f3304577b"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/KaririCode-PHP/authorization/zipball/be0d650df9612741ec7c4a4a29f60f4f3304577b",
+                "reference": "be0d650df9612741ec7c4a4a29f60f4f3304577b",
+                "shasum": ""
+            },
+            "require": {
+                "kariricode/contract": "^2.14",
+                "kariricode/exception": "^2.1",
+                "php": "^8.4",
+                "psr/http-message": "^2.0",
+                "psr/http-server-handler": "^1.0",
+                "psr/http-server-middleware": "^1.0"
+            },
+            "suggest": {
+                "kariricode/authenticator": "Produces the Contract\\Security\\Identity this component authorizes"
+            },
+            "type": "library",
+            "extra": {
+                "kariricode": {
+                    "arfa": {
+                        "level": 1,
+                        "version": "1.3"
+                    },
+                    "asvs": {
+                        "level": 2,
+                        "version": "5.0"
+                    },
+                    "spec": "4.8.1",
+                    "error-code-range": "AZ 7300–7499"
+                },
+                "branch-alias": {
+                    "dev-main": "5.x-dev"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "KaririCode\\Authorization\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Walmir Silva",
+                    "email": "walmir.silva@kariricode.org"
+                }
+            ],
+            "description": "Layered authorization engine for PHP 8.4: policies with XACML-aligned combining algorithms, RBAC, ACL and a fail-closed audit trail, typed against kariricode/contract. ARFA 1.3.",
+            "keywords": [
+                "KaririCode",
+                "Policy",
+                "abac",
+                "acl",
+                "arfa",
+                "authorization",
+                "rbac",
+                "xacml"
+            ],
+            "support": {
+                "issues": "https://github.com/KaririCode-PHP/authorization/issues",
+                "source": "https://github.com/KaririCode-PHP/authorization/tree/v5.2.1"
+            },
+            "time": "2026-12-20T02:06:32+00:00"
+        },
+        {
+            "name": "kariricode/console",
+            "version": "v7.0.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/KaririCode-PHP/console.git",
+                "reference": "68ace8612cdc7f0f70e7f8b52c4ba5cbce8280f4"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/KaririCode-PHP/console/zipball/68ace8612cdc7f0f70e7f8b52c4ba5cbce8280f4",
+                "reference": "68ace8612cdc7f0f70e7f8b52c4ba5cbce8280f4",
+                "shasum": ""
+            },
+            "require": {
+                "ext-mbstring": "*",
+                "kariricode/contract": "^2.14.1",
+                "kariricode/exception": "^2.1",
+                "kariricode/router": "^6.0",
+                "php": "^8.4",
+                "psr/event-dispatcher": "^1.0",
+                "psr/log": "^3.0"
+            },
+            "suggest": {
+                "ext-pcntl": "Delivers SIGINT/SIGTERM/SIGHUP to Signalable commands (SignalMiddleware)",
+                "ext-posix": "Re-raises declined signals so the process ends by that signal",
+                "ext-tokenizer": "Required by AttributeCommandLoader to discover #[AsCommand] classes"
+            },
+            "type": "library",
+            "extra": {
+                "kariricode": {
+                    "arfa": {
+                        "level": 1,
+                        "version": "1.3"
+                    },
+                    "asvs": {
+                        "level": 1,
+                        "version": "5.0"
+                    },
+                    "spec": "4.8.1",
+                    "providers": [
+                        "KaririCode\\Console\\Provider\\ConsoleServiceProvider"
+                    ]
+                },
+                "branch-alias": {
+                    "dev-main": "7.x-dev"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "KaririCode\\Console\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Walmir Silva",
+                    "email": "walmir.silva@kariricode.org"
+                }
+            ],
+            "description": "KaririCode Console — terminal command framework (ARFA 1.3 L1, Specification 4.8.1)",
+            "keywords": [
+                "KaririCode",
+                "arfa",
+                "cli",
+                "command",
+                "console"
+            ],
+            "support": {
+                "issues": "https://github.com/KaririCode-PHP/console/issues",
+                "source": "https://github.com/KaririCode-PHP/console/tree/v7.0.0"
+            },
+            "time": "2026-12-22T13:12:54+00:00"
+        },
+        {
+            "name": "kariricode/contract",
+            "version": "v2.17.2",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/KaririCode-PHP/contract.git",
+                "reference": "4a3263ef4f2353ec5f5e23020032aa49c144fd51"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/KaririCode-PHP/contract/zipball/4a3263ef4f2353ec5f5e23020032aa49c144fd51",
+                "reference": "4a3263ef4f2353ec5f5e23020032aa49c144fd51",
+                "shasum": ""
+            },
+            "require": {
+                "php": "^8.4"
+            },
+            "type": "library",
+            "extra": {
+                "kariricode": {
+                    "arfa": {
+                        "level": 1,
+                        "version": "1.3"
+                    },
+                    "asvs": {
+                        "level": 1,
+                        "version": "5.0"
+                    },
+                    "spec": "4.8.1"
+                },
+                "branch-alias": {
+                    "dev-main": "2.x-dev"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "KaririCode\\Contract\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Walmir Silva",
+                    "email": "walmir.silva@kariricode.org"
+                }
+            ],
+            "description": "Interfaces shared by KaririCode Framework components, so that components depend on contracts instead of on each other. Interfaces only; no runtime dependency beyond PHP.",
+            "homepage": "https://kariricode.org/",
+            "keywords": [
+                "KaririCode",
+                "PSRs",
+                "arfa",
+                "contract",
+                "framework",
+                "interface",
+                "kariri",
+                "php"
+            ],
+            "support": {
+                "issues": "https://github.com/KaririCode-PHP/contract/issues",
+                "source": "https://github.com/KaririCode-PHP/contract"
+            },
+            "time": "2026-12-20T01:58:00+00:00"
+        },
+        {
+            "name": "kariricode/dependency-injection",
+            "version": "v5.3.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/KaririCode-PHP/dependency-injection.git",
+                "reference": "590022865919afee6f8e3526ebea9f8fd7617267"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/KaririCode-PHP/dependency-injection/zipball/590022865919afee6f8e3526ebea9f8fd7617267",
+                "reference": "590022865919afee6f8e3526ebea9f8fd7617267",
+                "shasum": ""
+            },
+            "require": {
+                "ext-tokenizer": "*",
+                "kariricode/contract": "^2.11",
+                "kariricode/exception": "^2.0.2",
+                "php": "^8.4",
+                "psr/container": "^2.0",
+                "psr/event-dispatcher": "^1.0"
+            },
+            "provide": {
+                "psr/container-implementation": "1.0|2.0"
+            },
+            "require-dev": {
+                "kariricode/class-discovery": "^3.2",
+                "kariricode/console": "^6.1"
+            },
+            "suggest": {
+                "kariricode/class-discovery": "Attribute-based registration through ClassDiscoveryBridge and DiscoveredContainer",
+                "kariricode/console": "The container:compile command, which compiles the services declared with attributes"
+            },
+            "type": "library",
+            "extra": {
+                "kariricode": {
+                    "arfa": {
+                        "level": 1,
+                        "version": "1.3"
+                    },
+                    "asvs": {
+                        "level": 2,
+                        "version": "5.0"
+                    },
+                    "spec": "4.8.1",
+                    "error-code-range": "DI 3100–3169"
+                },
+                "branch-alias": {
+                    "dev-main": "5.x-dev"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "KaririCode\\DependencyInjection\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Walmir Silva",
+                    "email": "walmir.silva@kariricode.org"
+                }
+            ],
+            "description": "PSR-11 dependency injection container for PHP 8.4 implementing kariricode/contract's BindableContainer: auto-wiring, contextual bindings, decorators, named scopes, native lazy ghosts and ahead-of-time compiled definitions.",
+            "keywords": [
+                "Autowiring",
+                "KaririCode",
+                "PSR-11",
+                "arfa",
+                "compiled-container",
+                "container",
+                "dependency-injection",
+                "lazy-objects"
+            ],
+            "support": {
+                "issues": "https://github.com/KaririCode-PHP/dependency-injection/issues",
+                "source": "https://github.com/KaririCode-PHP/dependency-injection/tree/v5.3.0"
+            },
+            "time": "2026-12-22T17:36:28+00:00"
+        },
+        {
+            "name": "kariricode/exception",
+            "version": "v2.2.2",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/KaririCode-PHP/exception.git",
+                "reference": "968966f8e5256bf7da01eb15bcd453126c6d57b2"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/KaririCode-PHP/exception/zipball/968966f8e5256bf7da01eb15bcd453126c6d57b2",
+                "reference": "968966f8e5256bf7da01eb15bcd453126c6d57b2",
+                "shasum": ""
+            },
+            "require": {
+                "kariricode/contract": "^2.14.1",
+                "php": "^8.4"
+            },
+            "require-dev": {
+                "psr/container": "^2.0"
+            },
+            "type": "library",
+            "extra": {
+                "kariricode": {
+                    "arfa": {
+                        "level": 1,
+                        "version": "1.3"
+                    },
+                    "asvs": {
+                        "level": 1,
+                        "version": "5.0"
+                    },
+                    "spec": "4.8.1",
+                    "error-code-range": "EX 1500–1599"
+                },
+                "branch-alias": {
+                    "dev-main": "2.x-dev"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "KaririCode\\Exception\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Walmir Silva",
+                    "email": "walmir.silva@kariricode.org"
+                }
+            ],
+            "description": "Optional base classes for the exception families of kariricode/contract: one abstract base per family, error codes as int-backed enums inside registered blocks, and messages that are safe to log.",
+            "homepage": "https://kariricode.org/",
+            "keywords": [
+                "KaririCode",
+                "arfa",
+                "contract",
+                "error-codes",
+                "exception",
+                "php84"
+            ],
+            "support": {
+                "issues": "https://github.com/KaririCode-PHP/exception/issues",
+                "source": "https://github.com/KaririCode-PHP/exception"
+            },
+            "time": "2026-12-18T14:46:26+00:00"
+        },
+        {
+            "name": "kariricode/framework",
+            "version": "v6.4.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/KaririCode-PHP/framework.git",
+                "reference": "2e84faf78e393a760c7d32df0c5fcfb3e08e0c68"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/KaririCode-PHP/framework/zipball/2e84faf78e393a760c7d32df0c5fcfb3e08e0c68",
+                "reference": "2e84faf78e393a760c7d32df0c5fcfb3e08e0c68",
+                "shasum": ""
+            },
+            "require": {
+                "kariricode/contract": "^2.16",
+                "kariricode/exception": "^2.1",
+                "php": "^8.4",
+                "psr/clock": "^1.0",
+                "psr/http-message": "^2.0",
+                "psr/http-server-handler": "^1.0",
+                "psr/http-server-middleware": "^1.0"
+            },
+            "conflict": {
+                "kariricode/console": "<6.0 || >=8.0",
+                "kariricode/graphql": "<6.0 || >=7.0",
+                "kariricode/grpc": "<6.0 || >=7.0",
+                "kariricode/observability": "<6.0 || >=8.0",
+                "kariricode/queue": "<6.0 || >=7.0",
+                "kariricode/websocket": "<6.0 || >=7.0"
+            },
+            "require-dev": {
+                "kariricode/console": "^6.0 || ^7.0",
+                "kariricode/dependency-injection": "^5.0",
+                "kariricode/graphql": "^6.0",
+                "kariricode/grpc": "^6.0",
+                "kariricode/http": "^6.0.1",
+                "kariricode/observability": "^6.0 || ^7.0",
+                "kariricode/queue": "^6.0",
+                "kariricode/websocket": "^6.0"
+            },
+            "suggest": {
+                "kariricode/async": "Promises on an event loop for AsyncPipeline, Flow::runAsync() and FlowEdge::handleAsync(); its provider binds kariricode/contract's promise port (^6.0)",
+                "kariricode/authenticator": "HttpAuthenticationMiddleware for the Authentication slot (^7.0)",
+                "kariricode/configurator": "An EnvironmentResolver over the process environment, for Environment::fromResolver() (^6.0 || ^7.0)",
+                "kariricode/console": "FlowCommand, a flow served as a console command (^6.0 || ^7.0)",
+                "kariricode/dependency-injection": "The BindableContainer an application boots on (^5.0)",
+                "kariricode/dotenv": "An EnvironmentResolver over .env files, for Environment::fromResolver() (^5.0)",
+                "kariricode/error-handling": "The process-level net the runtime installs: each failure reported once, with a correlation ID (^2.0)",
+                "kariricode/graphql": "FlowResolver, a field resolved by a flow (^6.0)",
+                "kariricode/grpc": "FlowService, the methods of a gRPC service served by flows (^6.0)",
+                "kariricode/http": "RouterRequestHandler, the request handler at the end of the pipeline, and PSR-15 middleware (^6.0)",
+                "kariricode/observability": "RequestIdMiddleware, TracingMiddleware and MetricsMiddleware for the Correlation, Tracing and Metrics slots; FlowTelemetry and BootTelemetry export flow runs and boot reports (^6.0 || ^7.0)",
+                "kariricode/queue": "FlowJobHandler, a flow served as the handler of a queued job (^6.0)",
+                "kariricode/rate-limiter": "RateLimitMiddleware for the Throttle slot (^4.1)",
+                "kariricode/runtime": "Serves HttpKernel on FrankenPHP, RoadRunner, Swoole or PHP-FPM, and installs the process-level net (^6.0)",
+                "kariricode/sanitizer": "SanitizationProcessor, the Sanitizer port of Preparation::through() (^3.1)",
+                "kariricode/tenancy": "TenantMiddleware for the Tenancy slot (^5.1)",
+                "kariricode/transformer": "TransformationProcessor, the Transformer port of Preparation::through() (^4.1)",
+                "kariricode/validator": "ValidationProcessor, the Validator port of Preparation::through() (^4.1)",
+                "kariricode/websocket": "FlowMessageHandler, the messages of a WebSocket served by a flow (^6.0)"
+            },
+            "type": "library",
+            "extra": {
+                "kariricode": {
+                    "arfa": {
+                        "level": 1,
+                        "version": "1.3"
+                    },
+                    "asvs": {
+                        "level": 2,
+                        "version": "5.0"
+                    },
+                    "spec": "4.8.1",
+                    "error-code-range": "FW 9300–9399"
+                },
+                "branch-alias": {
+                    "dev-main": "6.x-dev"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "KaririCode\\Framework\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Walmir Silva",
+                    "email": "walmir.silva@kariricode.org",
+                    "homepage": "https://kariricode.org",
+                    "role": "Lead Architect"
+                }
+            ],
+            "description": "The kernel of the KaririCode Framework for PHP 8.4 and the reference implementation of the ARFA 1.3 Core (Adaptive Reactive Flow Architecture): immutable payload states, composable pipelines run synchronously or on promises, the DPO gateway and adaptive rules, with business logic independent of the protocol it is served over: HTTP through its PSR-15 kernel; gRPC, GraphQL, WebSocket, SSE and the console through the ecosystem's components. It boots the components' service providers in two phases on any kariricode/contract container and resolves the environment fail-closed; no component is required.",
+            "homepage": "https://github.com/KaririCode-PHP/framework",
+            "keywords": [
+                "KaririCode",
+                "arfa",
+                "composition-root",
+                "dpo",
+                "framework",
+                "kernel",
+                "middleware",
+                "pipeline",
+                "protocol-agnostic",
+                "psr-15",
+                "service-provider"
+            ],
+            "support": {
+                "issues": "https://github.com/KaririCode-PHP/framework/issues",
+                "security": "https://github.com/KaririCode-PHP/framework/security/policy",
+                "source": "https://github.com/KaririCode-PHP/framework"
+            },
+            "time": "2026-12-22T13:18:11+00:00"
+        },
+        {
+            "name": "kariricode/http",
+            "version": "v6.2.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/KaririCode-PHP/http.git",
+                "reference": "cdd8b1b1912553f4034f86fec45f1e89e49b6f5b"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/KaririCode-PHP/http/zipball/cdd8b1b1912553f4034f86fec45f1e89e49b6f5b",
+                "reference": "cdd8b1b1912553f4034f86fec45f1e89e49b6f5b",
+                "shasum": ""
+            },
+            "require": {
+                "kariricode/exception": "^2.1",
+                "kariricode/router": "^6.0",
+                "php": "^8.4",
+                "psr/clock": "^1.0",
+                "psr/http-client": "^1.0",
+                "psr/http-factory": "^1.1",
+                "psr/http-message": "^2.0",
+                "psr/http-server-handler": "^1.0",
+                "psr/http-server-middleware": "^1.0"
+            },
+            "provide": {
+                "psr/http-client-implementation": "1.0",
+                "psr/http-factory-implementation": "1.0",
+                "psr/http-message-implementation": "2.0",
+                "psr/http-server-handler-implementation": "1.0",
+                "psr/http-server-middleware-implementation": "1.0"
+            },
+            "suggest": {
+                "ext-openssl": "ClientCertificate::fromOpenSslCertificate() and fingerprints computed from a forwarded PEM certificate"
+            },
+            "type": "library",
+            "extra": {
+                "kariricode": {
+                    "arfa": {
+                        "level": 1,
+                        "version": "1.3"
+                    },
+                    "asvs": {
+                        "level": 1,
+                        "version": "5.0"
+                    },
+                    "spec": "4.8.1",
+                    "error-code-range": "HTTP 1700–1799"
+                },
+                "branch-alias": {
+                    "dev-main": "5.x-dev"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "KaririCode\\Http\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Walmir Silva",
+                    "email": "walmir.silva@kariricode.org",
+                    "homepage": "https://kariricode.org",
+                    "role": "Lead Architect"
+                }
+            ],
+            "description": "PSR-7, PSR-15 and PSR-17 for PHP 8.4: validated messages, a middleware dispatcher, CORS and client-certificate middleware, and a request handler backed by kariricode/router.",
+            "homepage": "https://github.com/KaririCode-PHP/http",
+            "keywords": [
+                "KaririCode",
+                "cors",
+                "http",
+                "middleware",
+                "mtls",
+                "psr-15",
+                "psr-17",
+                "psr-18",
+                "psr-7",
+                "router"
+            ],
+            "support": {
+                "issues": "https://github.com/KaririCode-PHP/http/issues",
+                "security": "https://github.com/KaririCode-PHP/http/security/policy",
+                "source": "https://github.com/KaririCode-PHP/http"
+            },
+            "time": "2026-12-21T17:49:15+00:00"
+        },
+        {
+            "name": "kariricode/idempotency",
+            "version": "dev-feat/transactional-store",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/KaririCode-PHP/idempotency",
+                "reference": "134ebff760c4dab9c5a3ef921438a74746d5a9eb"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/KaririCode-PHP/idempotency/zipball/134ebff760c4dab9c5a3ef921438a74746d5a9eb",
+                "reference": "134ebff760c4dab9c5a3ef921438a74746d5a9eb",
+                "shasum": ""
+            },
+            "require": {
+                "kariricode/exception": "^2.2.2",
+                "php": "^8.4",
+                "psr/clock": "^1.0",
+                "psr/http-factory": "^1.1",
+                "psr/http-message": "^2.0",
+                "psr/http-server-handler": "^1.0",
+                "psr/http-server-middleware": "^1.0"
+            },
+            "require-dev": {
+                "kariricode/http": "^6.1.0"
+            },
+            "suggest": {
+                "ext-pdo": "PdoStore: PostgreSQL, MySQL, MariaDB or SQLite 3.24 or later, for a key that commits with the effect it guards",
+                "ext-redis": "RedisStore: phpredis >= 6.0 and Redis >= 5.0, for a store that every node of the application shares"
+            },
+            "type": "library",
+            "extra": {
+                "kariricode": {
+                    "arfa": {
+                        "version": "1.3",
+                        "level": 1
+                    },
+                    "asvs": {
+                        "version": "5.0",
+                        "level": 1
+                    },
+                    "spec": "4.8.1",
+                    "error-code-range": "IDEM 5500–5599"
+                },
+                "branch-alias": {
+                    "dev-main": "1.x-dev"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "KaririCode\\Idempotency\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "KaririCode\\Idempotency\\Tests\\": "tests/"
+                }
+            },
+            "scripts": {
+                "test": [
+                    "kcode test"
+                ],
+                "test-unit": [
+                    "kcode test --testsuite=unit"
+                ],
+                "test-integration": [
+                    "kcode test --testsuite=integration"
+                ],
+                "test-conformance": [
+                    "kcode test --testsuite=conformance"
+                ],
+                "phpstan": [
+                    "kcode run phpstan analyse --no-progress --memory-limit=1G"
+                ],
+                "psalm": [
+                    "kcode run psalm --no-cache --show-info=false"
+                ],
+                "complexity": [
+                    "kcode complexity src tools/complexity-baseline.json"
+                ],
+                "perf-audit": [
+                    "kcode perf:audit"
+                ],
+                "perf-cachegrind": [
+                    "kcode --no-docker perf:cachegrind"
+                ],
+                "mutation": [
+                    "Composer\\Config::disableProcessTimeout",
+                    "kcode run infection --threads=2 --only-covering-test-cases --no-progress --show-mutations=0"
+                ],
+                "security": [
+                    "@composer validate --strict",
+                    "@composer audit --locked",
+                    "@composer audit --locked --working-dir=.kcode",
+                    "kcode secret:scan",
+                    "kcode secret:scan --self-test"
+                ],
+                "sbom": [
+                    "kcode sbom sbom.cdx.json"
+                ],
+                "cs-check": [
+                    "kcode cs:fix --check"
+                ],
+                "cs-fix": [
+                    "kcode cs:fix"
+                ],
+                "check": [
+                    "@cs-check",
+                    "@phpstan",
+                    "@psalm",
+                    "@complexity",
+                    "@perf-audit",
+                    "@test",
+                    "@mutation"
+                ],
+                "assure": [
+                    "kcode assure"
+                ]
+            },
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Walmir Silva",
+                    "email": "walmir.silva@kariricode.org",
+                    "homepage": "https://kariricode.org",
+                    "role": "Lead Architect"
+                }
+            ],
+            "description": "Idempotency-Key for HTTP APIs on KaririCode: a retried POST or PATCH runs once and its response is replayed, a reused key is refused with 422 and a request still in flight with 409, as draft-ietf-httpapi-idempotency-key-header asks, over an atomic store in memory or in Redis.",
+            "homepage": "https://github.com/KaririCode-PHP/idempotency",
+            "keywords": [
+                "http-api",
+                "idempotency",
+                "idempotency-key",
+                "idempotent",
+                "kariricode",
+                "middleware",
+                "psr-15",
+                "redis",
+                "rest-api",
+                "retry"
+            ],
+            "support": {
+                "issues": "https://github.com/KaririCode-PHP/idempotency/issues",
+                "source": "https://github.com/KaririCode-PHP/idempotency",
+                "security": "https://github.com/KaririCode-PHP/idempotency/security/policy"
+            },
+            "time": "2026-12-22T17:39:15+00:00"
+        },
+        {
+            "name": "kariricode/orm",
+            "version": "v8.2.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/KaririCode-PHP/orm.git",
+                "reference": "f42f8bf86120d65587ac48b15840f2802af97cb7"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/KaririCode-PHP/orm/zipball/f42f8bf86120d65587ac48b15840f2802af97cb7",
+                "reference": "f42f8bf86120d65587ac48b15840f2802af97cb7",
+                "shasum": ""
+            },
+            "require": {
+                "kariricode/console": "^6.1 || ^7.0",
+                "kariricode/contract": "^2.14.1",
+                "kariricode/exception": "^2.1.0",
+                "php": "^8.4",
+                "psr/clock": "^1.0",
+                "psr/log": "^3.0",
+                "psr/simple-cache": "^3.0"
+            },
+            "suggest": {
+                "kariricode/cache": "Second-level entity cache backend (APCu, Redis)",
+                "kariricode/contract": "Ecosystem-level contracts for DI, Cache, Event integration",
+                "kariricode/data-flow": "Outbox relay pipeline for Kafka/event bus publishing",
+                "kariricode/event-dispatcher": "Domain event relay via DomainEventPublisher",
+                "kariricode/logging": "QueryLogger implementation for production observability",
+                "kariricode/processor-pipeline": "Pre/post-flush processing pipelines"
+            },
+            "type": "library",
+            "extra": {
+                "kariricode": {
+                    "arfa": {
+                        "level": 1,
+                        "version": "1.3"
+                    },
+                    "asvs": {
+                        "level": 1,
+                        "version": "5.0"
+                    },
+                    "spec": "4.8.1",
+                    "recipe": {
+                        "env": {
+                            "DATABASE_URL": "",
+                            "DATABASE_USER": "",
+                            "DATABASE_PASSWORD": ""
+                        },
+                        "files": {
+                            "recipe/orm.php": "config/packages/orm.php"
+                        },
+                        "directories": [
+                            "database/migrations",
+                            "var"
+                        ]
+                    },
+                    "component": "orm",
+                    "error-code-range": "5200–5399"
+                },
+                "branch-alias": {
+                    "dev-main": "8.x-dev"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "KaririCode\\ORM\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "description": "KaririCode ORM — PHP 8.4 Data Mapper: readonly entities, Unit of Work with optimistic locking, PostgreSQL RLS / MySQL tenancy, cursor pagination, CQRS read models and a transactional outbox. ARFA 1.3 · Spec V4.3.3.",
+            "support": {
+                "issues": "https://github.com/KaririCode-PHP/orm/issues",
+                "source": "https://github.com/KaririCode-PHP/orm/tree/v8.2.0"
+            },
+            "time": "2026-12-22T13:22:31+00:00"
+        },
+        {
+            "name": "kariricode/property-inspector",
+            "version": "v4.1.2",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/KaririCode-PHP/property-inspector.git",
+                "reference": "2d677175fc09661d63a008de44070ac068fa6432"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/KaririCode-PHP/property-inspector/zipball/2d677175fc09661d63a008de44070ac068fa6432",
+                "reference": "2d677175fc09661d63a008de44070ac068fa6432",
+                "shasum": ""
+            },
+            "require": {
+                "kariricode/contract": "^2.12",
+                "php": "^8.4"
+            },
+            "type": "library",
+            "extra": {
+                "kariricode": {
+                    "arfa": {
+                        "level": 1,
+                        "version": "1.3"
+                    },
+                    "asvs": {
+                        "level": 1,
+                        "version": "5.0"
+                    },
+                    "spec": "4.8.1",
+                    "error-code-range": "PI-2500–2599"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "KaririCode\\PropertyInspector\\": "src"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Walmir Silva",
+                    "email": "community@kariricode.org"
+                }
+            ],
+            "description": "Reflection-based implementation of the kariricode/contract property inspection contracts: finds the properties of an object that carry an attribute, hands them to a processor's handler, and writes processed values back to a copy, so readonly DPOs work. PHP 8.4+.",
+            "homepage": "https://kariricode.org",
+            "keywords": [
+                "attribute",
+                "copy-on-write",
+                "dpo",
+                "dynamic-analysis",
+                "framework",
+                "inspection",
+                "kariri-code",
+                "metadata",
+                "object-properties",
+                "php84",
+                "property-inspector",
+                "readonly",
+                "reflection"
+            ],
+            "support": {
+                "issues": "https://github.com/KaririCode-PHP/property-inspector/issues",
+                "source": "https://github.com/KaririCode-PHP/property-inspector"
+            },
+            "time": "2026-12-20T01:58:25+00:00"
+        },
+        {
+            "name": "kariricode/router",
+            "version": "v6.0.2",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/KaririCode-PHP/router.git",
+                "reference": "911b6fcda26ed8efa74e8a380480bef474abeece"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/KaririCode-PHP/router/zipball/911b6fcda26ed8efa74e8a380480bef474abeece",
+                "reference": "911b6fcda26ed8efa74e8a380480bef474abeece",
+                "shasum": ""
+            },
+            "require": {
+                "kariricode/exception": "^2.0",
+                "php": "^8.4"
+            },
+            "suggest": {
+                "psr/event-dispatcher": "For Integration\\EventDispatcherBridge, which publishes match outcomes as PSR-14 events",
+                "psr/simple-cache": "For Integration\\SimpleCacheStore, which keeps the compiled route table in a PSR-16 cache"
+            },
+            "type": "library",
+            "extra": {
+                "kariricode": {
+                    "arfa": {
+                        "level": 1,
+                        "version": "1.3"
+                    },
+                    "asvs": {
+                        "level": 1,
+                        "version": "5.0"
+                    },
+                    "spec": "4.8.1",
+                    "error-code-range": "RO 5000–5099"
+                },
+                "branch-alias": {
+                    "dev-main": "6.x-dev"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "KaririCode\\Router\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Walmir Silva",
+                    "email": "walmir.silva@kariricode.org"
+                }
+            ],
+            "description": "Protocol-agnostic routing engine for PHP 8.4+: static routes in a hash map, parameterized routes in chunked PCRE with MARK verbs, typed parameter constraints, attribute and array route loading, URL generation and an OPcache-friendly compiled route table.",
+            "homepage": "https://kariricode.org/",
+            "keywords": [
+                "KaririCode",
+                "arfa",
+                "php84",
+                "protocol-agnostic",
+                "router",
+                "routing",
+                "url-generator"
+            ],
+            "support": {
+                "issues": "https://github.com/KaririCode-PHP/router/issues",
+                "source": "https://github.com/KaririCode-PHP/router"
+            },
+            "time": "2026-12-20T02:03:21+00:00"
+        },
+        {
+            "name": "kariricode/sanitizer",
+            "version": "v3.2.1",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/KaririCode-PHP/sanitizer.git",
+                "reference": "76411cfe76d1df9fe9dfd9a7f3dd2cf596142a4f"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/KaririCode-PHP/sanitizer/zipball/76411cfe76d1df9fe9dfd9a7f3dd2cf596142a4f",
+                "reference": "76411cfe76d1df9fe9dfd9a7f3dd2cf596142a4f",
+                "shasum": ""
+            },
+            "require": {
+                "kariricode/contract": "^2.13",
+                "kariricode/exception": "^2.0.3",
+                "php": "^8.4"
+            },
+            "suggest": {
+                "kariricode/property-inspector": "Implements the kariricode/contract PropertyInspector and PropertyChangeApplier that AttributeSanitizer reads #[Sanitize] attributes and writes sanitized copies with (^4.0)"
+            },
+            "type": "library",
+            "extra": {
+                "kariricode": {
+                    "arfa": {
+                        "level": 1,
+                        "version": "1.3"
+                    },
+                    "asvs": {
+                        "level": 2,
+                        "version": "5.0"
+                    },
+                    "spec": "4.8.1",
+                    "providers": [
+                        "KaririCode\\Sanitizer\\Provider\\SanitizerServiceProvider"
+                    ],
+                    "error-code-range": "SAN 3300–3399"
+                },
+                "branch-alias": {
+                    "dev-main": "3.x-dev"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "KaririCode\\Sanitizer\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Walmir Silva",
+                    "email": "walmir.silva@kariricode.org",
+                    "homepage": "https://kariricode.org",
+                    "role": "Lead Architect"
+                }
+            ],
+            "description": "Rule-based data sanitization for PHP 8.4: 33 built-in rules (strings, HTML, numbers, types, dates, filters and Brazilian document formats, the alphanumeric CNPJ included), nested field paths, a record of every change, attribute-driven sanitization of readonly DTOs through the kariricode/contract Inspection ports, and a Processor for kariricode/processor-pipeline.",
+            "homepage": "https://github.com/KaririCode-PHP/sanitizer",
+            "keywords": [
+                "KaririCode",
+                "attributes",
+                "dto",
+                "filter",
+                "normalization",
+                "sanitization",
+                "sanitizer",
+                "xss"
+            ],
+            "support": {
+                "issues": "https://github.com/KaririCode-PHP/sanitizer/issues",
+                "security": "https://github.com/KaririCode-PHP/sanitizer/security/policy",
+                "source": "https://github.com/KaririCode-PHP/sanitizer"
+            },
+            "time": "2026-12-20T02:03:16+00:00"
+        },
+        {
+            "name": "kariricode/serializer",
+            "version": "v3.3.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/KaririCode-PHP/serializer.git",
+                "reference": "0e0b60c4c934fe565af17bbe3b0ccec122b3ac6b"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/KaririCode-PHP/serializer/zipball/0e0b60c4c934fe565af17bbe3b0ccec122b3ac6b",
+                "reference": "0e0b60c4c934fe565af17bbe3b0ccec122b3ac6b",
+                "shasum": ""
+            },
+            "require": {
+                "ext-dom": "*",
+                "ext-libxml": "*",
+                "ext-mbstring": "*",
+                "kariricode/contract": "^2.12",
+                "kariricode/exception": "^2.0.3",
+                "php": "^8.4"
+            },
+            "suggest": {
+                "kariricode/property-inspector": "Implements the kariricode/contract PropertyInspector and PropertyChangeApplier that AttributeSerializer reads #[Serialize] attributes and writes deserialized copies with (^4.0)"
+            },
+            "type": "library",
+            "extra": {
+                "kariricode": {
+                    "arfa": {
+                        "level": 1,
+                        "version": "1.3"
+                    },
+                    "asvs": {
+                        "level": 2,
+                        "version": "5.0"
+                    },
+                    "spec": "4.8.1",
+                    "providers": [
+                        "KaririCode\\Serializer\\Provider\\SerializerServiceProvider"
+                    ],
+                    "error-code-range": "SER 3500–3599"
+                },
+                "branch-alias": {
+                    "dev-main": "3.x-dev"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "KaririCode\\Serializer\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Walmir Silva",
+                    "email": "walmir.silva@kariricode.org",
+                    "homepage": "https://kariricode.org",
+                    "role": "Lead Architect"
+                }
+            ],
+            "description": "Multi-format serialization for PHP 8.4: JSON, XML without DTDs, CSV per RFC 4180 and query strings without PHP's key mangling, all writing plain data and refusing what a format cannot hold instead of dropping it; opt-in #[Serialize] attributes read through the kariricode/contract Inspection ports, deserialization into copies of readonly DTOs, and processors for kariricode/processor-pipeline.",
+            "homepage": "https://github.com/KaririCode-PHP/serializer",
+            "keywords": [
+                "KaririCode",
+                "attributes",
+                "csv",
+                "dto",
+                "json",
+                "query-string",
+                "serialization",
+                "serializer",
+                "xml"
+            ],
+            "support": {
+                "issues": "https://github.com/KaririCode-PHP/serializer/issues",
+                "security": "https://github.com/KaririCode-PHP/serializer/security/policy",
+                "source": "https://github.com/KaririCode-PHP/serializer"
+            },
+            "time": "2026-12-22T13:52:35+00:00"
+        },
+        {
+            "name": "kariricode/tenancy",
+            "version": "v5.2.2",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/KaririCode-PHP/tenancy.git",
+                "reference": "489ed840e32bc5f51bc7ab7e6decc28c98b31dc2"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/KaririCode-PHP/tenancy/zipball/489ed840e32bc5f51bc7ab7e6decc28c98b31dc2",
+                "reference": "489ed840e32bc5f51bc7ab7e6decc28c98b31dc2",
+                "shasum": ""
+            },
+            "require": {
+                "kariricode/contract": "^2.14.1",
+                "kariricode/exception": "^2.1",
+                "php": "^8.4",
+                "psr/http-factory": "^1.1",
+                "psr/http-message": "^2.0",
+                "psr/http-server-handler": "^1.0",
+                "psr/http-server-middleware": "^1.0",
+                "psr/log": "^3.0",
+                "psr/simple-cache": "^3.0"
+            },
+            "require-dev": {
+                "kariricode/configurator": "^6.0.1",
+                "kariricode/database": "^5.0",
+                "kariricode/http": "^6.1"
+            },
+            "suggest": {
+                "kariricode/database": "Its Connection is what DatabaseConnectionHook sets search_path or the row-level security parameter on (^5.0)",
+                "kariricode/runtime": "Its RequestSandbox releases the tenant after every request of a persistent worker, through RuntimeSandboxAdapter (^5.0)"
+            },
+            "type": "library",
+            "extra": {
+                "kariricode": {
+                    "arfa": {
+                        "level": 1,
+                        "version": "1.3"
+                    },
+                    "asvs": {
+                        "level": 2,
+                        "version": "5.0"
+                    },
+                    "spec": "4.8.1",
+                    "providers": [
+                        "KaririCode\\Tenancy\\Provider\\TenancyServiceProvider"
+                    ],
+                    "error-code-range": "TN 9200–9299"
+                },
+                "branch-alias": {
+                    "dev-main": "5.x-dev"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "KaririCode\\Tenancy\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Walmir Silva",
+                    "email": "walmir.silva@kariricode.org",
+                    "homepage": "https://kariricode.org",
+                    "role": "Lead Architect"
+                }
+            ],
+            "description": "Multi-tenancy for PHP 8.4: the tenant of each request resolved from a header, a JWT claim, a subdomain or a path through a chain, bound in the kariricode/contract ContextStorage, with lifecycle hooks that roll back on failure; isolation of PostgreSQL connections (search_path or row-level security), PSR-16 caches and PSR-3 logs; a PSR-15 middleware, worker-mode reset for kariricode/runtime and a kariricode/contract service provider.",
+            "homepage": "https://github.com/KaririCode-PHP/tenancy",
+            "keywords": [
+                "KaririCode",
+                "multi-tenancy",
+                "postgresql",
+                "psr-15",
+                "psr-16",
+                "psr-3",
+                "row-level-security",
+                "saas",
+                "tenancy"
+            ],
+            "support": {
+                "issues": "https://github.com/KaririCode-PHP/tenancy/issues",
+                "security": "https://github.com/KaririCode-PHP/tenancy/security/policy",
+                "source": "https://github.com/KaririCode-PHP/tenancy"
+            },
+            "time": "2026-12-21T20:08:17+00:00"
+        },
+        {
+            "name": "kariricode/validator",
+            "version": "v4.2.1",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/KaririCode-PHP/validator.git",
+                "reference": "6dd5379d9fa537bcbd51a87be7c2c164fbdc7502"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/KaririCode-PHP/validator/zipball/6dd5379d9fa537bcbd51a87be7c2c164fbdc7502",
+                "reference": "6dd5379d9fa537bcbd51a87be7c2c164fbdc7502",
+                "shasum": ""
+            },
+            "require": {
+                "kariricode/contract": "^2.13",
+                "kariricode/exception": "^2.0.3",
+                "php": "^8.4"
+            },
+            "suggest": {
+                "kariricode/property-inspector": "Implements the kariricode/contract PropertyInspector that AttributeValidator reads #[Validate] attributes with (^4.0)"
+            },
+            "type": "library",
+            "extra": {
+                "kariricode": {
+                    "arfa": {
+                        "level": 1,
+                        "version": "1.3"
+                    },
+                    "asvs": {
+                        "level": 2,
+                        "version": "5.0"
+                    },
+                    "spec": "4.8.1",
+                    "providers": [
+                        "KaririCode\\Validator\\Provider\\ValidatorServiceProvider"
+                    ],
+                    "error-code-range": "VAL 3200–3299"
+                },
+                "branch-alias": {
+                    "dev-main": "4.x-dev"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "KaririCode\\Validator\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Walmir Silva",
+                    "email": "walmir.silva@kariricode.org",
+                    "homepage": "https://kariricode.org",
+                    "role": "Lead Architect"
+                }
+            ],
+            "description": "Rule-based data validation for PHP 8.4: 57 built-in rules (strings, numbers, dates, collections, cross-field, financial and Brazilian documents, including the alphanumeric CNPJ), collect-all results, localized messages, attribute-driven validation through the kariricode/contract Inspection ports, and a Processor for kariricode/processor-pipeline.",
+            "homepage": "https://github.com/KaririCode-PHP/validator",
+            "keywords": [
+                "KaririCode",
+                "attributes",
+                "cnpj",
+                "cpf",
+                "dto",
+                "rules",
+                "validation",
+                "validator"
+            ],
+            "support": {
+                "issues": "https://github.com/KaririCode-PHP/validator/issues",
+                "security": "https://github.com/KaririCode-PHP/validator/security/policy",
+                "source": "https://github.com/KaririCode-PHP/validator"
+            },
+            "time": "2026-12-20T01:58:56+00:00"
+        },
+        {
+            "name": "psr/clock",
+            "version": "1.0.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/php-fig/clock.git",
+                "reference": "e41a24703d4560fd0acb709162f73b8adfc3aa0d"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/php-fig/clock/zipball/e41a24703d4560fd0acb709162f73b8adfc3aa0d",
+                "reference": "e41a24703d4560fd0acb709162f73b8adfc3aa0d",
+                "shasum": ""
+            },
+            "require": {
+                "php": "^7.0 || ^8.0"
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "Psr\\Clock\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "PHP-FIG",
+                    "homepage": "https://www.php-fig.org/"
+                }
+            ],
+            "description": "Common interface for reading the clock.",
+            "homepage": "https://github.com/php-fig/clock",
+            "keywords": [
+                "clock",
+                "now",
+                "psr",
+                "psr-20",
+                "time"
+            ],
+            "support": {
+                "issues": "https://github.com/php-fig/clock/issues",
+                "source": "https://github.com/php-fig/clock/tree/1.0.0"
+            },
+            "time": "2022-11-25T14:36:26+00:00"
+        },
+        {
+            "name": "psr/container",
+            "version": "2.0.2",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/php-fig/container.git",
+                "reference": "c71ecc56dfe541dbd90c5360474fbc405f8d5963"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/php-fig/container/zipball/c71ecc56dfe541dbd90c5360474fbc405f8d5963",
+                "reference": "c71ecc56dfe541dbd90c5360474fbc405f8d5963",
+                "shasum": ""
+            },
+            "require": {
+                "php": ">=7.4.0"
+            },
+            "type": "library",
+            "extra": {
+                "branch-alias": {
+                    "dev-master": "2.0.x-dev"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Psr\\Container\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "PHP-FIG",
+                    "homepage": "https://www.php-fig.org/"
+                }
+            ],
+            "description": "Common Container Interface (PHP FIG PSR-11)",
+            "homepage": "https://github.com/php-fig/container",
+            "keywords": [
+                "PSR-11",
+                "container",
+                "container-interface",
+                "container-interop",
+                "psr"
+            ],
+            "support": {
+                "issues": "https://github.com/php-fig/container/issues",
+                "source": "https://github.com/php-fig/container/tree/2.0.2"
+            },
+            "time": "2021-11-05T16:47:00+00:00"
+        },
+        {
+            "name": "psr/event-dispatcher",
+            "version": "1.0.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/php-fig/event-dispatcher.git",
+                "reference": "dbefd12671e8a14ec7f180cab83036ed26714bb0"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/php-fig/event-dispatcher/zipball/dbefd12671e8a14ec7f180cab83036ed26714bb0",
+                "reference": "dbefd12671e8a14ec7f180cab83036ed26714bb0",
+                "shasum": ""
+            },
+            "require": {
+                "php": ">=7.2.0"
+            },
+            "type": "library",
+            "extra": {
+                "branch-alias": {
+                    "dev-master": "1.0.x-dev"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Psr\\EventDispatcher\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "PHP-FIG",
+                    "homepage": "http://www.php-fig.org/"
+                }
+            ],
+            "description": "Standard interfaces for event handling.",
+            "keywords": [
+                "events",
+                "psr",
+                "psr-14"
+            ],
+            "support": {
+                "issues": "https://github.com/php-fig/event-dispatcher/issues",
+                "source": "https://github.com/php-fig/event-dispatcher/tree/1.0.0"
+            },
+            "time": "2019-01-08T18:20:26+00:00"
+        },
+        {
+            "name": "psr/http-client",
+            "version": "1.0.3",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/php-fig/http-client.git",
+                "reference": "bb5906edc1c324c9a05aa0873d40117941e5fa90"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/php-fig/http-client/zipball/bb5906edc1c324c9a05aa0873d40117941e5fa90",
+                "reference": "bb5906edc1c324c9a05aa0873d40117941e5fa90",
+                "shasum": ""
+            },
+            "require": {
+                "php": "^7.0 || ^8.0",
+                "psr/http-message": "^1.0 || ^2.0"
+            },
+            "type": "library",
+            "extra": {
+                "branch-alias": {
+                    "dev-master": "1.0.x-dev"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Psr\\Http\\Client\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "PHP-FIG",
+                    "homepage": "https://www.php-fig.org/"
+                }
+            ],
+            "description": "Common interface for HTTP clients",
+            "homepage": "https://github.com/php-fig/http-client",
+            "keywords": [
+                "http",
+                "http-client",
+                "psr",
+                "psr-18"
+            ],
+            "support": {
+                "source": "https://github.com/php-fig/http-client"
+            },
+            "time": "2023-09-23T14:17:50+00:00"
+        },
+        {
+            "name": "psr/http-factory",
+            "version": "1.1.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/php-fig/http-factory.git",
+                "reference": "2b4765fddfe3b508ac62f829e852b1501d3f6e8a"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/php-fig/http-factory/zipball/2b4765fddfe3b508ac62f829e852b1501d3f6e8a",
+                "reference": "2b4765fddfe3b508ac62f829e852b1501d3f6e8a",
+                "shasum": ""
+            },
+            "require": {
+                "php": ">=7.1",
+                "psr/http-message": "^1.0 || ^2.0"
+            },
+            "type": "library",
+            "extra": {
+                "branch-alias": {
+                    "dev-master": "1.0.x-dev"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Psr\\Http\\Message\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "PHP-FIG",
+                    "homepage": "https://www.php-fig.org/"
+                }
+            ],
+            "description": "PSR-17: Common interfaces for PSR-7 HTTP message factories",
+            "keywords": [
+                "factory",
+                "http",
+                "message",
+                "psr",
+                "psr-17",
+                "psr-7",
+                "request",
+                "response"
+            ],
+            "support": {
+                "source": "https://github.com/php-fig/http-factory"
+            },
+            "time": "2024-04-15T12:06:14+00:00"
+        },
+        {
+            "name": "psr/http-message",
+            "version": "2.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/php-fig/http-message.git",
+                "reference": "402d35bcb92c70c026d1a6a9883f06b2ead23d71"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/php-fig/http-message/zipball/402d35bcb92c70c026d1a6a9883f06b2ead23d71",
+                "reference": "402d35bcb92c70c026d1a6a9883f06b2ead23d71",
+                "shasum": ""
+            },
+            "require": {
+                "php": "^7.2 || ^8.0"
+            },
+            "type": "library",
+            "extra": {
+                "branch-alias": {
+                    "dev-master": "2.0.x-dev"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Psr\\Http\\Message\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "PHP-FIG",
+                    "homepage": "https://www.php-fig.org/"
+                }
+            ],
+            "description": "Common interface for HTTP messages",
+            "homepage": "https://github.com/php-fig/http-message",
+            "keywords": [
+                "http",
+                "http-message",
+                "psr",
+                "psr-7",
+                "request",
+                "response"
+            ],
+            "support": {
+                "source": "https://github.com/php-fig/http-message/tree/2.0"
+            },
+            "time": "2023-04-04T09:54:51+00:00"
+        },
+        {
+            "name": "psr/http-server-handler",
+            "version": "1.0.2",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/php-fig/http-server-handler.git",
+                "reference": "84c4fb66179be4caaf8e97bd239203245302e7d4"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/php-fig/http-server-handler/zipball/84c4fb66179be4caaf8e97bd239203245302e7d4",
+                "reference": "84c4fb66179be4caaf8e97bd239203245302e7d4",
+                "shasum": ""
+            },
+            "require": {
+                "php": ">=7.0",
+                "psr/http-message": "^1.0 || ^2.0"
+            },
+            "type": "library",
+            "extra": {
+                "branch-alias": {
+                    "dev-master": "1.0.x-dev"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Psr\\Http\\Server\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "PHP-FIG",
+                    "homepage": "https://www.php-fig.org/"
+                }
+            ],
+            "description": "Common interface for HTTP server-side request handler",
+            "keywords": [
+                "handler",
+                "http",
+                "http-interop",
+                "psr",
+                "psr-15",
+                "psr-7",
+                "request",
+                "response",
+                "server"
+            ],
+            "support": {
+                "source": "https://github.com/php-fig/http-server-handler/tree/1.0.2"
+            },
+            "time": "2023-04-10T20:06:20+00:00"
+        },
+        {
+            "name": "psr/http-server-middleware",
+            "version": "1.0.2",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/php-fig/http-server-middleware.git",
+                "reference": "c1481f747daaa6a0782775cd6a8c26a1bf4a3829"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/php-fig/http-server-middleware/zipball/c1481f747daaa6a0782775cd6a8c26a1bf4a3829",
+                "reference": "c1481f747daaa6a0782775cd6a8c26a1bf4a3829",
+                "shasum": ""
+            },
+            "require": {
+                "php": ">=7.0",
+                "psr/http-message": "^1.0 || ^2.0",
+                "psr/http-server-handler": "^1.0"
+            },
+            "type": "library",
+            "extra": {
+                "branch-alias": {
+                    "dev-master": "1.0.x-dev"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Psr\\Http\\Server\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "PHP-FIG",
+                    "homepage": "https://www.php-fig.org/"
+                }
+            ],
+            "description": "Common interface for HTTP server-side middleware",
+            "keywords": [
+                "http",
+                "http-interop",
+                "middleware",
+                "psr",
+                "psr-15",
+                "psr-7",
+                "request",
+                "response"
+            ],
+            "support": {
+                "issues": "https://github.com/php-fig/http-server-middleware/issues",
+                "source": "https://github.com/php-fig/http-server-middleware/tree/1.0.2"
+            },
+            "time": "2023-04-11T06:14:47+00:00"
+        },
+        {
+            "name": "psr/log",
+            "version": "3.0.2",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/php-fig/log.git",
+                "reference": "f16e1d5863e37f8d8c2a01719f5b34baa2b714d3"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/php-fig/log/zipball/f16e1d5863e37f8d8c2a01719f5b34baa2b714d3",
+                "reference": "f16e1d5863e37f8d8c2a01719f5b34baa2b714d3",
+                "shasum": ""
+            },
+            "require": {
+                "php": ">=8.0.0"
+            },
+            "type": "library",
+            "extra": {
+                "branch-alias": {
+                    "dev-master": "3.x-dev"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Psr\\Log\\": "src"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "PHP-FIG",
+                    "homepage": "https://www.php-fig.org/"
+                }
+            ],
+            "description": "Common interface for logging libraries",
+            "homepage": "https://github.com/php-fig/log",
+            "keywords": [
+                "log",
+                "psr",
+                "psr-3"
+            ],
+            "support": {
+                "source": "https://github.com/php-fig/log/tree/3.0.2"
+            },
+            "time": "2024-09-11T13:17:53+00:00"
+        },
+        {
+            "name": "psr/simple-cache",
+            "version": "3.0.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/php-fig/simple-cache.git",
+                "reference": "764e0b3939f5ca87cb904f570ef9be2d78a07865"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/php-fig/simple-cache/zipball/764e0b3939f5ca87cb904f570ef9be2d78a07865",
+                "reference": "764e0b3939f5ca87cb904f570ef9be2d78a07865",
+                "shasum": ""
+            },
+            "require": {
+                "php": ">=8.0.0"
+            },
+            "type": "library",
+            "extra": {
+                "branch-alias": {
+                    "dev-master": "3.0.x-dev"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Psr\\SimpleCache\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "PHP-FIG",
+                    "homepage": "https://www.php-fig.org/"
+                }
+            ],
+            "description": "Common interfaces for simple caching",
+            "keywords": [
+                "cache",
+                "caching",
+                "psr",
+                "psr-16",
+                "simple-cache"
+            ],
+            "support": {
+                "source": "https://github.com/php-fig/simple-cache/tree/3.0.0"
+            },
+            "time": "2021-10-29T13:26:27+00:00"
+        }
+    ],
+    "packages-dev": [],
+    "aliases": [
+        {
+            "package": "kariricode/idempotency",
+            "version": "dev-feat/transactional-store",
+            "alias": "1.1.0",
+            "alias_normalized": "1.1.0.0"
+        }
+    ],
+    "minimum-stability": "stable",
+    "stability-flags": {
+        "kariricode/idempotency": 20
+    },
+    "prefer-stable": false,
+    "prefer-lowest": false,
+    "platform": {
+        "php": "^8.4"
+    },
+    "platform-dev": {},
+    "plugin-api-version": "2.6.0"
+}
