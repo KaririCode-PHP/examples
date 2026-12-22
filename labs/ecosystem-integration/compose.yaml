@@ -22,6 +22,10 @@ x-php84: &php84
   context: .
   args: { PHP_IMAGE: "php:8.4-cli-bookworm@sha256:eec8e51a94704052a2f2bee0eac0338b2b7c232428c0a6cc5f7d3374165de4bf" }
 
+x-php85: &php85
+  context: .
+  args: { PHP_IMAGE: "php:8.5-cli-bookworm@sha256:a46a30aa1caf32c10565e24aba8c311842c48befea929bfe8881f4aaa6dd056d" }
+
 services:
   php84:
     <<: *lab
@@ -30,7 +34,17 @@ services:
   php85:
     <<: *lab
     profiles: [php]
-    build: { context: ., args: { PHP_IMAGE: "php:8.5-cli-bookworm@sha256:a46a30aa1caf32c10565e24aba8c311842c48befea929bfe8881f4aaa6dd056d" } }
+    build: *php85
+
+  # kcli installs packages, so this one alone reaches the network, and none of the servers.
+  cli84:
+    profiles: [cli]
+    build: *php84
+    networks: [packages]
+  cli85:
+    profiles: [cli]
+    build: *php85
+    networks: [packages]
 
   postgres:
     profiles: [postgres, all]
@@ -154,3 +168,4 @@ services:
 
 networks:
   lab: { internal: true }
+  packages: {}

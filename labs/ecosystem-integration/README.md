@@ -24,12 +24,13 @@ bin/lab up               # every server, healthy before the command returns
 bin/lab infrastructure   # 58 checks against them
 bin/lab outage           # stops and starts each server under a client
 bin/lab soak             # persistent workers: memory and isolation
+bin/lab cli              # 35 steps with the real kcli, from `new` to an HTTP request
 bin/lab benchmark        # five alternated rounds of both profiles
 bin/lab evidence         # build/evidence/manifest.json: results, commits, image digests
 bin/lab down             # removes containers, networks and data
 ```
 
-`bin/lab all` does the whole of it except the benchmark. `LAB_PHP=84` keeps one PHP version and
+`bin/lab all` does the whole of it except `cli` and the benchmark. `LAB_PHP=84` keeps one PHP version and
 `bin/lab up redis` one profile. Without Docker, PHP 8.4 or 8.5 with `pdo_sqlite`, `pcntl`, `redis` and
 `mongodb` runs the first group: `composer install --working-dir=profiles/candidate`, then
 `LAB_PROFILE=candidate php bin/lab.php`.
@@ -87,6 +88,12 @@ What is left out, and why:
 | a gRPC server | kariricode/grpc starts at the request a server already read ("There is no HTTP/2 server here") |
 | Grafana | it draws what Tempo, Loki and Prometheus answer, and the checks ask them directly |
 | connection pools | orm and database open one connection for each object |
+
+### With kcli
+
+`bin/lab cli` passes 35 of 35 steps on PHP 8.4 and 8.5 with the `main` of kariricode/cli, pinned by commit. With
+the released 5.3.1, `kcli new <directory> --preset=api --install` fails with `CLI_8921`: it does not know the
+format of a recipe that a package published since. The `minimal` preset works. The release after 5.3.1 corrects it.
 
 What a persistent worker must know:
 

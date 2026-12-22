@@ -7,6 +7,7 @@
 #   bin/lab infrastructure [server…]   the checks against the running servers
 #   bin/lab outage                stop each server under load and check that clients recover
 #   bin/lab soak                  persistent workers: memory and isolation over many requests
+#   bin/lab cli                   an application made with kcli, from nothing to a request
 #   bin/lab benchmark             alternated rounds of both profiles
 #   bin/lab evidence              write build/evidence/manifest.json for what the commands above logged
 #   bin/lab down                  remove containers, networks and data
@@ -64,6 +65,8 @@ case "${1:-}" in
         done | tee "$logs/outage.log"
         ;;
     soak) for version in "${versions[@]}"; do run "soak-php$version-$LAB_PROFILE" "php$version" php bin/soak.php; done ;;
+    # Main, pinned: the released 5.3.1 cannot install the api preset any more (README). LAB_KCLI=5.3.1 shows it.
+    cli) for version in "${versions[@]}"; do run "cli-php$version" "cli$version" bin/kcli-e2e.sh "${LAB_KCLI:-dev-main#3a575197348778fe3cb78725a3d927f3940e64af}"; done ;;
     benchmark)
         for version in "${versions[@]}"; do
             for round in 1 2 3 4 5; do

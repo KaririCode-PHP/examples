@@ -49,6 +49,26 @@ jobs:
       - name: Run the checks
         run: php bin/lab.php
 
+  cli:
+    name: kcli end to end, PHP ${{ matrix.php }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['84', '85']
+    defaults:
+      run:
+        working-directory: labs/ecosystem-integration
+    env:
+      LAB_PHP: ${{ matrix.php }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: docker compose build cli${{ matrix.php }}
+      - run: bin/lab cli
+
   # Real servers. A pull request runs one PHP version; main, the weekly run and a manual one run both,
   # stop each server under a client and keep a worker busy.
   infrastructure:
