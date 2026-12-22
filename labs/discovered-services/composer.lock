@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "a23b9de51fbbada4e298f0397be22abb",
+    "content-hash": "772f4d02ec377a40d91c999b5a330e6e",
     "packages": [
         {
             "name": "kariricode/class-discovery",
@@ -150,16 +150,16 @@
         },
         {
             "name": "kariricode/dependency-injection",
-            "version": "v5.2.0",
+            "version": "v5.3.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/KaririCode-PHP/dependency-injection.git",
-                "reference": "244f44e17706a7a105cd6e05209b271d77dfa17c"
+                "reference": "90a0be3236059924a6ae4bad4e0bf8539ab6ab16"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/KaririCode-PHP/dependency-injection/zipball/244f44e17706a7a105cd6e05209b271d77dfa17c",
-                "reference": "244f44e17706a7a105cd6e05209b271d77dfa17c",
+                "url": "https://api.github.com/repos/KaririCode-PHP/dependency-injection/zipball/90a0be3236059924a6ae4bad4e0bf8539ab6ab16",
+                "reference": "90a0be3236059924a6ae4bad4e0bf8539ab6ab16",
                 "shasum": ""
             },
             "require": {
@@ -227,9 +227,9 @@
             ],
             "support": {
                 "issues": "https://github.com/KaririCode-PHP/dependency-injection/issues",
-                "source": "https://github.com/KaririCode-PHP/dependency-injection/tree/v5.2.0"
+                "source": "https://github.com/KaririCode-PHP/dependency-injection/tree/v5.3.1"
             },
-            "time": "2026-12-22T10:29:17+00:00"
+            "time": "2026-12-22T19:07:30+00:00"
         },
         {
             "name": "kariricode/exception",

@@ -1,1 +1,1 @@
-{"php":"8.4.28","graph":{"rates":["Lab\\RoundedRates","Lab\\RemoteRates",540],"ledger":"php://memory","new checkout each time":true,"one basket per request":true,"one rates for all":true},"files loaded":{"scanned":52,"compiled":31}}
+{"php":"8.4.27","graph":{"rates":["Lab\\RoundedRates","Lab\\RemoteRates",540],"ledger":"php://memory","new checkout each time":true,"one basket per request":true,"one rates for all":true},"files loaded":{"scanned":52,"compiled":29}}

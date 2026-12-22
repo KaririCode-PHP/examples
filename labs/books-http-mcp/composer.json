@@ -16,7 +16,7 @@
         "kariricode/authenticator": "^7.2",
         "kariricode/authorization": "^5.2",
         "kariricode/contract": "^2.17",
-        "kariricode/dependency-injection": "^5.2",
+        "kariricode/dependency-injection": "^5.3.1",
         "kariricode/exception": "^2.2.2",
         "kariricode/framework": "^6.4",
         "kariricode/http": "^6.2",
