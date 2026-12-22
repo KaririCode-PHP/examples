@@ -7,7 +7,7 @@ namespace BooksLab\Http;
 use BooksLab\AddBook;
 use BooksLab\Books;
 use BooksLab\Caller;
-use BooksLab\InvalidArguments;
+use BooksLab\Exception\InvalidArgumentsException;
 use KaririCode\Authenticator\Integration\HttpAuthenticationMiddleware;
 use KaririCode\Exception\Failure;
 use KaririCode\Http\Core\Message\Response;
@@ -43,7 +43,7 @@ final readonly class BooksEndpoint
 
         try {
             $added = ($this->addBook)($caller, $key, $arguments instanceof JsonObject ? $arguments : new JsonObject());
-        } catch (InvalidArguments $refused) {
+        } catch (InvalidArgumentsException $refused) {
             return $this->problems->encode(Failure::invalid($refused->result));
         }
 

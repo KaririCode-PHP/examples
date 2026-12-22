@@ -10,21 +10,30 @@ use KaririCode\Authenticator\Core\Identity\ClaimsIdentityProvider;
 use KaririCode\Authenticator\Enum\AuthenticationScheme;
 use KaririCode\Contract\Security\Identity;
 
-/** Adds to the identity of an API key the tenant that the deployment gave that key. */
+/**
+ * Adds to the identity of an API key the tenant that the deployment gave that key.
+ *
+ * @phpstan-import-type Client from Caller
+ */
 final readonly class TenantIdentityProvider implements IdentityProvider
 {
-    /** @param array<string, string> $tenants the tenant of each key, by the id of the key */
+    /** @param array<string, Client> $clients the clients of the deployment, by the id of their key */
     public function __construct(
-        private array $tenants,
+        private array $clients,
         private IdentityProvider $identities = new ClaimsIdentityProvider(),
     ) {}
 
     #[\Override]
     public function resolve(array $claims, AuthenticationScheme $scheme): ?Identity
     {
-        $id = $claims['sub'] ?? null;
-        $tenant = is_string($id) ? $this->tenants[$id] ?? null : null;
+        $client = $this->client($claims['sub'] ?? null);
 
-        return $tenant === null ? null : $this->identities->resolve([...$claims, Caller::TENANT_CLAIM => $tenant], $scheme);
+        return $client === null ? null : $this->identities->resolve([...$claims, Caller::TENANT_CLAIM => $client['tenant']], $scheme);
+    }
+
+    /** @return Client|null */
+    private function client(mixed $id): ?array
+    {
+        return is_string($id) ? $this->clients[$id] ?? null : null;
     }
 }

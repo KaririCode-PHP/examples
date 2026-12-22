@@ -12,19 +12,27 @@
     ],
     "require": {
         "php": "^8.4",
+        "ext-pdo": "*",
         "kariricode/authenticator": "^7.2",
         "kariricode/authorization": "^5.2",
+        "kariricode/contract": "^2.17",
         "kariricode/dependency-injection": "^5.2",
+        "kariricode/exception": "^2.2.2",
         "kariricode/framework": "^6.4",
         "kariricode/http": "^6.2",
-        "kariricode/idempotency": "dev-feat/transactional-store#134ebff760c4dab9c5a3ef921438a74746d5a9eb as 1.1.0",
+        "kariricode/idempotency": "dev-main#3caa8c420b391bb6a33890d9a07c52353bf455bb as 1.1.0",
         "kariricode/orm": "^8.2",
         "kariricode/property-inspector": "^4.1",
         "kariricode/router": "^6.0",
         "kariricode/sanitizer": "^3.2",
         "kariricode/serializer": "^3.3",
         "kariricode/tenancy": "^5.2",
-        "kariricode/validator": "^4.2"
+        "kariricode/validator": "^4.2",
+        "psr/http-message": "^2.0"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^11.5",
+        "psr/clock": "^1.0"
     },
     "autoload": {
         "psr-4": {
@@ -33,13 +41,50 @@
             "BooksLab\\": "src/"
         }
     },
+    "autoload-dev": {
+        "psr-4": {
+            "BooksLab\\Tests\\": "tests/"
+        }
+    },
     "scripts": {
         "init-database": "@php bin/init.php",
         "serve": [
             "Composer\\Config::disableProcessTimeout",
             "@php -S 127.0.0.1:8000 -t public"
         ],
-        "test": "@php verify.php"
+        "test": "phpunit --testdox",
+        "cs-check": "kcode cs:fix --check",
+        "cs-fix": "kcode cs:fix",
+        "phpstan": "kcode run phpstan analyse --no-progress --memory-limit=1G",
+        "psalm": "kcode run psalm --no-cache --show-info=false",
+        "complexity": "kcode complexity src",
+        "perf-audit": "kcode perf:audit src",
+        "gate-test": "kcode test",
+        "mutation": [
+            "Composer\\Config::disableProcessTimeout",
+            "kcode run infection --threads=max --only-covering-test-cases --no-progress --show-mutations=0"
+        ],
+        "docs-check": [
+            "kcode --no-docker docs:lint",
+            "kcode --no-docker docs:references"
+        ],
+        "security": [
+            "@composer validate --no-check-publish",
+            "@composer audit --locked",
+            "kcode secret:scan --self-test",
+            "kcode secret:scan"
+        ],
+        "sbom": "kcode sbom sbom.cdx.json",
+        "check": [
+            "@cs-check",
+            "@phpstan",
+            "@psalm",
+            "@complexity",
+            "@perf-audit",
+            "@gate-test",
+            "@mutation",
+            "@docs-check"
+        ]
     },
     "config": {
         "allow-plugins": false,

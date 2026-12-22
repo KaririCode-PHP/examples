@@ -1,1 +1,6 @@
+/build/
 /var/
+/.kcode/
+/.phpunit.cache/
+/.php-cs-fixer.cache
+/sbom.cdx.json

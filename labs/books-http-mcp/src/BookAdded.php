@@ -4,8 +4,7 @@ declare(strict_types=1);
 
 namespace BooksLab;
 
-use JsonException;
-use UnexpectedValueException;
+use BooksLab\Exception\OperationBrokenException;
 
 /** The result of adding a book: what each door sends, and what is kept under the key. */
 final readonly class BookAdded
@@ -21,15 +20,30 @@ final readonly class BookAdded
         return json_encode($this, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
     }
 
-    /** @throws JsonException|UnexpectedValueException a stored result that this class did not write */
+    /** @throws OperationBrokenException for a text that toJson() did not write */
     public static function fromJson(string $json): self
     {
-        $kept = json_decode($json, true, 2, JSON_THROW_ON_ERROR);
+        try {
+            return self::of(json_decode($json, true, 2, JSON_THROW_ON_ERROR));
+        } catch (\JsonException $failure) {
+            throw OperationBrokenException::resultNotABook($failure);
+        }
+    }
 
-        return match (true) {
-            is_array($kept) && is_int($kept['id'] ?? null) && is_string($kept['title'] ?? null) && is_int($kept['price'] ?? null)
-                => new self(id: $kept['id'], title: $kept['title'], price: $kept['price']),
-            default => throw new UnexpectedValueException('The stored result is not a book.'),
-        };
+    private static function of(mixed $kept): self
+    {
+        return is_array($kept)
+            ? new self(id: self::number($kept['id'] ?? null), title: self::text($kept['title'] ?? null), price: self::number($kept['price'] ?? null))
+            : throw OperationBrokenException::resultNotABook();
+    }
+
+    private static function number(mixed $value): int
+    {
+        return is_int($value) ? $value : throw OperationBrokenException::resultNotABook();
+    }
+
+    private static function text(mixed $value): string
+    {
+        return is_string($value) ? $value : throw OperationBrokenException::resultNotABook();
     }
 }

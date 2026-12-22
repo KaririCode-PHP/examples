@@ -15,7 +15,7 @@ final readonly class Books
         $books = [];
 
         foreach ($this->sessions->for($caller)->getRepository(BookRecord::class)->findAll() as $book) {
-            if ($book instanceof BookRecord && $book->id !== null) {
+            if ($book->id !== null) {
                 $books[] = new BookAdded(id: $book->id, title: $book->title, price: $book->price);
             }
         }

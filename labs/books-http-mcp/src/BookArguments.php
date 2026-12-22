@@ -6,11 +6,10 @@ namespace BooksLab;
 
 use App\Resource\Book\BookFlow;
 use App\Resource\Book\BookInput;
+use BooksLab\Exception\InvalidArgumentsException;
 use KaririCode\Framework\Core\Flow\FlowResult;
 use KaririCode\Framework\Core\Preparation\PreparationError;
 use KaririCode\Serializer\ValueObject\JsonObject;
-use ReflectionMethod;
-use ReflectionParameter;
 
 /**
  * Reads the arguments of a call into the BookInput of 05-data, whichever
@@ -20,27 +19,32 @@ use ReflectionParameter;
  */
 final readonly class BookArguments
 {
-    /** @throws InvalidArguments */
+    /** @throws InvalidArgumentsException */
     public static function read(JsonObject $arguments): BookInput
     {
         $flow = BookFlow::create();
-        $unknown = array_diff(array_map(strval(...), array_keys($arguments->members)), self::names());
+        $unknown = array_values(array_diff(array_map(strval(...), array_keys($arguments->members)), self::names()));
 
         $result = $unknown === []
             ? $flow->run($arguments->members)
-            : FlowResult::rejected(errors: array_values(array_map(
-                static fn(string $name): PreparationError => new PreparationError(field: $name, code: 'unknown', message: 'This operation has no such field.'),
-                $unknown,
-            )), next: $flow);
+            : FlowResult::rejected(errors: array_map(self::unknown(...), $unknown), next: $flow);
 
-        $input = $result->run?->state->data;
+        return self::input($result->run?->state->data) ?? throw InvalidArgumentsException::because($result);
+    }
 
-        return $input instanceof BookInput ? $input : throw InvalidArguments::because($result);
+    private static function input(mixed $data): ?BookInput
+    {
+        return $data instanceof BookInput ? $data : null;
+    }
+
+    private static function unknown(string $name): PreparationError
+    {
+        return new PreparationError(field: $name, code: 'unknown', message: 'This operation has no such field.');
     }
 
     /** @return list<string> */
     private static function names(): array
     {
-        return array_map(static fn(ReflectionParameter $field): string => $field->getName(), new ReflectionMethod(BookInput::class, '__construct')->getParameters());
+        return array_map(static fn(\ReflectionParameter $field): string => $field->getName(), new \ReflectionMethod(BookInput::class, '__construct')->getParameters());
     }
 }

@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace BooksLab;
 
-use App\Resource\Book\BookInput;
+use BooksLab\Exception\InvalidArgumentsException;
+use BooksLab\Exception\OperationBrokenException;
+use BooksLab\Exception\OperationRefusedException;
 use KaririCode\Authorization\Contract\Authorizer;
 use KaririCode\Authorization\Exception\AccessDeniedException;
 use KaririCode\Authorization\ValueObject\AuthorizationContext;
@@ -14,9 +16,7 @@ use KaririCode\Idempotency\Enum\Outcome;
 use KaririCode\Idempotency\ValueObject\Claim;
 use KaririCode\Idempotency\ValueObject\IdempotencyKey;
 use KaririCode\ORM\Contract\Session;
-use KaririCode\Serializer\Core\CanonicalJson;
 use KaririCode\Serializer\ValueObject\JsonObject;
-use LogicException;
 
 /**
  * Adds a book for the tenant of the caller, once for each key. HTTP and MCP
@@ -28,9 +28,6 @@ use LogicException;
  */
 final readonly class AddBook
 {
-    /** The action that the BookPolicy of 04-auth decides. */
-    public const string ACTION = 'book.add';
-
     public function __construct(
         private Authorizer $authorizer,
         private TenantSession $sessions,
@@ -38,52 +35,45 @@ final readonly class AddBook
     ) {}
 
     /**
-     * @throws AccessDeniedException the caller may not add books now, whatever it could do before
-     * @throws InvalidArguments      the arguments do not fit
-     * @throws OperationRefused      what is under the key says that nothing may run
+     * @throws AccessDeniedException     the caller may not add books now, whatever it could do before
+     * @throws InvalidArgumentsException the arguments do not fit
+     * @throws OperationRefusedException what is under the key says that nothing may run
      */
     public function __invoke(Caller $caller, IdempotencyKey $key, JsonObject $arguments): BookAdded
     {
-        $decision = $this->authorizer->authorize(new AuthorizationContext(identity: $caller->identity, action: self::ACTION, resource: ResourceIdentifier::of('book', '')));
+        $decision = $this->authorizer->authorize(new AuthorizationContext(identity: $caller->identity, action: BookCall::ACTION, resource: ResourceIdentifier::of('book', '')));
 
         if (!$decision->isGranted()) {
-            throw AccessDeniedException::forAction(self::ACTION);
+            throw AccessDeniedException::forAction(BookCall::ACTION);
         }
 
-        $input = BookArguments::read($arguments);
+        $call = BookCall::of(caller: $caller, key: $key, arguments: $arguments);
 
-        return $this->sessions->for($caller)->transactional(fn(Session $session): BookAdded => $this->once(session: $session, caller: $caller, key: $key, input: $input));
+        return $this->sessions->for($caller)->transactional(fn(Session $session): BookAdded => $this->once($session, $call));
     }
 
-    private function once(Session $session, Caller $caller, IdempotencyKey $key, BookInput $input): BookAdded
+    private function once(Session $session, BookCall $call): BookAdded
     {
-        $claim = $this->idempotency->begin(key: $key, fingerprint: self::digest($input), scope: $caller->scope(self::ACTION));
+        $claim = $this->idempotency->begin(key: $call->key, fingerprint: $call->digest(), scope: $call->scope());
 
         return match ($claim->outcome) {
-            Outcome::Acquired => $this->add(session: $session, claim: $claim, caller: $caller, input: $input),
+            Outcome::Acquired => $this->add(session: $session, claim: $claim, call: $call),
             Outcome::Replayed => BookAdded::fromJson((string) $claim->payload),
-            Outcome::Mismatched => throw OperationRefused::keyUsedByAnotherRequest(),
-            Outcome::Expired => throw OperationRefused::alreadyRan(),
-            Outcome::Outstanding => throw OperationRefused::outcomeUnknown(),
+            Outcome::Mismatched => throw OperationRefusedException::keyOfAnotherCall(),
+            Outcome::Outstanding => throw OperationRefusedException::stillRunning(),
+            Outcome::Expired => throw OperationRefusedException::alreadyRan(),
+            Outcome::Interrupted => throw OperationRefusedException::outcomeUnknown(),
         };
     }
 
-    private function add(Session $session, Claim $claim, Caller $caller, BookInput $input): BookAdded
+    private function add(Session $session, Claim $claim, BookCall $call): BookAdded
     {
-        $book = new BookRecord(tenantId: $caller->tenant->value, title: $input->title, price: $input->price);
+        $book = new BookRecord(tenantId: $call->caller->tenant->value, title: $call->input->title, price: $call->input->price);
         $session->persist($book);
         $session->flush();
 
-        $added = new BookAdded(id: $book->id ?? throw new LogicException('The database gave the new book no id.'), title: $book->title, price: $book->price);
+        $added = new BookAdded(id: $book->id ?? throw OperationBrokenException::bookWithoutId(), title: $book->title, price: $book->price);
 
-        return $this->idempotency->complete($claim, $added->toJson())
-            ? $added
-            : throw new LogicException('The key was lost inside its own transaction.');
-    }
-
-    /** The same digest for the same book, however each door wrote it (RFC 8785). */
-    private static function digest(BookInput $input): string
-    {
-        return hash('sha256', CanonicalJson::of(['price' => $input->price, 'title' => $input->title]));
+        return $this->idempotency->complete($claim, $added->toJson()) ? $added : throw OperationBrokenException::keyLost();
     }
 }
