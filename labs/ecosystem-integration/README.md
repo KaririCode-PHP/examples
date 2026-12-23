@@ -39,9 +39,9 @@ bin/lab down             # removes containers, networks and data
 
 Two profiles, each with its lock file:
 
-| Profile | Installs | Result on 2026-12-22, PHP 8.4 and 8.5 |
+| Profile | Installs | Result on 2026-12-23, PHP 8.4 and 8.5 |
 |---|---|---|
-| `stable` | the versions on Packagist | 44 of 44 pass; before the releases of that day, 6 did |
+| `stable` | the versions on Packagist | 44 of 44 pass; before the releases of 2026-12-22, 6 did |
 | `candidate` | `stable`, and the corrections merged into `main` and not released, pinned by commit; none today | 44 of 44 pass |
 
 To try a correction before its release, pin its commit in `candidate` and write what `stable` fails in
@@ -214,6 +214,8 @@ Building a configuration costs more in configurator 7 and reading it does not. T
 1.8 µs for those of one provider, about 35 µs for 400 plain ones. It is paid once for each boot and is what keeps
 a sealed configuration from changing through a reference
 ([ADR-015](https://github.com/KaririCode-PHP/configurator/blob/main/docs/adr/ADR-015-sealed-snapshots-hold-plain-data.md)).
+Configurator 7.0.1 takes 14% fewer instructions than 7.0.0 to build the whole configuration and 9% fewer with one
+provider; the other three steps take the same (Valgrind, PHP 8.4.29, OPcache off).
 No limit is gated here: the packages count instructions with `kcode perf:cachegrind`.
 
 [skeletons/](skeletons/README.md) compares the application of `kcli new` with the skeletons of Symfony and Laravel,
