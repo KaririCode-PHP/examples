@@ -31,19 +31,23 @@ services:
     <<: *lab
     profiles: [php]
     build: *php84
+    volumes: [stock84:/lab/build/stock]
   php85:
     <<: *lab
     profiles: [php]
     build: *php85
+    volumes: [stock85:/lab/build/stock]
 
   # kcli installs packages, so this one alone reaches the network, and none of the servers.
   cli84:
     profiles: [cli]
     build: *php84
+    volumes: [stock84:/lab/build/stock]
     networks: [packages]
   cli85:
     profiles: [cli]
     build: *php85
+    volumes: [stock85:/lab/build/stock]
     networks: [packages]
 
   postgres:
@@ -169,3 +173,8 @@ services:
 networks:
   lab: { internal: true }
   packages: {}
+
+# The application of the stock reservation: cli84 builds it with the network, and php84 runs it with the servers.
+volumes:
+  stock84: {}
+  stock85: {}

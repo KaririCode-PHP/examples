@@ -8,6 +8,8 @@
 #   bin/lab outage                stop each server under load and check that clients recover
 #   bin/lab soak                  persistent workers: memory and isolation over many requests
 #   bin/lab cli                   an application made with kcli, from nothing to a request
+#   bin/lab recipes               every recipe of kcli, alone and together, added, tested and removed
+#   bin/lab reservation           a stock reservation in an application made with kcli, with PostgreSQL and Redis
 #   bin/lab benchmark             alternated rounds of both profiles
 #   bin/lab evidence              write build/evidence/manifest.json for what the commands above logged
 #   bin/lab down                  remove containers, networks and data
@@ -66,7 +68,14 @@ case "${1:-}" in
         ;;
     soak) for version in "${versions[@]}"; do run "soak-php$version-$LAB_PROFILE" "php$version" php bin/soak.php; done ;;
     # The released kcli. LAB_KCLI takes another version, or a commit: LAB_KCLI='dev-main#<commit>'.
-    cli) for version in "${versions[@]}"; do run "cli-php$version" "cli$version" bin/kcli-e2e.sh "${LAB_KCLI:-5.5.0}"; done ;;
+    cli) for version in "${versions[@]}"; do run "cli-php$version" "cli$version" bin/kcli-e2e.sh "${LAB_KCLI:-5.6.0}"; done ;;
+    recipes) for version in "${versions[@]}"; do run "recipes-php$version" "cli$version" bin/kcli-recipes.sh "${LAB_KCLI:-5.6.0}"; done ;;
+    reservation)
+        for version in "${versions[@]}"; do
+            run "reservation-build-php$version" "cli$version" bin/reservation.sh "${LAB_KCLI:-5.6.0}" build/stock
+            run "reservation-php$version" "php$version" php bin/reservation.php build/stock
+        done
+        ;;
     benchmark)
         for version in "${versions[@]}"; do
             for round in 1 2 3 4 5; do

@@ -26,6 +26,6 @@ RUN for profile in stable candidate; do \
         composer dump-autoload --working-dir="profiles/${profile}" --no-interaction --no-plugins --no-scripts; \
     done \
     && useradd --create-home lab \
-    && mkdir -p build && chown lab build
+    && mkdir -p build/stock && chown -R lab build
 USER lab
 CMD ["php", "bin/lab.php"]
