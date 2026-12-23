@@ -8,16 +8,16 @@
     "packages": [
         {
             "name": "kariricode/contract",
-            "version": "v2.17.1",
+            "version": "v2.17.2",
             "source": {
                 "type": "git",
                 "url": "https://github.com/KaririCode-PHP/contract.git",
-                "reference": "570e7d76d03f26b4d051e31ec282c57970e476ce"
+                "reference": "4a3263ef4f2353ec5f5e23020032aa49c144fd51"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/KaririCode-PHP/contract/zipball/570e7d76d03f26b4d051e31ec282c57970e476ce",
-                "reference": "570e7d76d03f26b4d051e31ec282c57970e476ce",
+                "url": "https://api.github.com/repos/KaririCode-PHP/contract/zipball/4a3263ef4f2353ec5f5e23020032aa49c144fd51",
+                "reference": "4a3263ef4f2353ec5f5e23020032aa49c144fd51",
                 "shasum": ""
             },
             "require": {
@@ -71,21 +71,21 @@
                 "issues": "https://github.com/KaririCode-PHP/contract/issues",
                 "source": "https://github.com/KaririCode-PHP/contract"
             },
-            "time": "2026-12-17T17:27:23+00:00",
-            "published-time": "2026-12-17T17:28:35+00:00"
+            "time": "2026-12-20T01:58:00+00:00",
+            "published-time": "2026-12-20T02:05:14+00:00"
         },
         {
             "name": "kariricode/dataflow",
-            "version": "v8.1.0",
+            "version": "v8.1.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/KaririCode-PHP/dataflow.git",
-                "reference": "b34bd5ce87851a8b6fe33e57d18eb01d3bf51335"
+                "reference": "f0460194ea38763606154b1999d5d4afad6ef7b8"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/KaririCode-PHP/dataflow/zipball/b34bd5ce87851a8b6fe33e57d18eb01d3bf51335",
-                "reference": "b34bd5ce87851a8b6fe33e57d18eb01d3bf51335",
+                "url": "https://api.github.com/repos/KaririCode-PHP/dataflow/zipball/f0460194ea38763606154b1999d5d4afad6ef7b8",
+                "reference": "f0460194ea38763606154b1999d5d4afad6ef7b8",
                 "shasum": ""
             },
             "require": {
@@ -177,8 +177,8 @@
                 "issues": "https://github.com/KaririCode-PHP/dataflow/issues",
                 "source": "https://github.com/KaririCode-PHP/dataflow"
             },
-            "time": "2026-12-18T10:05:25+00:00",
-            "published-time": "2026-12-18T10:18:00+00:00"
+            "time": "2026-12-20T02:02:42+00:00",
+            "published-time": "2026-12-20T03:35:03+00:00"
         },
         {
             "name": "kariricode/exception",

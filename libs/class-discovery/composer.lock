@@ -8,16 +8,16 @@
     "packages": [
         {
             "name": "kariricode/class-discovery",
-            "version": "v3.2.0",
+            "version": "v3.3.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/KaririCode-PHP/class-discovery.git",
-                "reference": "59875abcf00ae08162041adc661543a6d7d1a36d"
+                "reference": "f71700523bce1399f54ea35f7c6fc3936261c25e"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/KaririCode-PHP/class-discovery/zipball/59875abcf00ae08162041adc661543a6d7d1a36d",
-                "reference": "59875abcf00ae08162041adc661543a6d7d1a36d",
+                "url": "https://api.github.com/repos/KaririCode-PHP/class-discovery/zipball/f71700523bce1399f54ea35f7c6fc3936261c25e",
+                "reference": "f71700523bce1399f54ea35f7c6fc3936261c25e",
                 "shasum": ""
             },
             "require": {
@@ -79,21 +79,21 @@
                 "issues": "https://github.com/KaririCode-PHP/class-discovery/issues",
                 "source": "https://github.com/KaririCode-PHP/class-discovery"
             },
-            "time": "2026-12-18T10:05:12+00:00",
-            "published-time": "2026-12-18T10:17:26+00:00"
+            "time": "2026-12-22T10:29:21+00:00",
+            "published-time": "2026-12-22T10:32:35+00:00"
         },
         {
             "name": "kariricode/contract",
-            "version": "v2.17.1",
+            "version": "v2.17.2",
             "source": {
                 "type": "git",
                 "url": "https://github.com/KaririCode-PHP/contract.git",
-                "reference": "570e7d76d03f26b4d051e31ec282c57970e476ce"
+                "reference": "4a3263ef4f2353ec5f5e23020032aa49c144fd51"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/KaririCode-PHP/contract/zipball/570e7d76d03f26b4d051e31ec282c57970e476ce",
-                "reference": "570e7d76d03f26b4d051e31ec282c57970e476ce",
+                "url": "https://api.github.com/repos/KaririCode-PHP/contract/zipball/4a3263ef4f2353ec5f5e23020032aa49c144fd51",
+                "reference": "4a3263ef4f2353ec5f5e23020032aa49c144fd51",
                 "shasum": ""
             },
             "require": {
@@ -147,21 +147,21 @@
                 "issues": "https://github.com/KaririCode-PHP/contract/issues",
                 "source": "https://github.com/KaririCode-PHP/contract"
             },
-            "time": "2026-12-17T17:27:23+00:00",
-            "published-time": "2026-12-17T17:28:35+00:00"
+            "time": "2026-12-20T01:58:00+00:00",
+            "published-time": "2026-12-20T02:05:14+00:00"
         },
         {
             "name": "kariricode/dependency-injection",
-            "version": "v5.1.0",
+            "version": "v5.3.2",
             "source": {
                 "type": "git",
                 "url": "https://github.com/KaririCode-PHP/dependency-injection.git",
-                "reference": "5e4bb782789b5573df82c95a53eed692e92e1114"
+                "reference": "65a43e7618f3be338ffd644180db87640ec4ec06"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/KaririCode-PHP/dependency-injection/zipball/5e4bb782789b5573df82c95a53eed692e92e1114",
-                "reference": "5e4bb782789b5573df82c95a53eed692e92e1114",
+                "url": "https://api.github.com/repos/KaririCode-PHP/dependency-injection/zipball/65a43e7618f3be338ffd644180db87640ec4ec06",
+                "reference": "65a43e7618f3be338ffd644180db87640ec4ec06",
                 "shasum": ""
             },
             "require": {
@@ -175,8 +175,13 @@
             "provide": {
                 "psr/container-implementation": "1.0|2.0"
             },
+            "require-dev": {
+                "kariricode/class-discovery": "^3.2",
+                "kariricode/console": "^6.1"
+            },
             "suggest": {
-                "kariricode/class-discovery": "Attribute-based registration through ClassDiscoveryBridge"
+                "kariricode/class-discovery": "Attribute-based registration through ClassDiscoveryBridge and DiscoveredContainer",
+                "kariricode/console": "The container:compile command, which compiles the services declared with attributes"
             },
             "type": "library",
             "extra": {
@@ -224,10 +229,10 @@
             ],
             "support": {
                 "issues": "https://github.com/KaririCode-PHP/dependency-injection/issues",
-                "source": "https://github.com/KaririCode-PHP/dependency-injection/tree/v5.1.0"
+                "source": "https://github.com/KaririCode-PHP/dependency-injection/tree/v5.3.2"
             },
-            "time": "2026-12-17T21:52:07+00:00",
-            "published-time": "2026-12-17T21:52:46+00:00"
+            "time": "2026-12-23T01:36:50+00:00",
+            "published-time": "2026-12-23T14:49:36+00:00"
         },
         {
             "name": "kariricode/exception",
