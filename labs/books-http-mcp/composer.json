@@ -3,18 +3,13 @@
     "description": "One use case for HTTP and MCP: an authenticated tenant, and a key that commits with the book and its result.",
     "type": "project",
     "license": "MIT",
-    "repositories": {
-        "1": {
-            "type": "vcs",
-            "url": "https://github.com/KaririCode-PHP/idempotency",
-            "no-api": true
-        },
-        "0": {
+    "repositories": [
+        {
             "type": "vcs",
             "url": "https://github.com/KaririCode-PHP/mcp",
             "no-api": true
         }
-    },
+    ],
     "require": {
         "php": "^8.4",
         "ext-pcntl": "*",
@@ -23,15 +18,15 @@
         "kariricode/authenticator": "^7.2",
         "kariricode/authorization": "^5.2",
         "kariricode/contract": "^2.17",
-        "kariricode/dependency-injection": "^5.3.1",
+        "kariricode/dependency-injection": "^5.3.2",
         "kariricode/exception": "^2.2.2",
-        "kariricode/framework": "^6.4",
+        "kariricode/framework": "^6.5",
         "kariricode/http": "^6.2",
-        "kariricode/idempotency": "dev-main#efb3320326aa5bd0bd44cf51ad6cd897913e588c as 1.1.1",
+        "kariricode/idempotency": "^1.1.1",
         "kariricode/logging": "^5.2",
         "kariricode/mcp": "dev-main#34290d9101a16ad9e61cd44c7bcb24662feb2185",
         "kariricode/openapi": "^3.1.5",
-        "kariricode/orm": "^8.2",
+        "kariricode/orm": "^8.2.1",
         "kariricode/property-inspector": "^4.1",
         "kariricode/rate-limiter": "^4.2.1",
         "kariricode/router": "^6.0",
