@@ -8,16 +8,16 @@
     "packages": [
         {
             "name": "kariricode/contract",
-            "version": "v2.17.1",
+            "version": "v2.17.2",
             "source": {
                 "type": "git",
                 "url": "https://github.com/KaririCode-PHP/contract.git",
-                "reference": "570e7d76d03f26b4d051e31ec282c57970e476ce"
+                "reference": "4a3263ef4f2353ec5f5e23020032aa49c144fd51"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/KaririCode-PHP/contract/zipball/570e7d76d03f26b4d051e31ec282c57970e476ce",
-                "reference": "570e7d76d03f26b4d051e31ec282c57970e476ce",
+                "url": "https://api.github.com/repos/KaririCode-PHP/contract/zipball/4a3263ef4f2353ec5f5e23020032aa49c144fd51",
+                "reference": "4a3263ef4f2353ec5f5e23020032aa49c144fd51",
                 "shasum": ""
             },
             "require": {
@@ -71,21 +71,21 @@
                 "issues": "https://github.com/KaririCode-PHP/contract/issues",
                 "source": "https://github.com/KaririCode-PHP/contract"
             },
-            "time": "2026-12-17T17:27:23+00:00",
-            "published-time": "2026-12-17T17:28:35+00:00"
+            "time": "2026-12-20T01:58:00+00:00",
+            "published-time": "2026-12-20T02:05:14+00:00"
         },
         {
             "name": "kariricode/database",
-            "version": "v5.1.0",
+            "version": "v5.1.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/KaririCode-PHP/database.git",
-                "reference": "4e4b98909aa8d56348f83d7bdc68722daf6115a7"
+                "reference": "9268d8c9df94ae38905057d5285f7a17c61f1339"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/KaririCode-PHP/database/zipball/4e4b98909aa8d56348f83d7bdc68722daf6115a7",
-                "reference": "4e4b98909aa8d56348f83d7bdc68722daf6115a7",
+                "url": "https://api.github.com/repos/KaririCode-PHP/database/zipball/9268d8c9df94ae38905057d5285f7a17c61f1339",
+                "reference": "9268d8c9df94ae38905057d5285f7a17c61f1339",
                 "shasum": ""
             },
             "require": {
@@ -137,10 +137,10 @@
             "description": "SQL Database Abstraction Layer (DBAL) for the KaririCode ecosystem — driver-agnostic connections, middleware pipeline, query builder, platform dialects, type system, result caching, and semantic exceptions.",
             "support": {
                 "issues": "https://github.com/KaririCode-PHP/database/issues",
-                "source": "https://github.com/KaririCode-PHP/database/tree/v5.1.0"
+                "source": "https://github.com/KaririCode-PHP/database/tree/v5.1.1"
             },
-            "time": "2026-12-17T19:06:20+00:00",
-            "published-time": "2026-12-17T19:07:04+00:00"
+            "time": "2026-12-20T02:03:02+00:00",
+            "published-time": "2026-12-20T03:34:54+00:00"
         },
         {
             "name": "psr/event-dispatcher",

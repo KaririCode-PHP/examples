@@ -8,16 +8,16 @@
     "packages": [
         {
             "name": "kariricode/contract",
-            "version": "v2.17.1",
+            "version": "v2.17.2",
             "source": {
                 "type": "git",
                 "url": "https://github.com/KaririCode-PHP/contract.git",
-                "reference": "570e7d76d03f26b4d051e31ec282c57970e476ce"
+                "reference": "4a3263ef4f2353ec5f5e23020032aa49c144fd51"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/KaririCode-PHP/contract/zipball/570e7d76d03f26b4d051e31ec282c57970e476ce",
-                "reference": "570e7d76d03f26b4d051e31ec282c57970e476ce",
+                "url": "https://api.github.com/repos/KaririCode-PHP/contract/zipball/4a3263ef4f2353ec5f5e23020032aa49c144fd51",
+                "reference": "4a3263ef4f2353ec5f5e23020032aa49c144fd51",
                 "shasum": ""
             },
             "require": {
@@ -71,21 +71,21 @@
                 "issues": "https://github.com/KaririCode-PHP/contract/issues",
                 "source": "https://github.com/KaririCode-PHP/contract"
             },
-            "time": "2026-12-17T17:27:23+00:00",
-            "published-time": "2026-12-17T17:28:35+00:00"
+            "time": "2026-12-20T01:58:00+00:00",
+            "published-time": "2026-12-20T02:05:14+00:00"
         },
         {
             "name": "kariricode/dotenv",
-            "version": "v5.1.0",
+            "version": "v5.1.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/KaririCode-PHP/dotenv.git",
-                "reference": "62ae8c4805ec59f116dbb2c5124f6f9371084dea"
+                "reference": "7ae2f01a949c7446a9cbfd89bc93b87a1efda58d"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/KaririCode-PHP/dotenv/zipball/62ae8c4805ec59f116dbb2c5124f6f9371084dea",
-                "reference": "62ae8c4805ec59f116dbb2c5124f6f9371084dea",
+                "url": "https://api.github.com/repos/KaririCode-PHP/dotenv/zipball/7ae2f01a949c7446a9cbfd89bc93b87a1efda58d",
+                "reference": "7ae2f01a949c7446a9cbfd89bc93b87a1efda58d",
                 "shasum": ""
             },
             "require": {
@@ -154,10 +154,10 @@
             ],
             "support": {
                 "issues": "https://github.com/KaririCode-PHP/dotenv/issues",
-                "source": "https://github.com/KaririCode-PHP/dotenv/tree/v5.1.0"
+                "source": "https://github.com/KaririCode-PHP/dotenv/tree/v5.1.1"
             },
-            "time": "2026-12-17T21:38:09+00:00",
-            "published-time": "2026-12-17T21:39:34+00:00"
+            "time": "2026-12-20T01:57:47+00:00",
+            "published-time": "2026-12-20T02:05:21+00:00"
         },
         {
             "name": "kariricode/exception",

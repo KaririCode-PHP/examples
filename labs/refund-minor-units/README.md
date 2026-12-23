@@ -20,7 +20,7 @@ The baseline and corrected policy both use exact arithmetic. The baseline fails 
 
 ## Where KaririCode ends and the business rule begins
 
-[Validator 4.2.0](https://github.com/KaririCode-PHP/validator/tree/88c1521ea191383b12e54bb95c96dbef010992a8) checks the numerical precision at the boundary using the public `decimal` rule. The example then explicitly narrows accepted input to non-negative decimal text with a dot and at most two digits after it. The general-purpose decimal rule is not a money parser: the app rejects exponent and grouping syntax, and converts digits to integer minor units without applying float arithmetic to the refund.
+[Validator 4.2.1](https://github.com/KaririCode-PHP/validator/tree/6dd5379d9fa537bcbd51a87be7c2c164fbdc7502) checks the numerical precision at the boundary using the public `decimal` rule. The example then explicitly narrows accepted input to non-negative decimal text with a dot and at most two digits after it. The general-purpose decimal rule is not a money parser: the app rejects exponent and grouping syntax, and converts digits to integer minor units without applying float arithmetic to the refund.
 
 The [application policy](RefundAllocation.php) uses each line's remaining refundable amount as its proportional weight and its cap. It floors each share, then assigns one residual cent to the biggest fractional remainders. Ties go to the stable line identifier, not whichever array entry happened to arrive first. Reordering the same inputs cannot move the cent.
 

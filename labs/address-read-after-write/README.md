@@ -11,7 +11,7 @@ composer install --no-interaction --no-plugins --no-scripts
 composer test
 ```
 
-The lab uses the locked [KaririCode Database 5.1.0](https://github.com/KaririCode-PHP/database/tree/4e4b98909aa8d56348f83d7bdc68722daf6115a7) and two independent in-memory SQLite connections. Each copy identifies itself in the result. A fixture holds the replica at the old address until an explicit catch-up step. These are real SQL reads and writes, but **the replication delay is simulated**; this is not a PostgreSQL/MySQL topology or failover test.
+The lab uses the locked [KaririCode Database 5.1.1](https://github.com/KaririCode-PHP/database/tree/9268d8c9df94ae38905057d5285f7a17c61f1339) and two independent in-memory SQLite connections. Each copy identifies itself in the result. A fixture holds the replica at the old address until an explicit catch-up step. These are real SQL reads and writes, but **the replication delay is simulated**; this is not a PostgreSQL/MySQL topology or failover test.
 
 | Policy | Confirmation while the replica is behind | Ordinary read in the following request | Primary reads out of four inspected reads |
 | --- | --- | --- | --- |

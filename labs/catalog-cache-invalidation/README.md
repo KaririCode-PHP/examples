@@ -11,7 +11,7 @@ composer install --no-interaction --no-plugins --no-scripts
 composer test
 ```
 
-The lock pins KaririCode Cache 6.1.0 at `338fcca73df63bebb447889f8f616a480191d077`. The same PHP entry point runs in CI. The fixture controls the order of operations in a single process; it does not measure parallel workers or a network cache.
+The lock pins KaririCode Cache 6.1.2 at `13d04abf7b8581ee2f4a453a196892f231c60125`. The same PHP entry point runs in CI. The fixture controls the order of operations in a single process; it does not measure parallel workers or a network cache.
 
 | Policy | Result already held by the old request | First cache lookup after the late fill | Source reads through repair |
 | --- | --- | --- | --- |
@@ -26,7 +26,7 @@ The lock pins KaririCode Cache 6.1.0 at `338fcca73df63bebb447889f8f616a480191d07
 $listing = $cache->remember('catalog:sku-17', $readSource, tags: ['catalog:products']);
 ```
 
-Wrapping the source read lets [TagAwareCache](https://github.com/KaririCode-PHP/cache/blob/338fcca73df63bebb447889f8f616a480191d077/src/Core/Tag/TagAwareCache.php) capture the tag generation **before** computing the value. After a withdrawal invalidates that generation, later cache lookups reject the old fill. Computing first and calling `setTagged()` afterwards attaches the new generation to an old result, which this negative control demonstrates.
+Wrapping the source read lets [TagAwareCache](https://github.com/KaririCode-PHP/cache/blob/13d04abf7b8581ee2f4a453a196892f231c60125/src/Core/Tag/TagAwareCache.php) capture the tag generation **before** computing the value. After a withdrawal invalidates that generation, later cache lookups reject the old fill. Computing first and calling `setTagged()` afterwards attaches the new generation to an old result, which this negative control demonstrates.
 
 Distinguish the two guarantees: **later readers do not see the obsolete fill**, but the already-started reader can still receive its old snapshot. The stale entry can also replace a newer cached entry physically; it is then rejected on read, costing an extra fill. This is correctness by invalidation on read, not a conditional write that avoids the extra miss. The application must enforce sellability against the authoritative state before accepting a purchase.
 

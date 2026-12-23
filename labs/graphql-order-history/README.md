@@ -34,7 +34,7 @@ The count includes the initial order query, not fixture setup. Both implementati
 
 ## Why the resolver returns a deferred value
 
-The [KaririCode DataLoader](https://github.com/KaririCode-PHP/graphql/blob/9f94407fccb918427e87a8864dc473f5f47eb71d/docs/adr/ADR-006-deferred-values-and-batching.md) queues the key when the resolver calls `load()`. The GraphQL executor completes the level before fetching the queued keys. The batch function maps rows back by shipment ID, so SQL row order and missing IDs do not rearrange the response.
+The [KaririCode DataLoader](https://github.com/KaririCode-PHP/graphql/blob/a18eff8bf3dda91007ff03ab6f86501a8bce7f8d/docs/adr/ADR-006-deferred-values-and-batching.md) queues the key when the resolver calls `load()`. The GraphQL executor completes the level before fetching the queued keys. The batch function maps rows back by shipment ID, so SQL row order and missing IDs do not rearrange the response.
 
 ```php
 // Build the context once, before executing the operation.

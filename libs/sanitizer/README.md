@@ -1,11 +1,11 @@
 # KaririCode Sanitizer — Real-World Examples
 
-Exemplos prontos para validar a implementação do `kariricode/sanitizer` 2.2 em cenários reais.
+Exemplos prontos para validar a implementação do `kariricode/sanitizer` 3.2 em cenários reais.
 Juntos, os seis scripts exercitam as **33 regras** da biblioteca; o 06 sozinho também roda
 todas e confere a lista contra o registro do engine.
 
-O projeto instala `kariricode/sanitizer` 3.2.0 e `kariricode/property-inspector`
-4.1.1 pelo Composer. Execute `composer test` após a instalação para verificar os seis exemplos.
+O projeto instala `kariricode/sanitizer` 3.2.1 e `kariricode/property-inspector`
+4.1.2 pelo Composer. Execute `composer test` após a instalação para verificar os seis exemplos.
 
 ## Estrutura
 

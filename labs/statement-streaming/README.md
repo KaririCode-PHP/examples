@@ -22,6 +22,6 @@ The verifier creates synthetic CSV inputs with 5,000 and 50,000 rows, including 
 
 ## Where DataFlow helps
 
-[CsvSource](https://github.com/KaririCode-PHP/dataflow/blob/b34bd5ce87851a8b6fe33e57d18eb01d3bf51335/src/Core/Source/CsvSource.php) reads a row at a time through a generator and marks malformed rows. The application owns projection, checking for cancellation, staging and the publish decision. A lazy source does not bound the memory of an application that calls `iterator_to_array()` on its entire output.
+[CsvSource](https://github.com/KaririCode-PHP/dataflow/blob/f0460194ea38763606154b1999d5d4afad6ef7b8/src/Core/Source/CsvSource.php) reads a row at a time through a generator and marks malformed rows. The application owns projection, checking for cancellation, staging and the publish decision. A lazy source does not bound the memory of an application that calls `iterator_to_array()` on its entire output.
 
 The [sample run](observations-sample.jsonl) shows PHP-managed peak bytes above each run’s baseline (peak counter reset per case, same PHP process; earlier cases may warm classes) and the checksums that match across implementations. This is a local fixture, not elapsed-time/throughput, RSS, a network backpressure test, a generic constant-memory proof, or a guarantee after process or machine failure. The rename relies on a local filesystem and a single writer; a retry or publisher-coordination policy is outside this example.
