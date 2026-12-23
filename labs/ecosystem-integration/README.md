@@ -94,12 +94,12 @@ What is left out, and why:
 
 ### With kcli
 
-`bin/lab cli` passes 35 of 35 steps on PHP 8.4 and 8.5 with the released kariricode/cli 5.5.0. Up to 5.3.1,
+`bin/lab cli` passes 35 of 35 steps on PHP 8.4 and 8.5 with the released kariricode/cli 5.6.0. Up to 5.3.1,
 `kcli new <directory> --preset=api --install` fails with `CLI_8921`: it does not know the format of a recipe that
 a package published since. `LAB_KCLI=5.3.1 bin/lab cli` shows it.
 
 `bin/lab recipes` adds each recipe to a new application, runs its tests, compiles the container, runs them
-again and removes it. What is left is what was there: 12 of 12 combinations pass with 5.5.0, the six recipes
+again and removes it. What is left is what was there: 12 of 12 combinations pass with 5.6.0, the six recipes
 alone and together in the minimal preset, and the four that the API preset does not have.
 
 ### A stock reservation
@@ -152,12 +152,12 @@ What it uses, and for what:
 | | the role of the application sees no row of another tenant |
 | | 600 jobs of two tenants in one worker: +20 KiB after the first 100 |
 
-29 of 29 tests and 18 of 18 checks passed on 2026-12-22, PHP 8.4, PostgreSQL 16 and Redis 7. PHPStan at its
-maximum level and Psalm at level 1 find nothing in the application.
+29 of 29 tests and 18 of 18 checks passed on 2026-12-23 with the released packages, on PHP 8.4 and 8.5 with
+PostgreSQL 16 and Redis 7. PHPStan at its maximum level and Psalm at level 1 find nothing in the application.
 
-It needs two corrections that have no release yet, pinned by commit in [bin/lab](bin/lab): the settings that kcli
-writes, and a refusal of a stage that keeps its family. With framework 6.4.0 five tests fail: 403, 404 and 409
-become 500, and the queue tries again a job that can never pass.
+It needs kcli 5.6.0, for the settings that it writes, and framework 6.5.0, where a refusal of a stage keeps its
+family. With framework 6.4.0 five tests fail: 403, 404 and 409 become 500, and the queue tries again a job that
+can never pass.
 
 What an application must know:
 

@@ -3,6 +3,10 @@
 What was run on the application that `kcli new` writes, what failed, and where each correction is. The results are
 of the commits below. Laboratory: [labs/ecosystem-integration](../labs/ecosystem-integration/README.md).
 
+The commits are in releases of the same day: cli 5.6.0, framework 6.5.0, queue 6.3.0, orm 8.2.1 and
+dependency-injection 5.3.2. `bin/lab cli`, `bin/lab recipes` and `bin/lab reservation` ran again with those
+releases, on PHP 8.4 and 8.5, with the same results.
+
 ## Corrections
 
 Merge order inside a repository is top to bottom; each pull request is on top of the one before it.

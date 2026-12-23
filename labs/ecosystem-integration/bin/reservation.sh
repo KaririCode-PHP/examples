@@ -4,9 +4,6 @@
 # It needs the network: kcli installs packages with Composer.
 #
 #     bin/reservation.sh <version of kariricode/cli> <directory to create>
-#
-# LAB_REQUIRE takes, separated by commas, what the application needs and has no release:
-#     LAB_REQUIRE='kariricode/framework:dev-main#<commit> as 6.5.0'
 set -euo pipefail
 lab="$(cd "$(dirname "$0")/.." && pwd)"
 target="$(realpath -m "$2")"
@@ -30,8 +27,6 @@ kcli=(php "$work/kcli/bin/kcli")
 cd "$work"
 step 'kcli new creates the application' "${kcli[@]}" new stock --install
 cd stock
-IFS=, read -ra unreleased <<< "${LAB_REQUIRE:-}"
-for package in "${unreleased[@]}"; do step "$package" composer require --quiet --with-all-dependencies "$package"; done
 for package in orm queue logging authenticator authorization tenancy idempotency; do
     step "kcli add $package" "${kcli[@]}" add "$package"
 done

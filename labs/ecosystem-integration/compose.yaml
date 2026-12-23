@@ -42,13 +42,11 @@ services:
   cli84:
     profiles: [cli]
     build: *php84
-    environment: { LAB_REQUIRE: "${LAB_REQUIRE:-}" }
     volumes: [stock84:/lab/build/stock]
     networks: [packages]
   cli85:
     profiles: [cli]
     build: *php85
-    environment: { LAB_REQUIRE: "${LAB_REQUIRE:-}" }
     volumes: [stock85:/lab/build/stock]
     networks: [packages]
 

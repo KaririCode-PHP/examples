@@ -68,14 +68,11 @@ case "${1:-}" in
         ;;
     soak) for version in "${versions[@]}"; do run "soak-php$version-$LAB_PROFILE" "php$version" php bin/soak.php; done ;;
     # The released kcli. LAB_KCLI takes another version, or a commit: LAB_KCLI='dev-main#<commit>'.
-    cli) for version in "${versions[@]}"; do run "cli-php$version" "cli$version" bin/kcli-e2e.sh "${LAB_KCLI:-5.5.0}"; done ;;
-    recipes) for version in "${versions[@]}"; do run "recipes-php$version" "cli$version" bin/kcli-recipes.sh "${LAB_KCLI:-5.5.0}"; done ;;
-    # What it needs and has no release: the settings that kcli 5.6 writes, and the refusals of framework 6.5.
-    # With them released, LAB_KCLI is 5.6.0 here and in cli, and LAB_REQUIRE goes away.
+    cli) for version in "${versions[@]}"; do run "cli-php$version" "cli$version" bin/kcli-e2e.sh "${LAB_KCLI:-5.6.0}"; done ;;
+    recipes) for version in "${versions[@]}"; do run "recipes-php$version" "cli$version" bin/kcli-recipes.sh "${LAB_KCLI:-5.6.0}"; done ;;
     reservation)
-        export LAB_REQUIRE="${LAB_REQUIRE-kariricode/framework:dev-fix/refusal-keeps-its-category#94dbc4717c917fc7086f836d646ff5157db2d731 as 6.5.0}"
         for version in "${versions[@]}"; do
-            run "reservation-build-php$version" "cli$version" bin/reservation.sh "${LAB_KCLI:-dev-fix/clone-has-var#a1aea62c190a7cf9890883e3f2ed40610cd41fcd}" build/stock
+            run "reservation-build-php$version" "cli$version" bin/reservation.sh "${LAB_KCLI:-5.6.0}" build/stock
             run "reservation-php$version" "php$version" php bin/reservation.php build/stock
         done
         ;;
