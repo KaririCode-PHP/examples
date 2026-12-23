@@ -67,7 +67,7 @@ check 'the cache is cleared' php bin/console cache:clear
 
 check 'make:flow writes a flow with its edges' "${kcli[@]}" make:flow ReserveItem --fields=sku:string,quantity:int --http=POST:/reservations --console=items:reserve
 # kcli prints the three lines to add; an application registers its edges itself.
-sed -i 's|^\$providers = \[\];|$providers = [new \\App\\Flow\\ReserveItem\\ReserveItemFlowProvider()];|' config/container.php
+sed -i 's|^\( *\)\$providers = \[\];|\1$providers = [new \\App\\Flow\\ReserveItem\\ReserveItemFlowProvider()];|' config/container.php
 sed -i "s|return new RouteRegistry()|&->post('/reservations', \\\\App\\\\Flow\\\\ReserveItem\\\\ReserveItemHttp::class)|" config/routes.php
 sed -i 's|return \[\];|return [\\App\\Flow\\ReserveItem\\ReserveItemConsole::class];|' config/commands.php
 check 'the console lists the generated command' says 'items:reserve' php bin/console list

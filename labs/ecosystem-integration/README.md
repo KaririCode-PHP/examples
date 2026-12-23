@@ -25,12 +25,14 @@ bin/lab infrastructure   # 58 checks against them
 bin/lab outage           # stops and starts each server under a client
 bin/lab soak             # persistent workers: memory and isolation
 bin/lab cli              # 35 steps with the real kcli, from `new` to an HTTP request
+bin/lab recipes          # every recipe of kcli, alone and together, added, tested and removed
+bin/lab reservation      # a stock reservation in an application made with kcli: 29 tests, 18 checks
 bin/lab benchmark        # five alternated rounds of both profiles
 bin/lab evidence         # build/evidence/manifest.json: results, commits, image digests
 bin/lab down             # removes containers, networks and data
 ```
 
-`bin/lab all` does the whole of it except `cli` and the benchmark. `LAB_PHP=84` keeps one PHP version and
+`bin/lab all` does the whole of it except `cli`, `recipes`, `reservation` and the benchmark. `LAB_PHP=84` keeps one PHP version and
 `bin/lab up redis` one profile. Without Docker, PHP 8.4 or 8.5 with `pdo_sqlite`, `pcntl`, `redis` and
 `mongodb` runs the first group: `composer install --working-dir=profiles/candidate`, then
 `LAB_PROFILE=candidate php bin/lab.php`.
@@ -95,6 +97,75 @@ What is left out, and why:
 `bin/lab cli` passes 35 of 35 steps on PHP 8.4 and 8.5 with the released kariricode/cli 5.5.0. Up to 5.3.1,
 `kcli new <directory> --preset=api --install` fails with `CLI_8921`: it does not know the format of a recipe that
 a package published since. `LAB_KCLI=5.3.1 bin/lab cli` shows it.
+
+`bin/lab recipes` adds each recipe to a new application, runs its tests, compiles the container, runs them
+again and removes it. What is left is what was there: 12 of 12 combinations pass with 5.5.0, the six recipes
+alone and together in the minimal preset, and the four that the API preset does not have.
+
+### A stock reservation
+
+The flow that `kcli make:flow` writes gives its input back. [reservation/](reservation) is what the owner of an
+application writes after that, for one that sells without selling a unit twice.
+[reservation.sh](bin/reservation.sh) builds it: `kcli new`, seven `kcli add`, `kcli make:flow ReserveStock`, the
+files of `reservation/` and the lines that `make:flow` prints. [reservation.php](bin/reservation.php) runs it
+with PostgreSQL and Redis.
+
+```
+POST /reservations ─┐ caller from X-API-Key, key from Idempotency-Key
+stock:reserve ──────┤ caller from STOCK_OPERATOR_KEY, key from --key
+queue:work ─────────┘ a signed job names the caller and the key
+        │
+        ▼
+ReserveStockInput ─ sanitized and validated, or 422
+        ▼
+authorize ───────── the role of the caller, read now, or 403
+        ▼
+reserve ─────────── one transaction, for the tenant of the caller
+        │             idempotency_keys   the first request with a key; the others read its answer
+        │             stock_items        UPDATE … WHERE available >= :needed, or 409
+        │             reservations       the aggregate
+        │             orm_outbox         its event
+        ▼
+stock:relay ─ Redis ─ queue:work ─ inbox + pick_list, in one transaction
+```
+
+What it uses, and for what:
+
+| Package | Here |
+|---|---|
+| configurator, dotenv | [config/settings/](reservation/config/settings): every key without a default stops the boot, by its name |
+| class-discovery, dependency-injection | six classes with `#[Singleton]`, compiled |
+| framework, sanitizer, validator | one flow, three edges |
+| authenticator, authorization, tenancy | the API key gives the subject, the role and the tenant; `StockPolicy` decides |
+| orm, idempotency | [one PDO](reservation/src/Stock/Database.php) for the stock and for its keys |
+| queue | jobs signed, and only two classes read back; [an inbox](reservation/src/Stock/SqlInbox.php) for the events |
+| logging | one channel, over the defaults of its `ConfigProvider` |
+
+| With no server, in the tests of the application | With servers and many processes |
+|---|---|
+| the same key on HTTP, console and queue: one reservation, one answer | 200 requests for 50 units: 50 × 201, 150 × 409 |
+| 401, 403, 404, 409 and 422 write nothing | one key sent 48 times: one reservation |
+| a failure after the units are taken gives them back | two relays and two workers: each event once |
+| an event that arrives twice is picked once | a worker killed inside the transaction, and the next one |
+| | a session that the database ends under a worker |
+| | Redis away, PostgreSQL away, and back |
+| | the role of the application sees no row of another tenant |
+| | 600 jobs of two tenants in one worker: +20 KiB after the first 100 |
+
+29 of 29 tests and 18 of 18 checks passed on 2026-12-22, PHP 8.4, PostgreSQL 16 and Redis 7. PHPStan at its
+maximum level and Psalm at level 1 find nothing in the application.
+
+It needs two corrections that have no release yet, pinned by commit in [bin/lab](bin/lab): the settings that kcli
+writes, and a refusal of a stage that keeps its family. With framework 6.4.0 five tests fail: 403, 404 and 409
+become 500, and the queue tries again a job that can never pass.
+
+What an application must know:
+
+- A second `bind()` of what a package bound is refused. `replace()` on the container, after the boot, puts another
+  service in its place: here, a `Connection` on the PDO that the keys share, and a `JobQueue` with its handlers.
+- The owner of the tables migrates, and another role runs the application. PostgreSQL does not hold an owner to
+  row level security.
+- `stock:relay` sends what is due and ends. A scheduler runs it again; exit 75 says that the queue took nothing.
 
 What a persistent worker must know:
 
