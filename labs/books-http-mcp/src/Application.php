@@ -45,6 +45,7 @@ final readonly class Application
         public Reconciliation $reconciliation,
         public Authorizer $authorizer,
         public HttpKernel $http,
+        private \PDO $pdo,
     ) {}
 
     /**
@@ -62,7 +63,16 @@ final readonly class Application
         $addBook = new AddBook(authorizer: $authorizer, sessions: $sessions, idempotency: $idempotency);
         $books = new Books($sessions);
 
-        return new self(addBook: $addBook, books: $books, reconciliation: new Reconciliation($idempotency), authorizer: $authorizer, http: self::http(new BooksEndpoint($addBook, $books), new ApiKeys($clients)));
+        return new self(addBook: $addBook, books: $books, reconciliation: new Reconciliation($idempotency), authorizer: $authorizer, http: self::http(new BooksEndpoint($addBook, $books), new ApiKeys($clients)), pdo: $pdo);
+    }
+
+    /**
+     * Whether another call can use the connection. One that stayed in a
+     * transaction, or that the database closed, is of no use to any of them.
+     */
+    public function isHealthy(): bool
+    {
+        return !$this->pdo->inTransaction() && $this->pdo->query('SELECT 1') !== false;
     }
 
     private static function session(\PDO $pdo): Session

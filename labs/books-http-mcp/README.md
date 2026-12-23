@@ -13,8 +13,8 @@ the book and its result, over kariricode/orm.
 
 ## Run the lab
 
-Requires PHP 8.4+ with `pdo_sqlite` and `posix`, and Composer 2. From this
-directory:
+Requires PHP 8.4+ with `pdo_sqlite`, `posix` and `pcntl`, and Composer 2. From
+this directory:
 
 ```sh
 composer install --no-interaction --no-plugins --no-scripts
@@ -45,12 +45,15 @@ supervisor of `kariricode/mcp`, with the limits of the deployment:
   "mcpServers": {
     "books": {
       "command": "vendor/bin/mcp-supervise",
-      "args": ["--call-seconds=10", "--memory-mib=256", "--written-mib=1", "--processes=0", "--", "php", "bin/mcp.php"],
+      "args": ["--call-seconds=10", "--memory-mib=256", "--written-mib=1", "--processes=0", "--", "setpriv", "--pdeathsig", "KILL", "php", "bin/mcp.php"],
       "env": { "BOOKS_API_KEY": "crato-editor-demo-key" }
     }
   }
 }
 ```
+
+The supervisor ends the server when the client stops it, and `setpriv` when the
+supervisor itself is killed.
 
 An editor sees `read_shelf` and `add_book`. A reader sees `read_shelf`, and a call
 to `add_book` reads like a call to a tool that does not exist.
@@ -112,12 +115,14 @@ MCP ───┘                  3. one transaction: the key, the book, the res
 | The same key in another tenant? | Another operation, with its own book |
 | A tenant written in the arguments? | 422: the operation has no such field. It is not ignored |
 | The editor lost the right, and repeats the call? | 403, and not the stored result |
+| The same over MCP, with the server still running? | There is no such tool any more, from the next message on |
 | The process is killed before the commit? | No book and no key. The same call runs for the first time |
 | The process is killed after the commit, before the answer? | The same call gets the stored result. One book |
 | The key is lost after the book was written? | 500, and the book is rolled back with it |
 | Eight processes send one call at the same moment? | One book, and eight equal answers |
 | HTTP added the book, and MCP sends its key? | The same book |
 | The server over stdio hangs after the commit? | The supervisor ends it. The next server answers with the book |
+| PostgreSQL restarts under the server over stdio? | One internal error, and the server ends. The client starts the next one |
 | Ten years later, when the result is gone? | 409: it already ran, and does not run again |
 
 The processes that die are real ones. They send themselves SIGKILL, so no
@@ -167,6 +172,9 @@ third. [Reconciliation](src/Reconciliation.php) is the whole of it.
 - **A rollback that fails is not a refusal.** HTTP answers 500, and not the 409 of a
   conflict. The MCP server answers an internal error and ends, because only the end
   of the connection undoes what it holds.
+- **The caller is of the moment.** HTTP reads the clients of the deployment at each
+  request. A server over stdio lives longer than that, so it reads them again at
+  each message.
 - **The digest is of the book, not of the bytes.** It is taken over the canonical
   JSON of RFC 8785, so two doors that write the same book differently agree.
 - **A failure has a family and a code.** The exceptions extend the families of
