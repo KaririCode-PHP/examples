@@ -1,0 +1,12 @@
+{
+    "$schema": ".kcode/vendor/infection/infection/resources/schema.json",
+    "phpUnit": {
+        "customPath": ".kcode/vendor/bin/phpunit"
+    },
+    "source": {
+        "directories": ["src"]
+    },
+    "tmpDir": ".kcode/build/infection",
+    "minMsi": 80,
+    "minCoveredMsi": 80
+}

@@ -18,15 +18,17 @@ and CI checks on every change that they still match what kcli writes.
 ```bash
 git clone https://github.com/KaririCode-PHP/examples.git
 cd examples/01-first-app
-composer install && composer serve
+composer install && kcli serve
 ```
 
 Then, in another terminal, `curl http://127.0.0.1:8000/health` answers
 `{"status":"ok"}`. Each example's README has the rest of its requests.
 
-You need PHP 8.4 or 8.5 and Composer 2. To regenerate the framework
-examples or run the migration commands in 05-data, use KaririCode CLI 5.2.0
-or newer. CI regenerates against the 5.2.0 release.
+You need PHP 8.4 or 8.5, Composer 2 and
+[KaririCode CLI](https://github.com/KaririCode-PHP/cli) 5.6.0 or newer
+(`composer global require kariricode/cli`), which serves the examples and
+runs the migrations of 05-data. CI writes the five again with the 5.6.0
+release and tests them on PHP 8.4 and 8.5.
 
 ## Reserve stock on PostgreSQL
 

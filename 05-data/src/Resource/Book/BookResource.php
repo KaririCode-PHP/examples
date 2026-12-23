@@ -57,7 +57,7 @@ final readonly class BookResource
         private RequestPageLinks $pages = new RequestPageLinks(),
         private ProblemDetails $problems = new ProblemDetails(),
     ) {
-        $this->flow = BookFlow::create();
+        $this->flow = BookFlowProvider::standalone();
     }
 
     /** GET /books: one page, with its first, prev, next and last links. */
@@ -156,6 +156,7 @@ final readonly class BookResource
     /** @return array<string, mixed>|null the fields that the flow accepted, or null when it rejected them */
     private static function fieldsOf(FlowResult $result): ?array
     {
+        /** @var mixed $input */
         $input = $result->run?->state->data;
 
         return $input instanceof BookInput ? ['title' => $input->title, 'price' => $input->price] : null;
@@ -170,6 +171,7 @@ final readonly class BookResource
 
     private static function page(ServerRequestInterface $request, string $key, int $default): int
     {
+        /** @var mixed $page */
         $page = $request->getQueryParams()['page'] ?? null;
         $value = \is_array($page) ? filter_var($page[$key] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) : false;
 

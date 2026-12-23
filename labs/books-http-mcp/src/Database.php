@@ -14,7 +14,7 @@ final readonly class Database
         return new \PDO(self::setting('BOOKS_DSN') ?? 'sqlite:' . dirname(__DIR__) . '/var/books.sqlite', self::setting('BOOKS_DB_USER'), self::setting('BOOKS_DB_PASSWORD'));
     }
 
-    /** The title has the 255 characters that BookInput accepts; the column of 05-data has 200. */
+    /** The title has the 255 characters that BookInput accepts, as in 05-data. */
     public static function create(\PDO $pdo): void
     {
         $driver = $pdo->getAttribute(\PDO::ATTR_DRIVER_NAME) === 'pgsql' ? 'pgsql' : 'sqlite';

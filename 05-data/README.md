@@ -8,13 +8,13 @@ reads and writes through the ORM session. The resource itself is the one
 
 ## Run
 
-Use KaririCode CLI 5.2.0 or newer. Run these commands from `05-data/`.
+Run these commands from `05-data/`.
 
 ```bash
 composer install
 kcli migrate --dry-run  # preview pending migrations
 kcli migrate   # creates var/app.sqlite and the books table
-composer serve
+kcli serve
 ```
 
 In another terminal, the requests of 03-rest-api answer the same, and the
@@ -44,7 +44,7 @@ SQL for MySQL or PostgreSQL.
 kcli new 05-data
 cd 05-data
 kcli add rest-api
-kcli add orm:^8.1.1
+kcli add orm
 kcli make:resource Book --fields=title:string,price:int
 kcli make:migration "Create the books table"
 ```
@@ -65,7 +65,9 @@ container, which builds `BookStore` with the session that
 `config/packages/orm.php` binds.
 
 CI runs [regenerate.sh](regenerate.sh) and compares the files kcli writes,
-then migrates and checks the requests of 03-rest-api over HTTP.
+then migrates and checks the requests of 03-rest-api over HTTP. An edit and
+a deletion that carry an older ETag are refused, and the row keeps the newer
+price.
 
 ## Test
 

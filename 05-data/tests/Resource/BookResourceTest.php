@@ -96,7 +96,7 @@ final class BookResourceTest extends TestCase
     private function container(): Container
     {
         $container = new Container();
-        new OrmServiceProvider(fn (): ConnectionConfig => new ConnectionConfig(dsn: 'sqlite:' . $this->file, username: '', password: ''))->register($container);
+        new OrmServiceProvider(fn(): ConnectionConfig => new ConnectionConfig(dsn: 'sqlite:' . $this->file, username: '', password: ''))->register($container);
 
         return $container;
     }

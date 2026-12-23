@@ -1,12 +1,11 @@
 {
     "kariricode/orm": {
-        "version": "v8.1.1",
+        "version": "v8.2.1",
         "files": {
             "config/packages/orm.php": "a00b715f2d12e9d5117199f9e955cde33fc979dfde943cf0c4fb53f44d895501"
         },
         "directories": [
-            "database/migrations",
-            "var"
+            "database/migrations"
         ],
         "env": [
             "DATABASE_URL",
@@ -15,7 +14,7 @@
         ]
     },
     "kariricode/rest-api": {
-        "version": "v2.3.0",
+        "version": "v2.3.1",
         "files": {
             "config/packages/rest-api.php": "581d27ec98fb94fd86a367aa28838c0c495b18f2ec6763592a648177879242ae"
         },

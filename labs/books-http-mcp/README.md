@@ -7,9 +7,9 @@ server over stdio is restarted, and the calls in flight are sent again.
 
 This lab joins two examples that stay as they are. The authorization is the
 `BookPolicy` of [04-auth](../../04-auth), and the input is the `BookInput` and
-the `BookFlow` of [05-data](../../05-data): Composer loads them from there. The
-lab adds what neither has: an authenticated tenant, and a key that commits with
-the book and its result, over kariricode/orm.
+the flow of `BookFlowProvider` of [05-data](../../05-data): Composer loads them
+from there. The lab adds what neither has: an authenticated tenant, and a key
+that commits with the book and its result, over kariricode/orm.
 
 ## Run the lab
 
@@ -189,9 +189,6 @@ third. [Reconciliation](src/Reconciliation.php) is the whole of it.
   is given. The extension is of KaririCode, so an assistant does not declare it by
   itself: with one, the shelf can be read and no book can be added.
 - **A level.** The lab declares no ARFA and no ASVS level.
-
-The column of the title has the 255 characters that `BookInput` accepts. The one
-of 05-data has 200, and this lab does not change it.
 
 ## Work on the lab
 

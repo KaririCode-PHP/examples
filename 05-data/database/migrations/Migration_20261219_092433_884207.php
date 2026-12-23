@@ -27,7 +27,7 @@ final class Migration_20261219_092433_884207 implements Migration
 
     public function up(DatabaseConnection $connection): void
     {
-        $connection->execute('CREATE TABLE books (id INTEGER PRIMARY KEY AUTOINCREMENT, title VARCHAR(200) NOT NULL, price INTEGER NOT NULL)');
+        $connection->execute('CREATE TABLE books (id INTEGER PRIMARY KEY AUTOINCREMENT, title VARCHAR(255) NOT NULL, price INTEGER NOT NULL)');
 
     }
 

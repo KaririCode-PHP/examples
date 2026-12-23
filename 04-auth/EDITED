@@ -5,3 +5,4 @@ config/packages/auth.php
 src/Auth/AuthServiceProvider.php
 src/Auth/BookPolicy.php
 tests/Auth/BookPolicyTest.php
+tests/Auth/GuardedWritesTest.php

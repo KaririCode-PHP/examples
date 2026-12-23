@@ -34,6 +34,5 @@ final readonly class BookInput
         public string $title,
         #[Validate('required', 'positive')]
         public int $price,
-    ) {
-    }
+    ) {}
 }
