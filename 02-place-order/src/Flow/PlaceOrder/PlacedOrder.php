@@ -12,6 +12,5 @@ final readonly class PlacedOrder
         public int $quantity,
         public int $unitPriceCents,
         public int $totalCents,
-    ) {
-    }
+    ) {}
 }

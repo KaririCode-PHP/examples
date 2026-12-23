@@ -12,5 +12,5 @@ cd "${1:?empty directory}"
 kcli new 05-data
 cd 05-data
 kcli add rest-api
-kcli add orm:^8.1.1
+kcli add orm
 kcli make:resource Book --fields=title:string,price:int

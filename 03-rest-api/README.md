@@ -10,7 +10,7 @@ The OpenAPI document of every route is [public/openapi.json](public/openapi.json
 
 ```bash
 composer install
-composer serve
+kcli serve
 ```
 
 In another terminal:

@@ -49,11 +49,14 @@ jobs:
           extensions: pdo_sqlite, pdo_pgsql, posix, pcntl
           coverage: pcov
           tools: composer:v2
-      - name: The two examples that the lab reads did not change here
+      - name: The two examples that the lab reads change only with their generator
         if: github.event_name == 'pull_request'
         run: |
           git fetch --depth 1 origin "$GITHUB_BASE_REF"
-          git diff --exit-code --stat FETCH_HEAD -- ../../04-auth ../../05-data
+          # A pull request that moves KCLI_REF writes the examples again. Any other leaves them as they are.
+          if git diff --quiet FETCH_HEAD -- ../../.github/workflows/framework-examples.yml; then
+            git diff --exit-code --stat FETCH_HEAD -- ../../04-auth ../../05-data
+          fi
       - run: composer install --no-interaction --no-progress --no-plugins --no-scripts
       - name: Install kcode, checksum verified
         run: |

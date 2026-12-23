@@ -33,8 +33,7 @@ final readonly class AuthServiceProvider implements ServiceProvider
     /** @param array<string, array{key: string, roles: list<string>}> $keys the key of each client and its roles */
     public function __construct(
         private array $keys,
-    ) {
-    }
+    ) {}
 
     #[\Override]
     public function register(BindableContainer $container): void
@@ -53,8 +52,7 @@ final readonly class AuthServiceProvider implements ServiceProvider
             authorizer: new LayeredAuthorizer(
                 policies: new PolicyRegistry()->withTypePolicy('book', new BookPolicy()),
                 audit: new LoggingBridge(
-                    info: static function (): void {
-                    },
+                    info: static function (): void {},
                     warning: static function (string $message): void {
                         error_log($message);
                     },
@@ -65,9 +63,7 @@ final readonly class AuthServiceProvider implements ServiceProvider
     }
 
     #[\Override]
-    public function boot(): void
-    {
-    }
+    public function boot(): void {}
 
     /** What the request asks to do with a book, or null for the requests that need no decision. */
     private static function context(ServerRequestInterface $request, Identity $identity): ?AuthorizationContext

@@ -8,8 +8,8 @@ permissions:
   contents: read
 
 env:
-  KCLI_REF: v5.2.0
-  KCLI_SHA: 149a321695e2e90d5c841f68fc3ab175ef4f3476
+  KCLI_REF: v5.6.0
+  KCLI_SHA: d520395797c7ae69d5ae0fb48509efefe643867b
 
 jobs:
   example:
@@ -19,6 +19,7 @@ jobs:
       fail-fast: false
       matrix:
         example: [01-first-app, 02-place-order, 03-rest-api, 04-auth, 05-data]
+        php: ['8.4', '8.5']
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -31,7 +32,7 @@ jobs:
           persist-credentials: false
       - uses: shivammathur/setup-php@f3e473d116dcccaddc5834248c87452386958240
         with:
-          php-version: '8.4'
+          php-version: ${{ matrix.php }}
           extensions: mbstring, intl, pdo_sqlite
           coverage: none
           tools: composer:v2
@@ -64,6 +65,17 @@ jobs:
           php -S 127.0.0.1:8000 -t public >"$RUNNER_TEMP/server.log" 2>&1 &
           for _ in 1 2 3 4 5; do curl --silent --fail http://127.0.0.1:8000/health >/dev/null && break; sleep 1; done
           test "$(curl --silent http://127.0.0.1:8000/health)" = '{"status":"ok"}'
+      - name: Price the same order over HTTP and the console
+        if: matrix.example == '02-place-order'
+        working-directory: 02-place-order
+        run: |
+          u=http://127.0.0.1:8000
+          json='Content-Type: application/json'
+          order='{"sku":"KC-MUG","quantity":3,"unitPriceCents":2500,"totalCents":7500}'
+          test "$(curl --silent -X POST $u/orders -H "$json" -d '{"sku":" kc-mug ","quantity":3}')" = "$order"
+          test "$(php bin/console orders:place kc-mug 3)" = "$order"
+          test "$(curl --silent --output /dev/null --write-out '%{http_code}' -X POST $u/orders -H "$json" -d '{"sku":"KC-HAT","quantity":1}')" = 422
+          php bin/console orders:place KC-HAT 1 && exit 1 || test $? = 65
       - name: Export the OpenAPI document again and compare
         if: matrix.example == '03-rest-api'
         working-directory: 03-rest-api
@@ -120,6 +132,9 @@ jobs:
           test "$(status -X PATCH $u/books/1 -H 'Content-Type: application/merge-patch+json' -H "If-Match: $tag" -d '{"price":4500}')" = 200
           test "$(status -X PATCH $u/books/1 -H 'Content-Type: application/merge-patch+json' -H "If-Match: $tag" -d '{"price":4900}')" = 412
           test "$(curl --silent $u/books/1 | grep -o '"price":4500')" = '"price":4500'
+          # A deletion with the older ETag is refused too, and the row keeps the newer price.
+          test "$(status -X DELETE $u/books/1 -H "If-Match: $tag")" = 412
+          test "$(php -r '$db = new PDO("sqlite:var/app.sqlite"); echo json_encode($db->query("SELECT id, title, price FROM books")->fetchAll(PDO::FETCH_ASSOC));')" = '[{"id":1,"title":"Dom Casmurro","price":4500}]'
           test "$(status -X DELETE $u/books/1)" = 204
           test "$(status $u/books/1)" = 404
           kcli migrate:rollback | grep 'reverted'

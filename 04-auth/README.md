@@ -10,7 +10,7 @@ anyone reads, an editor key adds and updates, only an admin key removes.
 ```bash
 composer install
 cp .env.example .env   # BOOKS_EDITOR_KEY and BOOKS_ADMIN_KEY, demo values
-composer serve
+kcli serve
 ```
 
 In another terminal:
@@ -66,6 +66,7 @@ Then these changes by hand, listed in [EDITED](EDITED):
 | `config/packages/auth.php` | new: the keys and the two middleware |
 | `src/Auth/AuthServiceProvider.php` | new: builds the two middleware |
 | `src/Auth/BookPolicy.php`, `tests/Auth/BookPolicyTest.php` | new: who may do what, and its test |
+| `tests/Auth/GuardedWritesTest.php` | new: the refused writes over HTTP, each of which leaves the store as it was |
 | `.env.example` | the two demo keys |
 
 CI runs [regenerate.sh](regenerate.sh) and compares the files kcli writes,

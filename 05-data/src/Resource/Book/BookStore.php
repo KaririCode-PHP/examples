@@ -18,8 +18,7 @@ final readonly class BookStore
 {
     public function __construct(
         private Session $session,
-    ) {
-    }
+    ) {}
 
     /** @return array<int, array<string, mixed>> every record by id, oldest first */
     public function all(): array
@@ -92,6 +91,7 @@ final readonly class BookStore
     /** @param array<string, mixed> $fields */
     private static function title(array $fields): string
     {
+        /** @var mixed $title */
         $title = $fields['title'] ?? null;
 
         return \is_string($title) ? $title : '';
@@ -100,6 +100,7 @@ final readonly class BookStore
     /** @param array<string, mixed> $fields */
     private static function price(array $fields): int
     {
+        /** @var mixed $price */
         $price = $fields['price'] ?? null;
 
         return \is_int($price) ? $price : 0;

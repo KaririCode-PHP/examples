@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace BooksLab;
 
-use App\Resource\Book\BookFlow;
+use App\Resource\Book\BookFlowProvider;
 use App\Resource\Book\BookInput;
 use BooksLab\Exception\InvalidArgumentsException;
 use KaririCode\Framework\Core\Flow\FlowResult;
@@ -22,7 +22,7 @@ final readonly class BookArguments
     /** @throws InvalidArgumentsException */
     public static function read(JsonObject $arguments): BookInput
     {
-        $flow = BookFlow::create();
+        $flow = BookFlowProvider::standalone();
         $unknown = array_values(array_diff(array_map(strval(...), array_keys($arguments->members)), self::names()));
 
         $result = $unknown === []

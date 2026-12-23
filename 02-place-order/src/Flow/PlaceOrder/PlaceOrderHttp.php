@@ -20,22 +20,19 @@ use Psr\Http\Message\ServerRequestInterface;
  * The JSON body is the payload; a completed run answers 200 with the
  * stage's result as JSON, a rejected one 422 as RFC 9457 problem details.
  * Route it with kariricode/router: `(new RouteRegistry())->post('/orders', PlaceOrderHttp::class)`,
- * with a resolver that returns PlaceOrderHttp::create() for that target.
+ * and register PlaceOrderFlowProvider in your application's container.
  */
 final readonly class PlaceOrderHttp
 {
-    private function __construct(
-        private FlowHandler $handler,
-    ) {
-    }
+    private FlowHandler $handler;
 
-    public static function create(?Flow $flow = null): self
+    public function __construct(Flow $flow)
     {
-        return new self(new FlowHandler(
-            flow: $flow ?? PlaceOrderFlow::create(),
+        $this->handler = new FlowHandler(
+            flow: $flow,
             decode: self::decode(...),
             encode: self::encode(...),
-        ));
+        );
     }
 
     public function __invoke(ServerRequestInterface $request): ResponseInterface
@@ -46,6 +43,7 @@ final readonly class PlaceOrderHttp
     /** @return array<array-key, mixed> */
     private static function decode(ServerRequestInterface $request): array
     {
+        /** @var mixed $payload JSON can also decode to a scalar or null. */
         $payload = json_decode((string) $request->getBody(), true);
 
         return \is_array($payload) ? $payload : [];

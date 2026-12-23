@@ -1,18 +1,18 @@
 {
     "kariricode/authenticator": {
-        "version": "v7.1.0",
+        "version": "v7.2.0",
         "files": {},
         "directories": [],
         "env": []
     },
     "kariricode/authorization": {
-        "version": "v5.2.0",
+        "version": "v5.2.1",
         "files": {},
         "directories": [],
         "env": []
     },
     "kariricode/rest-api": {
-        "version": "v2.3.0",
+        "version": "v2.3.1",
         "files": {
             "config/packages/rest-api.php": "581d27ec98fb94fd86a367aa28838c0c495b18f2ec6763592a648177879242ae"
         },

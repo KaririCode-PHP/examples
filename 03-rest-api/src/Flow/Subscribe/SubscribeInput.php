@@ -35,6 +35,5 @@ final readonly class SubscribeInput
         #[Validate('required', ['length', ['max' => 255]])]
         #[Sanitize('trim', 'capitalize')]
         public string $name,
-    ) {
-    }
+    ) {}
 }
