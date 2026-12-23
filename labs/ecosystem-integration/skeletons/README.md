@@ -33,8 +33,8 @@ On `GET /health` KaririCode and Symfony execute the same number of instructions,
 KaririCode executes 16% fewer than Symfony when it accepts and 32% fewer when it refuses, and 58% and 63% fewer
 than Laravel.
 
-Compiling the container saves 4% of the instructions here, with five classes in `src/`. The scan grows with the
-application.
+Compiling the container saves 3% to 5% of the instructions here, with five classes in `src/`. The scan grows with
+the application.
 
 ## What the bootstrap was costing
 
