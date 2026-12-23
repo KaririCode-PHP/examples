@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "b4c45cb2812aa9ab9d760a71c4cde0d0",
+    "content-hash": "f810826040e65513bcc08002b3958857",
     "packages": [
         {
             "name": "kariricode/authenticator",
@@ -328,16 +328,16 @@
         },
         {
             "name": "kariricode/dependency-injection",
-            "version": "v5.3.1",
+            "version": "v5.3.2",
             "source": {
                 "type": "git",
                 "url": "https://github.com/KaririCode-PHP/dependency-injection.git",
-                "reference": "90a0be3236059924a6ae4bad4e0bf8539ab6ab16"
+                "reference": "65a43e7618f3be338ffd644180db87640ec4ec06"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/KaririCode-PHP/dependency-injection/zipball/90a0be3236059924a6ae4bad4e0bf8539ab6ab16",
-                "reference": "90a0be3236059924a6ae4bad4e0bf8539ab6ab16",
+                "url": "https://api.github.com/repos/KaririCode-PHP/dependency-injection/zipball/65a43e7618f3be338ffd644180db87640ec4ec06",
+                "reference": "65a43e7618f3be338ffd644180db87640ec4ec06",
                 "shasum": ""
             },
             "require": {
@@ -405,9 +405,9 @@
             ],
             "support": {
                 "issues": "https://github.com/KaririCode-PHP/dependency-injection/issues",
-                "source": "https://github.com/KaririCode-PHP/dependency-injection/tree/v5.3.1"
+                "source": "https://github.com/KaririCode-PHP/dependency-injection/tree/v5.3.2"
             },
-            "time": "2026-12-22T19:07:30+00:00"
+            "time": "2026-12-23T01:36:50+00:00"
         },
         {
             "name": "kariricode/exception",
@@ -481,16 +481,16 @@
         },
         {
             "name": "kariricode/framework",
-            "version": "v6.4.0",
+            "version": "v6.5.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/KaririCode-PHP/framework.git",
-                "reference": "2e84faf78e393a760c7d32df0c5fcfb3e08e0c68"
+                "reference": "45bb8062d37d9f0132093ae5e80bb7f12eb7cc46"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/KaririCode-PHP/framework/zipball/2e84faf78e393a760c7d32df0c5fcfb3e08e0c68",
-                "reference": "2e84faf78e393a760c7d32df0c5fcfb3e08e0c68",
+                "url": "https://api.github.com/repos/KaririCode-PHP/framework/zipball/45bb8062d37d9f0132093ae5e80bb7f12eb7cc46",
+                "reference": "45bb8062d37d9f0132093ae5e80bb7f12eb7cc46",
                 "shasum": ""
             },
             "require": {
@@ -596,7 +596,7 @@
                 "security": "https://github.com/KaririCode-PHP/framework/security/policy",
                 "source": "https://github.com/KaririCode-PHP/framework"
             },
-            "time": "2026-12-22T13:18:11+00:00"
+            "time": "2026-12-23T01:33:07+00:00"
         },
         {
             "name": "kariricode/http",
@@ -691,10 +691,10 @@
         },
         {
             "name": "kariricode/idempotency",
-            "version": "dev-main",
+            "version": "v1.1.1",
             "source": {
                 "type": "git",
-                "url": "https://github.com/KaririCode-PHP/idempotency",
+                "url": "https://github.com/KaririCode-PHP/idempotency.git",
                 "reference": "efb3320326aa5bd0bd44cf51ad6cd897913e588c"
             },
             "dist": {
@@ -719,17 +719,16 @@
                 "ext-pdo": "PdoStore: PostgreSQL, MySQL, MariaDB or SQLite 3.24 or later, for a key that commits with the effect it guards",
                 "ext-redis": "RedisStore: phpredis >= 6.0 and Redis >= 5.0, for a store that every node of the application shares"
             },
-            "default-branch": true,
             "type": "library",
             "extra": {
                 "kariricode": {
                     "arfa": {
-                        "version": "1.3",
-                        "level": 1
+                        "level": 1,
+                        "version": "1.3"
                     },
                     "asvs": {
-                        "version": "5.0",
-                        "level": 1
+                        "level": 1,
+                        "version": "5.0"
                     },
                     "spec": "4.8.1",
                     "error-code-range": "IDEM 5500–5599"
@@ -743,72 +742,7 @@
                     "KaririCode\\Idempotency\\": "src/"
                 }
             },
-            "autoload-dev": {
-                "psr-4": {
-                    "KaririCode\\Idempotency\\Tests\\": "tests/"
-                }
-            },
-            "scripts": {
-                "test": [
-                    "kcode test"
-                ],
-                "test-unit": [
-                    "kcode test --testsuite=unit"
-                ],
-                "test-integration": [
-                    "kcode test --testsuite=integration"
-                ],
-                "test-conformance": [
-                    "kcode test --testsuite=conformance"
-                ],
-                "phpstan": [
-                    "kcode run phpstan analyse --no-progress --memory-limit=1G"
-                ],
-                "psalm": [
-                    "kcode run psalm --no-cache --show-info=false"
-                ],
-                "complexity": [
-                    "kcode complexity src tools/complexity-baseline.json"
-                ],
-                "perf-audit": [
-                    "kcode perf:audit"
-                ],
-                "perf-cachegrind": [
-                    "kcode --no-docker perf:cachegrind"
-                ],
-                "mutation": [
-                    "Composer\\Config::disableProcessTimeout",
-                    "kcode run infection --threads=2 --only-covering-test-cases --no-progress --show-mutations=0"
-                ],
-                "security": [
-                    "@composer validate --strict",
-                    "@composer audit --locked",
-                    "@composer audit --locked --working-dir=.kcode",
-                    "kcode secret:scan",
-                    "kcode secret:scan --self-test"
-                ],
-                "sbom": [
-                    "kcode sbom sbom.cdx.json"
-                ],
-                "cs-check": [
-                    "kcode cs:fix --check"
-                ],
-                "cs-fix": [
-                    "kcode cs:fix"
-                ],
-                "check": [
-                    "@cs-check",
-                    "@phpstan",
-                    "@psalm",
-                    "@complexity",
-                    "@perf-audit",
-                    "@test",
-                    "@mutation"
-                ],
-                "assure": [
-                    "kcode assure"
-                ]
-            },
+            "notification-url": "https://packagist.org/downloads/",
             "license": [
                 "MIT"
             ],
@@ -823,11 +757,11 @@
             "description": "Idempotency-Key for HTTP APIs on KaririCode: a retried POST or PATCH runs once and its response is replayed, a reused key is refused with 422 and a request still in flight with 409, as draft-ietf-httpapi-idempotency-key-header asks, over an atomic store in memory or in Redis.",
             "homepage": "https://github.com/KaririCode-PHP/idempotency",
             "keywords": [
+                "KaririCode",
                 "http-api",
                 "idempotency",
                 "idempotency-key",
                 "idempotent",
-                "kariricode",
                 "middleware",
                 "psr-15",
                 "redis",
@@ -836,8 +770,8 @@
             ],
             "support": {
                 "issues": "https://github.com/KaririCode-PHP/idempotency/issues",
-                "source": "https://github.com/KaririCode-PHP/idempotency",
-                "security": "https://github.com/KaririCode-PHP/idempotency/security/policy"
+                "security": "https://github.com/KaririCode-PHP/idempotency/security/policy",
+                "source": "https://github.com/KaririCode-PHP/idempotency"
             },
             "time": "2026-12-23T12:54:16+00:00"
         },
@@ -1158,16 +1092,16 @@
         },
         {
             "name": "kariricode/orm",
-            "version": "v8.2.0",
+            "version": "v8.2.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/KaririCode-PHP/orm.git",
-                "reference": "f42f8bf86120d65587ac48b15840f2802af97cb7"
+                "reference": "cc7aeabed055909003fd08487316a1f8d8e770d4"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/KaririCode-PHP/orm/zipball/f42f8bf86120d65587ac48b15840f2802af97cb7",
-                "reference": "f42f8bf86120d65587ac48b15840f2802af97cb7",
+                "url": "https://api.github.com/repos/KaririCode-PHP/orm/zipball/cc7aeabed055909003fd08487316a1f8d8e770d4",
+                "reference": "cc7aeabed055909003fd08487316a1f8d8e770d4",
                 "shasum": ""
             },
             "require": {
@@ -1232,9 +1166,9 @@
             "description": "KaririCode ORM — PHP 8.4 Data Mapper: readonly entities, Unit of Work with optimistic locking, PostgreSQL RLS / MySQL tenancy, cursor pagination, CQRS read models and a transactional outbox. ARFA 1.3 · Spec V4.3.3.",
             "support": {
                 "issues": "https://github.com/KaririCode-PHP/orm/issues",
-                "source": "https://github.com/KaririCode-PHP/orm/tree/v8.2.0"
+                "source": "https://github.com/KaririCode-PHP/orm/tree/v8.2.1"
             },
-            "time": "2026-12-22T13:22:31+00:00"
+            "time": "2026-12-23T13:52:32+00:00"
         },
         {
             "name": "kariricode/property-inspector",
@@ -4084,17 +4018,9 @@
             "time": "2025-11-17T20:03:58+00:00"
         }
     ],
-    "aliases": [
-        {
-            "package": "kariricode/idempotency",
-            "version": "dev-main",
-            "alias": "1.1.1",
-            "alias_normalized": "1.1.1.0"
-        }
-    ],
+    "aliases": [],
     "minimum-stability": "stable",
     "stability-flags": {
-        "kariricode/idempotency": 20,
         "kariricode/mcp": 20
     },
     "prefer-stable": false,
