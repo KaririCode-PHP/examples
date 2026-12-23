@@ -43,7 +43,7 @@ final class EnqueueReservationCommand implements Command
         $quantity = ReserveStockConsole::integer($input->getArgument('quantity'));
 
         if (! \is_int($quantity)) {
-            $output->writeln('<error>✗ quantity: The quantity must be a whole number.</error>');
+            $output->writeln('<e>✗ quantity: The quantity must be a whole number.</e>');
 
             return ExitCode::DataError;
         }

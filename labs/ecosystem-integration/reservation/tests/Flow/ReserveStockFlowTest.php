@@ -93,6 +93,15 @@ final class ReserveStockFlowTest extends TestCase
     }
 
     #[Test]
+    public function aQuantityThatIsNoNumberIsRefusedBeforeTheQueue(): void
+    {
+        $stock = StockApplication::boot();
+
+        self::assertSame("65 ✗ quantity: The quantity must be a whole number.\n", $stock->enqueue('CAJUINA', 'two', decorated: false));
+        self::assertSame("65 \e[37;41m✗ quantity: The quantity must be a whole number.\e[0m\n", $stock->enqueue('CAJUINA', 'two', decorated: true));
+    }
+
+    #[Test]
     public function aKeyIsForOneReservationOfOneTenant(): void
     {
         $stock = StockApplication::boot();
