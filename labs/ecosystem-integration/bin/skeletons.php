@@ -33,7 +33,7 @@ final class Pool
         $this->script = "{$root}/{$skeleton}/public/index.php";
         mkdir($this->directory);
         file_put_contents($this->directory . '/fpm.conf', "[global]\ndaemonize = no\nerror_log = {$this->directory}/log\n[www]\nlisten = {$this->directory}/sock\npm = static\npm.max_children = {$workers}\npm.max_requests = {$requests}\nclear_env = no\n");
-        $settings = ['opcache.enable=1', 'opcache.validate_timestamps=0', 'opcache.jit=disable', 'opcache.memory_consumption=256', 'opcache.interned_strings_buffer=16', 'opcache.max_accelerated_files=20000', 'realpath_cache_size=4096K', 'realpath_cache_ttl=600', 'display_errors=0', 'log_errors=0'];
+        $settings = ['opcache.enable=1', 'opcache.validate_timestamps=0', 'opcache.jit=disable', 'opcache.memory_consumption=256', 'opcache.interned_strings_buffer=16', 'opcache.max_accelerated_files=20000', 'realpath_cache_size=4096K', 'realpath_cache_ttl=600', 'display_errors=0', 'log_errors=0', 'pcov.enabled=0', 'xdebug.mode=off'];
         $fpm = getenv('FPM') ?: 'php-fpm' . PHP_MAJOR_VERSION . '.' . PHP_MINOR_VERSION;
         $environment = ['APP_ENV' => str_starts_with($skeleton, 'symfony') ? 'prod' : 'production', 'APP_DEBUG' => '0'] + getenv();
         $this->process = proc_open([...$before, $fpm, '-R', ...array_merge(...array_map(static fn(string $setting): array => ['-d', $setting], $settings)), '-F', '-y', $this->directory . '/fpm.conf'], [2 => ['file', $this->directory . '/stderr', 'w']], $pipes, null, $environment);
