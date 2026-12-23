@@ -26,7 +26,7 @@ bin/lab outage           # stops and starts each server under a client
 bin/lab soak             # persistent workers: memory and isolation
 bin/lab cli              # 35 steps with the real kcli, from `new` to an HTTP request
 bin/lab recipes          # every recipe of kcli, alone and together, added, tested and removed
-bin/lab reservation      # a stock reservation in an application made with kcli: 29 tests, 18 checks
+bin/lab reservation      # a stock reservation in an application made with kcli: 30 tests, 18 checks
 bin/lab benchmark        # five alternated rounds of both profiles
 bin/lab evidence         # build/evidence/manifest.json: results, commits, image digests
 bin/lab down             # removes containers, networks and data
@@ -152,7 +152,7 @@ What it uses, and for what:
 | | the role of the application sees no row of another tenant |
 | | 600 jobs of two tenants in one worker: +20 KiB after the first 100 |
 
-29 of 29 tests and 18 of 18 checks passed on 2026-12-23 with the released packages, on PHP 8.4 and 8.5 with
+30 of 30 tests and 18 of 18 checks passed on 2026-12-23 with the released packages, on PHP 8.4 and 8.5 with
 PostgreSQL 16 and Redis 7. PHPStan at its maximum level and Psalm at level 1 find nothing in the application.
 
 It needs kcli 5.6.0, for the settings that it writes, and framework 6.5.0, where a refusal of a stage keeps its

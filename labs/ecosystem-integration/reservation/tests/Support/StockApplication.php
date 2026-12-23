@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Support;
 
+use App\Flow\ReserveStock\EnqueueReservationCommand;
 use App\Flow\ReserveStock\ReserveStockConsole;
 use App\Flow\ReserveStock\ReserveStockJob;
 use KaririCode\Console\Core\Input\ArrayInput;
@@ -81,6 +82,16 @@ final readonly class StockApplication
         $console->run('stock:reserve', new ArrayInput(['sku' => $sku, 'quantity' => $quantity], ['key' => self::KEY]), $output);
 
         return trim($output->fetch());
+    }
+
+    /** stock:enqueue: its exit code, and what the user reads, on a terminal when decorated. */
+    public function enqueue(string $sku, string $quantity, bool $decorated): string
+    {
+        $output = new BufferedOutput(decorated: $decorated);
+        $console = ConsoleServiceProvider::buildApplication()->add($this->service(EnqueueReservationCommand::class));
+        $result = $console->run('stock:enqueue', new ArrayInput(['sku' => $sku, 'quantity' => $quantity], ['key' => self::KEY]), $output);
+
+        return $result->exitCode->exitCode() . ' ' . $output->fetch();
     }
 
     /** One job through a queue of this process, with the handler of the worker: how many are left, and how many are dead. */
