@@ -1,0 +1,58 @@
+{
+  "application": "06-bookshop",
+  "description": {
+    "en": "Build a PHP bookshop from an empty folder: REST catalog, orders, database, API keys and a production release, with every output checked in CI.",
+    "pt-BR": "Construa uma livraria em PHP desde a pasta vazia: catálogo REST, pedidos, banco, chaves e produção, com cada saída conferida na integração contínua."
+  },
+  "chapters": [
+    {
+      "slug": "create",
+      "description": {
+        "en": "Create a PHP application with one command, call the same flow over HTTP and in the terminal, and see how it names each invalid field.",
+        "pt-BR": "Crie uma aplicação PHP com um comando, chame o mesmo fluxo por HTTP e no terminal, e veja como ela aponta cada campo inválido da entrada."
+      }
+    },
+    {
+      "slug": "first-rule",
+      "description": {
+        "en": "Generate a flow with kcli, write a discount in one PHP method, and call it over HTTP and in the console with the same validation and tests.",
+        "pt-BR": "Gere um fluxo com o kcli, escreva um desconto em um método PHP e chame a regra por HTTP e no console, com a mesma validação e os testes."
+      }
+    },
+    {
+      "slug": "rest-resource",
+      "description": {
+        "en": "Generate a REST resource in PHP with pages, ETags, 304 answers and two formats, and see an outdated price edit refused with 412.",
+        "pt-BR": "Gere um recurso REST em PHP com páginas, ETag, respostas 304 e dois formatos, e veja a edição de um preço antigo ser recusada com 412."
+      }
+    },
+    {
+      "slug": "database",
+      "description": {
+        "en": "Move a REST catalog from a JSON file to a database with KaririCode ORM: a migration, one entity, and tests that go through the application.",
+        "pt-BR": "Leve um catálogo REST de um arquivo JSON para um banco com o KaririCode ORM: uma migração, uma entidade e testes que passam pela aplicação."
+      }
+    },
+    {
+      "slug": "orders",
+      "description": {
+        "en": "Give a PHP business rule its catalog and its database session, keep what each order cost, and turn a book that does not exist into a 404.",
+        "pt-BR": "Entregue a uma regra de negócio em PHP o catálogo e a sessão do banco, guarde quanto custou cada pedido e responda 404 a um livro que não existe."
+      }
+    },
+    {
+      "slug": "access",
+      "description": {
+        "en": "Guard PHP routes with API keys and a policy: 401 without a key, 403 without the role, and a line in the log for each decision taken.",
+        "pt-BR": "Proteja rotas PHP com chaves de API e uma política: 401 sem chave, 403 sem o papel exigido e uma linha no log para cada decisão tomada."
+      }
+    },
+    {
+      "slug": "production",
+      "description": {
+        "en": "Check a PHP application with PHPStan and Psalm, compile its container for production, and compare the cost of a request with Symfony and Laravel.",
+        "pt-BR": "Confira uma aplicação PHP com PHPStan e Psalm, compile o container para produção e compare o custo de uma requisição com Symfony e Laravel."
+      }
+    }
+  ]
+}

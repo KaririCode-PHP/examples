@@ -1,0 +1,36 @@
+{
+    "kariricode/authenticator": {
+        "version": "v7.2.0",
+        "files": {},
+        "directories": [],
+        "env": []
+    },
+    "kariricode/authorization": {
+        "version": "v5.2.1",
+        "files": {},
+        "directories": [],
+        "env": []
+    },
+    "kariricode/orm": {
+        "version": "v8.2.1",
+        "files": {
+            "config/packages/orm.php": "a00b715f2d12e9d5117199f9e955cde33fc979dfde943cf0c4fb53f44d895501"
+        },
+        "directories": [
+            "database/migrations"
+        ],
+        "env": [
+            "DATABASE_URL",
+            "DATABASE_USER",
+            "DATABASE_PASSWORD"
+        ]
+    },
+    "kariricode/rest-api": {
+        "version": "v2.3.1",
+        "files": {
+            "config/packages/rest-api.php": "581d27ec98fb94fd86a367aa28838c0c495b18f2ec6763592a648177879242ae"
+        },
+        "directories": [],
+        "env": []
+    }
+}
