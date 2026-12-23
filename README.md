@@ -5,6 +5,13 @@ Runnable applications and library walkthroughs for the
 framework examples are written by [kcli](https://github.com/KaririCode-PHP/cli),
 and CI checks on every change that they still match what kcli writes.
 
+## Build an application, step by step
+
+[Build a bookshop](tutorials/bookshop/en/README.md) starts from an empty folder and ends with a
+catalog, orders, keys for the staff and a release: seven chapters, with each command, each file
+and each answer. It is also [in Portuguese](tutorials/bookshop/pt-br/README.md). CI follows it
+from an empty folder, so what the text shows is what the application answers.
+
 ## Start here
 
 | Example | What it shows |
@@ -14,6 +21,7 @@ and CI checks on every change that they still match what kcli writes.
 | [03-rest-api](03-rest-api) | A REST resource from `kcli make:resource`: pages, ETags, 304, merge patch with If-Match and 412, problem details, and its OpenAPI document |
 | [04-auth](04-auth) | The same API with its writes guarded: API keys from kariricode/authenticator and a policy of kariricode/authorization; 401 and 403 as problem details |
 | [05-data](05-data) | The same API on a database with kariricode/orm: a migration, an entity and a store on the ORM session, built by the container |
+| [06-bookshop](06-bookshop) | The application of the tutorial: orders priced from a catalog in a database, over HTTP and the console, with the writes of the catalog guarded |
 
 ```bash
 git clone https://github.com/KaririCode-PHP/examples.git

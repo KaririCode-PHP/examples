@@ -5,6 +5,7 @@ import hljs from 'highlight.js/lib/core'
 import php from 'highlight.js/lib/languages/php'
 import { english } from './english.mjs'
 import { editions } from './stories.mjs'
+import { exportTutorials } from '../tutorials/export.mjs'
 
 hljs.registerLanguage('php', php)
 const repo = 'https://github.com/KaririCode-PHP/examples'
@@ -193,3 +194,6 @@ ${story.interactive ? `<script id="story" type="application/json">${JSON.stringi
   }
   await writeFile(output + 'catalog.json', JSON.stringify(catalog))
 }
+
+const prose = new Marked()
+await writeFile(output + 'tutorials.json', JSON.stringify(await exportTutorials(revision, (markdown) => prose.parse(markdown).trim())))

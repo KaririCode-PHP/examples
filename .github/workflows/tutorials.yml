@@ -1,0 +1,88 @@
+name: Tutorials
+
+on:
+  pull_request:
+    paths: ['tutorials/**', '06-bookshop/**', '.github/workflows/tutorials.yml']
+  push:
+    branches: [main]
+    paths: ['tutorials/**', '06-bookshop/**', '.github/workflows/tutorials.yml']
+  # Once a week, so that a release that changes what a reader sees is known without a change here.
+  schedule:
+    - cron: '43 5 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tutorials-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  texts:
+    name: The two languages agree
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: node tutorials/test.mjs
+
+  follow:
+    name: Follow bookshop, PHP ${{ matrix.php }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['8.4', '8.5']
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@f3e473d116dcccaddc5834248c87452386958240 # 2.37.2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: mbstring, dom, pdo_sqlite
+          coverage: none
+          tools: composer:v2
+      - name: Do what the text says, from an empty directory
+        run: |
+          PATH="$(composer global config bin-dir --absolute --quiet):$PATH"
+          node tutorials/follow.mjs bookshop --into="$RUNNER_TEMP/shop" --compare=06-bookshop
+
+  application:
+    name: 06-bookshop from its lock, PHP ${{ matrix.php }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['8.4', '8.5']
+    defaults:
+      run:
+        working-directory: 06-bookshop
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@f3e473d116dcccaddc5834248c87452386958240 # 2.37.2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: mbstring, dom, pdo_sqlite
+          coverage: none
+          tools: composer:v2
+      - run: composer install --no-interaction --no-progress --prefer-dist
+      - run: composer test
+      - name: Answer as its README says
+        run: |
+          cp .env.example .env
+          php bin/console migrate
+          php -S 127.0.0.1:8000 -t public >"$RUNNER_TEMP/server.log" 2>&1 &
+          for _ in 1 2 3 4 5; do curl --silent --fail http://127.0.0.1:8000/health >/dev/null && break; sleep 1; done
+          post() { curl --silent --request POST "http://127.0.0.1:8000$1" --header 'Content-Type: application/json' --data "$2" "${@:3}"; }
+          test "$(post /books '{"title":"vidas secas","price":4500}' --output /dev/null --write-out '%{http_code}')" = 401
+          test "$(post /books '{"title":"vidas secas","price":4500}' --header 'X-API-Key: editor-demo-key' --output /dev/null --write-out '%{http_code}')" = 201
+          test "$(post /orders '{"email":"maria@example.com","book":1,"quantity":12}')" = '{"id":1,"email":"maria@example.com","book":1,"quantity":12,"total":48600}'
+          test "$(php bin/console orders:place maria@example.com 1 1)" = '{"id":2,"email":"maria@example.com","book":1,"quantity":1,"total":4500}'

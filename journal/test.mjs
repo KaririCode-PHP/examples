@@ -187,6 +187,17 @@ for (const locale of ['en', 'pt-BR']) {
 }
 assert.deepEqual(...catalogBlocks)
 
+// The tutorials that the portal shows: both languages, and links that lead to a page of the Journal.
+const tutorials = JSON.parse(await readFile('dist/tutorials.json', 'utf8'))
+const pages = new Set(tutorials.flatMap(({ url, chapters }) => [url, ...chapters.map((chapter) => chapter.url)]))
+for (const locale of ['en', 'pt-BR']) {
+  for (const { key } of editions(locale)) pages.add(`${locale === 'en' ? '' : '/pt-br'}/journal/${key}/`)
+}
+assert.equal(tutorials.length % 2, 0)
+const links = [...JSON.stringify(tutorials).matchAll(/href=\\"([^"\\]+)/g)].map(([, href]) => href)
+assert.ok(links.length > 0)
+for (const href of links) assert.ok(href.startsWith('https://') || pages.has(href), `${href} is not a page of the Journal`)
+
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH })
 try {
   for (const width of [1280, 390]) {
