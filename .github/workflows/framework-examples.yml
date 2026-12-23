@@ -111,6 +111,9 @@ jobs:
           test "$(status $u/books)" = 200
           test "$(status -X POST $u/books -H "$json" -d "$book")" = 401
           test "$(status -X POST $u/books -H "$json" -H 'X-API-Key: wrong' -d "$book")" = 401
+          # The router reads //books as /books: the writes are refused there too, and nothing is stored.
+          test "$(status --path-as-is -X POST $u//books -H "$json" -d "$book")" = 401
+          test ! -e var/data/books.json
           test "$(status -X POST $u/books -H "$json" -H 'X-API-Key: editor-demo-key' -d "$book")" = 201
           test "$(status -X DELETE $u/books/1 -H 'X-API-Key: editor-demo-key')" = 403
           test "$(status -X DELETE $u/books/1 -H 'X-API-Key: admin-demo-key')" = 204

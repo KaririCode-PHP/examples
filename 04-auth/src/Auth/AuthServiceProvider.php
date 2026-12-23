@@ -24,8 +24,9 @@ use Psr\Http\Message\ServerRequestInterface;
 /**
  * API keys for the writes of /books, and BookPolicy to decide them.
  *
- * The reads stay public: authentication is optional, and the authorization
- * middleware asks BookPolicy only about POST, PATCH and DELETE of /books.
+ * The reads stay public: authentication is optional, and only the routes that
+ * write name the authorization middleware in config/routes.php. It runs after
+ * the router, so it decides by the route and not by how the path was written.
  * A key comes in X-API-Key; config/packages/auth.php reads them from .env.
  */
 final readonly class AuthServiceProvider implements ServiceProvider
@@ -65,24 +66,21 @@ final readonly class AuthServiceProvider implements ServiceProvider
     #[\Override]
     public function boot(): void {}
 
-    /** What the request asks to do with a book, or null for the requests that need no decision. */
-    private static function context(ServerRequestInterface $request, Identity $identity): ?AuthorizationContext
+    /** What the route does to a book. BookPolicy grants nothing to a route that is not here. */
+    private static function context(ServerRequestInterface $request, Identity $identity): AuthorizationContext
     {
-        if (preg_match('#\A/books(?:/(\d+))?\z#', $request->getUri()->getPath(), $match) !== 1) {
-            return null;
-        }
+        /** @var mixed $id */
+        $id = $request->getAttribute('id');
 
-        $action = match ($request->getMethod()) {
-            'POST' => 'book.add',
-            'PATCH' => 'book.update',
-            'DELETE' => 'book.remove',
-            default => null,
-        };
-
-        return $action === null ? null : new AuthorizationContext(
+        return new AuthorizationContext(
             identity: $identity,
-            action: $action,
-            resource: ResourceIdentifier::of('book', $match[1] ?? ''),
+            action: match ($request->getAttribute('_route')) {
+                'books.add' => 'book.add',
+                'books.update' => 'book.update',
+                'books.remove' => 'book.remove',
+                default => 'book.unknown',
+            },
+            resource: ResourceIdentifier::of('book', \is_scalar($id) ? (string) $id : ''),
         );
     }
 }

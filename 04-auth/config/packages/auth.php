@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 use App\Auth\AuthServiceProvider;
 use KaririCode\Authenticator\Integration\HttpAuthenticationMiddleware;
-use KaririCode\Authorization\Integration\Http\AuthorizationMiddleware;
 use KaririCode\Contract\Environment\EnvironmentResolver;
 
 // The writes of /books need an API key in X-API-Key: BOOKS_EDITOR_KEY adds
@@ -17,8 +16,8 @@ return static fn (EnvironmentResolver $environment): array => [
             'admin' => ['key' => $environment->get('BOOKS_ADMIN_KEY') ?? '', 'roles' => ['editor', 'admin']],
         ], static fn (array $entry): bool => $entry['key'] !== '')),
     ],
+    // Who is calling. What they may do is asked by the routes that write, in config/routes.php.
     'middleware' => [
         HttpAuthenticationMiddleware::class,
-        AuthorizationMiddleware::class,
     ],
 ];

@@ -39,13 +39,19 @@ error="invalid_token"`.
 
 ## How it works
 
-`config/packages/auth.php` reads the two keys from `.env` and adds two
-middleware to the HTTP pipeline. `HttpAuthenticationMiddleware`, in its
-optional mode, turns `X-API-Key` into an identity with roles and lets a
-request without a key through as anonymous. `AuthorizationMiddleware` asks
-`BookPolicy` about POST, PATCH and DELETE of `/books` and lets every other
-request through. A denial becomes problem details: 401 for an anonymous
+`config/packages/auth.php` reads the two keys from `.env` and adds
+`HttpAuthenticationMiddleware` to the HTTP pipeline. In its optional mode it
+turns `X-API-Key` into an identity with roles, and lets a request without a
+key through as anonymous.
+
+The three routes that write name `AuthorizationMiddleware` in
+`config/routes.php`, and it asks `BookPolicy` whether the caller may do what
+the route does. A denial becomes problem details: 401 for an anonymous
 caller, 403 for a known one.
+
+It runs after the router on purpose. The router reads `//books` as `/books`,
+so a middleware that looked for `/books` in the path before it would let
+`POST //books` through without a key.
 
 ## How it was built
 
@@ -62,8 +68,8 @@ Then these changes by hand, listed in [EDITED](EDITED):
 
 | File | Change |
 |---|---|
-| `config/routes.php` | the five lines that `kcli make:resource` printed |
-| `config/packages/auth.php` | new: the keys and the two middleware |
+| `config/routes.php` | the five lines that `kcli make:resource` printed, with `AuthorizationMiddleware` in the three that write |
+| `config/packages/auth.php` | new: the keys and the authentication middleware |
 | `src/Auth/AuthServiceProvider.php` | new: builds the two middleware |
 | `src/Auth/BookPolicy.php`, `tests/Auth/BookPolicyTest.php` | new: who may do what, and its test |
 | `tests/Auth/GuardedWritesTest.php` | new: the refused writes over HTTP, each of which leaves the store as it was |

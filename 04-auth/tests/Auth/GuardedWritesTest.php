@@ -20,12 +20,14 @@ use KaririCode\Framework\Core\Http\HttpKernel;
 use KaririCode\Http\Core\Factory\HttpFactory;
 use KaririCode\Http\Core\Message\ServerRequest;
 use KaririCode\Http\Core\Message\Stream;
+use KaririCode\Http\Core\Message\Uri;
 use KaririCode\Http\Core\Middleware\ProblemDetailsMiddleware;
 use KaririCode\Http\Integration\RouterRequestHandler;
 use KaririCode\Router\Core\RouteRegistry;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Server\MiddlewareInterface;
@@ -92,6 +94,20 @@ final class GuardedWritesTest extends TestCase
         }
     }
 
+    /** The router reads //books as /books, so a decision that reads the path itself would miss these. */
+    #[Test]
+    #[TestWith(['POST', '//books'])]
+    #[TestWith(['PATCH', '//books/1'])]
+    #[TestWith(['DELETE', '///books/1'])]
+    public function theSameRouteWrittenAnotherWayIsRefusedToo(string $method, string $path): void
+    {
+        $before = file_get_contents($this->file);
+
+        self::assertSame(401, $this->send($method, '', ['title' => 'Refused Draft', 'price' => 1], path: $path)->getStatusCode());
+        self::assertSame(403, $this->send($method, 'reader-key', ['title' => 'Refused Draft', 'price' => 1], path: $path)->getStatusCode());
+        self::assertSame($before, file_get_contents($this->file));
+    }
+
     #[Test]
     public function anEditorAddsAndUpdatesAndOnlyAnAdminRemoves(): void
     {
@@ -137,7 +153,7 @@ final class GuardedWritesTest extends TestCase
     }
 
     /** @param array<string, mixed> $fields */
-    private function send(string $method, string $key, array $fields = [], ?MiddlewareInterface $authentication = null): ResponseInterface
+    private function send(string $method, string $key, array $fields = [], ?MiddlewareInterface $authentication = null, ?string $path = null): ResponseInterface
     {
         $container = new Container();
         new AuthServiceProvider([
@@ -161,14 +177,15 @@ final class GuardedWritesTest extends TestCase
                 [BookResource::class, 'add'] => $books->add(...),
                 [BookResource::class, 'update'] => $books->update(...),
                 [BookResource::class, 'remove'] => $books->remove(...),
+                AuthorizationMiddleware::class => $authorizes,
                 default => $handler,
             }),
-            [new ProblemDetailsMiddleware(), $authenticates, $authorizes],
+            [new ProblemDetailsMiddleware(), $authenticates],
         );
 
         return $kernel->handle(new ServerRequest(
             $method,
-            $method === 'POST' ? '/books' : '/books/1',
+            new Uri()->withPath($path ?? ($method === 'POST' ? '/books' : '/books/1')),
             ['Content-Type' => $method === 'PATCH' ? 'application/merge-patch+json' : 'application/json', ...($key === '' ? [] : ['X-API-Key' => $key])],
             Stream::fromString($fields === [] ? '' : json_encode($fields, JSON_THROW_ON_ERROR)),
         ));
