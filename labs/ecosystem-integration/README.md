@@ -145,5 +145,8 @@ a sealed configuration from changing through a reference
 ([ADR-015](https://github.com/KaririCode-PHP/configurator/blob/main/docs/adr/ADR-015-sealed-snapshots-hold-plain-data.md)).
 No limit is gated here: the packages count instructions with `kcode perf:cachegrind`.
 
+[skeletons/](skeletons/README.md) compares the application of `kcli new` with the skeletons of Symfony and Laravel,
+with the same two endpoints under PHP-FPM.
+
 `bin/lab soak` ran 200,000 requests of 50 tenants in one process, one in seven failing: no request saw the state
 of another, and memory grew by 118 KiB between the third and the tenth stage.
