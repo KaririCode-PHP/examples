@@ -1,0 +1,60 @@
+name: Rosetta duplicate matching
+on:
+  pull_request:
+    paths:
+      - 'evidence/benchmarks/rosetta-duplicates/**'
+      - '.github/workflows/rosetta-duplicates.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'evidence/benchmarks/rosetta-duplicates/**'
+      - '.github/workflows/rosetta-duplicates.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  correctness:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      matrix:
+        php: ['8.4', '8.5']
+    defaults:
+      run:
+        working-directory: evidence/benchmarks/rosetta-duplicates
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@f3e473d116dcccaddc5834248c87452386958240
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: mbstring, tokenizer
+          coverage: none
+          tools: composer:v2
+      - name: Validate and install locked dependencies
+        run: |
+          composer validate --strict --no-interaction
+          composer install --no-dev --no-plugins --no-scripts --no-interaction
+          composer audit --locked
+      - name: Check recorded evidence
+        run: |
+          sha256sum -c evidence/SHA256SUMS
+          php validate-results.php evidence/repeated.jsonl evidence/rust-repeated.jsonl
+      - name: Prepare pinned source
+        run: |
+          git clone https://github.com/kirschbaum-development/laravel-rosetta-demo.git upstream
+          git -C upstream checkout --detach dfd64b095046426223f0f1108bf07540288e3db0
+          php prepare.php
+          echo '44732045f066dd2bc994e56adf1cb663c9beb8b9e0a9d40f80a065540fe759b1  names.txt' | sha256sum -c
+      - name: Verify exact results
+        run: |
+          php -d memory_limit=512M differential.php
+          php -d memory_limit=512M kariricode-run.php indexed > fresh-results.jsonl
+          php validate-results.php fresh-results.jsonl
+          cat fresh-results.jsonl
+          : > empty.jsonl
+          if php validate-results.php empty.jsonl; then exit 1; fi
+          sed 's/856bc18cc125f17b980925dc3fb97296605a69f17f5ab198eb15085a827ea5b2/invalid/' fresh-results.jsonl > corrupted.jsonl
+          if php validate-results.php corrupted.jsonl; then exit 1; fi

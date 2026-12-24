@@ -203,6 +203,10 @@ starter, the KC reviews, the benchmarks and comparisons with other
 frameworks, the soak runs and the specification experiments. They are
 measurements, not tutorials, and their commands run from `evidence/`.
 
+- [Rosetta duplicate detection](evidence/benchmarks/rosetta-duplicates/README.md):
+  exact-result compute benchmark with KaririCode Queue and Dependency Injection,
+  compared with the pinned upstream PHP, Go and Rust implementations.
+
 ## How the framework examples are checked
 
 The [framework examples workflow](.github/workflows/framework-examples.yml)

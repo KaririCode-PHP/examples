@@ -67,6 +67,7 @@ examples/
 ├── soak/                       KC-28F, ReleaseWorker stability
 ├── current-peers/              a matched HTTP screen against current PHP peers
 ├── benchmarks/http-capacity/   a complete HTTP application under a fixed budget
+├── benchmarks/rosetta-duplicates/ exact-output duplicate detection across PHP, Go and Rust
 ├── results/                    the recorded results, KC-23 to KC-28I
 └── spec-experiments/           23 preregistered tests of the specification's norms
 ```
@@ -469,6 +470,7 @@ Each record says how it was measured; read its scope before reusing a number.
 | KC-28H | What did the native HTTP optimization change, with stream parity? | [results](results/kc28h/README.md) |
 | KC-28I | Does that optimization hold under concurrent load? | [results](results/kc28i/README.md) |
 | Current peers | How does the framework compare with current Laravel and Symfony components? | [screen](current-peers/README.md) |
+| Rosetta duplicate detection | Can an exact mathematical filter and sparse index reduce duplicate-matching compute? | [benchmark](benchmarks/rosetta-duplicates/README.md) |
 | HTTP capacity | How much does a complete HTTP application serve under a fixed resource budget? | [benchmark](benchmarks/http-capacity/README.md) |
 | SE-01 to SE-23 | What do the specification's norms cost, and how does the ecosystem follow them? | [experiments](spec-experiments/README.md) |
 
