@@ -1,0 +1,6 @@
+{"mode":"KaririCode original","runs":3,"median_seconds":47.219755551,"min_seconds":46.942846614,"max_seconds":47.671334548}
+{"mode":"original Go","runs":3,"median_seconds":3.29539643,"min_seconds":3.270889162,"max_seconds":3.350410617}
+{"mode":"KaririCode indexed","runs":3,"median_seconds":1.411788315,"min_seconds":1.36523199,"max_seconds":1.470770289}
+{"mode":"original Rust","runs":3,"median_seconds":3.142215369,"min_seconds":3.06364147,"max_seconds":3.223768012}
+{"mode":"memo","runs":1,"median_seconds":9.281573335,"min_seconds":9.281573335,"max_seconds":9.281573335}
+{"mode":"bitset","runs":1,"median_seconds":5.619526979,"min_seconds":5.619526979,"max_seconds":5.619526979}

@@ -1,0 +1,11 @@
+package main
+import ("fmt";"sort";"os";"bufio";"time";"encoding/binary";"crypto/sha256";"math";"runtime";"encoding/json")
+/* UPSTREAM_COMPUTE */
+func main(){
+ f,e:=os.Open("names.txt");if e!=nil {panic(e)}; defer f.Close()
+ scan:=bufio.NewScanner(f); contacts:=[]Contact{};for scan.Scan(){contacts=append(contacts,Contact{int64(len(contacts)+1),scan.Text()})}
+ if scan.Err()!=nil {panic(scan.Err())}
+ runtime.GC(); t:=time.Now();r,e:=FindDuplicates(contacts,0.93); elapsed:=time.Since(t).Seconds();if e!=nil{panic(e)}
+ h:=sha256.New(); buf:=make([]byte,16);for _,p:=range r.Pairs{binary.BigEndian.PutUint32(buf,uint32(p.ContactID));binary.BigEndian.PutUint32(buf[4:],uint32(p.DuplicateID));binary.BigEndian.PutUint64(buf[8:],math.Float64bits(p.Score));h.Write(buf)}
+ result:=map[string]any{"mode":"original Go","seconds":elapsed,"contacts":r.Contacts,"pairs":r.Compared,"matches":len(r.Pairs),"checksum":r.Checksum,"score_digest":fmt.Sprintf("%x",h.Sum(nil))}; b,_:=json.Marshal(result);fmt.Println(string(b))
+}

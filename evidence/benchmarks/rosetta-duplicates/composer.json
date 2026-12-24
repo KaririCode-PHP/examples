@@ -1,0 +1,15 @@
+{
+    "name": "kariricode-examples/rosetta-duplicate-matching",
+    "type": "project",
+    "require": {
+        "php": "^8.4",
+        "kariricode/dependency-injection": "^5.3.1",
+        "kariricode/queue": "^6.3"
+    },
+    "config": {
+        "allow-plugins": false,
+        "sort-packages": true
+    },
+    "description": "Reproducible Rosetta duplicate detection benchmark using KaririCode Queue and Dependency Injection.",
+    "license": "MIT"
+}

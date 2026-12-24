@@ -1,0 +1,20 @@
+use std::collections::BTreeMap;
+use std::io::{BufWriter, Write};
+use std::time::Instant;
+/* UPSTREAM_COMPUTE */
+fn main() {
+    let source = std::fs::read_to_string("names.txt").unwrap();
+    let contacts: Vec<(i64,String)> = source.lines().enumerate().map(|(i,s)| ((i+1) as i64,s.to_string())).collect();
+    let start = Instant::now();
+    let found = find_duplicates(&contacts,0.93).unwrap();
+    let seconds = start.elapsed().as_secs_f64();
+    let file = std::fs::File::create("rust-pairs.bin").unwrap();
+    let mut w = BufWriter::new(file);
+    for p in &found.pairs {
+        w.write_all(&(p.contact_id as u32).to_be_bytes()).unwrap();
+        w.write_all(&(p.duplicate_id as u32).to_be_bytes()).unwrap();
+        w.write_all(&p.score.to_bits().to_be_bytes()).unwrap();
+    }
+    w.flush().unwrap();
+    println!("{{\"mode\":\"original Rust\",\"seconds\":{},\"contacts\":{},\"pairs\":{},\"matches\":{},\"checksum\":{}}}",seconds,found.contacts,found.compared,found.pairs.len(),found.checksum);
+}
