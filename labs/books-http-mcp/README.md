@@ -192,7 +192,7 @@ third. [Reconciliation](src/Reconciliation.php) is the whole of it.
 
 ## Work on the lab
 
-With [DevKit](https://github.com/KaririCode-PHP/devkit) 1.12.1, `kcode init`
+With [DevKit](https://github.com/KaririCode-PHP/devkit) 1.14.0, `kcode init`
 installs the tools of `devkit.lock`, and `composer check` runs the gates that CI
 runs: style, PHPStan at its maximum, Psalm at level 1, complexity, the scan of
 loops, the tests, mutation and the documents. `composer security` audits the
