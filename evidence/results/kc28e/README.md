@@ -5,6 +5,10 @@ on [PR #28](https://github.com/KaririCode-PHP/examples/pull/28) at head
 `8eb96dfeb33e4c0946393d52bdc8e03980b8d52b` verified 43,270,743 measured responses,
 including 5,878,213 expected 4xx responses. The persistent-evidence artifact
 contains the histograms and measurements.csv while retained by GitHub.
+The run is from 14 December 2026. The adapters used KaririCode Framework
+4.4.0 and Router 4.2.0, Laravel 12.77.0 and Symfony HttpKernel 7.4.26
+([lock](https://github.com/KaririCode-PHP/examples/blob/8e96fe6/comparison/composer.lock)). The starter used Framework
+4.4.0 and HTTP 4.2.0 ([lock](https://github.com/KaririCode-PHP/examples/blob/8e96fe6/framework-orders/composer.lock)).
 
 Each row shows medians across five rounds, with the full throughput range.
 The verifier recomputed each round’s percentiles from microsecond histograms.

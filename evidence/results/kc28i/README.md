@@ -1,7 +1,7 @@
 # KC-28I · Optimized HTTP under concurrent load
 
 [Run 49350227625](https://github.com/KaririCode-PHP/examples/actions/runs/49350227625)
-on [PR #34](https://github.com/KaririCode-PHP/examples/pull/34) verified
+of 14 December 2026 on [PR #34](https://github.com/KaririCode-PHP/examples/pull/34) verified
 57,009,739 measured responses, including 7,750,216 expected 4xx responses.
 The candidate increased throughput and reduced both p95 and p99 in all
 30 same-runner pairs. At 64 clients, median paired throughput improved by
@@ -10,7 +10,8 @@ RSS showed no consistent decrease.
 
 The base rows use kariricode/http v4.2.0. The candidate uses
 [KC-28H](https://github.com/KaririCode-PHP/http/commit/f4d965a54040b08780edfdc7224dde6a6a4650e3).
-Both sides use the same framework, runtime and fixtures. Each table below
+Both sides use the same fixtures, the same framework (commit 3b2288a, after
+4.4.0) and the same runtime (commit d29b2cb, after 4.1.0). Each table below
 reports medians of five runs. Compare profiles within the same workload.
 
 ## Eleven-case framework adapter mix
@@ -58,7 +59,9 @@ between the two independent medians above. Lower latency is better.
 
 ## Reproduction and scope
 
-Follow the [paired mode instructions](../../persistent/README.md#kc-28i-paired-mode).
+[Commit a566424](https://github.com/KaririCode-PHP/examples/tree/a566424/persistent#kc-28i-paired-mode)
+has the harness, its instructions and both locks as measured. The paired
+mode is no longer on `main`, because HTTP 4.2.0 needs `kariricode/exception` 2.
 Each concurrency level used five separate hosted runners. Each runner
 cycled through six profiles with a fresh PHP process per profile, 30 seconds
 of warmup and 60 seconds of measurement plus drain. The order of the two
@@ -81,17 +84,17 @@ histograms and source metadata. The [CSV](measurements.csv) preserves the
 
 ## Independent integration check
 
-The isolated [Composer lock](composer.lock) selects the same commits as the
-optimized benchmark. Use this fixture only for testing. The framework and
-runtime keep their stable dependency constraints. Installing from the lock
-avoids following future changes on the development branches.
+The probe is separate from the measurements above. Its
+[Composer lock](composer.lock) has the current releases, Framework 6.6.1,
+HTTP 6.3.0 and Runtime 6.3.0. Use this fixture only for testing. Until
+commit 57a2150 the lock selected the commits of the optimized benchmark.
 
 ```bash
 composer install --no-plugins --no-scripts
 python3 probe.py
 ```
 
-The [probe](probe.py) verifies the installed references, starts PHP's
+The [probe](probe.py) compares the installed references with the lock, starts PHP's
 loopback development server, and sends binary requests through the runtime's
 PHP-FPM driver and the framework HttpKernel. It checks seven sizes from
 zero to 1 MiB, including exactly 64 KiB and one byte above, per-request

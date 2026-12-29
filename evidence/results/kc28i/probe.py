@@ -7,14 +7,14 @@ import subprocess
 import time
 
 root = Path(__file__).resolve().parent
-expected = {
-    'kariricode/http': 'f4d965a54040b08780edfdc7224dde6a6a4650e3',
-    'kariricode/framework': '3b2288a075f6a94e485eac9368da17dae51c017d',
-    'kariricode/runtime': 'd29b2cb52c5156f040f7cb9976e98fbd599e54f9',
-}
-packages = json.loads((root / 'vendor/composer/installed.json').read_text())['packages']
-installed = {p['name']: p['source']['reference'] for p in packages if p['name'] in expected}
-if installed != expected:
+
+
+def references(file):
+    packages = json.loads((root / file).read_text())['packages']
+    return {p['name']: p['source']['reference'] for p in packages if p['name'].startswith('kariricode/')}
+
+
+if references('vendor/composer/installed.json') != references('composer.lock'):
     raise RuntimeError('Install the committed lock before running this probe')
 with socket.socket() as sock:
     sock.bind(('127.0.0.1', 0))

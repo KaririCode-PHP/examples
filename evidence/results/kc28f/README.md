@@ -2,8 +2,9 @@
 
 The [test](../../soak/README.md) ran on Linux with PHP 8.4.27 CLI, OPcache
 enabled and JIT disabled, using the starter from [PR #30](https://github.com/KaririCode-PHP/examples/pull/30)
-and the orders lock with SHA-256
-`081cc25e12a97502b6cd5a8e6df2befc7650d80750dfe9230d50ff5d31028400`.
+and the [orders lock](https://github.com/KaririCode-PHP/examples/blob/6eda4e8/framework-orders/composer.lock) with SHA-256
+`081cc25e12a97502b6cd5a8e6df2befc7650d80750dfe9230d50ff5d31028400`,
+which has Framework 4.4.0 and HTTP 4.2.0.
 Both profiles ran concurrently in separate PHP processes on the same host.
 
 [All 30 windows](windows.jsonl) contain 35,546,550 calls after warmup.
