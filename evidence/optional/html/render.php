@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 use KaririCode\Template\Core\TemplateEngine;
-use KaririCode\Template\Loader\FileLoader;
+use KaririCode\Template\Core\Loader\FileLoader;
 
 require __DIR__ . '/vendor/autoload.php';
 require __DIR__ . '/../../transports/QuoteRules.php';

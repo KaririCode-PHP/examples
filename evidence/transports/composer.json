@@ -5,12 +5,12 @@
     "type": "project",
     "require": {
         "php": "^8.4",
-        "kariricode/framework": "^4.4",
-        "kariricode/console": "^4.8",
-        "kariricode/graphql": "^4.1",
-        "kariricode/grpc": "^4.1",
-        "kariricode/http": "^4.2",
-        "kariricode/validator": "^3.2",
-        "kariricode/property-inspector": "^3.0"
+        "kariricode/framework": "^6.6",
+        "kariricode/console": "^7.1",
+        "kariricode/graphql": "^6.1",
+        "kariricode/grpc": "^6.1",
+        "kariricode/http": "^6.3",
+        "kariricode/validator": "^5.1",
+        "kariricode/property-inspector": "^4.1.1"
     }
 }

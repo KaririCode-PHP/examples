@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 use KaririCode\Console\Contract\{Command, Input, InputDefinition, Output};
 use KaririCode\Console\Enum\{ExitCode, ExitCodePolicy};
-use KaririCode\Console\Input\ArgvInput;
-use KaririCode\Console\Output\ConsoleOutput;
+use KaririCode\Console\Core\Input\ArgvInput;
+use KaririCode\Console\Core\Output\ConsoleOutput;
 use KaririCode\Console\Provider\ConsoleServiceProvider;
 use KaririCode\Console\ValueObject\ArgumentDescriptor;
 

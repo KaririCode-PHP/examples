@@ -5,10 +5,10 @@
     "license": "MIT",
     "require": {
         "php": "^8.4",
-        "kariricode/dataflow": "^6.1",
-        "kariricode/processor-pipeline": "^3.1",
+        "kariricode/dataflow": "^8.2",
+        "kariricode/processor-pipeline": "^4.1",
         "ext-pdo_sqlite": "*",
-        "kariricode/validator": "^3.2",
-        "kariricode/property-inspector": "^3.0"
+        "kariricode/validator": "^5.1",
+        "kariricode/property-inspector": "^4.1.1"
     }
 }

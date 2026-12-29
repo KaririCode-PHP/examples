@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 use KaririCode\Contract\Processor\Processor;
-use KaririCode\DataFlow\Source\CsvSource;
+use KaririCode\DataFlow\Core\Source\CsvSource;
 use KaririCode\ProcessorPipeline\{ProcessorBuilder, ProcessorRegistry};
 
 require __DIR__ . '/vendor/autoload.php';
