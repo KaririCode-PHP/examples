@@ -4,7 +4,7 @@ Support opens a customer's order history. The screen includes a tracking code wh
 
 ## Run the lab
 
-Use PHP 8.4+ with PDO SQLite and Composer 2. From this directory:
+Use PHP 8.4+ with PDO SQLite and mbstring, and Composer 2. From this directory:
 
 ```sh
 composer install --no-interaction --no-plugins --no-scripts
@@ -34,7 +34,7 @@ The count includes the initial order query, not fixture setup. Both implementati
 
 ## Why the resolver returns a deferred value
 
-The [KaririCode DataLoader](https://github.com/KaririCode-PHP/graphql/blob/a18eff8bf3dda91007ff03ab6f86501a8bce7f8d/docs/adr/ADR-006-deferred-values-and-batching.md) queues the key when the resolver calls `load()`. The GraphQL executor completes the level before fetching the queued keys. The batch function maps rows back by shipment ID, so SQL row order and missing IDs do not rearrange the response.
+The [KaririCode DataLoader](https://github.com/KaririCode-PHP/graphql/blob/73b1ee8d322a3a145482c3eece4c5d9b030605de/docs/adr/ADR-006-deferred-values-and-batching.md) queues the key when the resolver calls `load()`. The GraphQL executor completes the level before fetching the queued keys. The batch function maps rows back by shipment ID, so SQL row order and missing IDs do not rearrange the response.
 
 ```php
 // Build the context once, before executing the operation.
