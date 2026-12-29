@@ -8,7 +8,7 @@ declare(strict_types=1);
  * Real-world scenario: validating the identity and tax documents required
  * by a Brazilian fintech onboarding flow.
  *
- * !! PARAMETER REFERENCE (confirmed from implementations — kariricode/validator 3.0):
+ * !! PARAMETER REFERENCE (confirmed from implementations — kariricode/validator 5.1):
  *
  *  cpf    : no params — validates a Brazilian CPF (11-digit individual tax number),
  *           bare or formatted as 000.000.000-00; two Módulo 11 check digits;

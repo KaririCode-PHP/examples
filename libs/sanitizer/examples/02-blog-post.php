@@ -8,7 +8,7 @@ declare(strict_types=1);
  * Real-world scenario: sanitizing user-generated HTML content (blog post title,
  * slug, excerpt and body) before storing to a CMS.
  *
- * !! PARAMETER REFERENCE (confirmed from implementations, kariricode/sanitizer 2.0):
+ * !! PARAMETER REFERENCE (confirmed from implementations, kariricode/sanitizer 3.3):
  *
  *  trim          : 'characters' (string, default " \t\n\r\0\x0B") — strips both ends
  *  lower_case    : no params — converts to lowercase

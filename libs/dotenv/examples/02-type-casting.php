@@ -15,9 +15,9 @@ declare(strict_types=1);
  *        "42"       → int
  *        "3.14"     → float
  *        "true"/"false"/"yes"/"no"/"on"/"off" → bool
- *        "null"/"~"/"" → null
+ *        "null"     → null
  *        '{"k":"v"}' → array (JSON decoded, assoc=true)
- *        anything else → string
+ *        anything else → string ("" and "~" included)
  *    ⚠️  Type detection is order-sensitive: null checked before bool,
  *        bool before numeric, numeric before JSON, JSON before string.
  *

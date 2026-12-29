@@ -9,7 +9,7 @@ declare(strict_types=1);
  * groups apply at each step, combined with custom callback rules and
  * programmatic engine usage without PHP Attributes.
  *
- * !! PARAMETER REFERENCE (confirmed from implementations — kariricode/validator 3.0):
+ * !! PARAMETER REFERENCE (confirmed from implementations — kariricode/validator 5.1):
  *
  *  ValidationGroup attribute:
  *    #[ValidationGroup(string ...$groups)] — property belongs to the named validation group(s)

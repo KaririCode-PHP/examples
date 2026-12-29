@@ -8,7 +8,7 @@ declare(strict_types=1);
  * Real-world scenario: formatting Brazilian government IDs and postal codes
  * coming from APIs, imports, or user input.
  *
- * !! PARAMETER REFERENCE (confirmed from implementations, kariricode/sanitizer 2.0):
+ * !! PARAMETER REFERENCE (confirmed from implementations, kariricode/sanitizer 3.3):
  *
  *  digits_only : no params — strips everything except 0-9
  *  format_cpf  : no params — exactly 11 digits once the rest is removed → 999.999.999-99;

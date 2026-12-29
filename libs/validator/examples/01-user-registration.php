@@ -8,7 +8,7 @@ declare(strict_types=1);
  * Real-world scenario: validating data coming from an HTTP form submission
  * (sign-up page) before creating a user account in the database.
  *
- * !! PARAMETER REFERENCE (confirmed from implementations — kariricode/validator 3.0):
+ * !! PARAMETER REFERENCE (confirmed from implementations — kariricode/validator 5.1):
  *
  *  required      : no params — fails for null, '' or whitespace only, and []; 0, "0" and false pass
  *  email         : no params — FILTER_VALIDATE_EMAIL syntax (at most 254 characters)

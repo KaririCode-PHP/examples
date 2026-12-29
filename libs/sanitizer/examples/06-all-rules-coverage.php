@@ -17,7 +17,7 @@ declare(strict_types=1);
  *
  * Combined with SanitizerEngine (no DTOs) to show all rules in action.
  *
- * !! PARAMETER REFERENCE (confirmed from rule implementations, kariricode/sanitizer 2.0):
+ * !! PARAMETER REFERENCE (confirmed from rule implementations, kariricode/sanitizer 3.3):
  *
  *  normalize_line_endings : no params — \r\n and \r → \n
  *  pad                    : 'length' (int, REQUIRED), 'pad' (non-empty string, default ' '),
@@ -49,8 +49,9 @@ declare(strict_types=1);
  *  alpha_only             : no params — keeps letters of any script (\pL): "ç", "ã" stay
  *  alphanumeric_only      : no params — keeps letters and numbers of any script (\pL \pN)
  *
- *  Parameters are strict: a missing required one (pad without 'length') or one of the
- *  wrong type throws InvalidRuleException with a SAN code, whatever the input.
+ *  Parameters are strict: a missing required one (pad without 'length'), one of the
+ *  wrong type or one that the rule does not read throws InvalidRuleException with a
+ *  SAN code, whatever the input.
  *
  * Run: php examples/06-all-rules-coverage.php
  */

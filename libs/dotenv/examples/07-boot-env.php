@@ -27,7 +27,7 @@ declare(strict_types=1);
  *    - Sets the default environment name used by bootEnv() when no arg passed.
  *
  *  $dotenv->debug(): array
- *    - Returns list of [key, value, source, loadedAt] for all loaded variables.
+ *    - Returns, by variable name, [source, rawValue, type, value, overridden, encrypted].
  *    - Useful to trace which file provided which variable in a cascade.
  */
 

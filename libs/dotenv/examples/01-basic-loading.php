@@ -11,12 +11,11 @@ declare(strict_types=1);
  * !! PARAMETER REFERENCE (confirmed from implementations):
  *
  *  DotenvConfiguration (ValueObject):
- *    - loadMode   LoadMode enum: Overwrite | Skip | Immutable (default Overwrite)
- *                 Overwrite → $_ENV and $_SERVER are overwritten for each key
- *                 Skip      → only sets keys that are NOT already set in environment
- *                 Immutable → never changes any existing environment variable
+ *    - loadMode   LoadMode enum: Immutable | Overwrite | SkipExisting (default Immutable)
+ *                 Immutable    → throws ImmutableException when the process has the variable
+ *                 Overwrite    → the file wins over a variable that the process has
+ *                 SkipExisting → the process wins; only the variables it lacks are set
  *    - typeCasting bool (default true) — auto-cast "42"→int, "true"→bool, "null"→null
- *    - autoload   bool (default false) — load .env on Dotenv::__construct()
  *
  *  Dotenv(rootDir, config):
  *    - rootDir    string — directory containing .env file

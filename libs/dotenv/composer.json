@@ -5,7 +5,7 @@
     "license": "MIT",
     "require": {
         "php": "^8.4",
-        "kariricode/dotenv": "^5.1"
+        "kariricode/dotenv": "^5.2"
     },
     "autoload": {
         "psr-4": {

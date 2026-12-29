@@ -1,11 +1,11 @@
 # KaririCode Validator — Examples
 
 Real-world examples for [`kariricode/validator`](https://github.com/KaririCode-PHP/validator)
-**4.2.1**: 57 rules, 52 of them registered by alias and 5 built in code.
+**5.1.0**: 57 rules, 52 of them registered by alias and 5 built in code.
 
 ## Requirements
 
-- PHP **8.4+**
+- PHP **8.4+** with `ext-mbstring`
 - Composer
 
 ## Installation
@@ -131,6 +131,16 @@ The examples were written against the pre-3.0 API and ported to 3.0.0:
 | `ConditionalRule` | The condition reads other fields: `$context->fieldValue('role')`. |
 | Composite rules | `EachRule` joins `CallbackRule`, `CompositeRule`, `ConditionalRule` and `AtLeastOneOfRule`; any of them can be registered under an alias. |
 | Misconfiguration | A missing or mistyped parameter throws `InvalidRuleException` (VAL 3201–3206) instead of passing or failing silently. |
+
+## What changed since
+
+- 3.1 refuses a parameter name that a rule does not read, with VAL 3207. 3.0 ignored it.
+- 5.0 gives each code its own exception class: `DuplicateRuleAliasException` (3201),
+  `UnknownRuleAliasException` (3202), `InvalidRuleException` (3203 only),
+  `MissingRuleParameterException` (3204), `InvalidRuleParameterException` (3205),
+  `NamedAttributeArgumentsException` (3206) and `UnknownRuleParameterException` (3207).
+  The codes are the same, and `ValidatorException` covers them all. The six examples
+  catch none of these classes, so they needed no change.
 
 See the library's [CHANGELOG](https://github.com/KaririCode-PHP/validator/blob/main/CHANGELOG.md)
 for the full list.

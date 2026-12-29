@@ -9,7 +9,7 @@ declare(strict_types=1);
  * cross-field consistency (password ≠ confirmation, dependent fields)
  * and financial instrument identifiers (Luhn, IBAN, BIC).
  *
- * !! PARAMETER REFERENCE (confirmed from implementations — kariricode/validator 3.0):
+ * !! PARAMETER REFERENCE (confirmed from implementations — kariricode/validator 5.1):
  *
  *  same_as          : 'other'(string field path) — the other field exists and the values are identical (===)
  *  different_from   : 'other'(string field path) — the other field is absent or the values differ (!==)

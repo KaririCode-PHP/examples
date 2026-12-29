@@ -14,17 +14,20 @@ declare(strict_types=1);
  *    - Loads .env AND validates against .env.schema in one call.
  *    - Throws ValidationException on any schema violation.
  *
- *  .env.schema directives (one per line: VARIABLE_NAME: constraint=value):
- *    required   — variable must be present in .env
- *    notEmpty   — value must not be empty
- *    type       — enforces PHP type: int | float | bool | string
- *    min=N      — numeric minimum value
- *    max=N      — numeric maximum value
- *    allowed=a,b,c — comma-separated allowed values
- *    regex=/pattern/ — PCRE regex the raw value must match
+ *  .env.schema directives (one [VARIABLE_NAME] section each, one directive per line):
+ *    required = true     — variable must be present in .env
+ *    notEmpty = true     — value must not be empty
+ *    type = integer      — string | integer | boolean | numeric | email | url
+ *    min = N, max = N    — numeric range, bounds included; it needs both
+ *    allowed = a, b, c   — comma-separated allowed values
+ *    regex = /pattern/   — PCRE regex the raw value must match
  *
- *  Example schema line:
- *    DB_PORT: required, type=int, min=1, max=65535
+ *  Example section:
+ *    [DB_PORT]
+ *    required = true
+ *    type = integer
+ *    min = 1
+ *    max = 65535
  */
 
 require_once __DIR__ . '/../vendor/autoload.php';

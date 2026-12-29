@@ -1,11 +1,11 @@
 # KaririCode Sanitizer — Real-World Examples
 
-Exemplos prontos para validar a implementação do `kariricode/sanitizer` 3.2 em cenários reais.
+Exemplos prontos para validar a implementação do `kariricode/sanitizer` 3.3 em cenários reais.
 Juntos, os seis scripts exercitam as **33 regras** da biblioteca; o 06 sozinho também roda
 todas e confere a lista contra o registro do engine.
 
-O projeto instala `kariricode/sanitizer` 3.2.1 e `kariricode/property-inspector`
-4.1.2 pelo Composer. Execute `composer test` após a instalação para verificar os seis exemplos.
+O projeto instala `kariricode/sanitizer` 3.3.0 e `kariricode/property-inspector`
+4.1.3 pelo Composer. Execute `composer test` após a instalação para verificar os seis exemplos.
 
 ## Estrutura
 
@@ -44,7 +44,7 @@ for f in examples/0*.php; do echo "--- $f ---"; php "$f" || break; echo; done
 
 ### Atributos e o `kariricode/property-inspector`
 
-Na 2.0, o `AttributeSanitizer` lê `#[Sanitize]` por um `PropertyInspector` e grava os valores
+Desde a 2.0, o `AttributeSanitizer` lê `#[Sanitize]` por um `PropertyInspector` e grava os valores
 limpos numa **cópia** por um `PropertyChangeApplier`, duas interfaces do `kariricode/contract`.
 A biblioteca só *sugere* a implementação, `kariricode/property-inspector` ^4.1.1. Este projeto
 declara o pacote no `composer.json`, e os scripts usam as duas classes dele:
@@ -251,7 +251,7 @@ $result->get('customer.name');           // 'Walmir'
 
 ---
 
-## Comportamentos da 2.0 / Notas
+## Comportamentos da 3.3 / Notas
 
 | Regra / API | Comportamento real |
 |---|---|
@@ -262,6 +262,7 @@ $result->get('customer.name');           // 'Walmir'
 | `strip_tags` | Também remove o conteúdo de `<script>`/`<style>`; `allowed` mantém as tags escolhidas, com atributos |
 | `truncate` | O parâmetro é `max` (não `maxLength`); o sufixo `...` conta dentro do limite |
 | `normalize_date` | Parâmetros `from`/`to` (não `outputFormat`); um formato por regra, leitura estrita: outros formatos e datas impossíveis (31/02) voltam inalterados |
+| `to_float` | Devolve um `float`; um inteiro que um `float` não guarda (`'9007199254740993'`) fica como está |
 | `to_int` | Só converte sem perda: `'150.0'` → `150`, mas `'100.7'` continua `'100.7'`. Arredonde antes (`round` com `precision` 0) |
 | `round` | `precision` padrão 2; `mode`: `round`, `ceil` ou `floor` |
 | `round` + `clamp` | Aplicar `round` **antes** de `clamp`; `clamp` devolve o limite como foi dado (`0.01`, `99999.99`) |
@@ -270,4 +271,4 @@ $result->get('customer.name');           // 'Walmir'
 | `format_cpf/cnpj/cep` | Removem a máscara sozinhos; `format_cnpj` aceita CNPJ alfanumérico: não use `digits_only` antes dele |
 | `pad` | `length` é obrigatório: sem ele, `InvalidRuleException` `[SAN_3304]` |
 | Campos ausentes | Não são criados (`customer.phone` no 05e) |
-| Nome de parâmetro errado | É ignorado sem aviso: `['truncate', ['maxLength' => 150]]` corta em 255, o padrão de `max` |
+| Nome de parâmetro errado | É recusado antes de ler os dados: `['truncate', ['maxLength' => 150]]` lança `InvalidRuleException` `[SAN_3307]` |

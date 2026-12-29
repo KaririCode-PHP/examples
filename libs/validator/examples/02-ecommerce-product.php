@@ -8,7 +8,7 @@ declare(strict_types=1);
  * Real-world scenario: validating a product before inserting it into a catalog,
  * covering numeric constraints, date windows, type checking, and collection rules.
  *
- * !! PARAMETER REFERENCE (confirmed from implementations — kariricode/validator 3.0):
+ * !! PARAMETER REFERENCE (confirmed from implementations — kariricode/validator 5.1):
  *
  *  A number is an int, a finite float or a numeric string; booleans, INF and NAN are not.
  *
