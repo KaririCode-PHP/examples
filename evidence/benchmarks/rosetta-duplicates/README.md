@@ -2,7 +2,7 @@
 Status: experimental, not a published library or conformance declaration.
 
 ## Scope
-Source: [Rosetta demo, pinned revision](https://github.com/kirschbaum-development/laravel-rosetta-demo/tree/dfd64b095046426223f0f1108bf07540288e3db0). The original benchmark measures duplicate-finder compute, not Redis, database I/O or framework boot. This experiment uses actual KaririCode Dependency Injection 5.3.1 and Queue 6.3.0 with MemoryDriver. Both PHP variants run through the same job handler. Original Go and Rust are lifted from the pinned source with only the external service types removed and the output harness added. No original third-party source files are redistributed here: prepare.php derives adapters locally from the checkout. The findings apply to this deterministic ASCII dataset and threshold 0.93.
+Source: [Rosetta demo, pinned revision](https://github.com/kirschbaum-development/laravel-rosetta-demo/tree/dfd64b095046426223f0f1108bf07540288e3db0). The original benchmark measures duplicate-finder compute, not Redis, database I/O or framework boot. This experiment uses actual KaririCode Dependency Injection and Queue with MemoryDriver: 5.3.1 and 6.3.0 for the results of 24 December 2026, 5.4.1 and 6.4.0 in the present lock. Both PHP variants run through the same job handler. Original Go and Rust are lifted from the pinned source with only the external service types removed and the output harness added. No original third-party source files are redistributed here: prepare.php derives adapters locally from the checkout. The findings apply to this deterministic ASCII dataset and threshold 0.93.
 
 ## Correctness
 The generator uses the original seeded xorshift32 sequence. 20,000 contacts, 7,055 distinct names, 17,312,117 logical within-block pairs, 181,231 positive matches, checksum 892659851. SHA-256 of names.txt: 44732045f066dd2bc994e56adf1cb663c9beb8b9e0a9d40f80a065540fe759b1. Each positive result contributes big-endian u32 contact ID, u32 duplicate ID and the full big-endian binary64 score to a SHA-256 hash, preserving ordering. Expected hash: 856bc18cc125f17b980925dc3fb97296605a69f17f5ab198eb15085a827ea5b2.
@@ -19,6 +19,8 @@ No claim that KaririCode's framework itself is faster than Laravel, or PHP intri
 
 ## Observed results
 
+Measured on 24 December 2026 with Dependency Injection 5.3.1 and Queue 6.3.0. The lock of that day is in [commit 57a2150](https://github.com/KaririCode-PHP/examples/blob/57a2150/evidence/benchmarks/rosetta-duplicates/composer.lock).
+
 | Lane | Median seconds | Runs | Min–max seconds |
 |---|---:|---:|---:|
 | KaririCode Queue, source PHP | 47.2198 | 3 | 46.9428–47.6713 |
@@ -29,6 +31,17 @@ No claim that KaririCode's framework itself is faster than Laravel, or PHP intri
 All measured positive result digests are identical. The indexed lane has 36,270 actual greedy similarity calls, 2,738,297 distinct ordered name pairs rejected by the mathematically safe upper bound and 1,777 equal-name pairs resolved without scoring. Positive expansion preserves all 17,312,117 logical candidate pairs and 181,231 outputs. 33.45x faster than original PHP, 2.33x faster than original Go and 2.23x faster than original Rust on this workload. PHP allocator peak was 16.015625 MiB for source and 18.015625 MiB for indexed; dispatch-to-acknowledgement median was 1.44435 s indexed (includes dataset generation). Exploratory single runs: memo 9.2816 s, memo+bitset 5.6195 s, memo+bitset+bound 1.9020 s. The sparse index reduces memory relative to the memoization variant (50.01 MiB).
 
 See [evidence/](evidence/) for raw measurements, validation and Composer audit from 24 December 2026.
+
+### The two KaririCode lanes on 29 December 2026
+
+The same harness ran again after the lock moved to Dependency Injection 5.4.1 and Queue 6.4.0. The machine was another one: Intel Core i7-13620H, Linux under WSL2, PHP 8.4.29 NTS with the same options. Other programs used it at the same time, so the times vary more. Go and Rust did not run again, because nothing changed in them.
+
+| Lane | Median seconds | Runs | Min–max seconds |
+|---|---:|---:|---:|
+| KaririCode Queue, source PHP | 58.3292 | 3 | 55.9808–64.1369 |
+| KaririCode Queue, indexed PHP | 1.5680 | 3 | 1.4245–2.0903 |
+
+The digests, the counts and the memory peaks are the ones of 24 December. Do not compare these times with the first table: the machines differ. The raw rows are in [kariricode-2026-12-29.jsonl](evidence/kariricode-2026-12-29.jsonl).
 
 ## Reproduce
 

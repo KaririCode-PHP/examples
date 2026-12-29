@@ -4,25 +4,25 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "606c9ec3dc5e03a0ab06f6e608d79b20",
+    "content-hash": "918149aa7b2f3a97815686edd5bb19d7",
     "packages": [
         {
             "name": "kariricode/async-primitives",
-            "version": "v5.1.2",
+            "version": "v5.2.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/KaririCode-PHP/async-primitives.git",
-                "reference": "f346a6ff23a857511587eb69784b2dcfb1808d10"
+                "reference": "c0e14a5a67a6732651a57fcddad36a8737f09965"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/KaririCode-PHP/async-primitives/zipball/f346a6ff23a857511587eb69784b2dcfb1808d10",
-                "reference": "f346a6ff23a857511587eb69784b2dcfb1808d10",
+                "url": "https://api.github.com/repos/KaririCode-PHP/async-primitives/zipball/c0e14a5a67a6732651a57fcddad36a8737f09965",
+                "reference": "c0e14a5a67a6732651a57fcddad36a8737f09965",
                 "shasum": ""
             },
             "require": {
                 "kariricode/contract": "^2.14.1",
-                "kariricode/exception": "^2.1",
+                "kariricode/exception": "^3.0",
                 "php": "^8.4",
                 "psr/clock": "^1.0"
             },
@@ -40,7 +40,7 @@
                         "level": 1,
                         "version": "5.0"
                     },
-                    "spec": "4.8.1",
+                    "spec": "4.11.0",
                     "error-code-range": "AP 1000–1499"
                 },
                 "branch-alias": {
@@ -80,21 +80,20 @@
                 "security": "https://github.com/KaririCode-PHP/async-primitives/security/policy",
                 "source": "https://github.com/KaririCode-PHP/async-primitives"
             },
-            "time": "2026-12-20T02:06:46+00:00",
-            "published-time": "2026-12-20T02:11:38+00:00"
+            "time": "2026-12-28T22:38:22+00:00"
         },
         {
             "name": "kariricode/contract",
-            "version": "v2.17.2",
+            "version": "v2.17.4",
             "source": {
                 "type": "git",
                 "url": "https://github.com/KaririCode-PHP/contract.git",
-                "reference": "4a3263ef4f2353ec5f5e23020032aa49c144fd51"
+                "reference": "6b29e4867a790b0f839bce9e68ac81180f7e7f8a"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/KaririCode-PHP/contract/zipball/4a3263ef4f2353ec5f5e23020032aa49c144fd51",
-                "reference": "4a3263ef4f2353ec5f5e23020032aa49c144fd51",
+                "url": "https://api.github.com/repos/KaririCode-PHP/contract/zipball/6b29e4867a790b0f839bce9e68ac81180f7e7f8a",
+                "reference": "6b29e4867a790b0f839bce9e68ac81180f7e7f8a",
                 "shasum": ""
             },
             "require": {
@@ -111,7 +110,7 @@
                         "level": 1,
                         "version": "5.0"
                     },
-                    "spec": "4.8.1"
+                    "spec": "4.11.0"
                 },
                 "branch-alias": {
                     "dev-main": "2.x-dev"
@@ -148,27 +147,26 @@
                 "issues": "https://github.com/KaririCode-PHP/contract/issues",
                 "source": "https://github.com/KaririCode-PHP/contract"
             },
-            "time": "2026-12-20T01:58:00+00:00",
-            "published-time": "2026-12-20T02:05:14+00:00"
+            "time": "2026-12-28T18:31:06+00:00"
         },
         {
             "name": "kariricode/dependency-injection",
-            "version": "v5.3.1",
+            "version": "v5.4.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/KaririCode-PHP/dependency-injection.git",
-                "reference": "90a0be3236059924a6ae4bad4e0bf8539ab6ab16"
+                "reference": "58d2ca147ae09f6f001ad289d0c1007725925928"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/KaririCode-PHP/dependency-injection/zipball/90a0be3236059924a6ae4bad4e0bf8539ab6ab16",
-                "reference": "90a0be3236059924a6ae4bad4e0bf8539ab6ab16",
+                "url": "https://api.github.com/repos/KaririCode-PHP/dependency-injection/zipball/58d2ca147ae09f6f001ad289d0c1007725925928",
+                "reference": "58d2ca147ae09f6f001ad289d0c1007725925928",
                 "shasum": ""
             },
             "require": {
                 "ext-tokenizer": "*",
                 "kariricode/contract": "^2.11",
-                "kariricode/exception": "^2.0.2",
+                "kariricode/exception": "^3.0",
                 "php": "^8.4",
                 "psr/container": "^2.0",
                 "psr/event-dispatcher": "^1.0"
@@ -178,7 +176,7 @@
             },
             "require-dev": {
                 "kariricode/class-discovery": "^3.2",
-                "kariricode/console": "^6.1"
+                "kariricode/console": "^7.1"
             },
             "suggest": {
                 "kariricode/class-discovery": "Attribute-based registration through ClassDiscoveryBridge and DiscoveredContainer",
@@ -195,7 +193,7 @@
                         "level": 2,
                         "version": "5.0"
                     },
-                    "spec": "4.8.1",
+                    "spec": "4.11.0",
                     "error-code-range": "DI 3100–3169"
                 },
                 "branch-alias": {
@@ -230,23 +228,22 @@
             ],
             "support": {
                 "issues": "https://github.com/KaririCode-PHP/dependency-injection/issues",
-                "source": "https://github.com/KaririCode-PHP/dependency-injection/tree/v5.3.1"
+                "source": "https://github.com/KaririCode-PHP/dependency-injection/tree/v5.4.1"
             },
-            "time": "2026-12-22T19:07:30+00:00",
-            "published-time": "2026-12-22T19:12:47+00:00"
+            "time": "2026-12-29T10:02:12+00:00"
         },
         {
             "name": "kariricode/exception",
-            "version": "v2.2.2",
+            "version": "v3.0.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/KaririCode-PHP/exception.git",
-                "reference": "968966f8e5256bf7da01eb15bcd453126c6d57b2"
+                "reference": "7e1b4b34a13339b3817df732533aea4f04de0b97"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/KaririCode-PHP/exception/zipball/968966f8e5256bf7da01eb15bcd453126c6d57b2",
-                "reference": "968966f8e5256bf7da01eb15bcd453126c6d57b2",
+                "url": "https://api.github.com/repos/KaririCode-PHP/exception/zipball/7e1b4b34a13339b3817df732533aea4f04de0b97",
+                "reference": "7e1b4b34a13339b3817df732533aea4f04de0b97",
                 "shasum": ""
             },
             "require": {
@@ -267,11 +264,11 @@
                         "level": 1,
                         "version": "5.0"
                     },
-                    "spec": "4.8.1",
+                    "spec": "4.11.0",
                     "error-code-range": "EX 1500–1599"
                 },
                 "branch-alias": {
-                    "dev-main": "2.x-dev"
+                    "dev-main": "3.x-dev"
                 }
             },
             "autoload": {
@@ -303,41 +300,40 @@
                 "issues": "https://github.com/KaririCode-PHP/exception/issues",
                 "source": "https://github.com/KaririCode-PHP/exception"
             },
-            "time": "2026-12-18T14:46:26+00:00",
-            "published-time": "2026-12-18T15:07:19+00:00"
+            "time": "2026-12-28T18:31:23+00:00"
         },
         {
             "name": "kariricode/queue",
-            "version": "v6.3.0",
+            "version": "v6.4.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/KaririCode-PHP/queue.git",
-                "reference": "2528322de72b2bcba4a13656e9d722d4840574e4"
+                "reference": "39d1548e6e5bf49dc8209fed78efb00519c14584"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/KaririCode-PHP/queue/zipball/2528322de72b2bcba4a13656e9d722d4840574e4",
-                "reference": "2528322de72b2bcba4a13656e9d722d4840574e4",
+                "url": "https://api.github.com/repos/KaririCode-PHP/queue/zipball/39d1548e6e5bf49dc8209fed78efb00519c14584",
+                "reference": "39d1548e6e5bf49dc8209fed78efb00519c14584",
                 "shasum": ""
             },
             "require": {
-                "kariricode/async-primitives": "^5.0",
+                "kariricode/async-primitives": "^5.2",
                 "kariricode/contract": "^2.14.1",
-                "kariricode/exception": "^2.1",
+                "kariricode/exception": "^3.0",
                 "php": "^8.4",
                 "psr/clock": "^1.0"
             },
             "require-dev": {
-                "kariricode/async": "^6.0",
-                "kariricode/console": "^6.1 || ^7.0",
-                "kariricode/eventloop": "^6.0",
+                "kariricode/async": "^6.2",
+                "kariricode/console": "^7.1",
+                "kariricode/eventloop": "^6.1",
                 "psr/event-dispatcher": "^1.0"
             },
             "suggest": {
                 "ext-pdo_pgsql": "Core\\Driver\\PostgresDriver",
                 "ext-redis": "Core\\Driver\\RedisDriver",
                 "kariricode/async": "Integration\\PromiseDispatcher",
-                "kariricode/console": "queue:work, through QueueServiceProvider (^6.1 || ^7.0)",
+                "kariricode/console": "queue:work, through QueueServiceProvider (^7.1)",
                 "kariricode/eventloop": "Integration\\EventLoopWorker and Integration\\CancellationBridge",
                 "kariricode/rate-limiter": "A RateLimiter for Integration\\RateLimitedDriver",
                 "psr/event-dispatcher": "Integration\\EventDispatchBridge (PSR-14)"
@@ -353,7 +349,7 @@
                         "level": 1,
                         "version": "5.0"
                     },
-                    "spec": "4.8.1",
+                    "spec": "4.11.0",
                     "recipe": {
                         "env": {
                             "QUEUE_KEY": "",
@@ -409,8 +405,7 @@
                 "security": "https://github.com/KaririCode-PHP/queue/security/policy",
                 "source": "https://github.com/KaririCode-PHP/queue"
             },
-            "time": "2026-12-23T01:38:24+00:00",
-            "published-time": "2026-12-23T14:49:47+00:00"
+            "time": "2026-12-29T09:13:39+00:00"
         },
         {
             "name": "psr/clock",
@@ -458,8 +453,7 @@
                 "issues": "https://github.com/php-fig/clock/issues",
                 "source": "https://github.com/php-fig/clock/tree/1.0.0"
             },
-            "time": "2022-11-25T14:36:26+00:00",
-            "published-time": "2022-11-25T14:59:22+00:00"
+            "time": "2022-11-25T14:36:26+00:00"
         },
         {
             "name": "psr/container",
@@ -512,8 +506,7 @@
                 "issues": "https://github.com/php-fig/container/issues",
                 "source": "https://github.com/php-fig/container/tree/2.0.2"
             },
-            "time": "2021-11-05T16:47:00+00:00",
-            "published-time": "2021-11-05T16:53:27+00:00"
+            "time": "2021-11-05T16:47:00+00:00"
         },
         {
             "name": "psr/event-dispatcher",
@@ -563,8 +556,7 @@
                 "issues": "https://github.com/php-fig/event-dispatcher/issues",
                 "source": "https://github.com/php-fig/event-dispatcher/tree/1.0.0"
             },
-            "time": "2019-01-08T18:20:26+00:00",
-            "published-time": "2019-03-25T15:31:44+00:00"
+            "time": "2019-01-08T18:20:26+00:00"
         }
     ],
     "packages-dev": [],
@@ -577,5 +569,5 @@
         "php": "^8.4"
     },
     "platform-dev": {},
-    "plugin-api-version": "2.11.0"
+    "plugin-api-version": "2.6.0"
 }
