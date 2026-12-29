@@ -5,7 +5,7 @@
     "license": "MIT",
     "require": {
         "php": "^8.4",
-        "kariricode/cache": "~6.1.0"
+        "kariricode/cache": "~7.0.0"
     },
     "scripts": {
         "test": "@php verify.php"
