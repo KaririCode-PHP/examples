@@ -16,7 +16,7 @@ cd examples
 
 ## 1. Local application · Aplicação local
 
-Generate a disposable read-only orders app with Framework 6.1.0. Expect four requests to pass.
+Generate a disposable read-only orders app with Framework 6.6.1. Expect four requests to pass.
 For HTTP, run `composer -d my-orders serve`, open <http://127.0.0.1:8000/health> and stop with Ctrl+C.
 
 Gere uma aplicação descartável de pedidos, somente para leitura. Confira as quatro requisições.
@@ -91,5 +91,5 @@ commit anterior com seus locks e reinstale.
 
 ### Lock SHA-256
 
-- [Orders](../framework-orders/composer.lock) · `03409621c9978ee3bbcc67824e720e6b48e4c89d2a3e8228381c8512263b1a82`
+- [Orders](../framework-orders/composer.lock) · `672ee1fe24499d493c81874481b25b120b0ab074e22d9493d33e40f5cbedf2e7`
 - [Sanitizer](composer.lock) · `4e2e948754e785b01b78cf55c9539f9036f5c88e3469f2369d336be8f7595304`

@@ -103,7 +103,7 @@ incomplete staged files do not become the active build.
 
 The CLI's exact-lock profile "orders-v1" describes the older Framework 4.4
 graph. It should accept that historical lock and must not label the current
-Framework 6.1 lock verified. The M1 CI test checks both responses and separately
+Framework 6.6 lock verified. The M1 CI test checks both responses and separately
 exercises the current graph through the installed Composer packages, HTTP and
 console. Running M1 from a shallow clone requires fetching the pinned historical
 commit recorded in the test.
@@ -128,7 +128,7 @@ definitions and the public environment, locale, provider list and required
 adapters. Keep secrets in runtime bindings. Access control reads live
 credentials. Each new process rejects changed inputs until rebuilt. Restart
 workers on release changes. Compiled actions load on first dispatch.
-The published Framework 6.1 lock provides the boot-v1 digest through its native BootArtifacts class.
+The Framework of the Orders lock provides the boot-v1 digest through its native BootArtifacts class.
 
 Use the digest printed by a trusted local build. Compiled mode verifies the route map, settings and DI source against this digest before loading definitions. It checks the PHP version, source, Composer files and locale on each boot. It restores OrdersProvider factories at runtime. Keep build/ private and read-only while serving. Stop the server and unset APP_BUILD to return to dynamic mode. To roll back, restore the matching code, dependencies and build directory together and select the previous digest. Rebuild in a clean tree if files are damaged. No performance improvement is assumed for this small demo.
 
@@ -224,9 +224,10 @@ to boot time. They exclude operating system cache eviction. No timestamp
 shortcut is used. The test changes an unused action without changing its
 length or mtime and adds a new registration. Both invalidate the release.
 
-On Linux x86_64 with PHP 8.4.27, the published orders lock and 100 HTTP
+On 14 December 2026, on Linux x86_64 with PHP 8.4.27, the orders lock of
+that day (Framework 4.4.0, Dependency Injection 4.0.0) and 100 HTTP
 operations, three local runs of ten compiled samples each compared
-894e611 with this revision using the same instrumented probe.
+894e611 with 865b277 using the same instrumented probe.
 
 | Median | KC-28B | KC-28C |
 | --- | ---: | ---: |
@@ -239,6 +240,12 @@ operations, three local runs of ten compiled samples each compared
 The heap reduction was repeatable. The time differences were small relative
 to run variation. Reading the source tree and hashing its contents still
 dominate verification. Keep the release directory immutable while serving.
+
+On 29 December 2026 the same check ran three times with Framework 6.6.1,
+Dependency Injection 5.4.1 and PHP 8.4.29. The heap after a compiled boot
+was 1,119,040 bytes in each run, and 1,276,392 after a dynamic one. The
+times came from another machine that other work shared, from 5.9 to 8.6 ms
+for a compiled boot, so they do not compare with the table.
 
 ## KC-28D · Experimental sequential HTTP worker
 

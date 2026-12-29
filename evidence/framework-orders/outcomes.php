@@ -8,8 +8,6 @@ use KaririCode\Contract\Exception\NotFound;
 use KaririCode\Contract\Result\ValidationError;
 use KaririCode\Contract\Result\ValidationResult;
 use KaririCode\Exception\Failure;
-use KaririCode\Framework\Exception\FlowException;
-use KaririCode\Framework\Exception\FrameworkCode;
 use KaririCode\Framework\Core\Flow\FlowResult;
 use KaririCode\Framework\Core\Pipeline\StageOutcome;
 use KaririCode\Framework\Core\Preparation\PreparationError;
@@ -48,27 +46,18 @@ final readonly class InvalidQuote implements ValidationResult
 }
 
 /**
- * Inside ProblemDetailsMiddleware. Every configured stage is required for this
- * write. Keep persistence outside the pipeline until all results are known.
+ * Inside ProblemDetailsMiddleware, which answers what the run throws: a refusal
+ * of a stage, such as MissingOrder, arrives as it was thrown, and any other
+ * failure inside FlowException, with its state and cause for the reporter.
+ * Every configured stage is required for this write. Keep persistence outside
+ * the pipeline until all results are known.
  *
  * @param Closure(): FlowResult $run
  * @param Closure(mixed): ResponseInterface $commit
  */
 function orderResponse(Closure $run, Closure $commit): ResponseInterface
 {
-    try {
-        $result = $run();
-    } catch (FlowException $error) {
-        $direct = $error->getPrevious();
-        if ($error->errorCode === FrameworkCode::StageFailed
-            && ($direct instanceof MissingOrder || $direct instanceof StaleOrder)) {
-            return (new ProblemDetails())->encode(Failure::of($direct));
-        }
-
-        // Preserve the original wrapper, state and cause for the outer reporter.
-        throw $error;
-    }
-
+    $result = $run();
     if ($result->isRejected()) {
         return (new ProblemDetails())->encode(Failure::invalid(new InvalidQuote($result->errors)));
     }
