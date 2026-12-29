@@ -6,7 +6,7 @@
     "require": {
         "php": "^8.4",
         "ext-mbstring": "*",
-        "kariricode/observability": "~6.1.0"
+        "kariricode/observability": "~7.1.0"
     },
     "scripts": {
         "test": "@php verify.php"

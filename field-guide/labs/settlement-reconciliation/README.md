@@ -29,7 +29,7 @@ O segundo relatório repete `E-04`. Só `E-06` entra no total do novo lote (R$ 2
 
 ## Por que a retomada funciona
 
-- **KaririCode DataFlow 8.1.0:** `CsvSource` lê o CSV. A aplicação tira uma cópia temporária dos bytes antes de calcular o SHA-256 e passar o arquivo ao leitor. Valida as colunas e os valores antes de abrir o lote. O limite de 256 KiB e 4.096 registros é deliberado; o piloto não demonstra consumo constante de memória.
+- **KaririCode DataFlow 8.2.0:** `CsvSource` lê o CSV. A aplicação tira uma cópia temporária dos bytes antes de calcular o SHA-256 e passar o arquivo ao leitor. Valida as colunas e os valores antes de abrir o lote. O limite de 256 KiB e 4.096 registros é deliberado; o piloto não demonstra consumo constante de memória.
 - **SQLite e regra de negócio:** o progresso e os resultados de cada bloco de dois registros entram na **mesma transação**. A chave de entrada é única dentro da conta da fixture, inclusive entre relatórios; uma marca em cada registro do lote informa se é novo ou repetido. Apenas uma correspondência integral por pedido; créditos adicionais ficam em revisão.
 - **Retomada e operação:** o checkpoint é uma posição do arquivo imutável, não um contador de lançamentos. Os testes matam o processo antes e depois do commit do segundo bloco. Após a queda, o operador inspeciona o ponto durável e pode executar o mesmo comando novamente. Se um escritor não obtiver o lock no prazo, o CLI retorna **75** e pede retry; o teste de concorrência desta rodada verifica sobreposição e consistência, não o vencimento forçado desse prazo.
 
@@ -37,9 +37,9 @@ O checkpoint padrão do DataFlow é um arquivo com semântica de pelo menos uma 
 
 ## Evidência e fontes
 
-- [Contrato congelado](contract.json), [execuções](evidence/results.jsonl) e [controle negativo](evidence/negative-control.log).
+- [Contrato congelado](contract.json), [execuções](evidence/results.jsonl) e [controle negativo](evidence/negative-control.log). Foram gravados em 18/12/2026 com o DataFlow 8.1.0; em 29/12/2026, os oito casos deram o mesmo resultado com o 8.2.0.
 - [Adyen: conciliação por transação](https://docs.adyen.com/reporting/settlement-reconciliation/transaction-level/) motiva a distinção entre referência do provedor, referência comercial e valores de liquidação. [Stripe: transações incluídas em um payout](https://support.stripe.com/questions/find-what-transactions-were-included-in-or-impacted-a-payout-amount) motiva o uso de um relatório detalhado. O CSV daqui não é compatível com nenhum deles.
 - [Spring Batch: ItemStream](https://docs.spring.io/spring-batch/reference/readers-and-writers/item-stream.html) é uma referência de retomada por blocos. Não houve comparação de desempenho nem paridade de implementação.
-- [Checkpoint do DataFlow 8.1.0](https://github.com/KaririCode-PHP/dataflow/blob/b34bd5ce87851a8b6fe33e57d18eb01d3bf51335/src/Core/Resilience/Checkpoint.php) descreve o escopo da própria garantia. [SQLite: transações](https://www.sqlite.org/lang_transaction.html) explica a serialização usada pelo piloto.
+- [Checkpoint do DataFlow 8.2.0](https://github.com/KaririCode-PHP/dataflow/blob/9b5534ebb065fb3d044a0d39220c975be483bc3a/src/Core/Resilience/Checkpoint.php) descreve o escopo da própria garantia. [SQLite: transações](https://www.sqlite.org/lang_transaction.html) explica a serialização usada pelo piloto.
 
 Não testamos estornos, chargebacks, múltiplas moedas ou contas, formato real de adquirente, extrato bancário, volume de produção ou perda de máquina/disco.

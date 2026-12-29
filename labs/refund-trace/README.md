@@ -11,7 +11,7 @@ composer install --no-interaction --no-plugins --no-scripts
 composer test
 ```
 
-The lab uses the locked [KaririCode Observability 6.1.0](https://github.com/KaririCode-PHP/observability/tree/fc7bfdcfa44ad9c05e09c9c3281505a347ceafd1). The producer and worker have separate tracer state; the only handoff is a serialized JSON envelope. A local collector inspects the actual emitted spans. There is no Queue driver, Redis, network collector or payment provider in this experiment.
+The lab uses the locked [KaririCode Observability 7.1.0](https://github.com/KaririCode-PHP/observability/tree/093adb6e86e22461b9cc406159b9f8001d807a5d). The producer and worker have separate tracer state; the only handoff is a serialized JSON envelope. A local collector inspects the actual emitted spans. There is no Queue driver, Redis, network collector or payment provider in this experiment.
 
 | Control | What support can see |
 | --- | --- |
@@ -23,6 +23,6 @@ The lab uses the locked [KaririCode Observability 6.1.0](https://github.com/Kari
 
 On the controlled clock, the first attempt starts 1,000 ms after enqueue and runs for 40 ms. The second starts 3,000 ms after enqueue and runs for 25 ms. The second job-age value includes both attempts' scheduling history; it is not “time spent in the queue on the second attempt.” These are synthetic durations, not latency measurements. The lab shares a test clock across the boundary. For real distributed processes, do not serialize a process-local monotonic clock value as a globally comparable timestamp.
 
-The [propagator](https://github.com/KaririCode-PHP/observability/blob/fc7bfdcfa44ad9c05e09c9c3281505a347ceafd1/src/Core/Tracing/Propagator/W3CTraceContext.php) handles the carrier. The application chooses the parent, ends the attempt span in `finally` and records a fixed failure label, not the provider payload or full exception. The next job without a carrier must start clean.
+The [propagator](https://github.com/KaririCode-PHP/observability/blob/093adb6e86e22461b9cc406159b9f8001d807a5d/src/Core/Tracing/Propagator/W3CTraceContext.php) handles the carrier. The application chooses the parent, ends the attempt span in `finally` and records a fixed failure label, not the provider payload or full exception. The next job without a carrier must start clean.
 
 **Predict first:** if the failed attempt became the parent of every retry, how would the trace tree describe the retry? Here attempts are siblings because the same queued message is delivered twice. Nothing in this trace policy settles delivery, durable idempotency or whether a real payment has already executed.

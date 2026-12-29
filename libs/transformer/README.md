@@ -1,10 +1,10 @@
 # KaririCode Transformer — Examples
 
-Real-world examples for [`kariricode/transformer`](https://github.com/KaririCode-PHP/transformer) **v4.2.1**.
+Real-world examples for [`kariricode/transformer`](https://github.com/KaririCode-PHP/transformer) **v4.3.0**.
 
 ## Requirements
 
-- PHP **8.4+**
+- PHP **8.4+** with `ext-mbstring`
 - Composer
 
 ## Installation
@@ -113,10 +113,10 @@ $merged = new TransformationResult(
 );
 ```
 
-### Notes for v3
+### Notes for v4
 
-- `TransformerServiceProvider` no longer has `createEngine()` or
-  `createAttributeTransformer()`: it registers the registry, the engine and
+- `TransformerServiceProvider` has no `createEngine()` or
+  `createAttributeTransformer()` since 3.0: it registers the registry, the engine and
   the `AttributeTransformer` in a kariricode/contract container. Without a
   container, build `new TransformerEngine()`, as these scripts do.
 - `AttributeTransformer::transform()` returns a `TransformedObject`; read
@@ -127,8 +127,9 @@ $merged = new TransformationResult(
   properties, and `merge()` is gone.
 - A misconfigured rule (an unknown alias, a parameter of the wrong type, a
   negative count, an unknown hash algorithm) throws `InvalidRuleException`
-  with a TRF code (3401–3406). A parameter name a rule does not read is
-  ignored, not refused: misspell `keep_start` and the default applies.
+  with a TRF code (3401–3406). A parameter name that a rule does not read is
+  refused too, with TRF_3407: 3.0 ignored a misspelt `keep_start` and used the
+  default.
 - Upgrading from 2.x: see the library's
   [upgrade notes](https://github.com/KaririCode-PHP/transformer/blob/main/CHANGELOG.md#upgrading-from-2x-or-the-tarball).
 

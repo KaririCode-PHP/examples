@@ -83,7 +83,7 @@ try {
             throw new LogicException('Inspection must not resolve storage.');
         }
         return new Database(new PDO('sqlite:' . $path, options: [
-            PDO::SQLITE_ATTR_OPEN_FLAGS => PDO::SQLITE_OPEN_READWRITE,
+            Pdo\Sqlite::ATTR_OPEN_FLAGS => Pdo\Sqlite::OPEN_READWRITE,
         ]));
     });
     if ($command === 'doctor') {

@@ -1,12 +1,12 @@
 {
     "name": "kariricode/example-openapi-import-migration",
-    "description": "A conservative AST migration from OpenAPI 1 to 2 imports.",
+    "description": "A conservative AST migration from OpenAPI 1 to 3 imports.",
     "type": "project",
     "license": "MIT",
     "require": {
         "php": "^8.4",
-        "kariricode/openapi": "~2.0.0",
-        "kariricode/parser": "~5.0.0"
+        "kariricode/openapi": "~3.2.0",
+        "kariricode/parser": "~5.1.0"
     },
     "scripts": {
         "test": "@php verify.php"

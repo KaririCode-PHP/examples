@@ -12,7 +12,7 @@ declare(strict_types=1);
  * a SanitizedObject with a sanitized copy (->object) and the SanitizationResult
  * that records every change (->result).
  *
- * !! PARAMETER REFERENCE (confirmed from implementations, kariricode/sanitizer 2.0):
+ * !! PARAMETER REFERENCE (confirmed from implementations, kariricode/sanitizer 3.3):
  *
  *  trim          : 'characters' (string, default " \t\n\r\0\x0B") — strips both ends
  *  capitalize    : no params — first letter of each word upper case, the rest lower case

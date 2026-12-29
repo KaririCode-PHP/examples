@@ -5,11 +5,11 @@
 [![PHP 8.4+](https://img.shields.io/badge/PHP-8.4%2B-777BB4?logo=php&logoColor=white)](https://www.php.net/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-22c55e.svg)](../LICENSE)
 [![PHPStan Level 9](https://img.shields.io/badge/PHPStan-Level%209-4F46E5)](https://phpstan.org/)
-[![kariricode/dotenv](https://img.shields.io/badge/kariricode%2Fdotenv-v4.x-orange)](https://github.com/KaririCode-PHP/dotenv)
+[![kariricode/dotenv](https://img.shields.io/badge/kariricode%2Fdotenv-v5.2-orange)](https://github.com/KaririCode-PHP/dotenv)
 [![ARFA 1.3](https://img.shields.io/badge/ARFA-1.3-blue)](https://kariricode.org)
 [![KaririCode Framework](https://img.shields.io/badge/KaririCode-Framework-orange)](https://kariricode.org)
 
-**8 real-world examples demonstrating every feature of `kariricode/dotenv` v4.**
+**8 runnable examples of `kariricode/dotenv` 5.2.**
 
 From zero-config loading to AES-256-GCM encrypted secrets, cascading environments, schema validation, and the global `env()` helper — all covered and runnable.
 
@@ -54,7 +54,7 @@ One library. **Zero manual casting. Zero undefined key warnings. Zero plaintext 
 
 | Requirement | Version |
 |-------------|---------|
-| PHP | 8.4 or higher |
+| PHP | 8.4 or higher, with `ext-openssl` for example 05 |
 | Composer | 2.x |
 
 ---
@@ -83,7 +83,7 @@ use KaririCode\Dotenv\ValueObject\DotenvConfiguration;
 
 // 1. Configure
 $config = new DotenvConfiguration(
-    loadMode: LoadMode::Overwrite,   // Overwrite | Skip | Immutable
+    loadMode: LoadMode::Overwrite,   // Immutable (the default) | Overwrite | SkipExisting
     typeCasting: true,               // "42" → int, "true" → bool, "null" → null
 );
 
@@ -137,14 +137,13 @@ php examples/05-encryption.php
 
 ## API Reference
 
-### `DotenvConfiguration` — all parameters
+### `DotenvConfiguration` — the parameters these examples use
 
 ```php
 new DotenvConfiguration(
-    loadMode: LoadMode::Overwrite,   // Overwrite | Skip | Immutable
+    loadMode: LoadMode::Overwrite,   // Immutable (the default) | Overwrite | SkipExisting
     typeCasting: true,               // Auto-cast: int, float, bool, null, array
-    autoload: false,                 // Load .env on Dotenv::__construct()
-    environmentName: 'local',        // Default env for bootEnv()
+    environmentName: 'local',        // Environment of bootEnv(); without it, APP_ENV, then 'dev'
     encryptionKey: $key,             // 64-char hex key → enables auto-decrypt
 );
 ```
@@ -156,9 +155,9 @@ new DotenvConfiguration(
 | `42` | `int` | `DB_PORT=5432` |
 | `3.14` | `float` | `SCORE=9.5` |
 | `true` / `false` / `yes` / `no` | `bool` | `APP_DEBUG=true` |
-| `null` / `~` / `""` | `null` | `NULLABLE_VAR=null` |
+| `null` | `null` | `NULLABLE_VAR=null` |
 | `{"k":"v"}` | `array` | `JSON_CONFIG={"theme":"dark"}` |
-| anything else | `string` | `APP_NAME=KaririCode` |
+| anything else, `~` and an empty value included | `string` | `APP_NAME=KaririCode` |
 
 > ⚠️ Type detection order is fixed: null → bool → numeric → json → string.
 
@@ -182,18 +181,26 @@ $dotenv->validate()
 ### `.env.schema` Reference
 
 ```ini
-# .env.schema — declarative, no PHP code needed
-APP_ENV:      required, type=string, allowed=local,staging,production
-APP_PORT:     required, type=int, min=1024, max=65535
-APP_DEBUG:    required, type=bool
-DB_POOL_SIZE: required, type=int, min=1, max=100
-API_TIMEOUT:  required, type=int, min=1, max=300
+# .env.schema — declarative, no PHP code needed: one section for each variable
+[APP_ENV]
+required = true
+allowed = local, staging, production, test
+
+[APP_PORT]
+required = true
+type = integer
+min = 1
+max = 65535
+
+[APP_DEBUG]
+required = true
+type = boolean
 ```
 
 ### Encryption
 
 ```php
-use KaririCode\Dotenv\Security\{Encryptor, KeyPair};
+use KaririCode\Dotenv\Core\Security\{Encryptor, KeyPair};
 
 // 1. Generate key pair (once, store privateKey securely)
 $keyPair = KeyPair::generate();
@@ -245,7 +252,7 @@ $dotenv->bootEnv('staging');      // explicit environment name
 
 // Trace which file provided which variable
 $report = $dotenv->debug();
-// [ ['key' => 'DB_HOST', 'value' => 'localhost', 'source' => '.env'], ... ]
+// [ 'DB_HOST' => ['source' => '.env', 'rawValue' => 'localhost', 'type' => 'String', ...], ... ]
 ```
 
 ---
@@ -278,10 +285,10 @@ libs/dotenv/
 |----------|--------|
 | ARFA 1.3 | All examples follow the KaririCode ARFA 1.3 standard |
 | Type System | Deterministic pipeline: null → bool → numeric → json → string |
-| Security | AES-256-GCM via PHP `sodium_crypto_aead_aes256gcm_*` (zero ext deps) |
-| LoadMode | Overwrite (default) · Skip (idempotent) · Immutable (lockdown) |
+| Security | AES-256-GCM with PHP's `ext-openssl` |
+| LoadMode | Immutable (the default: stops at a variable the process has) · Overwrite (the file wins) · SkipExisting (the process wins) |
 | Cascade | Symfony-inspired `.env` → `.env.local` → `.env.{env}` → `.env.{env}.local` |
-| Processors | Applied by glob pattern BEFORE type casting |
+| Processors | Applied by glob pattern AFTER type casting; they receive the text and the typed value |
 | Spec | SPEC-001 (type system), SPEC-002 (validation DSL), SPEC-003 (schema format) |
 
 ---

@@ -4,20 +4,20 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "2380d74b91a422a0811e2c37d5bd0892",
+    "content-hash": "b794bc2d2425856b7a64bbf2210c2532",
     "packages": [
         {
             "name": "kariricode/contract",
-            "version": "v2.17.1",
+            "version": "v2.17.4",
             "source": {
                 "type": "git",
                 "url": "https://github.com/KaririCode-PHP/contract.git",
-                "reference": "570e7d76d03f26b4d051e31ec282c57970e476ce"
+                "reference": "6b29e4867a790b0f839bce9e68ac81180f7e7f8a"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/KaririCode-PHP/contract/zipball/570e7d76d03f26b4d051e31ec282c57970e476ce",
-                "reference": "570e7d76d03f26b4d051e31ec282c57970e476ce",
+                "url": "https://api.github.com/repos/KaririCode-PHP/contract/zipball/6b29e4867a790b0f839bce9e68ac81180f7e7f8a",
+                "reference": "6b29e4867a790b0f839bce9e68ac81180f7e7f8a",
                 "shasum": ""
             },
             "require": {
@@ -34,7 +34,7 @@
                         "level": 1,
                         "version": "5.0"
                     },
-                    "spec": "4.8.1"
+                    "spec": "4.11.0"
                 },
                 "branch-alias": {
                     "dev-main": "2.x-dev"
@@ -71,27 +71,26 @@
                 "issues": "https://github.com/KaririCode-PHP/contract/issues",
                 "source": "https://github.com/KaririCode-PHP/contract"
             },
-            "time": "2026-12-17T17:27:23+00:00",
-            "published-time": "2026-12-17T17:28:35+00:00"
+            "time": "2026-12-28T18:31:06+00:00"
         },
         {
             "name": "kariricode/dataflow",
-            "version": "v8.1.0",
+            "version": "v8.2.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/KaririCode-PHP/dataflow.git",
-                "reference": "b34bd5ce87851a8b6fe33e57d18eb01d3bf51335"
+                "reference": "9b5534ebb065fb3d044a0d39220c975be483bc3a"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/KaririCode-PHP/dataflow/zipball/b34bd5ce87851a8b6fe33e57d18eb01d3bf51335",
-                "reference": "b34bd5ce87851a8b6fe33e57d18eb01d3bf51335",
+                "url": "https://api.github.com/repos/KaririCode-PHP/dataflow/zipball/9b5534ebb065fb3d044a0d39220c975be483bc3a",
+                "reference": "9b5534ebb065fb3d044a0d39220c975be483bc3a",
                 "shasum": ""
             },
             "require": {
                 "ext-json": "*",
                 "kariricode/contract": "^2.13",
-                "kariricode/exception": "^2.0.2",
+                "kariricode/exception": "^3.0",
                 "php": ">=8.4",
                 "psr/event-dispatcher": "^1.0",
                 "psr/log": "^3.0",
@@ -132,7 +131,7 @@
                         "level": 2,
                         "version": "5.0"
                     },
-                    "spec": "4.8.1",
+                    "spec": "4.11.0",
                     "providers": [
                         "KaririCode\\DataFlow\\Provider\\DataFlowServiceProvider"
                     ],
@@ -177,21 +176,20 @@
                 "issues": "https://github.com/KaririCode-PHP/dataflow/issues",
                 "source": "https://github.com/KaririCode-PHP/dataflow"
             },
-            "time": "2026-12-18T10:05:25+00:00",
-            "published-time": "2026-12-18T10:18:00+00:00"
+            "time": "2026-12-28T22:57:13+00:00"
         },
         {
             "name": "kariricode/exception",
-            "version": "v2.2.1",
+            "version": "v3.0.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/KaririCode-PHP/exception.git",
-                "reference": "e557b80c1a4b3cf772e82aff3f8e7450fa1397bf"
+                "reference": "7e1b4b34a13339b3817df732533aea4f04de0b97"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/KaririCode-PHP/exception/zipball/e557b80c1a4b3cf772e82aff3f8e7450fa1397bf",
-                "reference": "e557b80c1a4b3cf772e82aff3f8e7450fa1397bf",
+                "url": "https://api.github.com/repos/KaririCode-PHP/exception/zipball/7e1b4b34a13339b3817df732533aea4f04de0b97",
+                "reference": "7e1b4b34a13339b3817df732533aea4f04de0b97",
                 "shasum": ""
             },
             "require": {
@@ -212,11 +210,11 @@
                         "level": 1,
                         "version": "5.0"
                     },
-                    "spec": "4.8.1",
+                    "spec": "4.11.0",
                     "error-code-range": "EX 1500–1599"
                 },
                 "branch-alias": {
-                    "dev-main": "2.x-dev"
+                    "dev-main": "3.x-dev"
                 }
             },
             "autoload": {
@@ -248,8 +246,7 @@
                 "issues": "https://github.com/KaririCode-PHP/exception/issues",
                 "source": "https://github.com/KaririCode-PHP/exception"
             },
-            "time": "2026-12-17T17:27:28+00:00",
-            "published-time": "2026-12-17T17:28:55+00:00"
+            "time": "2026-12-28T18:31:23+00:00"
         },
         {
             "name": "psr/event-dispatcher",
@@ -299,8 +296,7 @@
                 "issues": "https://github.com/php-fig/event-dispatcher/issues",
                 "source": "https://github.com/php-fig/event-dispatcher/tree/1.0.0"
             },
-            "time": "2019-01-08T18:20:26+00:00",
-            "published-time": "2019-03-25T15:31:44+00:00"
+            "time": "2019-01-08T18:20:26+00:00"
         },
         {
             "name": "psr/log",
@@ -350,8 +346,7 @@
             "support": {
                 "source": "https://github.com/php-fig/log/tree/3.0.2"
             },
-            "time": "2024-09-11T13:17:53+00:00",
-            "published-time": "2024-09-11T13:21:14+00:00"
+            "time": "2024-09-11T13:17:53+00:00"
         },
         {
             "name": "psr/simple-cache",
@@ -402,8 +397,7 @@
             "support": {
                 "source": "https://github.com/php-fig/simple-cache/tree/3.0.0"
             },
-            "time": "2021-10-29T13:26:27+00:00",
-            "published-time": "2021-10-29T13:27:19+00:00"
+            "time": "2021-10-29T13:26:27+00:00"
         }
     ],
     "packages-dev": [],
@@ -417,5 +411,5 @@
         "ext-pdo_sqlite": "*"
     },
     "platform-dev": {},
-    "plugin-api-version": "2.11.0"
+    "plugin-api-version": "2.6.0"
 }

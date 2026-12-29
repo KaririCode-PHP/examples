@@ -8,7 +8,7 @@ declare(strict_types=1);
  * Real-world scenario: processing a product CSV/API import with mixed data
  * quality. Sanitizes prices, stock, titles and descriptions in bulk.
  *
- * !! PARAMETER REFERENCE (confirmed from implementations, kariricode/sanitizer 2.0):
+ * !! PARAMETER REFERENCE (confirmed from implementations, kariricode/sanitizer 3.3):
  *
  *  trim          : 'characters' (string, default " \t\n\r\0\x0B")
  *  capitalize    : no params — capitalizes first letter of each word, also after a dash
@@ -19,7 +19,8 @@ declare(strict_types=1);
  *  lower_case    : no params
  *  slug          : 'separator' (string, default '-') — spaces→dash, special chars removed
  *  to_float      : no params — converts a number or numeric string to float; surrounding
- *                  spaces are accepted ("  29.9  " → 29.9); anything else is left unchanged
+ *                  spaces are accepted ("  29.9  " → 29.9); anything else is left unchanged,
+ *                  and so is a whole number that a float cannot hold ("9007199254740993")
  *  to_int        : no params — converts only WITHOUT LOSS: "150.0" → 150, "1e3" → 1000,
  *                  but "12.9" stays "12.9" — round first to drop decimals (see example 05)
  *  round         : 'precision' (int, default 2), 'mode' ('round' | 'ceil' | 'floor',

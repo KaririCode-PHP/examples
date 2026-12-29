@@ -4,20 +4,20 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "b274de374ef523583a6b4dc89070943c",
+    "content-hash": "feaf4ae5a69bbe4ce40a59f668ca80be",
     "packages": [
         {
             "name": "kariricode/cache",
-            "version": "v6.1.2",
+            "version": "v7.0.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/KaririCode-PHP/cache.git",
-                "reference": "13d04abf7b8581ee2f4a453a196892f231c60125"
+                "reference": "090de97f2f8ef3a1fb0be3d9155e8ae2807cfd65"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/KaririCode-PHP/cache/zipball/13d04abf7b8581ee2f4a453a196892f231c60125",
-                "reference": "13d04abf7b8581ee2f4a453a196892f231c60125",
+                "url": "https://api.github.com/repos/KaririCode-PHP/cache/zipball/090de97f2f8ef3a1fb0be3d9155e8ae2807cfd65",
+                "reference": "090de97f2f8ef3a1fb0be3d9155e8ae2807cfd65",
                 "shasum": ""
             },
             "require": {
@@ -26,16 +26,16 @@
                 "psr/clock": "^1.0"
             },
             "require-dev": {
-                "kariricode/console": "^6.1"
+                "kariricode/console": "^7.1"
             },
             "suggest": {
                 "ext-apcu": "Required by ApcuAdapter (shared-memory cache)",
                 "ext-igbinary": "Required by IgbinarySerializer (compact binary serialization)",
                 "ext-redis": "Required by RedisAdapter (distributed, persistent cache)",
                 "ext-zlib": "Required by ZlibCompressor",
-                "kariricode/console": "cache:clear, through CacheServiceProvider (^6.1)",
-                "psr/cache": "Required by Psr6Bridge (PSR-6 interoperability)",
-                "psr/simple-cache": "Required by Psr16Bridge (PSR-16 interoperability)"
+                "kariricode/console": "cache:clear, through CacheServiceProvider (^6.1 || ^7.0)",
+                "psr/cache": "Required by CacheItemPool (PSR-6 interoperability)",
+                "psr/simple-cache": "Required by SimpleCache (PSR-16 interoperability)"
             },
             "type": "library",
             "extra": {
@@ -48,7 +48,7 @@
                         "level": 1,
                         "version": "5.0"
                     },
-                    "spec": "4.8.1",
+                    "spec": "4.11.0",
                     "recipe": {
                         "files": {
                             "recipe/cache.php": "config/packages/cache.php"
@@ -61,7 +61,7 @@
                     "error-code-range": "8600–8699"
                 },
                 "branch-alias": {
-                    "dev-main": "6.x-dev"
+                    "dev-main": "7.x-dev"
                 }
             },
             "autoload": {
@@ -97,21 +97,20 @@
                 "issues": "https://github.com/KaririCode-PHP/cache/issues",
                 "source": "https://github.com/KaririCode-PHP/cache"
             },
-            "time": "2026-12-22T12:53:52+00:00",
-            "published-time": "2026-12-22T13:46:21+00:00"
+            "time": "2026-12-29T02:16:36+00:00"
         },
         {
             "name": "kariricode/contract",
-            "version": "v2.17.2",
+            "version": "v2.17.4",
             "source": {
                 "type": "git",
                 "url": "https://github.com/KaririCode-PHP/contract.git",
-                "reference": "4a3263ef4f2353ec5f5e23020032aa49c144fd51"
+                "reference": "6b29e4867a790b0f839bce9e68ac81180f7e7f8a"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/KaririCode-PHP/contract/zipball/4a3263ef4f2353ec5f5e23020032aa49c144fd51",
-                "reference": "4a3263ef4f2353ec5f5e23020032aa49c144fd51",
+                "url": "https://api.github.com/repos/KaririCode-PHP/contract/zipball/6b29e4867a790b0f839bce9e68ac81180f7e7f8a",
+                "reference": "6b29e4867a790b0f839bce9e68ac81180f7e7f8a",
                 "shasum": ""
             },
             "require": {
@@ -128,7 +127,7 @@
                         "level": 1,
                         "version": "5.0"
                     },
-                    "spec": "4.8.1"
+                    "spec": "4.11.0"
                 },
                 "branch-alias": {
                     "dev-main": "2.x-dev"
@@ -165,8 +164,7 @@
                 "issues": "https://github.com/KaririCode-PHP/contract/issues",
                 "source": "https://github.com/KaririCode-PHP/contract"
             },
-            "time": "2026-12-20T01:58:00+00:00",
-            "published-time": "2026-12-20T02:05:14+00:00"
+            "time": "2026-12-28T18:31:06+00:00"
         },
         {
             "name": "psr/clock",
@@ -214,8 +212,7 @@
                 "issues": "https://github.com/php-fig/clock/issues",
                 "source": "https://github.com/php-fig/clock/tree/1.0.0"
             },
-            "time": "2022-11-25T14:36:26+00:00",
-            "published-time": "2022-11-25T14:59:22+00:00"
+            "time": "2022-11-25T14:36:26+00:00"
         }
     ],
     "packages-dev": [],
@@ -228,5 +225,5 @@
         "php": "^8.4"
     },
     "platform-dev": {},
-    "plugin-api-version": "2.11.0"
+    "plugin-api-version": "2.6.0"
 }

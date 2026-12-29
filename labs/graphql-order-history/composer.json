@@ -6,7 +6,7 @@
     "require": {
         "php": "^8.4",
         "ext-pdo_sqlite": "*",
-        "kariricode/graphql": "~6.0.1"
+        "kariricode/graphql": "~6.1.0"
     },
     "scripts": {
         "test": "@php verify.php"

@@ -5,7 +5,7 @@ declare(strict_types=1);
 /**
  * Example 06 — Complete Rule Coverage (All 57 Built-in Rules)
  *
- * Reference sheet demonstrating every rule kariricode/validator 3.0 ships: the
+ * Reference sheet demonstrating every rule kariricode/validator 5.1 ships: the
  * 52 aliases InMemoryRuleRegistry::withDefaults() registers (the registry
  * `new ValidatorEngine()` uses) and the 5 rules built in code because they wrap
  * closures or other rules. Each rule is exercised with a valid and an invalid

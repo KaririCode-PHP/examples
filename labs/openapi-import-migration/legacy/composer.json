@@ -7,6 +7,9 @@
     "php": "^8.4",
     "kariricode/openapi": "~1.0.1"
   },
+  "require-dev": {
+    "kariricode/exception": "3.0.1 as 2.2.2"
+  },
   "config": {
     "allow-plugins": false,
     "sort-packages": true

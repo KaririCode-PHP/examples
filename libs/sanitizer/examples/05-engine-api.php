@@ -18,7 +18,7 @@ declare(strict_types=1);
  *                                    the record of changes (FieldModification:
  *                                    field, ruleName, before, after)
  *
- * !! PARAMETER REFERENCE for this example (kariricode/sanitizer 2.0):
+ * !! PARAMETER REFERENCE for this example (kariricode/sanitizer 3.3):
  *
  *  normalize_date  : 'from' (string, default 'd/m/Y'), 'to' (string, default 'Y-m-d')
  *                    — parses ONE format, strictly: a value in another format, or an
