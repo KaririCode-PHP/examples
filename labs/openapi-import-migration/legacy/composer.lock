@@ -4,20 +4,20 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "61359a715235b5595fca61f8a5df399a",
+    "content-hash": "e2dabd3dc060de64403f0bd81eb5c5ab",
     "packages": [
         {
             "name": "kariricode/contract",
-            "version": "v2.17.1",
+            "version": "v2.17.4",
             "source": {
                 "type": "git",
                 "url": "https://github.com/KaririCode-PHP/contract.git",
-                "reference": "570e7d76d03f26b4d051e31ec282c57970e476ce"
+                "reference": "6b29e4867a790b0f839bce9e68ac81180f7e7f8a"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/KaririCode-PHP/contract/zipball/570e7d76d03f26b4d051e31ec282c57970e476ce",
-                "reference": "570e7d76d03f26b4d051e31ec282c57970e476ce",
+                "url": "https://api.github.com/repos/KaririCode-PHP/contract/zipball/6b29e4867a790b0f839bce9e68ac81180f7e7f8a",
+                "reference": "6b29e4867a790b0f839bce9e68ac81180f7e7f8a",
                 "shasum": ""
             },
             "require": {
@@ -34,7 +34,7 @@
                         "level": 1,
                         "version": "5.0"
                     },
-                    "spec": "4.8.1"
+                    "spec": "4.11.0"
                 },
                 "branch-alias": {
                     "dev-main": "2.x-dev"
@@ -71,21 +71,20 @@
                 "issues": "https://github.com/KaririCode-PHP/contract/issues",
                 "source": "https://github.com/KaririCode-PHP/contract"
             },
-            "time": "2026-12-17T17:27:23+00:00",
-            "published-time": "2026-12-17T17:28:35+00:00"
+            "time": "2026-12-28T18:31:06+00:00"
         },
         {
             "name": "kariricode/exception",
-            "version": "v2.2.2",
+            "version": "v3.0.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/KaririCode-PHP/exception.git",
-                "reference": "968966f8e5256bf7da01eb15bcd453126c6d57b2"
+                "reference": "7e1b4b34a13339b3817df732533aea4f04de0b97"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/KaririCode-PHP/exception/zipball/968966f8e5256bf7da01eb15bcd453126c6d57b2",
-                "reference": "968966f8e5256bf7da01eb15bcd453126c6d57b2",
+                "url": "https://api.github.com/repos/KaririCode-PHP/exception/zipball/7e1b4b34a13339b3817df732533aea4f04de0b97",
+                "reference": "7e1b4b34a13339b3817df732533aea4f04de0b97",
                 "shasum": ""
             },
             "require": {
@@ -106,11 +105,11 @@
                         "level": 1,
                         "version": "5.0"
                     },
-                    "spec": "4.8.1",
+                    "spec": "4.11.0",
                     "error-code-range": "EX 1500–1599"
                 },
                 "branch-alias": {
-                    "dev-main": "2.x-dev"
+                    "dev-main": "3.x-dev"
                 }
             },
             "autoload": {
@@ -142,8 +141,7 @@
                 "issues": "https://github.com/KaririCode-PHP/exception/issues",
                 "source": "https://github.com/KaririCode-PHP/exception"
             },
-            "time": "2026-12-18T14:46:26+00:00",
-            "published-time": "2026-12-18T15:07:19+00:00"
+            "time": "2026-12-28T18:31:23+00:00"
         },
         {
             "name": "kariricode/openapi",
@@ -214,8 +212,7 @@
                 "security": "https://github.com/KaririCode-PHP/openapi/security/policy",
                 "source": "https://github.com/KaririCode-PHP/openapi"
             },
-            "time": "2026-12-17T01:04:28+00:00",
-            "published-time": "2026-12-17T01:08:13+00:00"
+            "time": "2026-12-17T01:04:28+00:00"
         },
         {
             "name": "kariricode/router",
@@ -287,12 +284,18 @@
                 "issues": "https://github.com/KaririCode-PHP/router/issues",
                 "source": "https://github.com/KaririCode-PHP/router"
             },
-            "time": "2026-12-16T18:56:45+00:00",
-            "published-time": "2026-12-16T19:06:36+00:00"
+            "time": "2026-12-16T18:56:45+00:00"
         }
     ],
     "packages-dev": [],
-    "aliases": [],
+    "aliases": [
+        {
+            "package": "kariricode/exception",
+            "version": "3.0.1.0",
+            "alias": "2.2.2",
+            "alias_normalized": "2.2.2.0"
+        }
+    ],
     "minimum-stability": "stable",
     "stability-flags": {},
     "prefer-stable": false,
@@ -301,5 +304,5 @@
         "php": "^8.4"
     },
     "platform-dev": {},
-    "plugin-api-version": "2.11.0"
+    "plugin-api-version": "2.6.0"
 }

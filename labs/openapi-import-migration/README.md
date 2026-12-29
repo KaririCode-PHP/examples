@@ -1,6 +1,6 @@
 # An OpenAPI upgrade moved two classes. What should a codemod touch?
 
-A small export command produces a Books API document. After moving from OpenAPI 1.0.1 to 2.0.0 it stops loading two classes. The public names moved under `Core`, as documented in the [2.0.0 changelog](https://github.com/KaririCode-PHP/openapi/blob/43e84a3d545ba1d4214ad2a977df10b42e568937/CHANGELOG.md#200--2026-12-17). The export is still supposed to produce the same document.
+A small export command produces a Books API document. After moving from OpenAPI 1.0.1 to 3.2.0 it stops loading two classes. The public names moved under `Core` in 2.0.0, as documented in [its changelog](https://github.com/KaririCode-PHP/openapi/blob/43e84a3d545ba1d4214ad2a977df10b42e568937/CHANGELOG.md#200--2026-12-17). The export is still supposed to produce the same document.
 
 ## Run the before/after experiment
 
@@ -12,7 +12,9 @@ composer install --no-interaction --no-plugins --no-scripts
 composer test
 ```
 
-The two dependency locks install side by side but run in **separate PHP processes**, so classes from one release cannot contaminate the other. The verifier checks that the original fails on 2.0.0, that the migrated fixture works on 2.0.0, and that its output is byte-identical to the original fixture on 1.0.1. It tests a metadata-only document, not every OpenAPI feature or the old project's entire export command.
+The two dependency locks install side by side but run in **separate PHP processes**, so classes from one release cannot contaminate the other. The verifier checks that the original fails on 3.2.0, that the migrated fixture works on 3.2.0, and that its output is byte-identical to the original fixture on 1.0.1. It tests a metadata-only document, not every OpenAPI feature or the old project's entire export command.
+
+OpenAPI 1.0.1 and its router ask for `kariricode/exception` 2, whose support ends. The alias `3.0.1 as 2.2.2` in [legacy/composer.json](legacy/composer.json) installs version 3 in its place. The exception families that both packages extend did not change, so this is enough for a control that runs one fixture. An application should update the library instead.
 
 ## Decide before applying a patch
 

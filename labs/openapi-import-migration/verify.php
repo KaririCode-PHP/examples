@@ -52,7 +52,7 @@ $legacyLoader = __DIR__ . '/legacy/vendor/autoload.php';
 $newLoader = __DIR__ . '/vendor/autoload.php';
 $old = runFixture($legacyLoader, $before);
 verify(0, $old['exit'], 'The old consumer should export against OpenAPI 1');
-verify(false, runFixture($newLoader, $before)['exit'] === 0, 'The unmigrated consumer must fail on OpenAPI 2');
+verify(false, runFixture($newLoader, $before)['exit'] === 0, 'The unmigrated consumer must fail on OpenAPI 3');
 $temp = tempnam(sys_get_temp_dir(), 'kcode-imports-');
 if ($temp === false) {
     throw new RuntimeException('Could not stage the migrated fixture.');
@@ -60,7 +60,7 @@ if ($temp === false) {
 try {
     verify(strlen($plan['code']), file_put_contents($temp, $plan['code']), 'The fixture must be fully written');
     $new = runFixture($newLoader, $temp);
-    verify(0, $new['exit'], 'The migrated consumer should export against OpenAPI 2');
+    verify(0, $new['exit'], 'The migrated consumer should export against OpenAPI 3');
     verify($old['stdout'], $new['stdout'], 'The OpenAPI documents must match byte for byte');
     $spec = json_decode($new['stdout'], true, flags: JSON_THROW_ON_ERROR);
     verify('Books API', $spec['info']['title'] ?? null, 'The API title must survive');
