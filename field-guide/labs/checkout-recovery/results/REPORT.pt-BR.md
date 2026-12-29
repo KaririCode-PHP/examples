@@ -4,7 +4,7 @@
 
 ## O que foi medido
 
-Rodadas controladas com KaririCode 6.1.0, Laravel 13.48.0 e Symfony 8.2.2; PHP 8.4.28, SQLite 3.46.1 e servidor PHP CLI. Loopback, conexão nova, uma requisição de cada vez, uma CPU lógica para cliente e servidor, sem OPcache CLI. Foram **24 blocos pareados**, com cada ordem possível executada quatro vezes. Cada faixa usou processo novo, banco novo e cache de aplicação isolado. Instalação, cache do sistema operacional e tempo até o servidor escutar não entram nos tempos HTTP abaixo.
+Rodadas controladas, registradas em 18/12/2026, com KaririCode Framework 6.1.0, Laravel 13.48.0 e Symfony 8.2.2; PHP 8.4.28, SQLite 3.46.1 e servidor PHP CLI. Loopback, conexão nova, uma requisição de cada vez, uma CPU lógica para cliente e servidor, sem OPcache CLI. Foram **24 blocos pareados**, com cada ordem possível executada quatro vezes. Cada faixa usou processo novo, banco novo e cache de aplicação isolado. Instalação, cache do sistema operacional e tempo até o servidor escutar não entram nos tempos HTTP abaixo.
 
 | Adaptador | Primeira confirmação, mediana | Primeira confirmação, p95 | Replay, mediana | Replay, p95 típico |
 |---|---:|---:|---:|---:|

@@ -121,6 +121,10 @@ The benchmark checks every outcome outside the timed interval.
 | Handwritten | 16.31 | 17.34 | 39.90 |
 | Generated | 16.23 | 17.14 | 37.77 |
 
+The table is from 2026-12-15, with KaririCode Framework 4.4.0 and the libraries
+of [that day's lock](https://github.com/KaririCode-PHP/examples/blob/b3897358a8dd33b965db7d6a16357ad845cce268/field-guide/composer.lock).
+It says nothing about the versions in the current lock.
+
 [Raw samples](samples.csv) exclude binding, SQLite, transport and queueing.
 The small difference does not establish a speed advantage. No competitor
 or end-to-end throughput was measured.

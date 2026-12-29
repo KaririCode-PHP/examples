@@ -2,7 +2,7 @@
 
 Um provedor já confirmou o pagamento de um pedido. Seu serviço grava a confirmação, mas cai antes de responder. Na tentativa seguinte, o cliente precisa receber o recibo original, sem uma nova baixa de estoque nem um segundo evento.
 
-Este piloto usa **KaririCode Framework 6.1.0**, PHP 8.4+, Composer e SQLite com PDO. A suíte de falhas roda em Linux e usa processos PHP e sockets TCP locais. Os dados são fictícios: o exemplo não cobra, não autentica um provedor e não envia mensagens a um broker. **Não exponha o servidor de demonstração.**
+Este piloto usa **KaririCode Framework 6.6.1**, PHP 8.4+, Composer e SQLite com PDO. A suíte de falhas roda em Linux e usa processos PHP e sockets TCP locais. Os dados são fictícios: o exemplo não cobra, não autentica um provedor e não envia mensagens a um broker. **Não exponha o servidor de demonstração.**
 
 ## Rode em três passos
 
@@ -40,7 +40,7 @@ O mecanismo de consistência está em `src/Checkout.php` e no esquema SQLite, n�
 
 ## Leia a evidência
 
-`contract.json` é o contrato congelado na Rodada 3, preservado byte a byte. `contract-v2.json` é o mesmo contrato com o conflito em 422 (D-01) e é o que `composer test` executa. O campo `status` dos dois descreve a pré-inscrição, não o resultado. As execuções verificadas ficam em `evidence/`. A prova cobre falha de processo no laboratório, não desligamento da máquina, perda de disco, alta carga ou processamento distribuído. Para produção, ainda é preciso autenticar o provedor, validar o vínculo do pagamento com a loja, observar e tratar a entrega da outbox e homologar no ambiente real.
+`contract.json` é o contrato congelado na Rodada 3, preservado byte a byte. `contract-v2.json` é o mesmo contrato com o conflito em 422 (D-01) e é o que `composer test` executa. O campo `status` dos dois descreve a pré-inscrição, não o resultado. As execuções verificadas ficam em `results/`; foram gravadas em 18/12/2026, com o KaririCode Framework 6.1.0. Em 29/12/2026, o contrato, a jornada e o ensaio de bloqueio deram os mesmos resultados com a versão 6.6.1. A prova cobre falha de processo no laboratório, não desligamento da máquina, perda de disco, alta carga ou processamento distribuído. Para produção, ainda é preciso autenticar o provedor, validar o vínculo do pagamento com a loja, observar e tratar a entrega da outbox e homologar no ambiente real.
 
 ### Execute o mesmo contrato em Laravel e Symfony
 
@@ -57,7 +57,7 @@ php tests/run.php symfony
 
 With KaririCode dependencies installed, run `php tests/busy.php kariri`. One worker holds a write transaction while another waits and returns HTTP 503 with `Retry-After: 1`. Release the first worker, then retry to retrieve the original receipt with HTTP 200. This test uses its own temporary database; it does not affect a running demonstration.
 
-[Round 5 report (Portuguese)](results/REPORT.pt-BR.md) and [raw evidence](results/) are the measurements of the same application code before the Journal integration. For publication, the KaririCode manifest adds the required PDO SQLite extension without changing any selected dependency.
+[Round 5 report (Portuguese)](results/REPORT.pt-BR.md) and [raw evidence](results/) are the measurements of the same application code before the Journal integration, with KaririCode Framework 6.1.0. For publication, the KaririCode manifest added the required PDO SQLite extension. The manifest and the lock have moved to newer releases since then, and the times were not measured again.
 
 ## Compare como recuperar o recibo
 
