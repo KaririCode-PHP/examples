@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 /*
- * SE-13 workload: ARFA state transitions measured on kariricode/framework 4.4.0, the version the
+ * SE-13 workload: ARFA state transitions measured on kariricode/framework, in the version the
  * framework-orders example pins. One pass is one transform() of a PayloadState.
  *
  *   size-disabled      data of `size` records, retention disabled (H13a)
@@ -18,8 +18,8 @@ declare(strict_types=1);
 namespace SpecExperiments\SE13;
 
 use DateTimeImmutable;
-use KaririCode\Framework\State\PayloadState;
-use KaririCode\Framework\State\RetentionPolicy;
+use KaririCode\Framework\Core\State\PayloadState;
+use KaririCode\Framework\Core\State\RetentionPolicy;
 use Psr\Clock\ClockInterface;
 
 require __DIR__ . '/../harness/workload.php';

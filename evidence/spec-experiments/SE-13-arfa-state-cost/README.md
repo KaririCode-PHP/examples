@@ -33,8 +33,8 @@ the size of the data and with the length of the history?
 
 ## Method
 
-- `case.php` loads `framework-orders/vendor/autoload.php` (the pinned lock,
-  framework 4.4.0) with a fixed clock.
+- `case.php` loads `framework-orders/vendor/autoload.php` with a fixed clock.
+  The lock pinned framework 4.4.0 on that day; commit 8fde078 has both files.
 - H13a: data of 256, 512, 1,024, 2,048 and 4,096 records (each three scalar
   fields); one pass is one `transform()` with retention disabled.
 - H13b: a state that already holds 256, 512, 1,024, 2,048 or 4,096 transitions
@@ -72,6 +72,24 @@ A least-squares line fits both growing series in every mode with R² ≥ 0.99995
   the history already keeps. Under full retention the cost of a transition grows
   with every transition, and k transitions cost about 86,000·k + 19·k²: the
   square term passes the linear one near k = 4,500.
+
+### Framework 6.6.1, 29 December 2026
+
+The orders lock now pins framework 6.6.1, where the class is
+`KaririCode\Framework\Core\State\PayloadState`. The same experiment ran on
+another machine with PHP 8.4.21 and Valgrind 3.22.0. Its files are in
+[`data/2026-12-29/`](data/2026-12-29/report.md). Values for `plain`:
+
+| Series | n = 256 | 1,024 | 4,096 | e 1,024→2,048 | e 2,048→4,096 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| size-disabled (n records) | 1,149,616 | 4,641,317 | 19,143,758 | 1.03 | 1.02 |
+| history-full (n transitions kept) | 97,453 | 126,646 | 243,793 | 0.39 | 0.56 |
+| history-bounded(8) | 88,816 | 88,825 | 88,809 | 0.00 | −0.00 |
+| history-disabled | 86,904 | 86,913 | 86,897 | 0.00 | −0.00 |
+
+The exponents are the ones of framework 4.4.0, so the verdict stands. Each
+count is 1% to 2% higher; the PHP build differs too, so this does not say how
+much of it comes from the framework.
 
 ## Verdict
 
