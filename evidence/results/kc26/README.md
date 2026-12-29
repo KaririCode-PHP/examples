@@ -25,11 +25,12 @@ composer -d framework-orders test
 unzip -tq results/kc23/comparison-evidence.zip
 ```
 
-[Orders lock](../../framework-orders/composer.lock) SHA-256
-`6fa5e874ce5f10943980e6d32e49eb4895b4d6b5bdd3d719a5d62116ecf25905`.
+[Orders lock](https://github.com/KaririCode-PHP/examples/blob/211fc86f6ee8a8506b9f66bc20f1abf403b34dbf/framework-orders/composer.lock)
+of that day, SHA-256 `6fa5e874ce5f10943980e6d32e49eb4895b4d6b5bdd3d719a5d62116ecf25905`.
 Resolved versions include framework 4.4.0, HTTP and router 4.2.0,
 dependency-injection 4.0.0, property-inspector 3.0.0, sanitizer 2.2.0,
 transformer and validator 3.2.0, exception 2.1.0 and contract 2.16.0.
+On `main` the commands above install newer versions.
 The CLI minimum fixture uses contract 2.14.1. These are dependency versions.
 The PRs may contain newer changes awaiting release.
 

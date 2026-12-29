@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use KaririCode\Sse\Emitter\SseEmitter;
+use KaririCode\Sse\Core\Emitter\SseEmitter;
 use KaririCode\Sse\Event\SseEvent;
 use KaririCode\Sse\Exception\StreamException;
 

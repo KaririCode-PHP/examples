@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-use KaririCode\Framework\Flow\Flow;
-use KaririCode\Framework\Pipeline\{Stage, StatePipeline};
-use KaririCode\Framework\Preparation\{Preparation, PreparationError};
-use KaririCode\Framework\State\RetentionPolicy;
-use KaririCode\Http\Message\Response;
+use KaririCode\Framework\Core\Flow\Flow;
+use KaririCode\Framework\Core\Pipeline\{Stage, StatePipeline};
+use KaririCode\Framework\Core\Preparation\{Preparation, PreparationError};
+use KaririCode\Framework\Core\State\RetentionPolicy;
+use KaririCode\Http\Core\Message\Response;
 
 require __DIR__ . '/vendor/autoload.php';
 require __DIR__ . '/QuoteRules.php';
@@ -65,7 +65,7 @@ final class QuoteRequest
         $data = $result->run->state->data;
         $this->phase = 'encode';
         return isset($data['missing']) ? new Response(404)
-            : new Response(200, '', [], \KaririCode\Http\Message\Stream::fromString(json_encode($data, JSON_THROW_ON_ERROR)));
+            : new Response(200, '', [], \KaririCode\Http\Core\Message\Stream::fromString(json_encode($data, JSON_THROW_ON_ERROR)));
     }
 }
 
@@ -75,7 +75,7 @@ function quote(string $authorization, string $tenant, array $input, string $chan
     $request = new QuoteRequest($input);
     $status = 500;
     try {
-        $gate = OrderAccess::configured(new \KaririCode\Http\Factory\HttpFactory(), ['buyer', 'manager']);
+        $gate = OrderAccess::configured(new \KaririCode\Http\Core\Factory\HttpFactory(), ['buyer', 'manager']);
         $response = $gate->transport($authorization, $tenant, $request->handle(...));
         $status = $response->getStatusCode();
         if ($status !== 200) {

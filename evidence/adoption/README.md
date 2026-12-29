@@ -1,22 +1,22 @@
 # Adoption guide · Guia de adoção
 
-Edition KC-25 · PHP CLI 8.4.27 (tokenizer, mbstring, intl), Composer 2.11.4,
+Edition KC-25, revised 2026-12-29 · PHP CLI 8.4.21 (tokenizer, mbstring, intl), Composer 2.11.4,
 Linux x86_64, Bash, Git, curl, sha256sum. CI runs on Ubuntu 24.04 and PHP 8.4.
 
-From an empty directory, clone once. Run each block independently from the repository root.
+From an empty directory, clone once. Run each block independently from the `evidence` folder of the checkout.
 Use a clean clone for each retry because the starter refuses to overwrite files.
 
-Em uma pasta vazia, clone uma vez. Execute cada bloco independentemente na raiz do repositório.
+Em uma pasta vazia, clone uma vez. Execute cada bloco independentemente na pasta `evidence` do repositório.
 Use um clone novo ao repetir o teste porque o gerador protege arquivos existentes.
 
 ```bash
 git clone --depth 1 https://github.com/KaririCode-PHP/examples.git
-cd examples
+cd examples/evidence
 ```
 
 ## 1. Local application · Aplicação local
 
-Generate a disposable read-only orders app with Framework 6.1.0. Expect four requests to pass.
+Generate a disposable read-only orders app with Framework 6.6.1. Expect four requests to pass.
 For HTTP, run `composer -d my-orders serve`, open <http://127.0.0.1:8000/health> and stop with Ctrl+C.
 
 Gere uma aplicação descartável de pedidos, somente para leitura. Confira as quatro requisições.
@@ -31,8 +31,8 @@ composer -d my-orders test
 
 ## 2. One component · Um componente
 
-Use Sanitizer 3.1.0 alone. [The example](trim.php) trims a name and checks the change.
-Expect Ana. In an existing app, try `composer require kariricode/sanitizer:^3.1` on a branch.
+Use Sanitizer 3.3.0 alone. [The example](trim.php) trims a name and checks the change.
+Expect Ana. In an existing app, try `composer require kariricode/sanitizer:^3.3` on a branch.
 
 Use o Sanitizer sem o framework. O exemplo remove espaços e verifica a alteração.
 A saída deve ser Ana. Em um projeto existente, teste o comando de instalação acima em uma branch.
@@ -91,5 +91,5 @@ commit anterior com seus locks e reinstale.
 
 ### Lock SHA-256
 
-- [Orders](../framework-orders/composer.lock) · `03409621c9978ee3bbcc67824e720e6b48e4c89d2a3e8228381c8512263b1a82`
-- [Sanitizer](composer.lock) · `4e2e948754e785b01b78cf55c9539f9036f5c88e3469f2369d336be8f7595304`
+- [Orders](../framework-orders/composer.lock) · `672ee1fe24499d493c81874481b25b120b0ab074e22d9493d33e40f5cbedf2e7`
+- [Sanitizer](composer.lock) · `9d341c4517e2cb3487d0b5b8e874525572b5b24f7f195f9cb47a94fcccdf33d2`

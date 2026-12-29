@@ -5,6 +5,9 @@ for [PR 23](https://github.com/KaririCode-PHP/examples/pull/23), head
 `f99e57a233061533e9f1f6f5cdcae5c8bc56eb4e`.
 See the [protocol and reproduction commands](../../comparison/README.md).
 The comparison-evidence artifact contains per-round metadata and histograms.
+The run is from 14 December 2026, with KaririCode Framework 4.4.0 and
+Router 4.2.0, Laravel 12.77.0 and Symfony HttpKernel 7.4.26
+([lock](https://github.com/KaririCode-PHP/examples/blob/c662d27/comparison/composer.lock)).
 
 The verifier accepted both profiles, five rounds per client count and
 eleven cases per assembly with zero unexpected responses. OPcache was

@@ -34,8 +34,9 @@ Decode checks types and selects only the two allowed fields. Preparation trims o
 Run `php outcomes-test.php` to exercise a separate, in-memory write probe. It does not expose a public write route. The probe counts calls at the point where a real application would commit a transaction.
 
 - A rejected preparation becomes a 422 response with public field pointers. A successful run must also have no accumulated errors and no failed or skipped mandatory stage.
-- Only a direct MissingOrder or StaleOrder cause of a stage failure is translated by the application. MissingOrder supplies an explicit public message through ClientSafe. Unrecognized wrappers propagate intact to the HTTP middleware. Do not walk the entire chain of previous exceptions.
-- The middleware handles direct exceptions, preserves retry delays and reports server failures once. The error report may contain private state. Redact it before exporting logs.
+- A stage refuses an order with an exception whose family says what is wrong. The framework gives such a refusal to the middleware as the stage threw it, so MissingOrder answers 404 and StaleOrder 409 without code in the application. MissingOrder supplies an explicit public message through ClientSafe.
+- Any other exception of a stage arrives inside the framework's FlowException, with its state and cause, and answers 500, even when a refusal is the cause of that exception. Do not walk the chain of previous exceptions to find one.
+- The middleware preserves retry delays and reports server failures once. The error report may contain private state. Redact it before exporting logs.
 
 All stages in this example are mandatory. Define a separate policy if a real flow allows optional stages. The existing read-only kernel still returns its own 405 with Allow.
 

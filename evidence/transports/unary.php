@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-use KaririCode\Grpc\Codec\JsonCodec;
+use KaririCode\Grpc\Core\Codec\JsonCodec;
 use KaririCode\Grpc\Contract\ServiceHandler;
-use KaririCode\Grpc\Handler\UnaryHandler;
-use KaririCode\Grpc\Message\{GrpcRequest, GrpcResponse, Metadata, Status};
-use KaririCode\Grpc\Server\{MethodDescriptor, ServiceRegistry};
+use KaririCode\Grpc\Core\Handler\UnaryHandler;
+use KaririCode\Grpc\Core\Message\{GrpcRequest, GrpcResponse, Metadata, Status};
+use KaririCode\Grpc\Core\Server\{MethodDescriptor, ServiceRegistry};
 
 require __DIR__ . '/quote.php';
 

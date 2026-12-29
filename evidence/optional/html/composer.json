@@ -5,8 +5,8 @@
     "license": "MIT",
     "require": {
         "php": "^8.4",
-        "kariricode/template": "^4.0",
-        "kariricode/validator": "^3.2",
-        "kariricode/property-inspector": "^3.0"
+        "kariricode/template": "^5.2",
+        "kariricode/validator": "^5.0",
+        "kariricode/property-inspector": "^4.1.1"
     }
 }

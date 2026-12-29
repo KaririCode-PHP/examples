@@ -445,14 +445,16 @@ cd classdiscovery-example && composer install && php run-all.php
 
 ### Library versions
 
-| Library | Tested with | Constraint in the example | Examples | Rules / features |
-|---------|-------------|---------------------------|----------|------------------|
-| [`kariricode/transformer`](https://github.com/KaririCode-PHP/transformer) | 4.1.0 | `^4.1` | 6 | 32 rules |
-| [`kariricode/sanitizer`](https://github.com/KaririCode-PHP/sanitizer) | 3.1.0 | `^3.1` | 6 | 33 rules |
-| [`kariricode/validator`](https://github.com/KaririCode-PHP/validator) | 4.1.0 | `^4.1` | 6 | 57 rules |
-| [`kariricode/dotenv`](https://github.com/KaririCode-PHP/dotenv) | 5.1.0 | `^5.1` | 8 | Full feature set |
-| [`kariricode/class-discovery`](https://github.com/KaririCode-PHP/class-discovery) | 3.1.0 | `^3.1` | 13 | All scanners & filters |
-| [`kariricode/property-inspector`](https://github.com/KaririCode-PHP/property-inspector) | 4.1.1 | `^4.1.1` | — | Attribute API of the transformer, sanitizer and validator examples |
+The lock of each example names the versions it was tested with.
+
+| Library | Lock of the example | Examples | Rules / features |
+|---------|---------------------|----------|------------------|
+| [`kariricode/transformer`](https://github.com/KaririCode-PHP/transformer) | [libs/transformer](../libs/transformer/composer.lock) | 6 | 32 rules |
+| [`kariricode/sanitizer`](https://github.com/KaririCode-PHP/sanitizer) | [libs/sanitizer](../libs/sanitizer/composer.lock) | 6 | 33 rules |
+| [`kariricode/validator`](https://github.com/KaririCode-PHP/validator) | [libs/validator](../libs/validator/composer.lock) | 6 | 57 rules |
+| [`kariricode/dotenv`](https://github.com/KaririCode-PHP/dotenv) | [libs/dotenv](../libs/dotenv/composer.lock) | 8 | Full feature set |
+| [`kariricode/class-discovery`](https://github.com/KaririCode-PHP/class-discovery) | [libs/class-discovery](../libs/class-discovery/composer.lock) | 13 | All scanners & filters |
+| [`kariricode/property-inspector`](https://github.com/KaririCode-PHP/property-inspector) | the locks of the first three | — | Attribute API of the transformer, sanitizer and validator examples |
 
 ## Evidence
 
@@ -490,7 +492,7 @@ Each record says how it was measured; read its scope before reusing a number.
 
 ## Development
 
-The current Orders starter and Field Guide use Framework 6.1; the library
+The Orders starter and the Field Guide use Framework 6.6; the library
 examples use published releases from the post-refactor ecosystem.
 [KaririCode Specification 4.8.1](https://github.com/KaririCode-PHP/specification/tree/v4.8.1)
 is the engineering reference. This is an example workspace, not a released

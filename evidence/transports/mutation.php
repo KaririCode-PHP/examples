@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-use KaririCode\GraphQL\Definition\{Argument, FieldDefinition};
+use KaririCode\GraphQL\Core\Definition\{Argument, FieldDefinition};
 use KaririCode\GraphQL\Enum\OperationType;
-use KaririCode\GraphQL\Execution\Executor;
-use KaririCode\GraphQL\Language\{Field, Operation, Variable, VariableDefinition};
-use KaririCode\GraphQL\Schema\Schema;
-use KaririCode\GraphQL\Type\{NonNullType, ObjectType};
+use KaririCode\GraphQL\Core\Execution\Executor;
+use KaririCode\GraphQL\Core\Language\{Field, Operation, Variable, VariableDefinition};
+use KaririCode\GraphQL\Core\Schema\Schema;
+use KaririCode\GraphQL\Core\Type\{NonNullType, ObjectType};
 
 final readonly class QuoteResolver
 {

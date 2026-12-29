@@ -28,7 +28,7 @@ Across five rounds of 10,000 measured dispatches per adapter, median round mean 
 
 ## Recheck
 
-PHP 8.4.28, OPcache CLI disabled, JIT off, PostgreSQL 17.12, Python 3.12.3. Composer pins KaririCode framework 4.4.0, router 4.2.0, Laravel framework 12.77.0 and Symfony HttpKernel 7.4.26. The CI checkout was the GitHub test merge d7d960f8feebe20dc8e78a7c87be506bb9a9a202 for head c1b02efa06831ad94c0a11b9274932cbf862fce1. The integrated code is 11e6620123cbe088561d390290cf7057fc533cb5. Each environment file includes source and lock hashes. The downloadable artifact contains synthetic measurements only.
+PHP 8.4.28, OPcache CLI disabled, JIT off, PostgreSQL 17.12, Python 3.12.3. Composer pinned KaririCode framework 4.4.0, router 4.2.0, Laravel framework 12.77.0 and Symfony HttpKernel 7.4.26. The CI checkout was the GitHub test merge d7d960f8feebe20dc8e78a7c87be506bb9a9a202 for head c1b02efa06831ad94c0a11b9274932cbf862fce1. The integrated code is 11e6620123cbe088561d390290cf7057fc533cb5. Each environment file includes source and lock hashes. The downloadable artifact contains synthetic measurements only.
 
 From the repository root run
 

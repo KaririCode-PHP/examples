@@ -10,7 +10,8 @@ It does not establish the cause of every difference on the original runners.
 
 [Instrumented replay](../../comparison/phases.py) on Linux x86_64, AMD EPYC
 9V74, PHP 8.4.27, PostgreSQL 17.12 over a local socket, Python 3.12.14.
-[Comparison lock](../../comparison/composer.lock) SHA-256
+[Comparison lock of that day](https://github.com/KaririCode-PHP/examples/blob/11e6620/comparison/composer.lock)
+with Framework 4.4.0 and Router 4.2.0, SHA-256
 `f4d547b58492a0daeb1377c3b7923bc3cd7c35d49d3dc2d7a7743f163be45ec2`.
 
 One sequential loopback client. Each profile uses 1, 100 and 500 route pairs

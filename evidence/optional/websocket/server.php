@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 use KaririCode\EventLoop\LoopFactory;
 use KaririCode\WebSocket\Contract\{Connection, MessageHandler};
-use KaririCode\WebSocket\Handshake\HandshakeNegotiator;
-use KaririCode\WebSocket\Message\Message;
-use KaririCode\WebSocket\Server\{ServerOptions, WebSocketServer};
+use KaririCode\WebSocket\Core\Handshake\HandshakeNegotiator;
+use KaririCode\WebSocket\Core\Message\Message;
+use KaririCode\WebSocket\Core\Server\{ServerOptions, WebSocketServer};
 
 require __DIR__ . '/vendor/autoload.php';
 require __DIR__ . '/../authorize.php';

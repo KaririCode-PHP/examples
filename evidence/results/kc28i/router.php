@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-use KaririCode\Framework\Http\HttpKernel;
-use KaririCode\Http\Message\Response;
-use KaririCode\Http\Message\Stream;
+use KaririCode\Framework\Core\Http\HttpKernel;
+use KaririCode\Http\Core\Message\Response;
+use KaririCode\Http\Core\Message\Stream;
 use KaririCode\Runtime\Enum\DriverType;
 use KaririCode\Runtime\Runtime;
 use KaririCode\Runtime\ValueObject\WorkerConfig;

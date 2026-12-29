@@ -27,6 +27,8 @@ In websocket run `php server.php` and use the printed address with Origin set to
 
 In html run `php render.php 'Book & gift'`. The template escapes the label in text and a quoted attribute. Input is capped at 256 bytes because the template engine buffers the rendered document internally. Do not reuse these contexts for JavaScript or URLs.
 
+The other examples here install `kariricode/exception` 3. This one still installs 2.2.2, because no release of `kariricode/template` accepts version 3 yet.
+
 ## Batch
 
 In batch run `php import.php orders.csv results.sqlite`. Use a trusted input file with header sku,quantity and simple unquoted rows such as LIVRO-1,2. Each physical line is limited to 4096 bytes including its newline. Blank, quoted and multiline input are unsupported. The importer snapshots the input to temporary disk, then streams records with DataFlow and applies the shared rules via ProcessorPipeline. Allow disk space for the file and SQLite results.

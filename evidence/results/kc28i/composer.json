@@ -5,8 +5,8 @@
     "type": "project",
     "require": {
         "php": "^8.4",
-        "kariricode/framework": "dev-main",
-        "kariricode/http": "dev-main",
-        "kariricode/runtime": "dev-main"
+        "kariricode/framework": "^6.6",
+        "kariricode/http": "^6.3",
+        "kariricode/runtime": "^6.3"
     }
 }

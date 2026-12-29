@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-use KaririCode\Http\Factory\HttpFactory;
-use KaririCode\Http\Message\Response;
-use KaririCode\Http\Message\ServerRequest;
-use KaririCode\Http\Message\Stream;
+use KaririCode\Http\Core\Factory\HttpFactory;
+use KaririCode\Http\Core\Message\Response;
+use KaririCode\Http\Core\Message\ServerRequest;
+use KaririCode\Http\Core\Message\Stream;
 
 require __DIR__ . '/../../framework-orders/vendor/autoload.php';
 
