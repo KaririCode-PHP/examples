@@ -92,7 +92,7 @@ See the [common persistent-runtime experiment](persistent/README.md) for the Rea
 
 ## Engineering and measurement gates
 
-Use `make lint verify-locks` for the PHP and Bash sources and the four independent Composer locks. Advisory checks use the locks, not floating dependency resolution; exact framework pins are intentional. The Examples workspace uses a checksum-pinned [KaririCode DevKit 1.8.0](https://github.com/KaririCode-PHP/devkit/releases/tag/v1.8.0) credential scan in CI. The workspace manifest anchors project discovery; it is not a fifth benchmark adapter. Run the same command from the repository root with a verified PHAR: `php /path/to/kcode.phar --no-docker secret:scan`. Do not substitute the component-library assurance profiles for the fixture-specific contract, recovery and load checks.
+Use `make lint verify-locks` for the PHP and Bash sources and the four independent Composer locks. Advisory checks use the locks, not floating dependency resolution; exact framework pins are intentional. The Examples workspace runs the credential scan of a checksum-pinned [KaririCode DevKit](https://github.com/KaririCode-PHP/devkit/releases) in CI. The workspace manifest anchors project discovery; it is not a fifth benchmark adapter. Run the same command from the repository root with a verified PHAR: `php /path/to/kcode.phar --no-docker secret:scan`. Do not substitute the component-library assurance profiles for the fixture-specific contract, recovery and load checks.
 
 The persistent runner distinguishes the warm-up, measured request gate and exact durable ledger. Inspect all three before reporting a result. See [methodology and interpretation](METHODOLOGY.md).
 
